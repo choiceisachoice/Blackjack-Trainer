@@ -1,7 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { beforeAll, describe, it, expect } from 'vitest'
 import i18next from 'i18next'
-import '../i18n'
 import { faqJsonLd, siteJsonLd, articleJsonLd, FAQ_COUNT } from './structured-data'
+import { localeReady } from '../i18n'
+
+// English is a locale chunk since 3f31b92, loaded after import; wait for it
+// as the app does, or a slow machine reads keys before they exist.
+beforeAll(() => localeReady)
 
 describe('structured data', () => {
   it('builds a FAQPage with every question the page prints', () => {

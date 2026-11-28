@@ -1,9 +1,14 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import i18next from 'i18next'
-import '../i18n'
+import { localeReady } from '../i18n'
 import { LEARN_TOPICS, LEARN_TOPIC_PATHS, learnTopicBySlug, learnTopicById, learnTopicPath } from './learn-topics'
 
 describe('learn topics', () => {
+  // English is a locale chunk like the others since 3f31b92, loaded after
+  // import; asking for keys before it lands raced on a slower CI machine.
+  // The app waits for the same promise.
+  beforeAll(() => localeReady)
+
   it('has a message chapter for every topic', () => {
     for (const topic of LEARN_TOPICS) {
       expect(i18next.exists(`learn.topics.${topic.id}.title`), topic.id).toBe(true)

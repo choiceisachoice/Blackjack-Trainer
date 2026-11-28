@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { beforeAll, describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { AchievementsPage } from './AchievementsPage'
 import { useAchievementStore } from '../../store/achievement-store'
@@ -7,6 +7,11 @@ import { ALL_ACHIEVEMENTS, achievementDescription } from '../../services/achieve
 import i18n from '../../i18n'
 import { achievementEngine } from '../../services/achievements/achievement-engine'
 import { medalProgress } from './medal-progress'
+import { localeReady } from '../../i18n'
+
+// English is a locale chunk since 3f31b92, loaded after import; wait for it
+// as the app does, or a slow machine reads keys before they exist.
+beforeAll(() => localeReady)
 
 // Mock the achievement engine
 vi.mock('../../services/achievements/achievement-engine', () => ({

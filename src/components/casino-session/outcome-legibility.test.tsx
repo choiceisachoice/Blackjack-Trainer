@@ -1,9 +1,14 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { beforeAll, describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import i18n from '../../i18n'
 import { BotStatusBadge } from './CardComponents'
 import { HumanSeat } from './SeatView'
 import { Rank, Suit, type Card } from '../../engine/shoe/types'
+import { localeReady } from '../../i18n'
+
+// English is a locale chunk since 3f31b92, loaded after import; wait for it
+// as the app does, or a slow machine reads keys before they exist.
+beforeAll(() => localeReady)
 
 /**
  * What the table tells you about your hand must survive a frozen animation.
