@@ -576,11 +576,16 @@ async function runSignInSync(run: number): Promise<void> {
       Merged rather than replaced, and local wins — the same rule the bankroll
       sync uses, so an offline session added on this device is not overwritten
       by a reconstruction of what the cloud saw.
+
+      Entries the learner deleted from the log stay out: their ids came back
+      with the profile sync above (`settings.table_history_hidden`). Their
+      training sessions stay in the history and keep counting.
     */
     const tracker = useCasinoSessionTrackerStore.getState()
     tracker.hydrate(mergeTrackedSessions(
       tracker.sessions,
-      rebuildTrackedSessions(useStatsStore.getState().sessions)
+      rebuildTrackedSessions(useStatsStore.getState().sessions, tracker.hiddenIds),
+      tracker.hiddenIds
     ))
   } catch (e) {
     console.error('cloud sync on sign-in failed', e)

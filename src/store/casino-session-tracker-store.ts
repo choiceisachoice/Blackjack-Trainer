@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { pushProfileScalars } from '../services/supabase/profiles-sync'
+import { mergeHiddenIds } from '../services/casino-tracker-rebuild'
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -99,6 +100,12 @@ interface CasinoSessionTrackerStore {
    * the merge — see `mergeStartingBankroll`.
    */
   startingBankrollUpdatedAt: number
+  /**
+   * Ids of entries the learner deleted from the Table history, oldest first.
+   * Synced as `profiles.settings.table_history_hidden` (union across devices)
+   * so the sign-in rebuild never puts them back. See `casino-tracker-rebuild.ts`.
+   */
+  hiddenIds: string[]
 
   // Actions
   addSession(session: TrackedCasinoSession): void
@@ -113,7 +120,15 @@ interface CasinoSessionTrackerStore {
   setStartingBankroll(amount: number): void
   /** Put the account's starting bankroll on this device (from the cloud merge; sends nothing). */
   hydrateStartingBankroll(amount: number, updatedAt: number): void
+  /**
+   * Remove an entry from the Table history, on every device of the account.
+   *
+   * Hides the log entry only: the training session it came from stays in the
+   * history and keeps counting for statistics, XP and the plan.
+   */
   deleteSession(id: string): void
+  /** Put the account's hidden ids on this device (from the cloud merge; sends nothing) and drop those rows. */
+  hydrateHiddenIds(ids: string[]): void
   reset(): void
 
   // Computed helpers
@@ -160,13 +175,18 @@ export const useCasinoSessionTrackerStore = create<CasinoSessionTrackerStore>()(
       sessions: [],
       startingBankroll: 0,
       startingBankrollUpdatedAt: 0,
+      hiddenIds: [],
 
       addSession(session) {
+        // A table the learner deleted from the log is not put back by a late
+        // second recording of it.
+        if (get().hiddenIds.includes(session.id)) return
         set(state => ({ sessions: [...state.sessions, session] }))
       },
 
       hydrate(sessions) {
-        set({ sessions })
+        const hidden = new Set(get().hiddenIds)
+        set({ sessions: sessions.filter(s => !hidden.has(s.id)) })
       },
 
       setStartingBankroll(amount) {
@@ -181,13 +201,28 @@ export const useCasinoSessionTrackerStore = create<CasinoSessionTrackerStore>()(
       },
 
       deleteSession(id) {
+        // Only the log entry goes. The training session (`useStatsStore`,
+        // `training_sessions`) is deliberately left alone: deleting a line from
+        // the Table history must not change statistics, XP or the plan. The id
+        // is remembered and synced, because the tracker is rebuilt from those
+        // sessions at sign-in and the entry would otherwise come back.
         set(state => ({
           sessions: state.sessions.filter(s => s.id !== id),
+          hiddenIds: mergeHiddenIds(state.hiddenIds, [id]),
+        }))
+        pushProfileScalars()
+      },
+
+      hydrateHiddenIds(ids) {
+        const hidden = new Set(ids)
+        set(state => ({
+          hiddenIds: [...ids],
+          sessions: state.sessions.filter(s => !hidden.has(s.id)),
         }))
       },
 
       reset() {
-        set({ sessions: [], startingBankroll: 0, startingBankrollUpdatedAt: 0 })
+        set({ sessions: [], startingBankroll: 0, startingBankrollUpdatedAt: 0, hiddenIds: [] })
       },
 
       getCurrentBankroll() {

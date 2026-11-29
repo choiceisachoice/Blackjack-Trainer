@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { rebuildTrackedSessions, mergeTrackedSessions } from './casino-tracker-rebuild'
+import { rebuildTrackedSessions, mergeTrackedSessions, mergeHiddenIds, MAX_HIDDEN_IDS } from './casino-tracker-rebuild'
 import type { TrainingSessionResult, CasinoSessionDetails } from './stats-types'
 import type { TrackedCasinoSession } from '../store/casino-session-tracker-store'
 import { CountingSystemId } from '../engine/counting/types'
@@ -109,5 +109,35 @@ describe('mergeTrackedSessions', () => {
     const merged = mergeTrackedSessions([row('x', 1, 999)], [row('x', 1, 10)])
     expect(merged).toHaveLength(1)
     expect(merged[0].profit).toBe(999)
+  })
+})
+
+describe('hidden Table history entries', () => {
+  it('rebuildTrackedSessions skips hidden ids', () => {
+    const rows = rebuildTrackedSessions([session({ id: 'a' }), session({ id: 'b' })], ['a'])
+    expect(rows.map(r => r.id)).toEqual(['b'])
+  })
+
+  it('mergeTrackedSessions drops hidden ids from the local side too', () => {
+    const [a] = rebuildTrackedSessions([session({ id: 'a' })])
+    const [b] = rebuildTrackedSessions([session({ id: 'b' })])
+    expect(mergeTrackedSessions([a], [b], ['a']).map(r => r.id)).toEqual(['b'])
+  })
+
+  it('mergeHiddenIds is a union of both devices’ lists, first list first', () => {
+    expect(mergeHiddenIds(['x', 'y'], ['y', 'z'])).toEqual(['x', 'y', 'z'])
+    expect(mergeHiddenIds(['z'], ['x', 'y']).sort()).toEqual(mergeHiddenIds(['x', 'y'], ['z']).sort())
+  })
+
+  it('mergeHiddenIds drops anything that is not a non-empty string', () => {
+    expect(mergeHiddenIds(['a', 3, null, '', { id: 'b' }], ['c'])).toEqual(['a', 'c'])
+  })
+
+  it('mergeHiddenIds keeps at most MAX_HIDDEN_IDS, dropping the oldest', () => {
+    const many = Array.from({ length: MAX_HIDDEN_IDS + 5 }, (_, i) => `id-${i}`)
+    const merged = mergeHiddenIds(many, ['newest'])
+    expect(merged).toHaveLength(MAX_HIDDEN_IDS)
+    expect(merged[0]).toBe('id-6')
+    expect(merged.at(-1)).toBe('newest')
   })
 })

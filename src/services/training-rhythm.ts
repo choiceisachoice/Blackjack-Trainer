@@ -1,4 +1,5 @@
 import type { TrainingSessionResult } from './stats-types'
+import { dayKey, daysBetweenKeys } from './date-utils'
 import type { StageId, StageProgress } from './curriculum'
 import type { Translate } from '../i18n/translate'
 
@@ -41,10 +42,14 @@ export function lastSessionAt(sessions: readonly TrainingSessionResult[]): strin
 }
 
 /**
- * Whole days between the last session and now.
+ * Calendar days between the last session and now, in the learner's time zone.
  *
- * Floored, so "trained this morning" is 0 rather than a fraction, and a clock
- * that is slightly behind the stored timestamp cannot produce a negative gap.
+ * Calendar days, not elapsed 24-hour periods: last trained Monday at 22:00
+ * and back on Thursday at 08:00 is three days, the way a person counts it and
+ * the way the streak and the daily goals count it (`dayKey`). Counting 24-hour
+ * periods gave two, so "Welcome back — 6 days" read "5 days" before lunch and
+ * the warm-up after a long gap appeared or not depending on the hour. A clock
+ * slightly behind the stored timestamp still cannot produce a negative gap.
  */
 export function daysSinceLastSession(
   sessions: readonly TrainingSessionResult[],
@@ -52,8 +57,7 @@ export function daysSinceLastSession(
 ): number | null {
   const last = lastSessionAt(sessions)
   if (last === null) return null
-  const ms = now.getTime() - new Date(last).getTime()
-  return Math.max(0, Math.floor(ms / 86_400_000))
+  return Math.max(0, daysBetweenKeys(dayKey(last), dayKey(now)))
 }
 
 /**

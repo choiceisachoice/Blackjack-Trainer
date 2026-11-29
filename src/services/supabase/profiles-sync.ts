@@ -12,6 +12,7 @@ import { onPlanStateChanged } from '../plan-state-signal'
 import { setTrialHandsUsed, toTrialHands, trialHandsUsed } from '../casino-trial'
 import { useBankrollTrackerStore } from '../../store/bankroll-tracker-store'
 import { useCasinoSessionTrackerStore } from '../../store/casino-session-tracker-store'
+import { mergeHiddenIds } from '../casino-tracker-rebuild'
 
 const isStageId = (v: unknown): v is StageId =>
   typeof v === 'string' && CURRICULUM.some(s => s.id === v)
@@ -70,6 +71,13 @@ interface ProfileScalars {
    * trackers are two logs with two figures. Null when none is set.
    */
   casinoStartingBankroll: StartingBankroll | null
+  /**
+   * Entries deleted from the Table history, as `settings.table_history_hidden`.
+   * A set that only grows (bounded, `mergeHiddenIds`), merged as a union like
+   * the paid stages: deleted on either device is deleted on both. Hides the log
+   * entry only — the training session keeps counting for stats, XP and plan.
+   */
+  tableHistoryHidden: string[]
 }
 
 /** A starting bankroll and when it was last set by hand (ms; 0 = before this was tracked). */
@@ -144,6 +152,13 @@ function applyStartingBankroll(merged: StartingBankroll | null, casino: Starting
   applyStartingBankrollTo(useCasinoSessionTrackerStore, casino)
 }
 
+/** Put the merged hidden Table history ids on this device if they differ from what is there. */
+function applyTableHistoryHidden(merged: string[]): void {
+  const local = useCasinoSessionTrackerStore.getState().hiddenIds ?? []
+  if (local.length === merged.length && local.every((id, i) => id === merged[i])) return
+  useCasinoSessionTrackerStore.getState().hydrateHiddenIds(merged)
+}
+
 /** Whether two plan states hold the same answers, whatever order their keys and lists are in. */
 function samePlan(a: PlanState, b: PlanState): boolean {
   const canonical = (p: PlanState) => JSON.stringify(
@@ -172,6 +187,7 @@ function localScalars(): ProfileScalars {
     plan: readPlanState(),
     startingBankroll: localStartingBankroll(),
     casinoStartingBankroll: localCasinoStartingBankroll(),
+    tableHistoryHidden: useCasinoSessionTrackerStore.getState().hiddenIds ?? [],
   }
 }
 
@@ -198,13 +214,14 @@ async function fetchCloud(userId: string): Promise<CloudProfile> {
     .maybeSingle()
   if (error) throw error
   if (!data) {
-    return { levelXp: 0, simCount: 0, simBestEdge: 0, onboardingSeen: false, claimedStages: [], claimedRewards: [], trialHands: 0, plan: null, startingBankroll: null, casinoStartingBankroll: null, settings: {} }
+    return { levelXp: 0, simCount: 0, simBestEdge: 0, onboardingSeen: false, claimedStages: [], claimedRewards: [], trialHands: 0, plan: null, startingBankroll: null, casinoStartingBankroll: null, tableHistoryHidden: [], settings: {} }
   }
   const settings: Record<string, unknown> = data.settings && typeof data.settings === 'object'
     ? data.settings as Record<string, unknown>
     : {}
   const claimed = settings.claimed_stages
   const rewards = settings.claimed_rewards
+  const hidden = settings.table_history_hidden
   return {
     levelXp: data.level_xp ?? 0,
     simCount: data.sim_count ?? 0,
@@ -216,6 +233,7 @@ async function fetchCloud(userId: string): Promise<CloudProfile> {
     plan: parsePlanState(settings.plan),
     startingBankroll: parseStartingBankroll(settings.starting_bankroll),
     casinoStartingBankroll: parseStartingBankroll(settings.casino_starting_bankroll),
+    tableHistoryHidden: Array.isArray(hidden) ? mergeHiddenIds(hidden, []) : [],
     settings,
   }
 }
@@ -252,6 +270,7 @@ async function writeCloud(userId: string, s: ProfileScalars, settings: Record<st
         claimed_rewards: s.claimedRewards,
         casino_trial_hands: s.trialHands,
         plan: s.plan,
+        table_history_hidden: s.tableHistoryHidden,
         // Only when there is one: an absent figure leaves the cloud's in place.
         ...(s.startingBankroll ? { starting_bankroll: s.startingBankroll } : {}),
         ...(s.casinoStartingBankroll ? { casino_starting_bankroll: s.casinoStartingBankroll } : {}),
@@ -326,6 +345,8 @@ export async function syncProfileOnSignIn(): Promise<void> {
     plan: mergePlanState(local.plan ?? readPlanState(), cloud.plan),
     startingBankroll: mergeStartingBankroll(local.startingBankroll, cloud.startingBankroll),
     casinoStartingBankroll: mergeStartingBankroll(local.casinoStartingBankroll, cloud.casinoStartingBankroll),
+    // Union: an entry deleted from the Table history on either side stays deleted.
+    tableHistoryHidden: mergeHiddenIds(cloud.tableHistoryHidden, local.tableHistoryHidden),
   }
   levelSystem.setTotalXP(merged.levelXp)
   achievementEngine.setSimCounters(merged.simCount, merged.simBestEdge)
@@ -337,6 +358,7 @@ export async function syncProfileOnSignIn(): Promise<void> {
   setTrialHandsUsed(merged.trialHands)
   if (merged.plan) writePlanState(merged.plan)
   applyStartingBankroll(merged.startingBankroll, merged.casinoStartingBankroll)
+  applyTableHistoryHidden(merged.tableHistoryHidden)
   await writeCloud(userId, merged, cloud.settings)
   if (issued === generation) hasMerged = true
 }
@@ -389,6 +411,10 @@ export async function pushProfileScalarsNow(): Promise<void> {
   const startingBankroll = mergeStartingBankroll(local.startingBankroll, cloud.startingBankroll)
   const casinoStartingBankroll = mergeStartingBankroll(local.casinoStartingBankroll, cloud.casinoStartingBankroll)
   applyStartingBankroll(startingBankroll, casinoStartingBankroll)
+  // No trigger either: a tab open since before another device deleted an
+  // entry would otherwise write its shorter list over the longer one.
+  const tableHistoryHidden = mergeHiddenIds(cloud.tableHistoryHidden, local.tableHistoryHidden)
+  applyTableHistoryHidden(tableHistoryHidden)
   await writeCloud(userId, {
     ...local,
     claimedStages: Array.from(new Set([...local.claimedStages, ...cloud.claimedStages])),
@@ -397,6 +423,7 @@ export async function pushProfileScalarsNow(): Promise<void> {
     plan,
     startingBankroll,
     casinoStartingBankroll,
+    tableHistoryHidden,
   }, cloud.settings)
 }
 

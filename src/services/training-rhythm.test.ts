@@ -74,6 +74,15 @@ describe('daysSinceLastSession', () => {
     expect(daysSinceLastSession([sixHoursAgo], NOW)).toBe(0)
   })
 
+  it('counts calendar days, not 24-hour periods: yesterday 22:00 → today 08:00 is one day', () => {
+    // Local times, so the case holds in any time zone the suite runs in.
+    const now = new Date(2026, 10, 26, 8, 0)
+    const lastNight = { ...session(0), timestamp: new Date(2026, 10, 25, 22, 0).toISOString() }
+    const threeNightsAgo = { ...session(0), timestamp: new Date(2026, 10, 23, 22, 0).toISOString() }
+    expect(daysSinceLastSession([lastNight], now)).toBe(1)
+    expect(daysSinceLastSession([threeNightsAgo], now)).toBe(3)
+  })
+
   it('never returns a negative gap when the clock lags the stored timestamp', () => {
     // Device clocks drift and cloud sync can hand back a timestamp from a
     // device slightly ahead. "-1 days since you trained" must never appear.

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { useCasinoSessionTrackerStore, type TrackedCasinoSession } from './casino-session-tracker-store'
 
 function resetStore() {
-  useCasinoSessionTrackerStore.setState({ sessions: [], startingBankroll: 0 })
+  useCasinoSessionTrackerStore.setState({ sessions: [], startingBankroll: 0, hiddenIds: [] })
 }
 
 function makeSample(overrides: Partial<TrackedCasinoSession> & { profit: number }): TrackedCasinoSession {
@@ -295,5 +295,43 @@ describe('casino-session-tracker-store: the starting bankroll carries its time',
     useCasinoSessionTrackerStore.getState().reset()
     expect(useCasinoSessionTrackerStore.getState().startingBankroll).toBe(0)
     expect(useCasinoSessionTrackerStore.getState().startingBankrollUpdatedAt).toBe(0)
+  })
+})
+
+describe('casino-session-tracker-store: a deleted entry stays deleted', () => {
+  beforeEach(resetStore)
+
+  it('deleteSession removes the row and remembers its id', () => {
+    addSample({ id: 'keep', profit: 10 })
+    addSample({ id: 'gone', profit: -10 })
+    useCasinoSessionTrackerStore.getState().deleteSession('gone')
+    const { sessions, hiddenIds } = useCasinoSessionTrackerStore.getState()
+    expect(sessions.map(s => s.id)).toEqual(['keep'])
+    expect(hiddenIds).toEqual(['gone'])
+  })
+
+  it('a rebuild (hydrate) and a late re-recording do not bring it back', () => {
+    const gone = makeSample({ id: 'gone', profit: -10 })
+    useCasinoSessionTrackerStore.getState().addSession(gone)
+    useCasinoSessionTrackerStore.getState().deleteSession('gone')
+    useCasinoSessionTrackerStore.getState().hydrate([gone, makeSample({ id: 'other', profit: 5 })])
+    useCasinoSessionTrackerStore.getState().addSession(gone)
+    expect(useCasinoSessionTrackerStore.getState().sessions.map(s => s.id)).toEqual(['other'])
+  })
+
+  it('hydrateHiddenIds takes the account’s list and drops those rows here', () => {
+    addSample({ id: 'a', profit: 1 })
+    addSample({ id: 'b', profit: 2 })
+    useCasinoSessionTrackerStore.getState().hydrateHiddenIds(['b'])
+    const { sessions, hiddenIds } = useCasinoSessionTrackerStore.getState()
+    expect(sessions.map(s => s.id)).toEqual(['a'])
+    expect(hiddenIds).toEqual(['b'])
+  })
+
+  it('reset clears the hidden ids with the rest', () => {
+    addSample({ id: 'a', profit: 1 })
+    useCasinoSessionTrackerStore.getState().deleteSession('a')
+    useCasinoSessionTrackerStore.getState().reset()
+    expect(useCasinoSessionTrackerStore.getState().hiddenIds).toEqual([])
   })
 })
