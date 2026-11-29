@@ -11,6 +11,8 @@ import { LearnPublicPage } from './pages/LearnPublicPage'
 import { LearnTopicPage } from './pages/LearnTopicPage'
 import { StrategyChartPublicPage } from './pages/StrategyChartPublicPage'
 import { TryPage } from './pages/TryPage'
+import { CountingPracticePage } from './pages/CountingPracticePage'
+import { TrueCountCalculatorPage } from './pages/TrueCountCalculatorPage'
 import { TermsPage } from './pages/legal/TermsPage'
 import { PrivacyPage } from './pages/legal/PrivacyPage'
 import { ContactPage } from './pages/legal/ContactPage'
@@ -54,6 +56,10 @@ export const PRERENDER_ROUTES: readonly { path: string; page: PageKey }[] = [
   // The trial round's first screen: the same for every visitor, so it can be
   // written ahead; the round itself is dealt in the browser.
   { path: '/try', page: 'try' },
+  // The free tools: their first screen and the explanation under it; the
+  // drill is dealt and the count divided in the browser.
+  { path: '/card-counting-practice', page: 'card-counting-practice' },
+  { path: '/true-count-calculator', page: 'true-count-calculator' },
   { path: '/terms', page: 'terms' },
   { path: '/privacy', page: 'privacy' },
   { path: '/contact', page: 'contact' },
@@ -91,6 +97,8 @@ export async function render(path: string, locale: Locale, basename = ''): Promi
           <Route path="/learn/:slug" element={<LearnTopicPage />} />
           <Route path="/strategy-chart" element={<StrategyChartPublicPage />} />
           <Route path="/try" element={<TryPage />} />
+          <Route path="/card-counting-practice" element={<CountingPracticePage />} />
+          <Route path="/true-count-calculator" element={<TrueCountCalculatorPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/contact" element={<ContactPage />} />

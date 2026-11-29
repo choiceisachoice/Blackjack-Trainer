@@ -26,6 +26,10 @@ export const LearnTopicPage = lazyRoute(() => import('../pages/LearnTopicPage').
 export const StrategyChartPublicPage = lazyRoute(() => import('../pages/StrategyChartPublicPage').then(m => ({ default: m.StrategyChartPublicPage })))
 // One round without an account: the product before the sign-up form.
 export const TryPage = lazyRoute(() => import('../pages/TryPage').then(m => ({ default: m.TryPage })))
+// The two free tools: a counting drill and a calculator, each a page of its
+// own for the search it answers.
+export const CountingPracticePage = lazyRoute(() => import('../pages/CountingPracticePage').then(m => ({ default: m.CountingPracticePage })))
+export const TrueCountCalculatorPage = lazyRoute(() => import('../pages/TrueCountCalculatorPage').then(m => ({ default: m.TrueCountCalculatorPage })))
 // The operator's numbers. Behind auth and the admin list; its own chunk, so
 // a visitor never downloads it.
 export const AdminAnalyticsPage = lazyRoute(() => import('../pages/AdminAnalyticsPage').then(m => ({ default: m.AdminAnalyticsPage })))
@@ -52,6 +56,8 @@ export function routeFor(path: string): PreloadableRoute | null {
   if (/^\/learn\/[^/]+$/.test(p)) return LearnTopicPage
   if (p === '/strategy-chart') return StrategyChartPublicPage
   if (p === '/try') return TryPage
+  if (p === '/card-counting-practice') return CountingPracticePage
+  if (p === '/true-count-calculator') return TrueCountCalculatorPage
   if (p === '/terms') return TermsPage
   if (p === '/privacy') return PrivacyPage
   if (p === '/contact') return ContactPage

@@ -73,6 +73,9 @@ function playAll(play: string) {
     fireEvent.click(screen.getByTestId('next-hand'))
   }
   tick()
+  // The counting moment comes between the tenth hand and the summary.
+  fireEvent.click(screen.getByTestId('try-count-skip'))
+  fireEvent.click(screen.getByTestId('try-count-done'))
 }
 
 const scrollIntoView = vi.fn<(options?: ScrollIntoViewOptions) => void>()

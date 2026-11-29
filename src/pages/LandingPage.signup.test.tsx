@@ -99,6 +99,12 @@ describe('the landing, signed out', () => {
     expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: /strategy chart/i })).toHaveAttribute('href', '/strategy-chart')
   })
 
+  it('links to the free counting drill from the strip and to the calculator from the footer', () => {
+    renderPage()
+    expect(screen.getByTestId('strip-practice')).toHaveAttribute('href', '/card-counting-practice')
+    expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: /true count calculator/i })).toHaveAttribute('href', '/true-count-calculator')
+  })
+
   it('makes no popularity claim on the Pro card', () => {
     renderPage()
     expect(screen.queryByText(/most popular/i)).toBeNull()

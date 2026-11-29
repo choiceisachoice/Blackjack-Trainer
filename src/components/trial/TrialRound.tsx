@@ -15,6 +15,7 @@ import { usePlanPriceStore } from '../../store/plan-price-store'
 import { TrialIntro } from './TrialIntro'
 import { TrialStage } from './TrialStage'
 import { TrialSummary } from './TrialSummary'
+import { TrialCount } from './TrialCount'
 import { verdictOf, type HandVerdict, type SettledHand } from './trial-verdict'
 
 /** What a page tells the trial round it hosts. */
@@ -39,7 +40,8 @@ export interface TrialRoundProps {
  * same game loop and engine), seated for a guest: one player, one fixed bet,
  * basic strategy graded (`guestTableConfig`). After every hand it says
  * whether the hand was played by basic strategy, and if not, what was right;
- * after the tenth, what the round came to and what to do next.
+ * after the tenth, one question — the running count now — and its answer
+ * (`TrialCount`), then what the round came to and what to do next.
  *
  * ## Whose round it is
  *
@@ -93,6 +95,8 @@ function GuestTable({ onAgain }: { onAgain: () => void }) {
   const [config] = useState(guestTableConfig)
   const [settled, setSettled] = useState<SettledHand[]>([])
   const [result, setResult] = useState<CasinoSessionResult | null>(null)
+  /** The counting moment is behind the visitor: the summary may follow. */
+  const [counted, setCounted] = useState(false)
   /** Hands settled so far, for the house's question between hands. */
   const settledCount = useRef(0)
   const [house] = useState<TableHouse>(() => ({
@@ -174,7 +178,11 @@ function GuestTable({ onAgain }: { onAgain: () => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [step, actions, next])
 
-  if (result) return <TrialSummary round={settled} onAgain={onAgain} />
+  if (result) {
+    return counted
+      ? <TrialSummary round={settled} onAgain={onAgain} />
+      : <TrialCount round={settled} numDecks={config.numDecks} onDone={() => setCounted(true)} />
+  }
 
   let controls: ReactNode = null
   if (step === 'insurance') {

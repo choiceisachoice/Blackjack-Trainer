@@ -995,7 +995,8 @@
       "bankrollLabel": "Bankroll inicial (opcional)",
       "setBankroll": "Definir",
       "bankrollNote": "Se deixar em branco, usa-se o bankroll da primeira mesa."
-    }
+    },
+    "deleteHint": "Sai apenas do histórico — o treino continua a contar."
   },
   "welcome": {
     "stepOne": {
@@ -2555,8 +2556,8 @@
         "description": "Como estimar os baralhos restantes pela bandeja de descarte, porque a precisão ao meio baralho importa para o true count, e como treiná-la."
       },
       "strategy-chart": {
-        "title": "Tabela de estratégia básica de blackjack — grátis, S17 e H17",
-        "description": "Uma tabela de estratégia básica gratuita: totais duros, totais suaves e pares contra cada carta do dealer, comutável entre as regras S17 e H17."
+        "title": "Tabela de estratégia básica de blackjack — para imprimir",
+        "description": "Tabela de estratégia básica de blackjack grátis para 6 baralhos, S17 e H17: totais duros, mãos moles e pares contra cada carta do dealer. Para imprimir."
       },
       "admin-analytics": {
         "title": "Estatísticas do site — Blackjack Card Counting Trainer",
@@ -2565,6 +2566,14 @@
       "try": {
         "title": "Joga a estratégia básica de blackjack à mesa — grátis",
         "description": "Dez mãos de blackjack numa mesa a sério, grátis e sem conta. Decides cada mão; depois vês a jogada da estratégia básica e, no fim, o teu resultado."
+      },
+      "card-counting-practice": {
+        "title": "Treinar contagem de cartas no blackjack — grátis",
+        "description": "Treine a contagem de cartas grátis e sem cadastro: as cartas saem uma a uma, você mantém a contagem Hi-Lo e confere com a contagem embaixo de cada carta."
+      },
+      "true-count-calculator": {
+        "title": "Calculadora de true count para blackjack — grátis",
+        "description": "Calculadora grátis de true count no blackjack: informe a contagem corrente e os baralhos restantes ou cartas vistas e veja o true count e quanto apostar."
       }
     }
   },
@@ -2837,12 +2846,47 @@
       "noInsurance": "Sem seguro",
       "endedEarly_one": "O dinheiro de jogo acabou ao fim de {{count}} mão.",
       "endedEarly_other": "O dinheiro de jogo acabou ao fim de {{count}} mãos.",
-      "proLine": "Com o Pro a mesa continua aberta: as mãos que quiseres, com o count e as tuas próprias regras.",
       "proAfterSignup": "Primeiro crias a tua conta — logo a seguir abre-se o pagamento.",
-      "freeLine": "Grátis: o teu plano de treino e dez mãos na mesa completa.",
+      "freeLine": "Grátis: o teu plano de treino, estratégia básica, exercícios de contagem.",
       "again": "Jogar outra ronda",
       "moreMisses_one": "E mais {{count}}.",
       "moreMisses_other": "E mais {{count}}."
+    },
+    "count": {
+      "eyebrow": "Uma pergunta rápida",
+      "question": "Qual é agora o running count?",
+      "hint": "Hi-Lo, com todas as cartas da ronda — também as do dealer.",
+      "rulesLabel": "Valores Hi-Lo",
+      "rule": {
+        "low": "2–6 · +1",
+        "mid": "7–9 · 0",
+        "high": "10–A · −1"
+      },
+      "breakdown": "{{low}} × +1 · {{mid}} × 0 · {{high}} × −1",
+      "less": "Menos um",
+      "more": "Mais um",
+      "submit": "Ver a contagem",
+      "skip": "Não sei — mostra-me",
+      "revealEyebrow": "A contagem",
+      "rcLabel": "Running count das {{cards}} cartas",
+      "exact": "Disseste {{answer}} — certíssimo.",
+      "youSaid": "Disseste {{answer}}.",
+      "skipped": "Sem resposta — é assim que se conta.",
+      "trueCount": "True count: {{rc}} ÷ {{decks}} baralhos restantes ≈ {{tc}}",
+      "edge": {
+        "house": "A {{tc}} as cartas restantes favorecem a casa: um contador aposta o mínimo.",
+        "even": "A {{tc}} o jogo está quase equilibrado: um contador continua a apostar o mínimo.",
+        "player": "A {{tc}} as cartas restantes favorecem-te: um contador sobe a aposta para {{units}} unidades."
+      },
+      "pro": {
+        "title": "Pro: jogar com a contagem",
+        "countTitle": "Contar à mesa",
+        "countText": "tu contas, a mesa verifica.",
+        "deviationsTitle": "Desvios",
+        "deviationsText": "os Illustrious 18, onde a contagem vence a tabela.",
+        "spreadTitle": "Bet spread",
+        "spreadText": "de 1 a 16 unidades, conforme a contagem."
+      }
     }
   },
   "signupPanel": {
@@ -2862,5 +2906,120 @@
     "example": "Exemplo",
     "exampleCaption": "Assim fica esta página quando estiver preenchida",
     "exampleAria": "Exemplo de página preenchida"
+  },
+  "chartPage": {
+    "h1": "Tabela de estratégia de blackjack",
+    "sub": "A estratégia básica para seis baralhos, S17 e H17 — selecione uma célula para ver o detalhe.",
+    "print": "Imprimir tabela",
+    "printFooter": "Tabela de estratégia de blackjack grátis: {{url}}",
+    "printRules": "{{rules}} · 6 baralhos · dobrar após dividir (DAS) · late surrender · blackjack paga 3:2",
+    "captionHint": "Linhas: a sua mão. Colunas: a carta aberta do dealer.",
+    "dealerColumn": "Dealer {{card}}",
+    "cellLabel": "{{hand}} contra {{dealer}}: {{action}}",
+    "hand": {
+      "hard": "{{hand}} duro",
+      "soft": "{{hand}} mole",
+      "pair": "Par {{hand}}"
+    },
+    "read": {
+      "title": "Como ler a tabela",
+      "p1": "Procure a sua mão na coluna da esquerda e a carta aberta do dealer na linha de cima. A célula onde a linha e a coluna se cruzam é a jogada. Totais duros são mãos sem ás, ou com um ás que tem de valer 1. Mãos moles têm um ás que ainda vale 11: A,7 é um 18 mole. A tabela de pares vale só para as suas duas primeiras cartas.",
+      "p2": "<b>H</b> Pedir: tirar outra carta. <b>S</b> Ficar: não tirar mais cartas. <b>D</b> Dobrar: dobrar a aposta e tirar exatamente uma carta. Se a mesa não permitir dobrar, peça, exceto com 18 e 19 moles, em que fica. <b>SP</b> Dividir: fazer duas mãos com o par, cada uma com a sua aposta. <b>SU</b> Desistir: entregar a mão e ficar com metade da aposta. Se a desistência não for oferecida, peça; com H17, contra um ás, fique com 17 e divida 8,8.",
+      "p3": "S17 ou H17: o seletor acima da tabela troca-a. S17 quer dizer que o dealer fica com 17 mole; H17, que pede carta. Normalmente está escrito no feltro. Mudam seis células. Com H17 você dobra 11 contra um ás, 18 mole contra um 2 e 19 mole contra um 6, e desiste com 15, 17 e 8,8 contra um ás. H17 custa ao jogador cerca de 0,2 por cento.",
+      "p4": "As outras regras da tabela: seis baralhos, dobrar após dividir (DAS), late surrender e 3:2 por um blackjack. Com quatro ou oito baralhos ela continua certa na prática. Evite mesas que pagam 6:5 por um blackjack: isso custa cerca de 1,4 por cento, mais do que qualquer tabela consegue recuperar.",
+      "p5": "Quando desviar: a estratégia básica é a melhor jogada quando você não sabe nada sobre as cartas que restam no sapato. Quem conta cartas sabe alguma coisa, e com certas contagens reais outra jogada é melhor: ficar com 16 contra um 10 a partir de contagem real 0, fazer o seguro a partir de +3. Os mais valiosos são os <dev>Illustrious 18 e Fab 4</dev>. Com o <pro>Pro</pro> eles aparecem nesta tabela como marcas numeradas."
+    },
+    "summary": {
+      "title": "A tabela em sete linhas (S17)",
+      "i1": "Divida sempre ases e oitos.",
+      "i2": "Nunca divida dez nem cincos; dobre 5,5 como um 10.",
+      "i3": "Dobre 11 contra 2 a 10, e 10 contra 2 a 9.",
+      "i4": "12 a 16 duros: fique contra 2 a 6 (12 só contra 4 a 6), peça contra 7 a ás.",
+      "i5": "Desista com 16 contra 9, 10 e ás, e com 15 contra 10.",
+      "i6": "17 mole ou menos: peça, ou dobre contra as cartas baixas que a tabela mostra.",
+      "i7": "17 duro ou mais e 19 mole ou mais: fique."
+    },
+    "faq": {
+      "title": "Perguntas sobre a tabela de estratégia",
+      "q1": "A estratégia básica ganha no blackjack?",
+      "a1": "Não. É a forma de jogar que perde menos. Com as regras desta tabela a casa mantém uma vantagem de cerca de 0,4 por cento com S17 e 0,6 com H17, uns 40 a 60 cêntimos por cada 100 dólares apostados. Quem joga por instinto costuma ceder 2 por cento ou mais. Para pôr a vantagem do seu lado é preciso contar cartas, apostar mais quando a contagem está alta e jogar os desvios.",
+      "q2": "A tabela muda com um só baralho?",
+      "a2": "Um pouco. Esta tabela é para seis baralhos, o sapato habitual; com quatro ou oito baralhos as diferenças são pequenas demais para contar. Com um ou dois baralhos mudam algumas células: 11 contra um ás e 9 contra um 2 passam a ser dobradas, por exemplo. A diferença maior é o pagamento: muitas mesas de um baralho pagam 6:5 por um blackjack, o que as torna piores do que um sapato de seis baralhos que paga 3:2.",
+      "q3": "Posso usar a tabela num casino?",
+      "a3": "Na maioria dos casinos físicos, sim: um cartão de estratégia impresso na mesa costuma ser tolerado, e alguns casinos até os vendem. Pergunte antes ao dealer e não atrase o jogo. O telemóvel normalmente não é permitido na mesa, por isso imprima a tabela; o botão acima põe as quatro tabelas numa página. Melhor ainda: pratique até já não precisar dela.",
+      "q4": "E se o casino não oferecer a desistência?",
+      "a4": "Então cada célula SU passa a ser a jogada sem desistência: peça com 15 e 16, e com H17, contra um ás, fique com 17 e divida 8,8. A desistência existe porque devolver metade da aposta perde menos do que jogar mãos como 16 contra um 10. Onde as mesas de seis baralhos a oferecem, é quase sempre late surrender, depois de o dealer verificar se tem blackjack."
+    }
+  },
+  "tools": {
+    "links": {
+      "practice": "Treinar contagem de cartas",
+      "calculator": "Calculadora de true count"
+    },
+    "learnLink": {
+      "practice": "Para praticar: o exercício grátis de contagem corrente",
+      "calculator": "Para calcular: a calculadora de true count grátis"
+    },
+    "free": "Grátis · sem conta · nada é salvo",
+    "practice": {
+      "title": "Treinar contagem de cartas",
+      "intro": "As cartas saem uma a uma. Guarde a contagem corrente Hi-Lo de cabeça, digite-a depois da última carta e veja a contagem certa embaixo de cada carta.",
+      "start": "Distribuir {{n}} cartas",
+      "sampleTitle": "Cada carta mexe na contagem",
+      "ready": "Enquanto as cartas correm, nenhuma contagem aparece: essa parte é sua.",
+      "again": "Outra rodada",
+      "settings": "Mudar a velocidade ou as cartas",
+      "ctaTitle": "Próximo passo: true count, desvios e bet spread",
+      "ctaBody": "O trainer transforma a contagem corrente em true count, treina os Illustrious 18 que mudam com ela e avalia sua aposta numa mesa real de seis baralhos.",
+      "ctaButton": "Treine grátis no trainer",
+      "ctaApp": "Abrir o trainer",
+      "howTo": {
+        "title": "Como treinar a contagem corrente",
+        "p1": "O Hi-Lo dá a cada carta um de três valores. <g>2, 3, 4, 5 e 6 contam +1</g>: quando cartas baixas saem do sapato, sobram mais dez e ases, e isso ajuda o jogador. <g>7, 8 e 9 contam 0</g>. <g>Dez, figuras e ases contam −1</g>. Um baralho completo soma zero, então depois do embaralhamento a contagem começa em 0.",
+        "p2": "A contagem corrente é a soma desses valores de todas as cartas vistas até agora. Não some as cartas, só os valores: um 5, um rei e um 6 são +1, −1, +1, então a contagem está em +1. Uma carta baixa e uma alta juntas dão 0: dá para pular o par.",
+        "p3": "Comece devagar, a dois segundos por carta, até acertar três rodadas seguidas; depois acelere. Na mesa, a contagem é mantida a cerca de uma carta por segundo enquanto você também joga a sua mão.",
+        "p4": "Por que os valores são esses está no <hilo>capítulo sobre Hi-Lo</hilo>. Para usar a contagem numa mesa de verdade, jogue <try>dez mãos grátis</try>."
+      }
+    },
+    "tc": {
+      "title": "Calculadora de true count",
+      "intro": "Informe a contagem corrente e os baralhos que faltam — ou as cartas distribuídas desde o embaralhamento — e veja o true count, arredondado para o meio mais próximo, com a aposta que ele pede.",
+      "mode": "O que você sabe?",
+      "modeDecks": "Baralhos restantes",
+      "modeCards": "Cartas distribuídas",
+      "runningCount": "Contagem corrente",
+      "decksRemaining": "Baralhos restantes",
+      "decksHint": "Estime pela bandeja de descarte, com precisão de meio baralho.",
+      "decksInShoe": "Baralhos no sapato",
+      "cardsSeen": "Cartas distribuídas desde o embaralhamento",
+      "decksLeft": "Restam {{decks}} baralhos.",
+      "decrease": "Menos",
+      "increase": "Mais",
+      "result": "True count",
+      "explain": "A contagem corrente dividida pelos baralhos que ainda vão sair, arredondada para o meio mais próximo.",
+      "bet": "Sua aposta",
+      "betValue": "{{units}} × o mínimo",
+      "edge": "Vantagem do jogador de cerca de {{edge}} %",
+      "meaning": {
+        "low": "A casa ainda tem a vantagem: aposte o mínimo da mesa.",
+        "up": "Agora a vantagem é sua: aposte {{units}} unidades.",
+        "top": "O topo do spread: {{units}} unidades, por mais que a contagem suba."
+      },
+      "ladder": "A escada de apostas (Hi-Lo, seis baralhos)",
+      "toBetSpread": "Por que a aposta sobe assim",
+      "prompt": "Informe uma contagem corrente para ver o true count.",
+      "errors": {
+        "runningCount": "Informe a contagem corrente: um número entre −200 e +200.",
+        "decksRemaining": "Baralhos restantes: mais de 0 e no máximo 8, por exemplo 2,5.",
+        "decksInShoe": "Baralhos no sapato: um número inteiro de 1 a 8.",
+        "cardsSeen": "Cartas distribuídas: um número inteiro de 0 a {{max}}."
+      },
+      "howTo": {
+        "title": "O que é o true count e por que se divide",
+        "p1": "A contagem corrente diz quantas cartas baixas a mais que altas já saíram do sapato. Ela pesa mais quanto menos cartas restam: +6 com um baralho restante é um baralho rico; +6 com seis baralhos, quase nada. O <g>true count</g> (contagem real) é a contagem corrente por baralho ainda a distribuir: <g>contagem corrente ÷ baralhos restantes</g>.",
+        "p2": "Na mesa, os baralhos restantes são estimados pela bandeja de descarte, com precisão de meio baralho. A calculadora arredonda o true count para o meio mais próximo, como o trainer; para a aposta, o meio é arredondado para baixo, então +2,5 aposta como +2.",
+        "p3": "Cada ponto de true count vale ao jogador cerca de meio ponto percentual, e a casa começa com cerca de meio ponto de vantagem. Abaixo de +2 você aposta o mínimo; a partir daí a aposta dobra a cada ponto: 2, 4, 8 e depois 16 unidades. O raciocínio está no <bet>capítulo sobre bet spread</bet>, a divisão no <tc>capítulo sobre true count</tc>. Para ganhar velocidade na contagem corrente em si, use o <practice>treino de contagem</practice>."
+      }
+    }
   }
 }

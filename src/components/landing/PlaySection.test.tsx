@@ -153,6 +153,9 @@ describe('PlaySection — the end of the round', () => {
       fireEvent.click(screen.getByTestId('next-hand'))
       await act(async () => { await vi.advanceTimersByTimeAsync(10_000) })
     }
+    // The counting moment comes first: skip the question, then on to the summary.
+    fireEvent.click(screen.getByTestId('try-count-skip'))
+    fireEvent.click(screen.getByTestId('try-count-done'))
     const summary = screen.getByTestId('try-summary')
     expect(screen.getByTestId('play-stage')).toContainElement(summary)
     expect(screen.getByTestId('try-score')).toHaveTextContent('10/10')

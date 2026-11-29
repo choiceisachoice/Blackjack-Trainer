@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import { formatDollar } from '../casino-session/helpers'
 import { ACTION_KEY } from '../training/deviation-utils'
 import { usePlanPriceStore, selectPlan } from '../../store/plan-price-store'
@@ -13,6 +14,9 @@ import { STAGE_FRAME, STAGE_MIN_HEIGHT } from './stage-layout'
 
 /** How many misses the summary lists; the rest are counted. Ten hands of a beginner can hold a dozen. */
 const MISSES_SHOWN = 5
+
+/** What Pro adds to the table the visitor just played, in the order a counter learns it. */
+const PRO_ADDS = ['count', 'deviations', 'spread'] as const
 
 interface TrialSummaryProps {
   /** The settled hands, in the order they were played. */
@@ -29,6 +33,12 @@ interface TrialSummaryProps {
  * spots that were not, each with the right play. On the right the next step:
  * Pro first, with its real price (from Stripe, through the same store as the
  * landing's pricing card), then the free account, then another round.
+ *
+ * Pro is pitched by what the ten hands did not show — counting at the table,
+ * the deviations, the bet spread — right after the count question
+ * (`TrialCount`) showed what a counter would have done. "More hands" was the
+ * old pitch, and the free line under it promised hands too, so the two read
+ * alike; the free line now names what the free account teaches instead.
  *
  * It promises nothing about the result. The guest table records nothing —
  * not on the device, not in an account created afterwards — so the account
@@ -61,7 +71,7 @@ export function TrialSummary({ round, onAgain }: TrialSummaryProps) {
 
   return (
     <div
-      className={`${STAGE_FRAME} ${STAGE_MIN_HEIGHT} px-5 py-7 sm:p-8 lg:p-10 grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 lg:gap-12 items-start content-center`}
+      className={`${STAGE_FRAME} ${STAGE_MIN_HEIGHT} px-5 py-7 sm:p-8 lg:p-10 try-wide:py-7 grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 lg:gap-12 items-start content-center`}
       data-testid="try-summary"
     >
       <section aria-labelledby="try-result">
@@ -125,13 +135,24 @@ export function TrialSummary({ round, onAgain }: TrialSummaryProps) {
       </section>
 
       <section aria-labelledby="try-pro" className="md:pl-10 lg:pl-12 md:border-l border-contrast/10 pt-7 md:pt-0 border-t md:border-t-0 flex flex-col">
-        <h3 id="try-pro" className="text-lg font-bold text-content">{t('casino.trial.toPro')}</h3>
-        <p className="mt-1.5 text-sm text-content/65 leading-relaxed">{t('try.table.proLine')}</p>
+        <h3 id="try-pro" className="text-lg font-bold text-content">{t('try.count.pro.title')}</h3>
+        {/* What Pro adds that the ten hands did not show — the count, not more hands. */}
+        <ul className="mt-3 space-y-2 text-sm leading-snug" data-testid="try-pro-adds">
+          {PRO_ADDS.map(k => (
+            <li key={k} className="flex gap-2.5">
+              <Check size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden />
+              <span>
+                <span className="font-semibold text-content">{t(`try.count.pro.${k}Title`)}</span>
+                <span className="text-content/60">{' — '}{t(`try.count.pro.${k}Text`)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
         <button
           type="button"
           onClick={goPro}
           data-testid="try-pro"
-          className="mt-5 w-full rounded-xl px-5 py-3.5 font-semibold cursor-pointer bg-gradient-to-b from-gold-bright to-gold text-on-gold
+          className="mt-5 try-wide:mt-4 w-full rounded-xl px-5 py-3.5 font-semibold cursor-pointer bg-gradient-to-b from-gold-bright to-gold text-on-gold
             shadow-[0_10px_30px_-12px_var(--color-gold)] lift-glow"
         >
           {/* Names the amount only once Stripe has confirmed it; Stripe states it again before anything is charged. */}
@@ -150,7 +171,7 @@ export function TrialSummary({ round, onAgain }: TrialSummaryProps) {
           to="/login"
           state={{ mode: 'signup' }}
           data-testid="try-signup"
-          className="mt-6 w-full rounded-xl px-5 py-3 text-center font-semibold border border-contrast/20 text-content hover:border-gold/55 transition-colors"
+          className="mt-6 try-wide:mt-4 w-full rounded-xl px-5 py-3 text-center font-semibold border border-contrast/20 text-content hover:border-gold/55 transition-colors"
         >
           {t('try.end.cta')}
         </Link>
@@ -160,7 +181,7 @@ export function TrialSummary({ round, onAgain }: TrialSummaryProps) {
           type="button"
           onClick={onAgain}
           data-testid="try-again"
-          className="mt-5 self-center inline-flex items-center min-h-10 px-2 text-sm text-content/55 hover:text-content cursor-pointer"
+          className="mt-5 try-wide:mt-2 self-center inline-flex items-center min-h-10 px-2 text-sm text-content/55 hover:text-content cursor-pointer"
         >
           {t('try.table.again')}
         </button>

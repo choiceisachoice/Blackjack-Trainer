@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Calculator, Layers } from 'lucide-react'
 import { PublicShell } from '../components/common/PublicShell'
 import { TopicChapter } from '../components/learn/LearnPage'
 import { JsonLd } from '../components/common/JsonLd'
@@ -13,6 +13,19 @@ import { localeFromPath } from '../i18n/locales'
 const BODY_TAGS = {
   g: <span className="text-gold font-medium" />,
   c: <span className="text-content font-medium" />,
+}
+
+/**
+ * The free tool a chapter leads to: the counting drill after the chapters on
+ * counting, the calculator after the ones that divide or bet by the true
+ * count. A reader who has just learned a thing can do it one click later.
+ */
+const CHAPTER_TOOL: Record<string, { to: string; key: string; icon: typeof Layers }> = {
+  'what-is-counting': { to: '/card-counting-practice', key: 'tools.learnLink.practice', icon: Layers },
+  'hi-lo': { to: '/card-counting-practice', key: 'tools.learnLink.practice', icon: Layers },
+  'true-count': { to: '/true-count-calculator', key: 'tools.learnLink.calculator', icon: Calculator },
+  'deck-estimation': { to: '/true-count-calculator', key: 'tools.learnLink.calculator', icon: Calculator },
+  'bet-spread': { to: '/true-count-calculator', key: 'tools.learnLink.calculator', icon: Calculator },
 }
 
 /**
@@ -42,6 +55,7 @@ export function LearnTopicPage() {
   const next = LEARN_TOPICS[index + 1]
   const prefix = typeof window === 'undefined' ? '' : (localeFromPath(window.location.pathname)?.basename ?? '')
   const meta = pageMeta(t, `learn-${topic.slug}`, `${prefix}${path}`)
+  const tool = CHAPTER_TOOL[topic.id]
 
   return (
     <PublicShell testId="learn-topic">
@@ -69,6 +83,20 @@ export function LearnTopicPage() {
         <div className="mt-6 space-y-4 text-[0.95rem] text-content/65 leading-relaxed">
           <TopicChapter id={topic.id} />
         </div>
+
+        {tool && (
+          <Link
+            to={tool.to}
+            data-testid="topic-tool"
+            className="mt-8 surface p-4 flex items-center gap-3 border-gold/30 hover:border-gold/60"
+          >
+            <span className="grid place-items-center w-9 h-9 rounded-lg text-gold bg-gold/10 border border-gold/20 shrink-0">
+              <tool.icon size={17} aria-hidden />
+            </span>
+            <span className="text-sm font-semibold text-content">{t(tool.key)}</span>
+            <ArrowRight size={16} className="text-gold shrink-0 ml-auto" aria-hidden />
+          </Link>
+        )}
 
         {/* Previous and next: the chapters are written to be read in order. */}
         <nav className="mt-10 grid sm:grid-cols-2 gap-3" aria-label={t('learn.otherChapters')}>

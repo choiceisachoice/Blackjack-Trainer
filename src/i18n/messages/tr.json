@@ -995,7 +995,8 @@
       "bankrollLabel": "Başlangıç bankroll’u (isteğe bağlı)",
       "setBankroll": "Ayarla",
       "bankrollNote": "Boş bırakırsanız ilk masanın bankroll’u kullanılır."
-    }
+    },
+    "deleteHint": "Yalnızca geçmişten kalkar — antrenman yine sayılır."
   },
   "welcome": {
     "stepOne": {
@@ -2555,8 +2556,8 @@
         "description": "Atılan kart tepsisinden kalan desteleri tahmin etmek, yarım deste hassasiyetinin true count için neden önemli olduğu ve nasıl çalışılacağı."
       },
       "strategy-chart": {
-        "title": "Blackjack temel strateji tablosu — ücretsiz, S17 ve H17",
-        "description": "Ücretsiz bir temel strateji tablosu: sert toplamlar, yumuşak toplamlar ve çiftler krupiyenin her kartına karşı, S17 ve H17 kuralları arasında geçişli."
+        "title": "Blackjack strateji tablosu — yazdırılabilir temel strateji",
+        "description": "6 deste, S17 ve H17 için ücretsiz blackjack temel strateji tablosu: sert ve yumuşak eller ile çiftler, krupiyenin her kartına karşı. Yazdırılabilir."
       },
       "admin-analytics": {
         "title": "Site istatistikleri — Blackjack Card Counting Trainer",
@@ -2565,6 +2566,14 @@
       "try": {
         "title": "Blackjack temel stratejisini masada oyna — ücretsiz",
         "description": "Gerçek bir masada on el blackjack, ücretsiz ve hesapsız. Her eli sen kararlaştırırsın; ardından temel stratejinin hamlesini, sonunda puanını görürsün."
+      },
+      "card-counting-practice": {
+        "title": "Blackjack kart sayma alıştırması — ücretsiz Hi-Lo",
+        "description": "Ücretsiz ve üyeliksiz kart sayma alıştırması: kartlar tek tek açılır, Hi-Lo running count’u aklında tutar, her kartın altındaki sayımla kontrol edersin."
+      },
+      "true-count-calculator": {
+        "title": "Blackjack true count hesaplayıcı — ücretsiz",
+        "description": "Ücretsiz blackjack true count hesaplayıcı: running count’u ve kalan desteleri ya da görülen kartları gir; Hi-Lo true count’u ve bahsini hemen gör."
       }
     }
   },
@@ -2837,12 +2846,47 @@
       "noInsurance": "Sigorta yok",
       "endedEarly_one": "Oyun parası {{count}} elden sonra bitti.",
       "endedEarly_other": "Oyun parası {{count}} elden sonra bitti.",
-      "proLine": "Pro ile masa açık kalır: istediğin kadar el, count ve kendi kurallarınla.",
       "proAfterSignup": "Önce hesabını oluşturursun — ödeme hemen ardından açılır.",
-      "freeLine": "Ücretsiz: antrenman planın ve tam masada on el.",
+      "freeLine": "Ücretsiz: antrenman planın, temel strateji, sayım alıştırmaları.",
       "again": "Bir tur daha oyna",
       "moreMisses_one": "Ve {{count}} tane daha.",
       "moreMisses_other": "Ve {{count}} tane daha."
+    },
+    "count": {
+      "eyebrow": "Kısa bir soru",
+      "question": "Şu an running count kaç?",
+      "hint": "Hi-Lo, eldeki tüm kartlar üzerinden — krupiyenin kartları da dahil.",
+      "rulesLabel": "Hi-Lo değerleri",
+      "rule": {
+        "low": "2–6 · +1",
+        "mid": "7–9 · 0",
+        "high": "10–A · −1"
+      },
+      "breakdown": "{{low}} × +1 · {{mid}} × 0 · {{high}} × −1",
+      "less": "Bir eksik",
+      "more": "Bir fazla",
+      "submit": "Sayımı göster",
+      "skip": "Bilmiyorum — göster",
+      "revealEyebrow": "Sayım",
+      "rcLabel": "{{cards}} kartın running count’u",
+      "exact": "{{answer}} dedin — tam isabet.",
+      "youSaid": "{{answer}} dedin.",
+      "skipped": "Cevap yok — işte böyle sayılır.",
+      "trueCount": "True count: {{rc}} ÷ kalan {{decks}} deste ≈ {{tc}}",
+      "edge": {
+        "house": "{{tc}} iken kalan kartlar kasanın lehine: bir sayıcı minimum bahis koyar.",
+        "even": "{{tc}} iken oyun aşağı yukarı başa baş: bir sayıcı yine minimum bahis koyar.",
+        "player": "{{tc}} iken kalan kartlar senin lehine: bir sayıcı bahsi {{units}} birime çıkarır."
+      },
+      "pro": {
+        "title": "Pro: sayımla oyna",
+        "countTitle": "Masada sayım",
+        "countText": "sen sayarsın, masa kontrol eder.",
+        "deviationsTitle": "Sapmalar",
+        "deviationsText": "Illustrious 18: sayımın tabloyu yendiği yerler.",
+        "spreadTitle": "Bet spread",
+        "spreadText": "1 ile 16 birim, sayım yükseldikçe."
+      }
     }
   },
   "signupPanel": {
@@ -2862,5 +2906,120 @@
     "example": "Örnek",
     "exampleCaption": "Sayfa dolduğunda böyle görünür",
     "exampleAria": "Dolu bir sayfa örneği"
+  },
+  "chartPage": {
+    "h1": "Blackjack strateji tablosu",
+    "sub": "Altı deste, S17 ve H17 için temel strateji — ayrıntı için bir hücre seçin.",
+    "print": "Tabloyu yazdır",
+    "printFooter": "Ücretsiz blackjack strateji tablosu: {{url}}",
+    "printRules": "{{rules}} · 6 deste · bölmeden sonra çiftleme (DAS) · late surrender · blackjack 3:2 öder",
+    "captionHint": "Satırlar: sizin eliniz. Sütunlar: krupiyenin açık kartı.",
+    "dealerColumn": "Krupiye {{card}}",
+    "cellLabel": "{{hand}}, krupiye {{dealer}}: {{action}}",
+    "hand": {
+      "hard": "Sert {{hand}}",
+      "soft": "Yumuşak {{hand}}",
+      "pair": "Çift {{hand}}"
+    },
+    "read": {
+      "title": "Tablo nasıl okunur",
+      "p1": "Elinizi soldaki sütunda, krupiyenin açık kartını üst satırda bulun. Satır ile sütunun kesiştiği hücre oynamanız gereken hamledir. Sert toplamlar as içermeyen ya da ası 1 sayılmak zorunda olan ellerdir. Yumuşak ellerde as hâlâ 11 sayılır: A,7 yumuşak 18'dir. Çiftler tablosu yalnızca ilk iki kartınız için geçerlidir.",
+      "p2": "<b>H</b> Kart Al: bir kart daha alın. <b>S</b> Dur: başka kart almayın. <b>D</b> Çiftle: bahsi ikiye katlayın ve tam bir kart alın. Masa çiftlemeye izin vermiyorsa kart alın; yalnızca yumuşak 18 ve yumuşak 19'da durun. <b>SP</b> Böl: çifti, her biri kendi bahsiyle iki ele ayırın. <b>SU</b> Teslim Ol: eli bırakın ve bahsin yarısını geri alın. Teslim olma sunulmuyorsa kart alın; H17'de asa karşı 17'de durun ve 8,8'i bölün.",
+      "p3": "S17 mi H17 mi: tablonun üstündeki seçici tabloyu değiştirir. S17, krupiyenin yumuşak 17'de durduğu; H17, kart çektiği anlamına gelir. Genellikle masa örtüsünde yazar. Altı hücre değişir. H17'de 11'i asa, yumuşak 18'i 2'ye ve yumuşak 19'u 6'ya karşı çiftlersiniz; 15, 17 ve 8,8 ile asa karşı teslim olursunuz. H17 oyuncuya yaklaşık yüzde 0,2'ye mal olur.",
+      "p4": "Tablonun varsaydığı diğer kurallar: altı deste, bölmeden sonra çiftleme (DAS), late surrender ve blackjack için 3:2. Dört ya da sekiz destede de pratikte doğrudur. Blackjack'e 6:5 ödeyen masalardan uzak durun: bu yaklaşık yüzde 1,4'e mal olur, hiçbir tablonun geri kazanabileceğinden fazla.",
+      "p5": "Ne zaman sapmalı: temel strateji, sabotta kalan kartlar hakkında hiçbir şey bilmediğinizde en iyi hamledir. Kart sayan biri bir şey bilir ve belirli true count değerlerinde başka bir hamle daha iyidir: true count 0'dan itibaren 10'a karşı 16'da durmak, +3'ten itibaren sigorta almak. Bunların en değerlileri <dev>Illustrious 18 ve Fab 4</dev>'tür. <pro>Pro</pro> ile bu tabloda numaralı işaretler olarak görünürler."
+    },
+    "summary": {
+      "title": "Yedi satırda tablo (S17)",
+      "i1": "Asları ve sekizleri her zaman bölün.",
+      "i2": "Onları ve beşleri asla bölmeyin; 5,5'i bir 10 gibi çiftleyin.",
+      "i3": "11'i 2–10'a, 10'u 2–9'a karşı çiftleyin.",
+      "i4": "Sert 12–16: 2–6'ya karşı durun (12 yalnızca 4–6'ya karşı), 7–asa karşı kart alın.",
+      "i5": "16 ile 9, 10 ve asa, 15 ile 10'a karşı teslim olun.",
+      "i6": "Yumuşak 17 ve altı: kart alın ya da tablonun gösterdiği küçük kartlara karşı çiftleyin.",
+      "i7": "Sert 17 ve üstü, yumuşak 19 ve üstü: durun."
+    },
+    "faq": {
+      "title": "Strateji tablosu hakkında sorular",
+      "q1": "Temel strateji blackjack'te kazandırır mı?",
+      "a1": "Hayır. En az kaybettiren oyun biçimidir. Bu tablonun kurallarıyla kasa S17'de yaklaşık yüzde 0,4, H17'de yüzde 0,6 avantaj korur; bu, yatırılan her 100 dolar için 40–60 sent demektir. Hisle oynayan biri genellikle yüzde 2 ya da daha fazlasını verir. Avantajı kendi tarafınıza geçirmek için kart saymanız, sayım yüksekken bahsi artırmanız ve sapmaları oynamanız gerekir.",
+      "q2": "Tek destede tablo farklı mı?",
+      "a2": "Biraz. Bu tablo altı deste, yani olağan sabot içindir; dört ya da sekiz destede farklar önemsenmeyecek kadar küçüktür. Bir ya da iki destede birkaç hücre değişir: örneğin asa karşı 11 ve 2'ye karşı 9 çiftlenir. Daha büyük fark ödemededir: birçok tek desteli masa blackjack'e 6:5 öder ve bu onları 3:2 ödeyen altı desteli bir sabottan daha kötü yapar.",
+      "q3": "Tabloyu kumarhanede kullanabilir miyim?",
+      "a3": "Çoğu fiziksel kumarhanede evet: masada basılı bir strateji kartı genellikle hoş görülür, bazı kumarhaneler bunları satar bile. Önce krupiyeye sorun ve oyunu yavaşlatmayın. Masada telefon genellikle yasaktır, bu yüzden tabloyu yazdırın; yukarıdaki düğme dört tablonun hepsini tek sayfaya koyar. Daha da iyisi: artık ihtiyaç duymayana kadar pratik yapın.",
+      "q4": "Kumarhane teslim olmayı sunmuyorsa?",
+      "a4": "O zaman her SU hücresi teslim olmadan oynanan hamleye dönüşür: 15 ve 16'da kart alın; H17'de asa karşı 17'de durun ve 8,8'i bölün. Teslim olma vardır, çünkü bahsin yarısını geri vermek 10'a karşı 16 gibi elleri oynamaktan daha az kaybettirir. Altı desteli masalar sunduğunda bu neredeyse her zaman late surrender'dır, krupiye blackjack kontrolünü yaptıktan sonra."
+    }
+  },
+  "tools": {
+    "links": {
+      "practice": "Kart sayma alıştırması",
+      "calculator": "True count hesaplayıcı"
+    },
+    "learnLink": {
+      "practice": "Hemen dene: ücretsiz running count alıştırması",
+      "calculator": "Hemen hesapla: ücretsiz true count hesaplayıcı"
+    },
+    "free": "Ücretsiz · hesapsız · hiçbir şey kaydedilmez",
+    "practice": {
+      "title": "Kart sayma alıştırması",
+      "intro": "Kartlar tek tek açılır. Hi-Lo running count’u aklında tut, son karttan sonra gir ve her kartın altında doğru sayımın ne olduğunu gör.",
+      "start": "{{n}} kart dağıt",
+      "sampleTitle": "Her kart sayımı değiştirir",
+      "ready": "Kartlar akarken hiçbir yerde sayım görünmez — o kısım senin.",
+      "again": "Bir tur daha",
+      "settings": "Hızı veya kart sayısını değiştir",
+      "ctaTitle": "Sırada: true count, sapmalar ve bet spread",
+      "ctaBody": "Trainer running count’u true count’a çevirir, ona göre değişen Illustrious 18’i çalıştırır ve bahsini altı desteli gerçek bir masada değerlendirir.",
+      "ctaButton": "Trainer’da ücretsiz çalış",
+      "ctaApp": "Trainer’ı aç",
+      "howTo": {
+        "title": "Running count nasıl çalışılır",
+        "p1": "Hi-Lo her karta üç değerden birini verir. <g>2, 3, 4, 5 ve 6 +1 sayılır</g>: küçük kartlar ayakkabıdan çıktıkça geriye daha çok onlu ve as kalır, bu da oyuncuya yarar. <g>7, 8 ve 9 0 sayılır</g>. <g>Onlular, resimli kartlar ve aslar −1 sayılır</g>. Tam bir deste sıfıra eşittir, bu yüzden karıştırmadan sonra sayım 0’dan başlar.",
+        "p2": "Running count, şimdiye kadar görülen tüm kartların bu değerlerinin toplamıdır. Kartların kendisini değil, yalnızca değerlerini topla: bir 5, bir papaz ve bir 6 +1, −1, +1 eder, yani sayım +1’dir. Bir küçük ve bir büyük kart birlikte 0 eder: bu çifti atlayabilirsin.",
+        "p3": "Yavaş başla, kart başına iki saniyeyle, üst üste üç tur tam doğru bilene kadar; sonra hızlan. Masada sayım, elini oynarken saniyede yaklaşık bir kartla tutulur.",
+        "p4": "Değerlerin neden böyle olduğu <hilo>Hi-Lo bölümünde</hilo> anlatılıyor. Sayımı gerçek bir masada kullanmak için <try>on ücretsiz el</try> oyna."
+      }
+    },
+    "tc": {
+      "title": "True count hesaplayıcı",
+      "intro": "Running count’u ve kalan desteleri — ya da karıştırmadan beri dağıtılan kartları — gir; en yakın yarıma yuvarlanmış true count’u ve gerektirdiği bahsi gör.",
+      "mode": "Ne biliyorsun?",
+      "modeDecks": "Kalan desteler",
+      "modeCards": "Dağıtılan kartlar",
+      "runningCount": "Running count",
+      "decksRemaining": "Kalan desteler",
+      "decksHint": "Iskarta kutusuna bakarak yarım deste hassasiyetle tahmin et.",
+      "decksInShoe": "Ayakkabıdaki desteler",
+      "cardsSeen": "Karıştırmadan beri dağıtılan kartlar",
+      "decksLeft": "Geriye {{decks}} deste kalıyor.",
+      "decrease": "Azalt",
+      "increase": "Artır",
+      "result": "True count",
+      "explain": "Running count’un daha dağıtılacak destelere bölümü, en yakın yarıma yuvarlanmış hâli.",
+      "bet": "Bahsin",
+      "betValue": "{{units}} × minimum",
+      "edge": "Oyuncu avantajı yaklaşık %{{edge}}",
+      "meaning": {
+        "low": "Avantaj hâlâ kasada: masa minimumunu oyna.",
+        "up": "Avantaj artık sende: {{units}} birim oyna.",
+        "top": "Spread’in tepesi: sayım ne kadar yükselirse yükselsin {{units}} birim."
+      },
+      "ladder": "Bahis merdiveni (Hi-Lo, altı deste)",
+      "toBetSpread": "Bahis neden böyle artıyor",
+      "prompt": "True count’u görmek için bir running count gir.",
+      "errors": {
+        "runningCount": "Running count’u gir: −200 ile +200 arasında bir sayı.",
+        "decksRemaining": "Kalan desteler: 0’dan fazla ve en çok 8, örneğin 2,5.",
+        "decksInShoe": "Ayakkabıdaki desteler: 1 ile 8 arasında tam sayı.",
+        "cardsSeen": "Dağıtılan kartlar: 0 ile {{max}} arasında tam sayı."
+      },
+      "howTo": {
+        "title": "True count nedir ve neden bölünür",
+        "p1": "Running count, ayakkabıdan büyük kartlardan kaç tane fazla küçük kart çıktığını söyler. Ne kadar az kart kalırsa o kadar ağır basar: bir deste kalmışken +6 zengin bir destedir, altı deste kalmışken +6 neredeyse hiçtir. <g>True count</g>, daha dağıtılacak deste başına running count’tur: <g>running count ÷ kalan desteler</g>.",
+        "p2": "Masada kalan desteler ıskarta kutusuna bakılarak yarım deste hassasiyetle tahmin edilir. Hesaplayıcı true count’u trainer gibi en yakın yarıma yuvarlar; bahis için yarım aşağı yuvarlanır, yani +2,5 tıpkı +2 gibi oynanır.",
+        "p3": "True count’un her puanı oyuncuya yaklaşık yarım yüzde kazandırır ve kasa yaklaşık yarım yüzde önde başlar. +2’nin altında minimum oynarsın; oradan sonra bahis her puanda ikiye katlanır: 2, 4, 8, sonra 16 birim. Gerekçesi <bet>bet spread bölümünde</bet>, bölme işlemi <tc>true count bölümünde</tc>. Running count’un kendisinde hızlanmak için <practice>kart sayma alıştırmasını</practice> kullan."
+      }
+    }
   }
 }

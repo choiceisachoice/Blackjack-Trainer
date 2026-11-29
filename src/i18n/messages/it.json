@@ -995,7 +995,8 @@
       "bankrollLabel": "Bankroll iniziale (facoltativa)",
       "setBankroll": "Imposta",
       "bankrollNote": "Se lo lasci vuoto, vale la bankroll del primo tavolo."
-    }
+    },
+    "deleteHint": "Solo dallo storico: l’allenamento conta lo stesso."
   },
   "welcome": {
     "stepOne": {
@@ -2555,8 +2556,8 @@
         "description": "Come stimare i mazzi rimasti dal vassoio degli scarti, perché la precisione al mezzo mazzo conta per il true count, e come allenarla."
       },
       "strategy-chart": {
-        "title": "Tabella della strategia di base — gratuita, S17 e H17",
-        "description": "Una tabella di strategia di base gratuita: totali duri, totali morbidi e coppie contro ogni carta del banco, commutabile tra regole S17 e H17."
+        "title": "Tabella strategia blackjack — strategia di base da stampare",
+        "description": "Tabella gratuita della strategia di base del blackjack per 6 mazzi, S17 e H17: totali duri, mani morbide e coppie contro ogni carta del banco. Da stampare."
       },
       "admin-analytics": {
         "title": "Statistiche del sito — Blackjack Card Counting Trainer",
@@ -2565,6 +2566,14 @@
       "try": {
         "title": "Gioca la strategia di base del blackjack al tavolo — gratis",
         "description": "Dieci mani di blackjack a un vero tavolo, gratis e senza account. Decidi ogni mano; poi vedi la mossa della strategia di base e, alla fine, il tuo punteggio."
+      },
+      "card-counting-practice": {
+        "title": "Contare le carte a blackjack: allenamento gratis",
+        "description": "Allenati a contare le carte gratis e senza registrazione: le carte escono una alla volta, tieni il conteggio Hi-Lo e lo verifichi sotto ogni singola carta."
+      },
+      "true-count-calculator": {
+        "title": "Calcolatore true count per blackjack — gratis",
+        "description": "Calcolatore gratuito del true count a blackjack: inserisci running count e mazzi rimanenti o carte viste, ottieni il true count Hi-Lo e quanto puntare."
       }
     }
   },
@@ -2837,12 +2846,47 @@
       "noInsurance": "Niente assicurazione",
       "endedEarly_one": "I soldi finti sono finiti dopo {{count}} mano.",
       "endedEarly_other": "I soldi finti sono finiti dopo {{count}} mani.",
-      "proLine": "Con Pro il tavolo resta aperto: tutte le mani che vuoi, con il count e le tue regole.",
       "proAfterSignup": "Prima crei il tuo account — subito dopo si apre il pagamento.",
-      "freeLine": "Gratis: il tuo piano di allenamento e dieci mani al tavolo completo.",
+      "freeLine": "Gratis: il tuo piano di allenamento, strategia di base, esercizi di conteggio.",
       "again": "Gioca un’altra partita",
       "moreMisses_one": "E {{count}} altra.",
       "moreMisses_other": "E altre {{count}}."
+    },
+    "count": {
+      "eyebrow": "Una domanda veloce",
+      "question": "Qual è adesso il running count?",
+      "hint": "Hi-Lo, su tutte le carte del giro — anche quelle del dealer.",
+      "rulesLabel": "Valori Hi-Lo",
+      "rule": {
+        "low": "2–6 · +1",
+        "mid": "7–9 · 0",
+        "high": "10–A · −1"
+      },
+      "breakdown": "{{low}} × +1 · {{mid}} × 0 · {{high}} × −1",
+      "less": "Uno in meno",
+      "more": "Uno in più",
+      "submit": "Mostra il conteggio",
+      "skip": "Non lo so — mostramelo",
+      "revealEyebrow": "Il conteggio",
+      "rcLabel": "Running count di tutte le {{cards}} carte",
+      "exact": "Hai detto {{answer}} — esatto.",
+      "youSaid": "Hai detto {{answer}}.",
+      "skipped": "Nessuna risposta — ecco come si conta.",
+      "trueCount": "True count: {{rc}} ÷ {{decks}} mazzi rimasti ≈ {{tc}}",
+      "edge": {
+        "house": "A {{tc}} le carte rimaste favoriscono il banco: un contatore punta il minimo.",
+        "even": "A {{tc}} il gioco è quasi in pari: un contatore punta ancora il minimo.",
+        "player": "A {{tc}} le carte rimaste ti favoriscono: un contatore alza la puntata a {{units}} unità."
+      },
+      "pro": {
+        "title": "Pro: gioca con il conteggio",
+        "countTitle": "Contare al tavolo",
+        "countText": "conti tu, il tavolo controlla.",
+        "deviationsTitle": "Deviazioni",
+        "deviationsText": "le Illustrious 18, dove il conteggio batte la tabella.",
+        "spreadTitle": "Bet spread",
+        "spreadText": "da 1 a 16 unità, secondo il conteggio."
+      }
     }
   },
   "signupPanel": {
@@ -2862,5 +2906,120 @@
     "example": "Esempio",
     "exampleCaption": "Ecco la pagina quando si riempie",
     "exampleAria": "Esempio di pagina piena"
+  },
+  "chartPage": {
+    "h1": "Tabella strategia blackjack",
+    "sub": "La strategia di base per sei mazzi, S17 e H17 — seleziona una cella per i dettagli.",
+    "print": "Stampa la tabella",
+    "printFooter": "Tabella strategia blackjack gratuita: {{url}}",
+    "printRules": "{{rules}} · 6 mazzi · raddoppio dopo split (DAS) · late surrender · il blackjack paga 3:2",
+    "captionHint": "Righe: la tua mano. Colonne: la carta scoperta del banco.",
+    "dealerColumn": "Banco {{card}}",
+    "cellLabel": "{{hand}} contro {{dealer}}: {{action}}",
+    "hand": {
+      "hard": "{{hand}} duro",
+      "soft": "{{hand}} morbido",
+      "pair": "Coppia {{hand}}"
+    },
+    "read": {
+      "title": "Come leggere la tabella",
+      "p1": "Cerca la tua mano nella colonna di sinistra e la carta scoperta del banco nella riga in alto. La cella in cui si incrociano riga e colonna è la giocata. I totali duri sono mani senza asso, o con un asso che deve valere 1. Le mani morbide hanno un asso che vale ancora 11: A,7 è un 18 morbido. La tabella delle coppie vale solo per le tue prime due carte.",
+      "p2": "<b>H</b> Carta: prendere un'altra carta. <b>S</b> Stare: non prendere più carte. <b>D</b> Raddoppiare: raddoppiare la puntata e prendere esattamente una carta. Se il tavolo non permette il raddoppio, chiedi carta, tranne con 18 e 19 morbidi, dove stai. <b>SP</b> Dividere: fare due mani dalla coppia, ognuna con la sua puntata. <b>SU</b> Abbandonare: lasciare la mano e tenere metà della puntata. Se l'abbandono non è previsto, chiedi carta; con H17, contro un asso, stai su 17 e dividi 8,8.",
+      "p3": "S17 o H17: il selettore sopra la tabella la cambia. S17 significa che il banco sta su 17 morbido, H17 che chiede carta. Di solito è scritto sul panno. Cambiano sei celle. Con H17 raddoppi 11 contro un asso, 18 morbido contro un 2 e 19 morbido contro un 6, e abbandoni 15, 17 e 8,8 contro un asso. H17 costa al giocatore circa lo 0,2 per cento.",
+      "p4": "Le altre regole della tabella: sei mazzi, raddoppio dopo lo split (DAS), late surrender e 3:2 per un blackjack. Con quattro o otto mazzi vale lo stesso nella pratica. Evita i tavoli che pagano 6:5 il blackjack: costa circa l'1,4 per cento, più di quanto qualsiasi tabella possa recuperare.",
+      "p5": "Quando deviare: la strategia di base è la giocata migliore quando non sai nulla delle carte rimaste nel sabot. Chi conta le carte invece sa qualcosa, e a certi true count un'altra giocata è migliore: stare su 16 contro un 10 da un true count di 0, prendere l'assicurazione da +3. Le più preziose sono le <dev>Illustrious 18 e Fab 4</dev>. Con <pro>Pro</pro> compaiono in questa tabella come badge numerati."
+    },
+    "summary": {
+      "title": "La tabella in sette righe (S17)",
+      "i1": "Dividi sempre assi e otto.",
+      "i2": "Non dividere mai i 10 né i 5; raddoppia 5,5 come un 10.",
+      "i3": "Raddoppia 11 contro 2–10, e 10 contro 2–9.",
+      "i4": "12–16 duri: stai contro 2–6 (12 solo contro 4–6), chiedi carta contro 7–asso.",
+      "i5": "Abbandona 16 contro 9, 10 e asso, e 15 contro 10.",
+      "i6": "17 morbido o meno: chiedi carta, o raddoppia contro le carte basse indicate.",
+      "i7": "17 duro o più e 19 morbido o più: stai."
+    },
+    "faq": {
+      "title": "Domande sulla tabella di strategia",
+      "q1": "Con la strategia di base si vince a blackjack?",
+      "a1": "No. È il modo di giocare che perde di meno. Con le regole di questa tabella il banco mantiene un vantaggio di circa lo 0,4 per cento con S17 e lo 0,6 con H17, cioè 40–60 centesimi ogni 100 dollari puntati. Chi gioca a istinto di solito cede il 2 per cento o più. Per portare il vantaggio dalla tua parte devi contare le carte, puntare di più quando il conteggio è alto e giocare le deviazioni.",
+      "q2": "La tabella cambia con un solo mazzo?",
+      "a2": "Di poco. Questa tabella è per sei mazzi, il sabot abituale; con quattro o otto mazzi le differenze sono troppo piccole per contare. Con uno o due mazzi cambiano alcune celle: per esempio 11 contro un asso e 9 contro un 2 diventano raddoppi. La differenza più grande è il pagamento: molti tavoli a un mazzo pagano 6:5 il blackjack, e questo li rende peggiori di un sabot a sei mazzi che paga 3:2.",
+      "q3": "Posso usare la tabella al casinò?",
+      "a3": "Nella maggior parte dei casinò fisici sì: una carta di strategia stampata al tavolo è di solito tollerata, e alcuni casinò la vendono. Chiedi prima al croupier e non rallentare il gioco. Il telefono al tavolo di solito non è ammesso, quindi stampa la tabella; il pulsante qui sopra mette tutte e quattro le tabelle su una pagina. Meglio ancora: allenati finché non ti serve più.",
+      "q4": "E se il casinò non offre l'abbandono?",
+      "a4": "Allora ogni cella SU diventa la giocata senza abbandono: chiedi carta con 15 e 16, e con H17, contro un asso, stai su 17 e dividi 8,8. L'abbandono esiste perché restituire metà della puntata costa meno che giocare mani come 16 contro un 10. Dove i tavoli a sei mazzi lo offrono, è quasi sempre late surrender, dopo che il banco ha controllato il blackjack."
+    }
+  },
+  "tools": {
+    "links": {
+      "practice": "Allenamento a contare le carte",
+      "calculator": "Calcolatore true count"
+    },
+    "learnLink": {
+      "practice": "Per esercitarti: il drill gratuito sul running count",
+      "calculator": "Per calcolarlo: il calcolatore di true count gratuito"
+    },
+    "free": "Gratis · senza account · non si salva nulla",
+    "practice": {
+      "title": "Allenamento a contare le carte",
+      "intro": "Le carte escono una alla volta. Tieni a mente il running count Hi-Lo, inseriscilo dopo l’ultima carta e vedi il conteggio giusto sotto ogni carta.",
+      "start": "Distribuisci {{n}} carte",
+      "sampleTitle": "Ogni carta sposta il conteggio",
+      "ready": "Mentre le carte scorrono il conteggio non compare da nessuna parte: quello tocca a te.",
+      "again": "Un altro giro",
+      "settings": "Cambia velocità o numero di carte",
+      "ctaTitle": "Poi: true count, deviazioni e bet spread",
+      "ctaBody": "Il trainer trasforma il running count in true count, allena le Illustrious 18 che ne dipendono e valuta la tua puntata a un vero tavolo a sei mazzi.",
+      "ctaButton": "Allenati gratis nel trainer",
+      "ctaApp": "Apri il trainer",
+      "howTo": {
+        "title": "Come allenare il running count",
+        "p1": "Hi-Lo assegna a ogni carta uno di tre valori. <g>2, 3, 4, 5 e 6 valgono +1</g>: quando le carte basse escono dal sabot ne restano più dieci e assi, e questo aiuta il giocatore. <g>7, 8 e 9 valgono 0</g>. <g>Dieci, figure e assi valgono −1</g>. Un mazzo completo fa zero, quindi dopo la mescolata il conteggio parte da 0.",
+        "p2": "Il running count è la somma di questi valori per tutte le carte viste finora. Non sommare le carte, solo i loro valori: un 5, un re e un 6 sono +1, −1, +1, quindi il conteggio è +1. Una carta bassa e una alta insieme fanno 0: la coppia si può saltare.",
+        "p3": "Comincia piano, a due secondi per carta, finché non sei esatto per tre giri di fila; poi accelera. Al tavolo il conteggio si tiene a circa una carta al secondo mentre giochi anche la tua mano.",
+        "p4": "Perché i valori sono questi lo spiega il <hilo>capitolo su Hi-Lo</hilo>. Per usare il conteggio a un vero tavolo, gioca <try>dieci mani gratis</try>."
+      }
+    },
+    "tc": {
+      "title": "Calcolatore di true count",
+      "intro": "Inserisci il running count e i mazzi rimasti — oppure le carte distribuite dalla mescolata — e ottieni il true count, arrotondato al mezzo, con la puntata che richiede.",
+      "mode": "Che cosa sai?",
+      "modeDecks": "Mazzi rimanenti",
+      "modeCards": "Carte distribuite",
+      "runningCount": "Running count",
+      "decksRemaining": "Mazzi rimanenti",
+      "decksHint": "Stimali dal vassoio degli scarti, al mezzo mazzo.",
+      "decksInShoe": "Mazzi nel sabot",
+      "cardsSeen": "Carte distribuite dalla mescolata",
+      "decksLeft": "Restano {{decks}} mazzi.",
+      "decrease": "Meno",
+      "increase": "Più",
+      "result": "True count",
+      "explain": "Il running count diviso per i mazzi ancora da distribuire, arrotondato al mezzo più vicino.",
+      "bet": "La tua puntata",
+      "betValue": "{{units}} × il minimo",
+      "edge": "Vantaggio del giocatore circa {{edge}} %",
+      "meaning": {
+        "low": "Il banco ha ancora il vantaggio: punta il minimo del tavolo.",
+        "up": "Ora il vantaggio è tuo: punta {{units}} unità.",
+        "top": "Il massimo dello spread: {{units}} unità, per quanto salga il conteggio."
+      },
+      "ladder": "La scala delle puntate (Hi-Lo, sei mazzi)",
+      "toBetSpread": "Perché la puntata sale così",
+      "prompt": "Inserisci un running count per vedere il true count.",
+      "errors": {
+        "runningCount": "Inserisci il running count: un numero tra −200 e +200.",
+        "decksRemaining": "Mazzi rimanenti: più di 0 e al massimo 8, per esempio 2,5.",
+        "decksInShoe": "Mazzi nel sabot: un numero intero da 1 a 8.",
+        "cardsSeen": "Carte distribuite: un numero intero da 0 a {{max}}."
+      },
+      "howTo": {
+        "title": "Che cos’è il true count e perché si divide",
+        "p1": "Il running count dice quante carte basse in più di quelle alte sono uscite dal sabot. Pesa di più quando restano meno carte: +6 con un mazzo rimasto è un mazzo ricco, +6 con sei mazzi rimasti quasi niente. Il <g>true count</g> è il running count per mazzo ancora da distribuire: <g>running count ÷ mazzi rimanenti</g>.",
+        "p2": "Al tavolo i mazzi rimasti si stimano dal vassoio degli scarti, al mezzo mazzo. Il calcolatore arrotonda il true count al mezzo più vicino, come il trainer; per la puntata il mezzo si arrotonda per difetto, quindi +2,5 si punta come +2.",
+        "p3": "Ogni punto di true count vale al giocatore circa mezzo punto percentuale, e il banco parte con circa mezzo punto di vantaggio. Sotto +2 punti il minimo; da lì la puntata raddoppia a ogni punto: 2, 4, 8, poi 16 unità. Il ragionamento è nel <bet>capitolo sul bet spread</bet>, la divisione nel <tc>capitolo sul true count</tc>. Per diventare rapido sul running count stesso, usa l’<practice>allenamento al conteggio</practice>."
+      }
+    }
   }
 }

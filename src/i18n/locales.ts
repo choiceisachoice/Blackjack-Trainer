@@ -70,6 +70,8 @@ export const PUBLIC_PATHS: readonly string[] = [
   ...LEARN_TOPIC_PATHS,
   '/strategy-chart',
   '/try',
+  '/card-counting-practice',
+  '/true-count-calculator',
   '/terms',
   '/privacy',
   '/contact',

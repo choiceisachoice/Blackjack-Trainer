@@ -1,6 +1,6 @@
 import { beforeAll, describe, it, expect } from 'vitest'
 import i18next from 'i18next'
-import { faqJsonLd, siteJsonLd, articleJsonLd, FAQ_COUNT } from './structured-data'
+import { faqJsonLd, siteJsonLd, articleJsonLd, toolJsonLd, FAQ_COUNT } from './structured-data'
 import { localeReady } from '../i18n'
 
 // English is a locale chunk since 3f31b92, loaded after import; wait for it
@@ -49,5 +49,23 @@ describe('structured data', () => {
     // The only price is the free one; Pro's comes from Stripe at runtime.
     expect(json.match(/"price"/g)).toHaveLength(1)
     expect(json).not.toMatch(/aggregateRating|review/i)
+  })
+
+  it('describes a free tool as a WebApplication at no cost, with a breadcrumb from home', () => {
+    const data = toolJsonLd(i18next.t, {
+      name: 'True Count Calculator',
+      description: 'Running count divided by decks remaining.',
+      url: 'https://black-jack-training.com/de/true-count-calculator',
+      lang: 'de',
+      homeUrl: 'https://black-jack-training.com/de',
+    }) as { '@graph': Record<string, unknown>[] }
+    const [app, crumbs] = data['@graph']
+    expect(app['@type']).toBe('WebApplication')
+    expect(app.inLanguage).toBe('de')
+    expect(app.isAccessibleForFree).toBe(true)
+    expect(app.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'CHF' })
+    const items = crumbs.itemListElement as { position: number; item: string }[]
+    expect(items.map(i => i.item)).toEqual(['https://black-jack-training.com/de', 'https://black-jack-training.com/de/true-count-calculator'])
+    expect(JSON.stringify(data)).not.toMatch(/aggregateRating|review/i)
   })
 })

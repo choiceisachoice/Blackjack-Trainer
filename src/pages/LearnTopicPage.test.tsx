@@ -55,6 +55,20 @@ describe('LearnTopicPage', () => {
     expect(Array.from(others).map(a => a.getAttribute('href'))).not.toContain('/learn/true-count')
   })
 
+  it('leads from a chapter to the free tool that does what it teaches', () => {
+    renderAt('/learn/hi-lo-system')
+    expect(screen.getByTestId('topic-tool')).toHaveAttribute('href', '/card-counting-practice')
+    cleanup()
+    renderAt('/learn/true-count')
+    expect(screen.getByTestId('topic-tool')).toHaveAttribute('href', '/true-count-calculator')
+    cleanup()
+    renderAt('/learn/bet-spread')
+    expect(screen.getByTestId('topic-tool')).toHaveAttribute('href', '/true-count-calculator')
+    cleanup()
+    renderAt('/learn/basic-strategy')
+    expect(screen.queryByTestId('topic-tool')).not.toBeInTheDocument()
+  })
+
   it('has no previous link on the first chapter and no next on the last', () => {
     renderAt('/learn/card-counting')
     expect(screen.queryByTestId('topic-prev')).not.toBeInTheDocument()

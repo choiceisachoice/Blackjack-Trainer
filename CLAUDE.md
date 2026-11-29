@@ -106,9 +106,10 @@ npx supabase migration new <name>  # Create new migration
 ## Public pages, prerendered, in seven languages
 
 `npm run build` ends with `node scripts/prerender.mjs`: it builds
-`src/entry-prerender.tsx` for Node, renders the fifteen public routes (`/`,
+`src/entry-prerender.tsx` for Node, renders the seventeen public routes (`/`,
 `/learn`, the eight chapters `/learn/<slug>`, `/strategy-chart`, `/try`,
-`/terms`, `/privacy`, `/contact`) in every language and writes 105 HTML files into
+`/card-counting-practice`, `/true-count-calculator`, `/terms`, `/privacy`,
+`/contact`) in every language and writes 119 HTML files into
 `dist` — `dist/learn/index.html`, `dist/de/learn/true-count/index.html` and
 so on — plus `sitemap.xml` with hreflang alternates. The client does
 **not** hydrate them; `main.tsx` reads the language prefix off the URL, opens
@@ -133,6 +134,31 @@ paragraph earns readers. The chapter pages and the chart share
 `PublicShell`, so a visitor from a search result always has the same way
 home and the same way in.
 
+Two free tools have pages of their own (29 Nov 2026), for searches the site
+had no page for ("card counting practice", "Kartenzählen üben", "true count
+calculator", "True-Count-Rechner"…). **`/card-counting-practice`** is a
+running-count drill without an account: 15/20/30 cards at three speeds on the
+felt, the count entered at the end, the round laid out again with the count
+under every card, then another round or the trainer (`?mode=signup`). It is
+built from the Speed Drill's own pieces (`SpeedFelt`, `SpeedRunStage`,
+`SpeedCountEntry`, `SpeedReview`, `SpeedVerdict`, `SpeedHint`) in
+`components/tools/CountingPractice.tsx`; the cards are dealt from the
+engine's shoe and counted by its Hi-Lo engine in `services/count-practice.ts`
+(a test checks every count against Hi-Lo written out by hand). It records
+nothing — no session, no XP, no best, no request. **`/true-count-calculator`**
+takes the running count and decks left, or cards dealt in a shoe of 1–8
+decks, and gives the true count with the sum, the bet off the shared ramp
+(`engine/betting/bet-ramp.ts`) and a rough edge; it opens on a worked example
+(+6, three decks) so the first screen already has an answer.
+`services/true-count-calculator.ts` uses the engine's `calculateTrueCount`
+(nearest half, the trainer's rounding; the bet floors) and refuses what is not
+a shoe (no or negative decks, more cards seen than the shoe holds). Both pages
+carry `WebApplication` + `BreadcrumbList` JSON-LD (`toolJsonLd`), a 150–250
+word explainer under the tool, and their strings under the `tools` message
+namespace. They are linked from the public footer, the landing (the "Hi-Lo
+counting" item of the strip; the calculator in the footer) and the chapters
+on counting, the true count, deck estimation and the bet spread.
+
 ## The trial round (`/try`)
 
 Ten hands at the casino table without an account (23 Nov 2026; until then ten
@@ -145,7 +171,10 @@ of $100 in play money on a $1,000 bankroll, no review step. The visitor plays
 every decision, insurance included; after each hand one line under the felt
 says "right play" or names the spot and what was right
 (`components/trial/trial-verdict.ts`, from the same hand record the casino
-table's review reads). After the tenth: decisions right, won/lost, the play
+table's review reads). After the tenth, first a counting moment (29 Nov 2026, `TrialCount.tsx`,
+`services/trial-count.ts`): "what's the running count now?", then the real Hi-Lo
+count of every card dealt, the true count and what a counter would bet — so the
+round shows what Pro sells, not only basic strategy. Then the summary: decisions right, won/lost, the play
 money, the misses with the right play, then **Pro** (price from Stripe via the
 plan-price store; a signed-out buyer goes through `/login` sign-up and
 `setPendingCheckout`, so checkout opens on its own after sign-in), the free

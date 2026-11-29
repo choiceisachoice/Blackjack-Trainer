@@ -1,0 +1,111 @@
+/*
+ * The printed strategy chart (`/strategy-chart`, the "Print chart" button).
+ *
+ * People print a strategy chart to take it to a table, so the sheet is the
+ * chart and nothing else: white paper, black ink, the five action colours
+ * kept (they are the chart), the four tables in two columns on one A4 page,
+ * the legend and the rule set above, the address below. The page's header,
+ * footer, cookie bar, buttons and text are left off.
+ *
+ * Imported by StrategyChartPublicPage only, and every rule that touches the
+ * chart is scoped to that page's shell (`strategy-chart-public`), so printing
+ * any other screen — the chart inside the app included — is unchanged. The
+ * selectors are the `data-chart-*` hooks of StrategyChart and the shell's
+ * test id, so neither component has to know about paper.
+ *
+ * A file rather than a <style> element in the page: jsdom's selector engine
+ * throws on getComputedStyle once such a sheet is in the document, which
+ * broke every role query in the page's tests.
+ */
+/* Top level: only print media reads @page anyway. */
+@page { size: A4 portrait; margin: 10mm 11mm 10mm; }
+
+@media print {
+  html:has([data-testid="strategy-chart-public"]),
+  body:has([data-testid="strategy-chart-public"]) { background: #fff !important; }
+  body:has([data-testid="strategy-chart-public"]) [data-testid="cookie-banner"] { display: none !important; }
+
+  [data-testid="strategy-chart-public"] { background: #fff !important; color: #000 !important; min-height: 0 !important; }
+  [data-testid="strategy-chart-public"] > header,
+  [data-testid="strategy-chart-public"] > footer,
+  [data-testid="strategy-chart-public"] main > section,
+  [data-testid="strategy-chart-public"] [data-chart-controls],
+  [data-testid="strategy-chart-public"] [data-chart-header] p,
+  [data-testid="strategy-chart-public"] [data-testid="chart-detail"],
+  [data-testid="strategy-chart-public"] [data-testid="chart-more-right"] { display: none !important; }
+  [data-testid="strategy-chart-public"] main { padding: 0 !important; }
+
+  [data-testid="strategy-chart-public"] [data-chart-root] { max-width: none !important; padding: 0 !important; }
+  [data-testid="strategy-chart-public"] [data-chart-root],
+  [data-testid="strategy-chart-public"] [data-chart-root] * {
+    color: #000 !important;
+    text-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [data-testid="strategy-chart-public"] [data-chart-header] { margin-bottom: 3mm !important; }
+  [data-testid="strategy-chart-public"] [data-chart-header] h1 {
+    background: none !important;
+    -webkit-text-fill-color: #000 !important;
+    font-size: 20pt !important;
+    line-height: 1.15 !important;
+  }
+  [data-testid="strategy-chart-public"] [data-chart-legend] { margin-bottom: 2mm !important; gap: 2mm !important; }
+  [data-testid="strategy-chart-public"] [data-chart-legend] > span { font-size: 9pt !important; padding: 0.8mm 3mm !important; }
+  [data-testid="strategy-chart-public"] [data-chart-print-rules] { font-size: 9pt !important; margin-bottom: 4mm !important; }
+
+  [data-testid="strategy-chart-public"] [data-testid="chart-scroll"] { overflow: visible !important; }
+  [data-testid="strategy-chart-public"] [data-chart-sections] {
+    min-width: 0 !important;
+    padding: 0 !important;
+    columns: 2;
+    column-gap: 8mm;
+  }
+  [data-testid="strategy-chart-public"] [data-chart-section] { break-inside: avoid; margin: 0 0 5mm !important; }
+  [data-testid="strategy-chart-public"] [data-chart-section] caption { margin-bottom: 1.5mm !important; }
+  [data-testid="strategy-chart-public"] [data-chart-section] caption h3 { font-size: 11pt !important; font-weight: 700 !important; }
+  [data-testid="strategy-chart-public"] [data-chart-section] tr {
+    grid-template-columns: 13mm repeat(10, minmax(0, 1fr)) !important;
+    gap: 0.5mm !important;
+    margin-bottom: 0.5mm !important;
+  }
+  [data-testid="strategy-chart-public"] [data-chart-section] th {
+    position: static !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10pt !important;
+    font-weight: 700 !important;
+  }
+  [data-testid="strategy-chart-public"] [data-chart-dealer] { background: #e4e4e4 !important; border-radius: 1mm !important; }
+  [data-testid="strategy-chart-public"] [data-testid="chart-cell"] {
+    min-height: 0 !important;
+    height: 8.4mm;
+    padding: 0 !important;
+    font-size: 10pt !important;
+    outline: none !important;
+    transform: none !important;
+    filter: none !important;
+    border-radius: 1mm !important;
+  }
+  /* The seven-line summary under the tables, where the page has room. */
+  [data-testid="strategy-chart-public"] [data-testid="chart-summary"] {
+    position: static !important;
+    max-width: none !important;
+    margin: 1mm 0 0 !important;
+    padding: 3mm 4mm !important;
+    background: none !important;
+    border: 0.3mm solid #999 !important;
+    border-radius: 2mm !important;
+    color: #000 !important;
+    break-inside: avoid;
+  }
+  [data-testid="strategy-chart-public"] [data-testid="chart-summary"] * { color: #000 !important; }
+  [data-testid="strategy-chart-public"] [data-testid="chart-summary"] h2 { font-size: 10pt !important; font-weight: 700 !important; }
+  [data-testid="strategy-chart-public"] [data-testid="chart-summary"] ul { columns: 2; column-gap: 8mm; margin-top: 2mm !important; font-size: 9pt !important; }
+  [data-testid="strategy-chart-public"] [data-testid="chart-summary"] li { break-inside: avoid; margin: 0 0 1.2mm !important; }
+  [data-testid="strategy-chart-public"] [data-testid="chart-summary"] li > span:first-child { background: #000 !important; }
+
+  [data-testid="strategy-chart-public"] [data-chart-print-footer] { display: block !important; margin-top: 3mm !important; }
+}

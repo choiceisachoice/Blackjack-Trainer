@@ -110,3 +110,56 @@ export function siteJsonLd(t: Translate): Record<string, unknown> {
     ],
   }
 }
+
+/** What a free tool page's structured data needs to know about the page. */
+export interface ToolInfo {
+  /** The tool's name: the page's `<h1>`. */
+  name: string
+  description: string
+  /** Absolute URL of the page. */
+  url: string
+  /** The page's language (`de`, `en`, …). */
+  lang: string
+  /** Absolute URL of the home page in that language, the first breadcrumb. */
+  homeUrl: string
+}
+
+/**
+ * A free tool page (the counting drill, the true-count calculator) as
+ * schema.org `WebApplication` plus the breadcrumb from the home page.
+ *
+ * Free is a fact of these pages — no account, nothing to buy — so the one
+ * `Offer` is at 0, the same as the site's own. No rating: there is no review
+ * data to back one.
+ *
+ * @param t - Translator for the reader's language
+ * @param info - The page's name, description, URL and language
+ */
+export function toolJsonLd(t: Translate, info: ToolInfo): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: info.name,
+        description: info.description,
+        url: info.url,
+        inLanguage: info.lang,
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Web',
+        browserRequirements: 'Requires JavaScript',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
+        isPartOf: { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, name: t('landing.brand') },
+        publisher: { '@type': 'Organization', name: t('landing.brand'), url: `${SITE_ORIGIN}/` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: t('landing.brand'), item: info.homeUrl },
+          { '@type': 'ListItem', position: 2, name: info.name, item: info.url },
+        ],
+      },
+    ],
+  }
+}

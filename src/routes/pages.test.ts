@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import {
   routeFor, isAppPath,
   LandingPage, LoginPage, TrainerApp, AccountPage, LearnPublicPage, LearnTopicPage, StrategyChartPublicPage, TryPage,
+  CountingPracticePage, TrueCountCalculatorPage,
 } from './pages'
 import { PUBLIC_PATHS, unprefixedPath } from '../i18n/locales'
 
@@ -17,6 +18,8 @@ describe('routeFor', () => {
     expect(routeFor('/learn/true-count')).toBe(LearnTopicPage)
     expect(routeFor('/strategy-chart')).toBe(StrategyChartPublicPage)
     expect(routeFor('/try')).toBe(TryPage)
+    expect(routeFor('/card-counting-practice')).toBe(CountingPracticePage)
+    expect(routeFor('/true-count-calculator')).toBe(TrueCountCalculatorPage)
   })
 
   it('forgives a trailing slash, which is how a prerendered directory is often requested', () => {
@@ -49,6 +52,7 @@ describe('routeFor', () => {
     expect(routeFor(unprefixedPath('/de/learn/true-count'))).toBe(LearnTopicPage)
     expect(routeFor(unprefixedPath('/de/app'))).toBe(TrainerApp)
     expect(routeFor(unprefixedPath('/de/try'))).toBe(TryPage)
+    expect(routeFor(unprefixedPath('/tr/true-count-calculator'))).toBe(TrueCountCalculatorPage)
   })
 })
 

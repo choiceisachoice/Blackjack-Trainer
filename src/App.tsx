@@ -23,7 +23,7 @@ import { AppSkeleton } from './components/common/AppSkeleton'
 import { unprefixedPath } from './i18n/locales'
 import {
   LandingPage, LoginPage, TrainerApp, AccountPage, ResetPasswordPage, TermsPage, PrivacyPage, ContactPage,
-  LearnPublicPage, LearnTopicPage, StrategyChartPublicPage, TryPage, AdminAnalyticsPage, isAppPath, routeFor,
+  LearnPublicPage, LearnTopicPage, StrategyChartPublicPage, TryPage, CountingPracticePage, TrueCountCalculatorPage, AdminAnalyticsPage, isAppPath, routeFor,
 } from './routes/pages'
 
 // The ternary matters: guarding only the <Route> leaves the dynamic import in
@@ -210,6 +210,9 @@ function App() {
         {/* One round of flashcards without an account. Public on purpose; a
             signed-in visitor is sent on to the app by the page itself. */}
         <Route path="/try" element={<TryPage />} />
+        {/* The free tools, public and without an account. */}
+        <Route path="/card-counting-practice" element={<CountingPracticePage />} />
+        <Route path="/true-count-calculator" element={<TrueCountCalculatorPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/contact" element={<ContactPage />} />

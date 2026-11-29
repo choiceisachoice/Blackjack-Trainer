@@ -34,6 +34,8 @@ import { useCasinoTrialStore } from '../../store/casino-trial-store'
 import { usePlanPriceStore } from '../../store/plan-price-store'
 import { settleBeforeSignOut } from '../casino-session/record-session'
 import { GUEST_ROUND_HANDS, guestRoundSince } from '../../services/guest-trial'
+import { CasinoSessionEngine } from '../../engine/casino-session/session-engine'
+import { HI_LO, getCountValue } from '../../engine/counting/counting-systems'
 
 const c = (rank: Rank, suit: Suit = Suit.Spades): Card => ({ rank, suit })
 const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
@@ -78,6 +80,13 @@ function standThrough(hands = GUEST_ROUND_HANDS) {
     fireEvent.click(screen.getByTestId('next-hand'))
   }
   settle()
+  passTheCount()
+}
+
+/** The counting moment between the tenth hand and the summary: skip the question, then on. */
+function passTheCount() {
+  fireEvent.click(screen.getByTestId('try-count-skip'))
+  fireEvent.click(screen.getByTestId('try-count-done'))
 }
 
 beforeEach(() => {
@@ -239,7 +248,7 @@ describe('TrialRound — the end of the ten hands', () => {
     // The flashcard round said "Create a free account to keep this result".
     // This round is kept nowhere, so nothing may say it is.
     expect(screen.getByTestId('try-summary')).not.toHaveTextContent(/keep this|keep your|saved|kept|stored/i)
-    expect(screen.getByTestId('try-free-line')).toHaveTextContent('Free: your training plan, and ten hands at the full table.')
+    expect(screen.getByTestId('try-free-line')).toHaveTextContent('Free: your training plan, basic strategy, the counting drills.')
   })
 
   it('names the price only once the store has it', () => {
@@ -287,6 +296,98 @@ describe('TrialRound — the end of the ten hands', () => {
     expect(screen.queryByTestId('try-summary')).not.toBeInTheDocument()
     expect(screen.getByTestId('trial-status')).toHaveTextContent('Hand 1 / 10')
     expect(screen.getByTestId('action-controls')).toBeInTheDocument()
+  })
+})
+
+describe('TrialRound — the count after the tenth hand', () => {
+  /** A seeded generator, so the shoe and the plays are the same every run. */
+  function mulberry32(seed: number) {
+    let a = seed
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0
+      let t = Math.imul(a ^ (a >>> 15), 1 | a)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+  }
+  const RANKS = Object.values(Rank)
+  const SUITS = Object.values(Suit)
+
+  /** A seeded random shoe that remembers every card it deals. */
+  function seededShoe(seed: number): Card[] {
+    const rand = mulberry32(seed)
+    const dealt: Card[] = []
+    vi.spyOn(Shoe.prototype, 'deal').mockImplementation(() => {
+      const card = c(RANKS[Math.floor(rand() * RANKS.length)], SUITS[Math.floor(rand() * SUITS.length)])
+      dealt.push(card)
+      return card
+    })
+    return dealt
+  }
+
+  /** The engine's own count, as it last reported it. */
+  function engineCount() {
+    const last = { rc: Number.NaN, tc: Number.NaN }
+    const rc = CasinoSessionEngine.prototype.getRunningCount
+    const tc = CasinoSessionEngine.prototype.getTrueCount
+    vi.spyOn(CasinoSessionEngine.prototype, 'getRunningCount').mockImplementation(function (this: CasinoSessionEngine) { return (last.rc = rc.call(this)) })
+    vi.spyOn(CasinoSessionEngine.prototype, 'getTrueCount').mockImplementation(function (this: CasinoSessionEngine) { return (last.tc = tc.call(this)) })
+    return last
+  }
+
+  /** Play ten hands with a seeded mix of plays: hit now and then, otherwise stand; never insure. */
+  function playSeeded(seed: number) {
+    const rand = mulberry32(seed * 31 + 7)
+    for (let hand = 0; hand < GUEST_ROUND_HANDS; hand++) {
+      settle()
+      for (let guard = 0; guard < 12 && !screen.queryByTestId('next-hand'); guard++) {
+        if (screen.queryByTestId('insurance-no')) fireEvent.click(screen.getByTestId('insurance-no'))
+        else if (screen.queryByTestId('action-hit') && rand() < 0.45) fireEvent.click(screen.getByTestId('action-hit'))
+        else if (screen.queryByTestId('action-stand')) fireEvent.click(screen.getByTestId('action-stand'))
+        settle()
+      }
+      fireEvent.click(screen.getByTestId('next-hand'))
+    }
+    settle()
+  }
+
+  it.each([3, 11, 2026])('reveals the engine’s running and true count of every card dealt (seed %i)', seed => {
+    const dealt = seededShoe(seed)
+    const engine = engineCount()
+    open({ autoStart: true })
+    playSeeded(seed)
+
+    expect(screen.getByTestId('try-count-ask')).toBeInTheDocument()
+    expect(screen.queryByTestId('try-summary')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('try-count-skip'))
+
+    const hiLo = dealt.reduce((sum, card) => sum + getCountValue(card, HI_LO), 0)
+    const rc = Number(screen.getByTestId('try-count-rc').dataset.value)
+    expect(rc).toBe(hiLo)
+    expect(rc).toBe(engine.rc)
+    expect(Number(screen.getByTestId('try-count-tc').dataset.value)).toBe(engine.tc + 0)
+    expect(screen.getByTestId('try-count-reveal')).toHaveTextContent(`Running count of all ${dealt.length} cards`)
+
+    fireEvent.click(screen.getByTestId('try-count-done'))
+    expect(screen.getByTestId('try-summary')).toBeInTheDocument()
+  })
+
+  it('takes a typed answer and says whether it was the count', () => {
+    shoe(SIXTEEN_VS_TEN)
+    open({ autoStart: true })
+    for (let i = 0; i < GUEST_ROUND_HANDS; i++) {
+      settle()
+      fireEvent.click(screen.getByTestId('action-stand'))
+      settle()
+      fireEvent.click(screen.getByTestId('next-hand'))
+    }
+    settle()
+    // 10, 10, 6, 7 a hand: −1 −1 +1 0 = −1, ten times.
+    fireEvent.change(screen.getByTestId('try-count-input'), { target: { value: '-10' } })
+    fireEvent.click(screen.getByTestId('try-count-submit'))
+    expect(screen.getByTestId('try-count-rc')).toHaveTextContent('−10')
+    expect(screen.getByTestId('try-count-answer')).toHaveTextContent('You said −10 — spot on.')
+    expect(screen.getByTestId('try-count-advice')).toHaveTextContent('a counter bets the minimum')
   })
 })
 

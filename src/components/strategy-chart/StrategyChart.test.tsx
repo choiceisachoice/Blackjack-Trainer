@@ -57,4 +57,32 @@ describe('StrategyChart', () => {
     fireEvent.click(ruleButton('H17'))
     expect(screen.getByText(/6 Deck/).textContent).toMatch(/H17/)
   })
+  it('is a real table per section: caption, dealer columns, hand rows, named cells', () => {
+    render(<StrategyChart />)
+    const tables = screen.getAllByRole('table')
+    expect(tables).toHaveLength(4)
+    expect(tables.every(el => el.tagName === 'TABLE')).toBe(true)
+    // The caption names the table; the h3 inside it keeps the heading outline.
+    expect(tables[0].querySelector('caption')?.textContent).toMatch(/Hard Totals \(12-17\+\)/)
+    expect(within(tables[0]).getByRole('heading', { level: 3 })).toBeInTheDocument()
+    // One hand column + ten dealer columns, all column headers.
+    const headers = within(tables[0]).getAllByRole('columnheader')
+    expect(headers).toHaveLength(11)
+    expect(headers[10]).toHaveAccessibleName('Dealer A')
+    expect(within(tables[0]).getAllByRole('rowheader').map(h => h.textContent)).toEqual(['17', '16', '15', '14', '13', '12'])
+    // Each cell is said the way a player would say it.
+    expect(screen.getByRole('button', { name: /^Hard 16 vs 10: Surrender/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Soft A,7 vs 6: Double' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pair 8,8 vs A: Split' })).toBeInTheDocument()
+  })
+
+  it('takes a page title and extra controls, and keeps its own title without them', () => {
+    const { unmount } = render(<StrategyChart heading="h1" title="Blackjack Strategy Chart" subtitle="Sub line" actions={<button>Print chart</button>} />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Blackjack Strategy Chart')
+    expect(screen.getByText('Sub line')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Print chart' })).toBeInTheDocument()
+    unmount()
+    render(<StrategyChart />)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Basic Strategy Chart')
+  })
 })

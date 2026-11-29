@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { Translate } from '../../i18n/translate'
 import { Lock } from 'lucide-react'
@@ -88,8 +88,16 @@ interface SectionRow {
   cells: ChartAction[]
 }
 
+/**
+ * What kind of hand a section holds — for the spoken name of a cell. "16 vs
+ * 10" read aloud is ambiguous between a hard 16 and nothing in particular;
+ * "Hard 16 vs 10: Surrender" is the sentence a player would say.
+ */
+type HandKind = 'hard' | 'soft' | 'pair'
+
 interface ChartSection {
   title: string
+  kind: HandKind
   rows: SectionRow[]
 }
 
@@ -125,11 +133,27 @@ function buildSections(table: StrategyTable, t: Translate): ChartSection[] {
   })
 
   return [
-    { title: t('chart.s1'), rows: hardHighRows },
-    { title: t('chart.s2'), rows: hardLowRows },
-    { title: t('chart.s3'), rows: softRows },
-    { title: t('chart.s4'), rows: pairRows },
+    { title: t('chart.s1'), kind: 'hard', rows: hardHighRows },
+    { title: t('chart.s2'), kind: 'hard', rows: hardLowRows },
+    { title: t('chart.s3'), kind: 'soft', rows: softRows },
+    { title: t('chart.s4'), kind: 'pair', rows: pairRows },
   ]
+}
+
+/** Props of {@link StrategyChart}. Everything is optional; the app passes none. */
+export interface StrategyChartProps {
+  /** The element for the title (see the component's doc). */
+  heading?: 'h1' | 'h2'
+  /**
+   * The title, when the page wants its own words. The public page's `<h1>`
+   * carries the term people search ("Blackjack Strategy Chart"); inside the
+   * app the screen keeps its short name.
+   */
+  title?: string
+  /** The line under the title, likewise. */
+  subtitle?: string
+  /** Extra controls beside the rule toggle — the public page's print button. */
+  actions?: ReactNode
 }
 
 /**
@@ -141,7 +165,12 @@ function buildSections(table: StrategyTable, t: Translate): ChartSection[] {
  *   screen is one of many; `h1` on the public page, where the chart is the
  *   page and a search engine reads the first heading as its subject.
  */
-export function StrategyChart({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h2' } = {}) {
+export function StrategyChart({
+  heading: Heading = 'h2',
+  title,
+  subtitle,
+  actions,
+}: StrategyChartProps = {}) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<CellInfo | null>(null)
   const dealerHitsSoft17 = useAppStore(s => s.selectedRules.dealerHitsSoft17)
@@ -179,15 +208,17 @@ export function StrategyChart({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h
   }, [])
 
   return (
-    <div className="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full">
+    // The data-chart-* hooks are for the public page's print sheet, which
+    // restyles the chart for paper without the chart knowing about paper.
+    <div className="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full" data-chart-root="">
       {/* Header */}
-      <div className="text-center mb-5">
-        <Heading className="text-2xl md:text-3xl font-extrabold text-gold-gradient">{t('chart.title')}</Heading>
-        <p className="mt-1 text-sm text-content/50">{t('chart.sub')}</p>
+      <div className="text-center mb-5" data-chart-header="">
+        <Heading className="text-2xl md:text-3xl font-extrabold text-gold-gradient">{title ?? t('chart.title')}</Heading>
+        <p className="mt-1 text-sm text-content/50">{subtitle ?? t('chart.sub')}</p>
       </div>
 
       {/* Controls: rule toggle + deviations overlay */}
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-4" data-chart-controls="">
         <div className="inline-flex p-0.5 rounded-lg bg-contrast/5 border border-contrast/10" role="group" aria-label={t('chart.dealerRule')}>
           {([['S17', false], ['H17', true]] as const).map(([label, isH17]) => (
             <button
@@ -216,10 +247,11 @@ export function StrategyChart({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h
             : <Lock size={12} className="text-gold/70" />}
           {t('chart.deviationsToggle')}
         </button>
+        {actions}
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap gap-2 mb-4 justify-center">
+      <div className="flex flex-wrap gap-2 mb-4 justify-center" data-chart-legend="">
         {(Object.keys(ACTION_LABEL_KEY) as ChartAction[]).map(action => (
           <span
             key={action}
@@ -237,8 +269,13 @@ export function StrategyChart({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h
         )}
       </div>
 
-      <p className="text-center text-content/40 text-xs mb-4">
+      <p className="text-center text-content/40 text-xs mb-4 print:hidden">
         {t('chart.rulesLine', { rules: ruleLabel })}
+      </p>
+      {/* On paper "select any cell" is an instruction nobody can follow; the
+          sheet says which table it is and nothing else. */}
+      <p className="hidden print:block text-center text-xs mb-3" data-chart-print-rules="">
+        {t('chartPage.printRules', { rules: ruleLabel })}
       </p>
 
       {/* Scrollable chart area. The padding is room for what hangs over a
@@ -254,45 +291,67 @@ export function StrategyChart({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h
         {/* The padding is on the content, not on the scroll box: a sticky
             column pins to the box's padding edge, and with the padding out
             there the cells showed through an 8px strip to its left. */}
-        <div className="p-2 sm:min-w-[616px]">
+        <div className="p-2 sm:min-w-[616px]" data-chart-sections="">
           {sections.map(section => (
-            <div key={section.title} className="mb-5">
+            // A real table, so a search engine and a screen reader get the
+            // rows and columns the eye gets from the grid. The table elements
+            // are restyled as grid rows (display: block / grid), and browsers
+            // have been known to drop table semantics when the display
+            // changes — hence the explicit roles, which say the same thing a
+            // second time and survive any stylesheet.
+            <table key={section.title} role="table" className="block mb-5" data-chart-section="">
               {/* The title and the hand column stay put while the dealer
                   columns scroll under them: scrolled to the right, a row of
                   colours without its hand is not a chart. */}
-              <h3 className="sticky left-0 w-max text-sm font-semibold text-gold mb-2">{section.title}</h3>
+              <caption className="block sticky left-0 w-max text-left mb-2">
+                <h3 className="text-sm font-semibold text-gold">{section.title}</h3>
+                <span className="sr-only">{t('chartPage.captionHint')}</span>
+              </caption>
 
               {/* Header row */}
-              <div className={`grid gap-px mb-px ${CHART_COLUMNS}`}>
-                <div className={`${STICKY_HAND} text-content/50`}>
-                  {t('chart.handHeader')}
-                </div>
-                {DEALER_KEYS.map(dk => (
-                  <div
-                    key={dk}
-                    className="text-[0.6875rem] sm:text-xs font-semibold text-content/80 sm:text-content/70 flex items-center justify-center p-1 bg-contrast/10 rounded"
-                  >
-                    {dk}
-                  </div>
-                ))}
-              </div>
+              <thead role="rowgroup" className="block">
+                <tr role="row" className={`grid gap-px mb-px ${CHART_COLUMNS}`}>
+                  <th scope="col" role="columnheader" className={`${STICKY_HAND} text-content/50`}>
+                    {t('chart.handHeader')}
+                  </th>
+                  {DEALER_KEYS.map(dk => (
+                    <th
+                      key={dk}
+                      scope="col"
+                      role="columnheader"
+                      aria-label={t('chartPage.dealerColumn', { card: dk })}
+                      className="text-[0.6875rem] sm:text-xs font-semibold text-content/80 sm:text-content/70 flex items-center justify-center p-1 bg-contrast/10 rounded"
+                      data-chart-dealer=""
+                    >
+                      {dk}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
 
               {/* Data rows */}
+              <tbody role="rowgroup" className="block">
               {section.rows.map(row => (
-                <div key={row.label} className={`grid gap-px mb-px ${CHART_COLUMNS}`}>
-                  <div className={`${STICKY_HAND} text-content/70`} data-testid="chart-hand">
+                <tr key={row.label} role="row" className={`grid gap-px mb-px ${CHART_COLUMNS}`}>
+                  <th scope="row" role="rowheader" className={`${STICKY_HAND} text-content/70`} data-testid="chart-hand">
                     {row.label}
-                  </div>
+                  </th>
                   {row.cells.map((action, ci) => {
                     const dealer = DEALER_KEYS[ci]
                     const isSelected = selected?.hand === row.label && selected?.dealer === dealer
                     const dev = showDeviations ? DEVIATION_CELLS[`${row.label}|${dealer}`] : undefined
+                    const name = t('chartPage.cellLabel', {
+                      hand: t(`chartPage.hand.${section.kind}`, { hand: row.label }),
+                      dealer,
+                      action: t(ACTION_LABEL_KEY[action]),
+                    })
                     return (
+                      <td key={dealer} role="cell" className="flex p-0">
                       <button
-                        key={dealer}
                         onClick={() => setSelected({ hand: row.label, dealer, action })}
                         data-testid="chart-cell"
-                        className="relative flex items-center justify-center rounded text-[0.6875rem] sm:text-xs font-bold cursor-pointer transition-all duration-100
+                        aria-label={dev ? `${name} · ${t('chart.countDeviation')} ${dev.index}` : name}
+                        className="relative flex-1 flex items-center justify-center rounded text-[0.6875rem] sm:text-xs font-bold cursor-pointer transition-all duration-100
                           min-h-8 sm:min-h-0 py-1 sm:py-1.5 px-0 sm:px-0.5 [@media(pointer:coarse)]:min-h-8"
                         style={{
                           backgroundColor: ACTION_COLORS[action],
@@ -315,6 +374,7 @@ export function StrategyChart({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h
                         {action}
                         {dev && (
                           <span
+                            aria-hidden
                             className="absolute -top-1 -right-1 grid place-items-center rounded-full font-extrabold text-black leading-none
                               min-w-[13px] h-[13px] text-[8px] sm:min-w-4 sm:h-4 sm:text-[10px] px-px sm:px-0.5"
                             style={{ backgroundColor: '#f0cd82', boxShadow: '0 0 6px rgba(240,205,130,0.7)' }}
@@ -323,11 +383,13 @@ export function StrategyChart({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h
                           </span>
                         )}
                       </button>
+                      </td>
                     )
                   })}
-                </div>
+                </tr>
               ))}
-            </div>
+              </tbody>
+            </table>
           ))}
         </div>
       </div>

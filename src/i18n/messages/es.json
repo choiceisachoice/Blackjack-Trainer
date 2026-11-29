@@ -995,7 +995,8 @@
       "bankrollLabel": "Bankroll inicial (opcional)",
       "setBankroll": "Fijar",
       "bankrollNote": "Si lo dejas, se usa el bankroll de la primera mesa."
-    }
+    },
+    "deleteHint": "Solo se quita del historial; el entrenamiento sigue contando."
   },
   "welcome": {
     "stepOne": {
@@ -2555,8 +2556,8 @@
         "description": "Cómo estimar los mazos restantes desde los descartes, por qué la precisión de medio mazo importa para el true count, y cómo entrenarla."
       },
       "strategy-chart": {
-        "title": "Tabla de estrategia básica de blackjack — gratis, S17 y H17",
-        "description": "Una tabla de estrategia básica gratuita: totales duros, totales blandos y pares contra cada carta del crupier, conmutable entre reglas S17 y H17."
+        "title": "Tabla de estrategia básica de blackjack — imprimible",
+        "description": "Tabla de estrategia básica de blackjack gratis para 6 barajas, S17 y H17: totales duros, manos blandas y parejas contra cada carta del crupier. Imprimible."
       },
       "admin-analytics": {
         "title": "Estadísticas del sitio — Blackjack Card Counting Trainer",
@@ -2565,6 +2566,14 @@
       "try": {
         "title": "Juega la estrategia básica de blackjack en la mesa — gratis",
         "description": "Diez manos de blackjack en una mesa real, gratis y sin cuenta. Decides cada mano; después ves la jugada de la estrategia básica y, al final, tu resultado."
+      },
+      "card-counting-practice": {
+        "title": "Practicar contar cartas en blackjack — gratis",
+        "description": "Practica contar cartas gratis y sin registro: las cartas salen una a una, llevas la cuenta Hi-Lo y la compruebas con la cuenta que aparece bajo cada carta."
+      },
+      "true-count-calculator": {
+        "title": "Calculadora de true count para blackjack — gratis",
+        "description": "Calculadora gratuita de true count para blackjack: introduce la cuenta corriente y los mazos restantes o las cartas vistas y ve el true count y tu apuesta."
       }
     }
   },
@@ -2837,12 +2846,47 @@
       "noInsurance": "Sin seguro",
       "endedEarly_one": "El dinero de juego se acabó tras {{count}} mano.",
       "endedEarly_other": "El dinero de juego se acabó tras {{count}} manos.",
-      "proLine": "Con Pro la mesa sigue abierta: tantas manos como quieras, con el count y tus propias reglas.",
       "proAfterSignup": "Primero creas tu cuenta; justo después se abre el pago.",
-      "freeLine": "Gratis: tu plan de entrenamiento y diez manos en la mesa completa.",
+      "freeLine": "Gratis: tu plan de entrenamiento, estrategia básica, ejercicios de conteo.",
       "again": "Jugar otra ronda",
       "moreMisses_one": "Y {{count}} más.",
       "moreMisses_other": "Y {{count}} más."
+    },
+    "count": {
+      "eyebrow": "Una pregunta rápida",
+      "question": "¿Cuál es ahora el running count?",
+      "hint": "Hi-Lo, con todas las cartas de la ronda — también las del crupier.",
+      "rulesLabel": "Valores Hi-Lo",
+      "rule": {
+        "low": "2–6 · +1",
+        "mid": "7–9 · 0",
+        "high": "10–A · −1"
+      },
+      "breakdown": "{{low}} × +1 · {{mid}} × 0 · {{high}} × −1",
+      "less": "Uno menos",
+      "more": "Uno más",
+      "submit": "Ver el conteo",
+      "skip": "Ni idea — muéstramelo",
+      "revealEyebrow": "El conteo",
+      "rcLabel": "Running count de las {{cards}} cartas",
+      "exact": "Dijiste {{answer}} — exacto.",
+      "youSaid": "Dijiste {{answer}}.",
+      "skipped": "Sin respuesta — así se cuenta.",
+      "trueCount": "True count: {{rc}} ÷ {{decks}} barajas restantes ≈ {{tc}}",
+      "edge": {
+        "house": "Con {{tc}} las cartas restantes favorecen a la casa: un contador apuesta el mínimo.",
+        "even": "Con {{tc}} el juego está casi igualado: un contador sigue apostando el mínimo.",
+        "player": "Con {{tc}} las cartas restantes te favorecen: un contador sube la apuesta a {{units}} unidades."
+      },
+      "pro": {
+        "title": "Pro: juega con el conteo",
+        "countTitle": "Contar en la mesa",
+        "countText": "tú cuentas, la mesa lo comprueba.",
+        "deviationsTitle": "Desviaciones",
+        "deviationsText": "las Illustrious 18, donde el conteo vence a la tabla.",
+        "spreadTitle": "Bet spread",
+        "spreadText": "de 1 a 16 unidades, según sube el conteo."
+      }
     }
   },
   "signupPanel": {
@@ -2862,5 +2906,120 @@
     "example": "Ejemplo",
     "exampleCaption": "Así se verá esta página cuando se llene",
     "exampleAria": "Ejemplo de una página llena"
+  },
+  "chartPage": {
+    "h1": "Tabla de estrategia de blackjack",
+    "sub": "La estrategia básica para seis barajas, S17 y H17 — elige una casilla para ver el detalle.",
+    "print": "Imprimir tabla",
+    "printFooter": "Tabla de estrategia de blackjack gratis: {{url}}",
+    "printRules": "{{rules}} · 6 barajas · doblar tras dividir (DAS) · late surrender · el blackjack paga 3:2",
+    "captionHint": "Filas: tu mano. Columnas: la carta visible del crupier.",
+    "dealerColumn": "Crupier {{card}}",
+    "cellLabel": "{{hand}} contra {{dealer}}: {{action}}",
+    "hand": {
+      "hard": "{{hand}} duro",
+      "soft": "{{hand}} blanda",
+      "pair": "Pareja {{hand}}"
+    },
+    "read": {
+      "title": "Cómo leer la tabla",
+      "p1": "Busca tu mano en la columna de la izquierda y la carta visible del crupier en la fila de arriba. La casilla donde se cruzan la fila y la columna es la jugada. Los totales duros son manos sin as, o con un as que tiene que contar como 1. Las manos blandas tienen un as que aún cuenta como 11: A,7 es un 18 blando. La tabla de parejas solo vale para tus dos primeras cartas.",
+      "p2": "<b>H</b> Pedir: tomar otra carta. <b>S</b> Plantarse: no tomar más cartas. <b>D</b> Doblar: doblar la apuesta y tomar exactamente una carta. Si la mesa no permite doblar, pide, salvo con 18 y 19 blandos, donde te plantas. <b>SP</b> Dividir: hacer dos manos con la pareja, cada una con su apuesta. <b>SU</b> Rendirse: abandonar la mano y conservar la mitad de la apuesta. Si no se ofrece la rendición, pide; con H17, contra un as, plántate con 17 y divide 8,8.",
+      "p3": "S17 o H17: el selector sobre la tabla la cambia. S17 significa que el crupier se planta con 17 blando; H17, que pide carta. Suele estar escrito en el tapete. Cambian seis casillas. Con H17 doblas 11 contra un as, 18 blando contra un 2 y 19 blando contra un 6, y te rindes con 15, 17 y 8,8 contra un as. H17 le cuesta al jugador un 0,2 por ciento.",
+      "p4": "Las demás reglas de la tabla: seis barajas, doblar tras dividir (DAS), late surrender y 3:2 por un blackjack. Para cuatro u ocho barajas vale igual en la práctica. Evita las mesas que pagan 6:5 por un blackjack: cuesta alrededor del 1,4 por ciento, más de lo que cualquier tabla puede recuperar.",
+      "p5": "Cuándo desviarse: la estrategia básica es la mejor jugada cuando no sabes nada de las cartas que quedan en el zapato. Un contador sí sabe algo, y con ciertos conteos reales otra jugada es mejor: plantarse con 16 contra un 10 desde un conteo real de 0, tomar el seguro desde +3. Las más valiosas son las <dev>Illustrious 18 y Fab 4</dev>. Con <pro>Pro</pro> aparecen en esta tabla como marcas numeradas."
+    },
+    "summary": {
+      "title": "La tabla en siete líneas (S17)",
+      "i1": "Divide siempre ases y ochos.",
+      "i2": "Nunca dividas dieces ni cincos; dobla 5,5 como un 10.",
+      "i3": "Dobla 11 contra 2 a 10, y 10 contra 2 a 9.",
+      "i4": "12 a 16 duros: plántate contra 2 a 6 (12 solo contra 4 a 6), pide contra 7 a as.",
+      "i5": "Ríndete con 16 contra 9, 10 y as, y con 15 contra 10.",
+      "i6": "17 blando o menos: pide, o dobla contra las cartas bajas que marca la tabla.",
+      "i7": "17 duro o más y 19 blando o más: plántate."
+    },
+    "faq": {
+      "title": "Preguntas sobre la tabla de estrategia",
+      "q1": "¿Se gana al blackjack con la estrategia básica?",
+      "a1": "No. Es la jugada que menos pierde. Con las reglas de esta tabla la casa conserva una ventaja de alrededor del 0,4 por ciento con S17 y del 0,6 con H17, unos 40 a 60 céntimos por cada 100 dólares apostados. Quien juega a ojo suele ceder un 2 por ciento o más. Para poner la ventaja de tu lado hay que contar cartas, subir la apuesta cuando el conteo es alto y usar las desviaciones.",
+      "q2": "¿Cambia la tabla con una sola baraja?",
+      "a2": "Un poco. Esta tabla es para seis barajas, el zapato habitual; con cuatro u ocho barajas las diferencias son demasiado pequeñas para importar. Con una o dos barajas cambian unas pocas casillas: por ejemplo, 11 contra un as y 9 contra un 2 pasan a doblarse. La diferencia mayor es el pago: muchas mesas de una baraja pagan 6:5 por un blackjack, y eso las hace peores que un zapato de seis barajas que paga 3:2.",
+      "q3": "¿Puedo usar la tabla en un casino?",
+      "a3": "En la mayoría de los casinos físicos, sí: una tarjeta de estrategia impresa en la mesa suele tolerarse, y algunos casinos las venden. Pregunta antes al crupier y no retrases el juego. El móvil normalmente no está permitido en la mesa, así que imprime la tabla; el botón de arriba pone las cuatro tablas en una página. Mejor aún: practica hasta que ya no la necesites.",
+      "q4": "¿Y si el casino no ofrece la rendición?",
+      "a4": "Entonces cada casilla SU pasa a ser la jugada sin rendición: pide con 15 y 16, y con H17, contra un as, plántate con 17 y divide 8,8. La rendición existe porque devolver media apuesta pierde menos que jugar manos como 16 contra un 10. Donde las mesas de seis barajas la ofrecen, casi siempre es late surrender, después de que el crupier compruebe si tiene blackjack."
+    }
+  },
+  "tools": {
+    "links": {
+      "practice": "Practicar contar cartas",
+      "calculator": "Calculadora de true count"
+    },
+    "learnLink": {
+      "practice": "Para practicarlo: el ejercicio gratis de cuenta corriente",
+      "calculator": "Para calcularlo: la calculadora de true count gratis"
+    },
+    "free": "Gratis · sin cuenta · no se guarda nada",
+    "practice": {
+      "title": "Practicar contar cartas",
+      "intro": "Las cartas salen una a una. Lleva la cuenta corriente Hi-Lo de cabeza, escríbela después de la última carta y mira la cuenta correcta bajo cada carta.",
+      "start": "Repartir {{n}} cartas",
+      "sampleTitle": "Cada carta mueve la cuenta",
+      "ready": "Mientras salen las cartas no se muestra ninguna cuenta: esa parte es tuya.",
+      "again": "Otra ronda",
+      "settings": "Cambiar la velocidad o las cartas",
+      "ctaTitle": "Lo siguiente: true count, desviaciones y bet spread",
+      "ctaBody": "El trainer convierte la cuenta corriente en true count, entrena las Illustrious 18 que dependen de ella y califica tu apuesta en una mesa real de seis mazos.",
+      "ctaButton": "Entrena gratis en el trainer",
+      "ctaApp": "Abrir el trainer",
+      "howTo": {
+        "title": "Cómo practicar la cuenta corriente",
+        "p1": "Hi-Lo da a cada carta uno de tres valores. <g>2, 3, 4, 5 y 6 cuentan +1</g>: cuando salen cartas bajas del zapato quedan más dieces y ases, y eso ayuda al jugador. <g>7, 8 y 9 cuentan 0</g>. <g>Los dieces, las figuras y los ases cuentan −1</g>. Un mazo completo suma cero, así que tras barajar la cuenta empieza en 0.",
+        "p2": "La cuenta corriente es la suma de esos valores de todas las cartas vistas hasta ahora. No sumes las cartas, solo sus valores: un 5, un rey y un 6 son +1, −1, +1, así que la cuenta va en +1. Una carta baja y una alta juntas dan 0: puedes saltarte la pareja.",
+        "p3": "Empieza despacio, a dos segundos por carta, hasta acertar exacto tres rondas seguidas; luego acelera. En la mesa se lleva la cuenta a una carta por segundo más o menos mientras juegas tu mano.",
+        "p4": "Por qué los valores son esos lo explica el <hilo>capítulo de Hi-Lo</hilo>. Para usar la cuenta en una mesa real, juega <try>diez manos gratis</try>."
+      }
+    },
+    "tc": {
+      "title": "Calculadora de true count",
+      "intro": "Introduce la cuenta corriente y los mazos que quedan — o las cartas repartidas desde que se barajó — y obtén el true count, redondeado al medio más cercano, con la apuesta que pide.",
+      "mode": "¿Qué sabes?",
+      "modeDecks": "Mazos restantes",
+      "modeCards": "Cartas repartidas",
+      "runningCount": "Cuenta corriente",
+      "decksRemaining": "Mazos restantes",
+      "decksHint": "Estímalos por la bandeja de descartes, al medio mazo.",
+      "decksInShoe": "Mazos en el zapato",
+      "cardsSeen": "Cartas repartidas desde que se barajó",
+      "decksLeft": "Quedan {{decks}} mazos.",
+      "decrease": "Menos",
+      "increase": "Más",
+      "result": "True count",
+      "explain": "La cuenta corriente dividida entre los mazos que faltan por salir, redondeada al medio más cercano.",
+      "bet": "Tu apuesta",
+      "betValue": "{{units}} × el mínimo",
+      "edge": "Ventaja del jugador de un {{edge}} %",
+      "meaning": {
+        "low": "La casa aún tiene la ventaja: apuesta el mínimo de la mesa.",
+        "up": "Ahora la ventaja es tuya: apuesta {{units}} unidades.",
+        "top": "El tope del spread: {{units}} unidades, por mucho que suba la cuenta."
+      },
+      "ladder": "La escala de apuestas (Hi-Lo, seis mazos)",
+      "toBetSpread": "Por qué la apuesta sube así",
+      "prompt": "Introduce una cuenta corriente para ver el true count.",
+      "errors": {
+        "runningCount": "Introduce la cuenta corriente: un número entre −200 y +200.",
+        "decksRemaining": "Mazos restantes: más de 0 y como mucho 8, por ejemplo 2,5.",
+        "decksInShoe": "Mazos en el zapato: un número entero del 1 al 8.",
+        "cardsSeen": "Cartas repartidas: un número entero del 0 al {{max}}."
+      },
+      "howTo": {
+        "title": "Qué es el true count y por qué se divide",
+        "p1": "La cuenta corriente dice cuántas cartas bajas más que altas han salido del zapato. Pesa más cuantas menos cartas quedan: +6 con un mazo por salir es un mazo rico; +6 con seis mazos, casi nada. El <g>true count</g> (cuenta verdadera) es la cuenta corriente por mazo que falta por repartir: <g>cuenta corriente ÷ mazos restantes</g>.",
+        "p2": "En la mesa los mazos restantes se estiman por la bandeja de descartes, al medio mazo. La calculadora redondea el true count al medio más cercano, como el trainer; para la apuesta el medio se redondea hacia abajo, así que +2,5 apuesta como +2.",
+        "p3": "Cada punto de true count vale para el jugador más o menos medio punto porcentual, y la casa empieza con medio punto de ventaja. Por debajo de +2 apuestas el mínimo; desde ahí la apuesta se dobla con cada punto: 2, 4, 8 y luego 16 unidades. El razonamiento está en el <bet>capítulo del bet spread</bet>, la división en el <tc>capítulo del true count</tc>. Para ganar velocidad con la cuenta corriente, usa la <practice>práctica de conteo</practice>."
+      }
+    }
   }
 }

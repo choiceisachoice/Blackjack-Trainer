@@ -1,10 +1,21 @@
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Printer } from 'lucide-react'
 import { PublicShell } from '../components/common/PublicShell'
 import { StrategyChart } from '../components/strategy-chart/StrategyChart'
 import { UpgradeModalHost } from '../components/pro/UpgradeModalHost'
-import { usePageMeta } from '../hooks/use-page-meta'
+import { SITE_ORIGIN, usePageMeta } from '../hooks/use-page-meta'
 import { learnTopicById, learnTopicPath } from '../services/learn-topics'
+import { isLocale, localizedPath, DEFAULT_LOCALE } from '../i18n/locales'
+// The printed sheet; scoped to this page, see the file.
+import './strategy-chart-print.css'
+
+/** The five paragraphs of "How to read the chart", as message keys. */
+const READ_KEYS = ['p1', 'p2', 'p3', 'p4', 'p5'] as const
+/** The seven lines of the summary card. */
+const SUMMARY_KEYS = ['i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7'] as const
+/** The FAQ, as question/answer key pairs. */
+const FAQ_KEYS = [['q1', 'a1'], ['q2', 'a2'], ['q3', 'a3'], ['q4', 'a4']] as const
 
 /**
  * `/strategy-chart` — the basic strategy chart without a login.
@@ -16,35 +27,117 @@ import { learnTopicById, learnTopicPath } from '../services/learn-topics'
  * same component the app shows, so it cannot fall out of step with the
  * engine's tables; the deviation layer stays behind Pro exactly as inside.
  *
+ * Around it, what a search for "blackjack strategy chart" also wants: the
+ * term itself in the `<h1>` (the app keeps its short title), a seven-line
+ * summary beside the chart on a wide screen, how to read it, a short FAQ,
+ * and a print button with a sheet of its own (`strategy-chart-print.css`).
+ *
  * The upgrade modal host is mounted here because the chart's locked cells
  * open it, and on this page there is no app shell to carry it.
  */
 export function StrategyChartPublicPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   usePageMeta('strategy-chart', '/strategy-chart')
   const basicStrategy = learnTopicById('basic-strategy')
   const deviations = learnTopicById('i18-fab4')
+  const locale = isLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE
+  const printUrl = `${SITE_ORIGIN.replace(/^https?:\/\//, '')}${localizedPath('/strategy-chart', locale)}`
+
+  const printButton = (
+    <button
+      type="button"
+      onClick={() => window.print()}
+      data-testid="chart-print"
+      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-contrast/5 text-content/70 border-contrast/10 hover:text-content hover:border-gold/40"
+    >
+      <Printer size={13} className="text-gold" aria-hidden />
+      {t('chartPage.print')}
+    </button>
+  )
 
   return (
     <PublicShell testId="strategy-chart-public">
-      <div className="max-w-5xl mx-auto px-4 md:px-6">
-        <StrategyChart heading="h1" />
-        {/* The chapters that explain what the chart shows — and the deviations
-            page, which is where the locked layer's content lives in the open. */}
-        <p className="mt-8 text-sm text-content/60 text-center">
-          {basicStrategy && (
-            <Link to={learnTopicPath(basicStrategy)} className="text-gold hover:text-gold-bright font-semibold" data-testid="chart-to-basic">
-              {t('learn.topics.basic-strategy.title')}
-            </Link>
-          )}
-          <span className="mx-2" aria-hidden>·</span>
-          {deviations && (
-            <Link to={learnTopicPath(deviations)} className="text-gold hover:text-gold-bright font-semibold" data-testid="chart-to-deviations">
-              {t('learn.topics.i18-fab4.title')}
-            </Link>
-          )}
-        </p>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-10 xl:items-start">
+        <div className="min-w-0">
+          <StrategyChart heading="h1" title={t('chartPage.h1')} subtitle={t('chartPage.sub')} actions={printButton} />
+          {/* The chapters that explain what the chart shows — and the deviations
+              page, which is where the locked layer's content lives in the open. */}
+          <p className="mt-2 text-sm text-content/60 text-center print:hidden">
+            {basicStrategy && (
+              <Link to={learnTopicPath(basicStrategy)} className="text-gold hover:text-gold-bright font-semibold" data-testid="chart-to-basic">
+                {t('learn.topics.basic-strategy.title')}
+              </Link>
+            )}
+            <span className="mx-2" aria-hidden>·</span>
+            {deviations && (
+              <Link to={learnTopicPath(deviations)} className="text-gold hover:text-gold-bright font-semibold" data-testid="chart-to-deviations">
+                {t('learn.topics.i18-fab4.title')}
+              </Link>
+            )}
+          </p>
+        </div>
+
+        {/* Beside the chart from xl up (the owner's 2000px screen had 550px of
+            nothing on either side), under it below that. Sticky, so the
+            seven lines stay in view while the four tables scroll past. On
+            paper they fill the space under the tables. */}
+        <aside
+          className="surface p-5 xl:p-4 mt-8 xl:mt-6 xl:sticky xl:top-20 max-w-2xl mx-auto xl:max-w-none w-full"
+          aria-labelledby="chart-summary-title"
+          data-testid="chart-summary"
+        >
+          <h2 id="chart-summary-title" className="text-sm font-semibold tracking-wide text-gold">{t('chartPage.summary.title')}</h2>
+          <ul className="mt-3 space-y-2 xl:space-y-1.5 text-sm xl:text-[0.8125rem] text-content/75 leading-snug">
+            {SUMMARY_KEYS.map(k => (
+              <li key={k} className="flex gap-2">
+                <span className="mt-[0.45em] w-1.5 h-1.5 rounded-full bg-gold/70 shrink-0" aria-hidden />
+                <span>{t(`chartPage.summary.${k}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </div>
+
+      <div className="max-w-6xl mx-auto px-4 md:px-6 print:hidden">
+        <section className="mt-12" data-testid="chart-how-to-read" aria-labelledby="chart-read-title">
+          <h2 id="chart-read-title" className="text-xl md:text-2xl font-extrabold">{t('chartPage.read.title')}</h2>
+          {/* Two columns from lg: five short paragraphs read as a page of a
+              booklet there, not as one 1100px line after another. */}
+          <div className="mt-4 lg:columns-2 lg:gap-12 text-[0.95rem] text-content/70 leading-relaxed">
+            {READ_KEYS.map(k => (
+              <p key={k} className="mb-4 break-inside-avoid-column">
+                <Trans
+                  i18nKey={`chartPage.read.${k}`}
+                  components={{
+                    b: <b className="text-content font-bold" />,
+                    dev: deviations
+                      ? <Link to={learnTopicPath(deviations)} className="text-gold hover:text-gold-bright font-semibold" />
+                      : <span />,
+                    pro: <Link to="/#pricing" className="text-gold hover:text-gold-bright font-semibold" />,
+                  }}
+                />
+              </p>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-10" data-testid="chart-faq" aria-labelledby="chart-faq-title">
+          <h2 id="chart-faq-title" className="text-xl md:text-2xl font-extrabold">{t('chartPage.faq.title')}</h2>
+          <div className="mt-4 grid md:grid-cols-2 gap-4">
+            {FAQ_KEYS.map(([q, a]) => (
+              <div key={q} className="surface p-5">
+                <h3 className="font-semibold text-content">{t(`chartPage.faq.${q}`)}</h3>
+                <p className="mt-2 text-sm text-content/65 leading-relaxed">{t(`chartPage.faq.${a}`)}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Only on paper: where the sheet came from. */}
+      <p className="hidden text-center text-[9pt] text-black mt-2" data-chart-print-footer="">
+        {t('chartPage.printFooter', { url: printUrl })}
+      </p>
       <UpgradeModalHost subject="deviations" />
     </PublicShell>
   )

@@ -308,7 +308,12 @@ export function LandingPage() {
       <div className="border-y border-white/8 py-4 bg-[rgba(7,8,9,.55)]">
         <div className="max-w-6xl mx-auto px-6 flex flex-wrap gap-x-7 gap-y-2 justify-center text-sm text-content/60">
           <span><b className="text-content font-semibold">{t('landing.tag.decksBold')}</b> · {t('landing.tag.decks')}</span>
-          <span><b className="text-content font-semibold">Hi-Lo</b> {t('landing.tag.counting')}</span>
+          {/* Like the chart beside it: the claim, and the free drill that
+              lets a visitor try it before signing up. */}
+          <Link to="/card-counting-practice" data-testid="strip-practice"
+            className="underline decoration-gold/40 underline-offset-4 hover:text-content hover:decoration-gold">
+            <b className="text-content font-semibold">Hi-Lo</b> {t('landing.tag.counting')}
+          </Link>
           {/* The one item in the strip that is also a free tool: it opens
               the public chart, so a visitor can check the claim before
               signing up — and the chart page gets a link from the front. */}
@@ -542,6 +547,7 @@ export function LandingPage() {
             <a href="#pricing" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.pricing')}</a>
             <Link to="/learn" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.learn')}</Link>
             <Link to="/strategy-chart" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.strategyChart')}</Link>
+            <Link to="/true-count-calculator" className="inline-flex items-center min-h-10 hover:text-content" data-testid="footer-calculator">{t('tools.links.calculator')}</Link>
             <Link to="/login" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.signIn')}</Link>
             <Link to="/terms" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.terms')}</Link>
             <Link to="/privacy" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.privacy')}</Link>

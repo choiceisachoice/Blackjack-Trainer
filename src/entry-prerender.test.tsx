@@ -105,6 +105,25 @@ describe('prerender entry', () => {
     expect(de.meta.title).not.toBe(meta.title)
   })
 
+  it('renders the two free tools with their first screen, the explainer and their own head', async () => {
+    const practice = await entry.render('/card-counting-practice', 'en')
+    expect(practice.html).toMatch(/<h1[^>]*>Card Counting Practice<\/h1>/)
+    expect(practice.html).toMatch(/data-testid="practice-start"/)
+    expect(practice.html).toMatch(/data-testid="practice-howto"/)
+    expect(practice.html).toMatch(/"@type":"WebApplication"/)
+    expect(practice.meta.canonical).toBe('https://black-jack-training.com/card-counting-practice')
+    // No dealt card in the HTML: the round is dealt in the browser.
+    expect(practice.html).not.toMatch(/data-testid="drill-countdown"/)
+
+    const calc = await entry.render('/true-count-calculator', 'de', '/de')
+    expect(calc.html).toMatch(/True-Count-Rechner/)
+    expect(calc.html).toMatch(/data-testid="tc-value"[^>]*>\+2</)
+    expect(calc.meta.canonical).toBe('https://black-jack-training.com/de/true-count-calculator')
+    // The structured data names the German URL, not the English one.
+    expect(calc.html).toContain('"url":"https://black-jack-training.com/de/true-count-calculator"')
+    expect(calc.html).toContain('"inLanguage":"de"')
+  })
+
   it('writes every public path, and nothing else — the sitemap and the language menu read the same list', async () => {
     const { PUBLIC_PATHS } = await import('./i18n/locales')
     expect([...entry.PRERENDER_ROUTES.map(r => r.path)].sort()).toEqual([...PUBLIC_PATHS].sort())

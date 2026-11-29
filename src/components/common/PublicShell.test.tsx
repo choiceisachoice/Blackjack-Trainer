@@ -19,11 +19,13 @@ describe('PublicShell', () => {
     expect(hrefs).toContain('/privacy')
   })
 
-  it('offers the two things a visitor can use without an account in the footer', () => {
+  it('offers the things a visitor can use without an account in the footer', () => {
     render(<MemoryRouter><PublicShell><p>body</p></PublicShell></MemoryRouter>)
     const footer = within(screen.getByRole('contentinfo'))
     expect(footer.getByRole('link', { name: /strategy chart/i })).toHaveAttribute('href', '/strategy-chart')
     expect(screen.getByTestId('footer-try')).toHaveAttribute('href', '/try')
+    expect(screen.getByTestId('footer-practice')).toHaveAttribute('href', '/card-counting-practice')
+    expect(screen.getByTestId('footer-calculator')).toHaveAttribute('href', '/true-count-calculator')
   })
 
   it('keeps the chart reachable on a phone, through the menu', () => {

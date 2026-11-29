@@ -13,6 +13,7 @@
 //   /learn/true-count -> dist/learn/true-count/index.html   (one per chapter)
 //   /strategy-chart   -> dist/strategy-chart/index.html
 //   /try              -> dist/try/index.html      (the trial round's first screen)
+//   /card-counting-practice, /true-count-calculator -> the two free tools
 //   /de               -> dist/de/index.html
 //   /de/learn         -> dist/de/learn/index.html
 //   anything else     -> dist/shell.html          (the empty app shell, for /app etc.)
@@ -53,6 +54,8 @@ function pageModule(route) {
   if (route.startsWith('/learn/')) return 'src/pages/LearnTopicPage.tsx'
   if (route === '/strategy-chart') return 'src/pages/StrategyChartPublicPage.tsx'
   if (route === '/try') return 'src/pages/TryPage.tsx'
+  if (route === '/card-counting-practice') return 'src/pages/CountingPracticePage.tsx'
+  if (route === '/true-count-calculator') return 'src/pages/TrueCountCalculatorPage.tsx'
   if (route === '/terms') return 'src/pages/legal/TermsPage.tsx'
   if (route === '/privacy') return 'src/pages/legal/PrivacyPage.tsx'
   if (route === '/contact') return 'src/pages/legal/ContactPage.tsx'
@@ -212,9 +215,10 @@ async function main() {
  * site carries the same page in several languages.
  */
 function sitemap(routes) {
-  // The chapters, the chart and the trial round are the pages meant to rank; the hub above
-  // them; the legal pages exist and that is all a crawler needs to know.
-  const isContent = route => route.startsWith('/learn/') || route === '/strategy-chart' || route === '/try'
+  // The chapters, the chart, the trial round and the two tools are the pages meant to rank;
+  // the hub above them; the legal pages exist and that is all a crawler needs to know.
+  const TOOLS = ['/strategy-chart', '/try', '/card-counting-practice', '/true-count-calculator']
+  const isContent = route => route.startsWith('/learn/') || TOOLS.includes(route)
   const priority = route => (route === '/' ? '1.0' : route === '/learn' ? '0.9' : isContent(route) ? '0.8' : '0.3')
   const changefreq = route => (route === '/' ? 'weekly' : route === '/learn' || isContent(route) ? 'monthly' : 'yearly')
   const urls = []

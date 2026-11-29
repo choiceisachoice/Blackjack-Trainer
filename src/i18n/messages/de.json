@@ -995,7 +995,8 @@
       "bankrollLabel": "Start-Bankroll (optional)",
       "setBankroll": "Festlegen",
       "bankrollNote": "Ohne Angabe gilt die Bankroll des ersten Tisches."
-    }
+    },
+    "deleteHint": "Nur aus dem Verlauf — das Training zählt weiter."
   },
   "welcome": {
     "stepOne": {
@@ -2555,8 +2556,8 @@
         "description": "Wie du die Restdecks an der Ablage abschätzt, warum es beim True Count auf ein halbes Deck ankommt, und wie du das trainierst."
       },
       "strategy-chart": {
-        "title": "Blackjack-Basisstrategie-Tabelle — kostenlos, S17 & H17",
-        "description": "Eine kostenlose Basisstrategie-Tabelle für Blackjack: harte und weiche Hände und Paare gegen jede Dealerkarte, umschaltbar zwischen S17 und H17."
+        "title": "Blackjack Strategie Tabelle – Basisstrategie zum Ausdrucken",
+        "description": "Kostenlose Blackjack Strategie Tabelle für 6 Decks, S17 und H17: harte und weiche Hände und Paare gegen jede Dealerkarte. Online nutzen oder ausdrucken."
       },
       "admin-analytics": {
         "title": "Website-Statistik — Blackjack Card Counting Trainer",
@@ -2565,6 +2566,14 @@
       "try": {
         "title": "Blackjack-Basisstrategie am Tisch spielen — kostenlos",
         "description": "Zehn Hände Blackjack an einem echten Tisch, kostenlos und ohne Konto. Du entscheidest jede Hand; danach siehst du den Zug der Basisstrategie, am Ende dein Ergebnis."
+      },
+      "card-counting-practice": {
+        "title": "Kartenzählen üben — kostenloser Hi-Lo-Trainer",
+        "description": "Kartenzählen kostenlos üben, ohne Anmeldung: Die Karten kommen einzeln, du hältst den Hi-Lo-Running-Count und prüfst ihn am Stand unter jeder Karte."
+      },
+      "true-count-calculator": {
+        "title": "True-Count-Rechner für Blackjack — kostenlos",
+        "description": "Kostenloser True-Count-Rechner für Blackjack: Running Count und verbleibende Decks oder gesehene Karten eingeben, True Count und passenden Einsatz sehen."
       }
     }
   },
@@ -2837,12 +2846,47 @@
       "noInsurance": "Keine Versicherung",
       "endedEarly_one": "Das Spielgeld war nach {{count}} Hand aufgebraucht.",
       "endedEarly_other": "Das Spielgeld war nach {{count}} Händen aufgebraucht.",
-      "proLine": "Mit Pro bleibt der Tisch offen: so viele Hände, wie du willst, mit Count und eigenen Regeln.",
       "proAfterSignup": "Zuerst erstellst du dein Konto — danach öffnet sich direkt die Kasse.",
-      "freeLine": "Kostenlos: dein Trainingsplan und zehn Hände am vollen Tisch.",
+      "freeLine": "Kostenlos: dein Trainingsplan, Basisstrategie, Zählübungen.",
       "again": "Noch eine Runde spielen",
       "moreMisses_one": "Und {{count}} weitere.",
       "moreMisses_other": "Und {{count}} weitere."
+    },
+    "count": {
+      "eyebrow": "Kurze Frage",
+      "question": "Wie hoch ist der Running Count jetzt?",
+      "hint": "Hi-Lo, über alle Karten der Runde — auch die des Dealers.",
+      "rulesLabel": "Hi-Lo-Werte",
+      "rule": {
+        "low": "2–6 · +1",
+        "mid": "7–9 · 0",
+        "high": "10–A · −1"
+      },
+      "breakdown": "{{low}} × +1 · {{mid}} × 0 · {{high}} × −1",
+      "less": "Eins weniger",
+      "more": "Eins mehr",
+      "submit": "Count zeigen",
+      "skip": "Keine Ahnung — zeig ihn mir",
+      "revealEyebrow": "Der Count",
+      "rcLabel": "Running Count aller {{cards}} Karten",
+      "exact": "Du hast {{answer}} gesagt — genau richtig.",
+      "youSaid": "Du hast {{answer}} gesagt.",
+      "skipped": "Ohne Antwort — so wird er gezählt.",
+      "trueCount": "True Count: {{rc}} ÷ {{decks}} Decks übrig ≈ {{tc}}",
+      "edge": {
+        "house": "Bei {{tc}} sprechen die restlichen Karten fürs Haus: Ein Zähler setzt das Minimum.",
+        "even": "Bei {{tc}} ist das Spiel etwa ausgeglichen: Ein Zähler setzt weiter das Minimum.",
+        "player": "Bei {{tc}} sprechen die restlichen Karten für dich: Ein Zähler erhöht auf {{units}} Einheiten."
+      },
+      "pro": {
+        "title": "Pro: Spielen mit dem Count",
+        "countTitle": "Zählen am Tisch",
+        "countText": "du zählst mit, der Tisch prüft deinen Count.",
+        "deviationsTitle": "Abweichungen",
+        "deviationsText": "die Illustrious 18, wo der Count die Tabelle schlägt.",
+        "spreadTitle": "Bet Spread",
+        "spreadText": "1 bis 16 Einheiten, je höher der Count."
+      }
     }
   },
   "signupPanel": {
@@ -2862,5 +2906,120 @@
     "example": "Beispiel",
     "exampleCaption": "So sieht die Seite aus, sobald sie sich füllt",
     "exampleAria": "Beispiel einer gefüllten Seite"
+  },
+  "chartPage": {
+    "h1": "Blackjack Strategie Tabelle",
+    "sub": "Die Basisstrategie für sechs Decks, S17 und H17 — für Details eine Zelle wählen.",
+    "print": "Tabelle drucken",
+    "printFooter": "Kostenlose Blackjack Strategie Tabelle: {{url}}",
+    "printRules": "{{rules}} · 6 Decks · Verdoppeln nach Split (DAS) · Late Surrender · Blackjack zahlt 3:2",
+    "captionHint": "Zeilen: deine Hand. Spalten: die offene Karte des Dealers.",
+    "dealerColumn": "Dealer {{card}}",
+    "cellLabel": "{{hand}} gegen {{dealer}}: {{action}}",
+    "hand": {
+      "hard": "Hart {{hand}}",
+      "soft": "Weich {{hand}}",
+      "pair": "Paar {{hand}}"
+    },
+    "read": {
+      "title": "So liest du die Tabelle",
+      "p1": "Such deine Hand in der linken Spalte und die offene Karte des Dealers in der Kopfzeile. Die Zelle, in der sich Zeile und Spalte treffen, ist der Spielzug. Harte Summen sind Hände ohne Ass oder mit einem Ass, das als 1 zählen muss. Weiche Hände haben ein Ass, das noch als 11 zählt: A,7 ist weiche 18. Die Paar-Tabelle gilt nur für deine ersten zwei Karten.",
+      "p2": "<b>H</b> Ziehen: eine weitere Karte nehmen. <b>S</b> Stehen: keine Karte mehr. <b>D</b> Verdoppeln: den Einsatz verdoppeln und genau eine Karte nehmen. Wo der Tisch kein Verdoppeln erlaubt, ziehst du, außer bei weicher 18 und weicher 19, dort bleibst du stehen. <b>SP</b> Splitten: aus dem Paar zwei Hände machen, jede mit eigenem Einsatz. <b>SU</b> Aufgeben: die Hand abgeben und den halben Einsatz behalten. Wird Aufgeben nicht angeboten, ziehst du; unter H17 bleibst du gegen ein Ass auf 17 stehen und splittest 8,8.",
+      "p3": "S17 oder H17: Der Schalter über der Tabelle wechselt sie. S17 heißt, der Dealer bleibt auf weicher 17 stehen, H17, dass er darauf zieht; meist steht es auf dem Filz. Sechs Zellen ändern sich. Unter H17 verdoppelst du 11 gegen ein Ass, weiche 18 gegen eine 2 und weiche 19 gegen eine 6, und du gibst 15, 17 und 8,8 gegen ein Ass auf. H17 kostet den Spieler etwa 0,2 Prozent.",
+      "p4": "Die übrigen Regeln der Tabelle: sechs Decks, Verdoppeln nach dem Split (DAS), Late Surrender und 3:2 für einen Blackjack. Für vier oder acht Decks stimmt sie in der Praxis ebenso. Meide Tische, die 6:5 für einen Blackjack zahlen: Das kostet etwa 1,4 Prozent, mehr als jede Tabelle zurückholen kann.",
+      "p5": "Wann du abweichst: Die Basisstrategie ist der beste Zug, wenn du nichts über die Karten weißt, die noch im Schlitten sind. Ein Kartenzähler weiß etwas, und bei bestimmten True Counts ist ein anderer Zug besser: 16 gegen eine 10 ab True Count 0 stehen, Versicherung ab +3 nehmen. Die wertvollsten davon sind die <dev>Illustrious 18 und Fab 4</dev>. Mit <pro>Pro</pro> erscheinen sie in dieser Tabelle als nummerierte Marken."
+    },
+    "summary": {
+      "title": "Die Tabelle in sieben Zeilen (S17)",
+      "i1": "Asse und Achten immer splitten.",
+      "i2": "Zehner und Fünfer nie splitten; 5,5 wie eine 10 verdoppeln.",
+      "i3": "11 gegen 2 bis 10 verdoppeln, 10 gegen 2 bis 9.",
+      "i4": "Harte 12 bis 16: gegen 2 bis 6 stehen (12 nur gegen 4 bis 6), gegen 7 bis Ass ziehen.",
+      "i5": "16 gegen 9, 10 und Ass aufgeben, 15 gegen 10.",
+      "i6": "Weiche 17 oder weniger: ziehen, oder gegen die kleinen Karten verdoppeln, die die Tabelle zeigt.",
+      "i7": "Harte 17 und mehr, weiche 19 und mehr: stehen."
+    },
+    "faq": {
+      "title": "Fragen zur Strategie-Tabelle",
+      "q1": "Gewinnt man mit der Basisstrategie?",
+      "a1": "Nein. Sie ist der Zug, der am wenigsten verliert. Mit den Regeln dieser Tabelle behält das Casino einen Vorteil von etwa 0,4 Prozent unter S17 und 0,6 Prozent unter H17, rund 40 bis 60 Cent je 100 Dollar Einsatz. Wer nach Gefühl spielt, gibt meist 2 Prozent oder mehr ab. Den Vorteil auf deine Seite holst du nur mit Kartenzählen: höher setzen, wenn der Count hoch ist, und die Abweichungen spielen.",
+      "q2": "Gilt die Tabelle auch für ein einzelnes Deck?",
+      "a2": "Fast. Diese Tabelle ist für sechs Decks, den üblichen Schlitten; bei vier oder acht Decks sind die Unterschiede zu klein, um zu zählen. Bei einem oder zwei Decks ändern sich einige Zellen: 11 gegen ein Ass und 9 gegen eine 2 werden zum Beispiel verdoppelt. Wichtiger ist die Auszahlung: Viele Single-Deck-Tische zahlen 6:5 für einen Blackjack und sind damit schlechter als ein Sechs-Deck-Schlitten mit 3:2.",
+      "q3": "Darf ich die Tabelle im Casino benutzen?",
+      "a3": "In den meisten Spielbanken ja: Eine gedruckte Strategiekarte am Tisch wird in der Regel geduldet, manche Casinos verkaufen sie sogar. Frag vorher den Dealer und halte das Spiel nicht auf. Handys sind am Tisch meist nicht erlaubt, also druck die Tabelle aus; der Knopf oben bringt alle vier Tabellen auf eine Seite. Noch besser: so lange üben, bis du sie nicht mehr brauchst.",
+      "q4": "Was, wenn das Casino kein Aufgeben anbietet?",
+      "a4": "Dann wird jede SU-Zelle zu dem Zug, den du ohne Aufgeben spielst: 15 und 16 ziehen, unter H17 gegen ein Ass auf 17 stehen bleiben und 8,8 splitten. Aufgeben gibt es, weil der halbe Einsatz weniger kostet, als Hände wie 16 gegen eine 10 auszuspielen. Wo Sechs-Deck-Tische es anbieten, ist es fast immer Late Surrender, nachdem der Dealer auf Blackjack geprüft hat."
+    }
+  },
+  "tools": {
+    "links": {
+      "practice": "Kartenzählen üben",
+      "calculator": "True-Count-Rechner"
+    },
+    "learnLink": {
+      "practice": "Gleich üben: der kostenlose Running-Count-Drill",
+      "calculator": "Gleich ausrechnen: der kostenlose True-Count-Rechner"
+    },
+    "free": "Kostenlos · ohne Konto · nichts wird gespeichert",
+    "practice": {
+      "title": "Kartenzählen üben",
+      "intro": "Die Karten kommen einzeln. Halte den Hi-Lo-Running-Count im Kopf, gib ihn nach der letzten Karte ein und sieh unter jeder Karte, wie der Stand richtig war.",
+      "start": "{{n}} Karten austeilen",
+      "sampleTitle": "Jede Karte bewegt den Count",
+      "ready": "Während die Karten laufen, steht nirgends ein Count — das ist dein Teil.",
+      "again": "Noch eine Runde",
+      "settings": "Tempo oder Kartenzahl ändern",
+      "ctaTitle": "Als Nächstes: True Count, Abweichungen und Bet Spread",
+      "ctaBody": "Der Trainer macht aus dem Running Count den True Count, übt die Illustrious 18, die sich damit ändern, und bewertet deinen Einsatz an einem vollen Sechs-Deck-Tisch.",
+      "ctaButton": "Kostenlos im Trainer üben",
+      "ctaApp": "Zum Trainer",
+      "howTo": {
+        "title": "So übst du den Running Count",
+        "p1": "Hi-Lo gibt jeder Karte einen von drei Werten. <g>2, 3, 4, 5 und 6 zählen +1</g>: Gehen kleine Karten aus dem Schlitten, bleiben mehr Zehnen und Asse übrig, und das hilft dem Spieler. <g>7, 8 und 9 zählen 0</g>. <g>Zehnen, Bilder und Asse zählen −1</g>. Ein volles Deck ergibt null, also beginnt der Count nach dem Mischen bei 0.",
+        "p2": "Der Running Count ist die Summe dieser Werte über alle bisher gesehenen Karten. Zähl nicht die Karten selbst zusammen, nur ihre Werte: eine 5, ein König und eine 6 sind +1, −1, +1, der Count steht also bei +1. Eine kleine und eine hohe Karte zusammen ergeben 0 — das Paar kannst du überspringen.",
+        "p3": "Fang langsam an, mit zwei Sekunden pro Karte, bis du dreimal hintereinander exakt liegst; dann schneller. Am Tisch hältst du den Count bei etwa einer Karte pro Sekunde, während du nebenbei deine Hand spielst.",
+        "p4": "Warum die Werte so sind, steht im <hilo>Kapitel zu Hi-Lo</hilo>. Den Count an einem echten Tisch einsetzen kannst du in <try>zehn kostenlosen Händen</try>."
+      }
+    },
+    "tc": {
+      "title": "True-Count-Rechner",
+      "intro": "Gib den Running Count und die verbleibenden Decks ein — oder die seit dem Mischen ausgeteilten Karten — und erhalte den True Count, auf ein Halbes gerundet, mit dem Einsatz, der dazu passt.",
+      "mode": "Was weißt du?",
+      "modeDecks": "Verbleibende Decks",
+      "modeCards": "Ausgeteilte Karten",
+      "runningCount": "Running Count",
+      "decksRemaining": "Verbleibende Decks",
+      "decksHint": "Am Ablagefach schätzen, auf ein halbes Deck genau.",
+      "decksInShoe": "Decks im Schlitten",
+      "cardsSeen": "Seit dem Mischen ausgeteilte Karten",
+      "decksLeft": "Bleiben {{decks}} Decks.",
+      "decrease": "Weniger",
+      "increase": "Mehr",
+      "result": "True Count",
+      "explain": "Der Running Count geteilt durch die Decks, die noch kommen, auf ein halbes gerundet.",
+      "bet": "Dein Einsatz",
+      "betValue": "{{units}} × Minimum",
+      "edge": "Spielervorteil etwa {{edge}} %",
+      "meaning": {
+        "low": "Das Haus ist noch im Vorteil: Setz das Tischminimum.",
+        "up": "Jetzt liegt der Vorteil bei dir: Setz {{units}} Einheiten.",
+        "top": "Das obere Ende des Spreads: {{units}} Einheiten, egal wie hoch der Count steigt."
+      },
+      "ladder": "Die Einsatzleiter (Hi-Lo, sechs Decks)",
+      "toBetSpread": "Warum der Einsatz so steigt",
+      "prompt": "Gib einen Running Count ein, um den True Count zu sehen.",
+      "errors": {
+        "runningCount": "Gib den Running Count ein: eine Zahl zwischen −200 und +200.",
+        "decksRemaining": "Verbleibende Decks: mehr als 0 und höchstens 8, zum Beispiel 2,5.",
+        "decksInShoe": "Decks im Schlitten: eine ganze Zahl von 1 bis 8.",
+        "cardsSeen": "Ausgeteilte Karten: eine ganze Zahl von 0 bis {{max}}."
+      },
+      "howTo": {
+        "title": "Was der True Count ist und warum man teilt",
+        "p1": "Der Running Count sagt, wie viele kleine Karten mehr als hohe den Schlitten verlassen haben. Er wiegt schwerer, je weniger Karten übrig sind: +6 bei einem Deck Rest ist ein reiches Deck, +6 bei sechs Decks Rest fast nichts. Der <g>True Count</g> ist der Running Count pro noch auszuteilendem Deck: <g>Running Count ÷ verbleibende Decks</g>.",
+        "p2": "Am Tisch schätzt du die verbleibenden Decks am Ablagefach, auf ein halbes Deck genau. Der Rechner rundet den True Count auf das nächste Halbe, wie der Trainer; für den Einsatz wird ein Halbes abgerundet, +2,5 setzt also wie +2.",
+        "p3": "Jeder Punkt True Count ist dem Spieler etwa ein halbes Prozent wert, und das Haus startet mit etwa einem halben Prozent Vorsprung. Unter +2 setzt du das Minimum; ab dort verdoppelt sich der Einsatz mit jedem Punkt: 2, 4, 8, dann 16 Einheiten. Die Begründung steht im <bet>Kapitel zum Bet Spread</bet>, die Division im <tc>Kapitel zum True Count</tc>. Um beim Running Count selbst schneller zu werden, nutze das <practice>Kartenzählen-Training</practice>."
+      }
+    }
   }
 }

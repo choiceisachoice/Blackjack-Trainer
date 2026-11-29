@@ -582,7 +582,12 @@ function SessionRow({
         </div>
         <div className="flex items-center gap-2 ml-2 shrink-0">
           {confirmDeleteId === session.id ? (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
+              {/* Deleting hides the entry on every device (settings.table_history_hidden);
+                  the training session behind it keeps counting for stats, XP and the plan. */}
+              <span className="text-[11px] text-content/45 max-sm:hidden" data-testid={`delete-hint-${session.id}`}>
+                {t('tracker.deleteHint')}
+              </span>
               <button
                 onClick={() => onDelete(session.id)}
                 data-testid={`confirm-delete-${session.id}`}

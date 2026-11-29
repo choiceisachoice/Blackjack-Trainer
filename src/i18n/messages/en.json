@@ -995,7 +995,8 @@
       "bankrollLabel": "Starting bankroll (optional)",
       "setBankroll": "Set",
       "bankrollNote": "Leave it, and the first table’s bankroll is used."
-    }
+    },
+    "deleteHint": "Removes it from the log only — the training still counts."
   },
   "welcome": {
     "stepOne": {
@@ -2555,8 +2556,8 @@
         "description": "How to estimate the decks remaining from the discard tray, why half-deck accuracy matters for the true count, and how to train it."
       },
       "strategy-chart": {
-        "title": "Blackjack Basic Strategy Chart — Free, S17 & H17",
-        "description": "A free basic strategy chart for blackjack: hard totals, soft totals and pairs against every dealer upcard, switchable between S17 and H17 rules."
+        "title": "Blackjack Strategy Chart — Free Basic Strategy, Printable",
+        "description": "Free blackjack basic strategy chart for 6 decks, S17 and H17: hard totals, soft hands and pairs against every dealer card. Use it online or print it."
       },
       "admin-analytics": {
         "title": "Website analytics — Blackjack Card Counting Trainer",
@@ -2565,6 +2566,14 @@
       "try": {
         "title": "Play Blackjack Basic Strategy at the Table — Free",
         "description": "Ten hands of blackjack at a real table, free and without an account. You decide every hand; after each one you see the basic-strategy play, at the end your score."
+      },
+      "card-counting-practice": {
+        "title": "Card Counting Practice — Free Hi-Lo Trainer",
+        "description": "Practice card counting free, no signup: cards are dealt one at a time, you keep the Hi-Lo running count and check it against the count under every card."
+      },
+      "true-count-calculator": {
+        "title": "True Count Calculator for Blackjack — Free",
+        "description": "Free true count calculator for blackjack: enter the running count and decks remaining or cards seen, get the true count and what it means for your bet."
       }
     }
   },
@@ -2837,12 +2846,47 @@
       "noInsurance": "No insurance",
       "endedEarly_one": "The play money ran out after {{count}} hand.",
       "endedEarly_other": "The play money ran out after {{count}} hands.",
-      "proLine": "Pro keeps the table open: as many hands as you like, with the count and your own rules.",
       "proAfterSignup": "You create your account first — checkout opens right after.",
-      "freeLine": "Free: your training plan, and ten hands at the full table.",
+      "freeLine": "Free: your training plan, basic strategy, the counting drills.",
       "again": "Play another round",
       "moreMisses_one": "And {{count}} more.",
       "moreMisses_other": "And {{count}} more."
+    },
+    "count": {
+      "eyebrow": "Quick question",
+      "question": "What’s the running count now?",
+      "hint": "Hi-Lo, over every card of the round — the dealer’s too.",
+      "rulesLabel": "Hi-Lo values",
+      "rule": {
+        "low": "2–6 · +1",
+        "mid": "7–9 · 0",
+        "high": "10–A · −1"
+      },
+      "breakdown": "{{low}} × +1 · {{mid}} × 0 · {{high}} × −1",
+      "less": "One less",
+      "more": "One more",
+      "submit": "Show the count",
+      "skip": "No idea — show me",
+      "revealEyebrow": "The count",
+      "rcLabel": "Running count of all {{cards}} cards",
+      "exact": "You said {{answer}} — spot on.",
+      "youSaid": "You said {{answer}}.",
+      "skipped": "No answer — now you know how it’s done.",
+      "trueCount": "True count: {{rc}} ÷ {{decks}} decks left ≈ {{tc}}",
+      "edge": {
+        "house": "At {{tc}} the cards left favour the house: a counter bets the minimum.",
+        "even": "At {{tc}} the game is about even: a counter still bets the minimum.",
+        "player": "At {{tc}} the cards left favour you: a counter raises the bet to {{units}} units."
+      },
+      "pro": {
+        "title": "Pro: play with the count",
+        "countTitle": "Counting at the table",
+        "countText": "you keep the count, the table checks it.",
+        "deviationsTitle": "Deviations",
+        "deviationsText": "the Illustrious 18, where the count beats the chart.",
+        "spreadTitle": "Bet spread",
+        "spreadText": "1 to 16 units, raised as the count climbs."
+      }
     }
   },
   "signupPanel": {
@@ -2862,5 +2906,120 @@
     "example": "Example",
     "exampleCaption": "What this page looks like once it fills",
     "exampleAria": "Example of a filled page"
+  },
+  "chartPage": {
+    "h1": "Blackjack Strategy Chart",
+    "sub": "Basic strategy for six decks, S17 and H17 — select any cell for details.",
+    "print": "Print chart",
+    "printFooter": "Free blackjack strategy chart: {{url}}",
+    "printRules": "{{rules}} · 6 decks · double after split (DAS) · late surrender · blackjack pays 3:2",
+    "captionHint": "Rows: your hand. Columns: the dealer's up-card.",
+    "dealerColumn": "Dealer {{card}}",
+    "cellLabel": "{{hand}} vs {{dealer}}: {{action}}",
+    "hand": {
+      "hard": "Hard {{hand}}",
+      "soft": "Soft {{hand}}",
+      "pair": "Pair {{hand}}"
+    },
+    "read": {
+      "title": "How to read the chart",
+      "p1": "Find your hand in the left-hand column and the dealer's face-up card along the top. The cell where the row and the column meet is the play. Hard totals are hands without an ace, or with an ace that has to count as 1. Soft hands hold an ace that still counts as 11, so A,7 is soft 18. The pairs table applies only to your first two cards.",
+      "p2": "<b>H</b> Hit: take another card. <b>S</b> Stand: take no more cards. <b>D</b> Double: double the bet and take exactly one card. Where the table does not let you double, hit instead, except on soft 18 and soft 19, where you stand. <b>SP</b> Split: turn the pair into two hands, each with its own bet. <b>SU</b> Surrender: give up the hand and keep half the bet. Where surrender is not offered, hit; under H17, stand on 17 and split 8,8 against an ace.",
+      "p3": "S17 or H17: the switch above the chart changes the table. S17 means the dealer stands on soft 17, H17 that the dealer draws to it; the felt usually says which. Six cells change. Under H17 you double 11 against an ace, soft 18 against a 2 and soft 19 against a 6, and you surrender 15, 17 and 8,8 against an ace. H17 costs the player about 0.2 percent.",
+      "p4": "The other rules the chart assumes: six decks, double after split (DAS), late surrender and 3:2 for a blackjack. For four or eight decks it is right in practice. Avoid tables that pay 6:5 for a blackjack: that costs about 1.4 percent, more than any chart can win back.",
+      "p5": "When to deviate: basic strategy is the best play when you know nothing about the cards left in the shoe. A card counter knows something, and at certain true counts another play is better: stand on 16 against a 10 from a true count of 0, take insurance from +3. The most valuable of these are the <dev>Illustrious 18 and Fab 4</dev>. With <pro>Pro</pro> they appear in this chart as numbered badges."
+    },
+    "summary": {
+      "title": "The chart in seven lines (S17)",
+      "i1": "Always split aces and eights.",
+      "i2": "Never split tens or fives; double 5,5 like a 10.",
+      "i3": "Double 11 against 2 to 10, and 10 against 2 to 9.",
+      "i4": "Hard 12 to 16: stand against 2 to 6 (12 only against 4 to 6), hit against 7 to ace.",
+      "i5": "Surrender 16 against 9, 10 and ace, and 15 against 10.",
+      "i6": "Soft 17 or less: hit, or double against the small cards the chart shows.",
+      "i7": "Hard 17 or more and soft 19 or more: stand."
+    },
+    "faq": {
+      "title": "Questions about the strategy chart",
+      "q1": "Does basic strategy win at blackjack?",
+      "a1": "No. It is the play that loses the least. With the rules of this chart the house keeps an edge of about 0.4 percent under S17 and 0.6 percent under H17, roughly 40 to 60 cents per 100 dollars bet. A player who goes by feel usually gives up 2 percent or more. To get the edge on your side you have to count cards, raise the bet when the count is high and use the deviations.",
+      "q2": "Is the chart different for a single deck?",
+      "a2": "Slightly. This chart is for six decks, the usual shoe; with four or eight decks the differences are too small to matter. With one or two decks a few cells change: 11 against an ace and 9 against a 2 become doubles, for example. The bigger difference is the payout: many single-deck tables pay 6:5 for a blackjack, which makes them worse than a six-deck shoe that pays 3:2.",
+      "q3": "Can I use the chart in a casino?",
+      "a3": "In most land-based casinos, yes: a printed strategy card at the table is generally tolerated, and some casinos sell them. Ask the dealer first and do not hold up the game. Phones are usually not allowed at the table, so print the chart; the button above puts all four tables on one page. Better still, practise until you no longer need it.",
+      "q4": "What if the casino does not offer surrender?",
+      "a4": "Then every SU cell becomes the play you would make without it: hit 15 and 16, and under H17 stand on 17 and split 8,8 against an ace. Surrender exists because giving back half the bet loses less than playing out hands like 16 against a 10. Most six-deck tables that offer it offer late surrender, after the dealer has checked for blackjack."
+    }
+  },
+  "tools": {
+    "links": {
+      "practice": "Card counting practice",
+      "calculator": "True count calculator"
+    },
+    "learnLink": {
+      "practice": "Practise it: the free running-count drill",
+      "calculator": "Work it out: the free true count calculator"
+    },
+    "free": "Free · no account · nothing is saved",
+    "practice": {
+      "title": "Card Counting Practice",
+      "intro": "Cards are dealt one at a time. Keep the Hi-Lo running count in your head, enter it after the last card, and see the right count under every card.",
+      "start": "Deal {{n}} cards",
+      "sampleTitle": "Every card moves the count",
+      "ready": "No count is shown while the cards run — that part is yours.",
+      "again": "Another round",
+      "settings": "Change speed or cards",
+      "ctaTitle": "Next: the true count, deviations and the bet spread",
+      "ctaBody": "The trainer turns the running count into a true count, drills the Illustrious 18 that change with it, and grades your bet at a full six-deck table.",
+      "ctaButton": "Train free in the trainer",
+      "ctaApp": "Open the trainer",
+      "howTo": {
+        "title": "How to practise the running count",
+        "p1": "Hi-Lo gives every card one of three values. <g>2, 3, 4, 5 and 6 count +1</g>: low cards leaving the shoe leave the rest richer in tens and aces, which helps the player. <g>7, 8 and 9 count 0</g>. <g>Tens, picture cards and aces count −1</g>. A full deck adds up to zero, so after a shuffle the count starts at 0.",
+        "p2": "The running count is the sum of those values for every card seen so far. Do not add up the cards themselves, only their values: a 5, a king and a 6 are +1, −1, +1, so the count is +1. A low card and a high card together make 0, and you can skip the pair.",
+        "p3": "Start slow, at two seconds a card, until you are exact three rounds in a row; then speed up. At the table you keep the count at about a card a second while you also play your hand.",
+        "p4": "Why the values are what they are is in the <hilo>Hi-Lo chapter</hilo>. To use the count at a real table, play <try>ten free hands</try>."
+      }
+    },
+    "tc": {
+      "title": "True Count Calculator",
+      "intro": "Enter the running count and the decks left — or the cards dealt since the shuffle — and get the true count, rounded to the nearest half, with the bet it calls for.",
+      "mode": "What do you know?",
+      "modeDecks": "Decks remaining",
+      "modeCards": "Cards dealt",
+      "runningCount": "Running count",
+      "decksRemaining": "Decks remaining",
+      "decksHint": "Estimate from the discard tray, to the nearest half deck.",
+      "decksInShoe": "Decks in the shoe",
+      "cardsSeen": "Cards dealt since the shuffle",
+      "decksLeft": "That leaves {{decks}} decks.",
+      "decrease": "Less",
+      "increase": "More",
+      "result": "True count",
+      "explain": "The running count divided by the decks still to come, rounded to the nearest half.",
+      "bet": "Your bet",
+      "betValue": "{{units}} × the minimum",
+      "edge": "Player edge about {{edge}} %",
+      "meaning": {
+        "low": "The house still has the edge: bet the table minimum.",
+        "up": "The edge is yours now: bet {{units}} units.",
+        "top": "The top of the spread: {{units}} units, however high the count goes."
+      },
+      "ladder": "The bet ramp (Hi-Lo, six decks)",
+      "toBetSpread": "Why the bet rises this way",
+      "prompt": "Enter a running count to see the true count.",
+      "errors": {
+        "runningCount": "Enter the running count: a number between −200 and +200.",
+        "decksRemaining": "Decks remaining: more than 0 and at most 8, for example 2.5.",
+        "decksInShoe": "Decks in the shoe: a whole number from 1 to 8.",
+        "cardsSeen": "Cards dealt: a whole number from 0 to {{max}}."
+      },
+      "howTo": {
+        "title": "What the true count is, and why you divide",
+        "p1": "The running count says how many more low cards than high cards have left the shoe. It means more when fewer cards remain: +6 with one deck left is a rich deck, +6 with six decks left is almost nothing. The <g>true count</g> is the running count per deck still to be dealt: <g>running count ÷ decks remaining</g>.",
+        "p2": "At the table you estimate the decks left from the discard tray, to the nearest half deck. The calculator rounds the true count to the nearest half, as the trainer does; for the bet a half is rounded down, so +2.5 bets like +2.",
+        "p3": "Each point of true count is worth roughly half a percent to the player, and the house starts about half a percent ahead. Below +2 you bet the minimum; from there the bet doubles with each point: 2, 4, 8, then 16 units. The reasoning is in the <bet>bet spread chapter</bet>, the division in the <tc>true count chapter</tc>. To get quick at the running count itself, use the <practice>counting practice</practice>."
+      }
+    }
   }
 }

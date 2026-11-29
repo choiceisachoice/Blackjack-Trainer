@@ -86,13 +86,15 @@ export function PublicShell({ children, cta = true, testId = 'public-shell' }: P
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-content/50">
           <span>{t('landing.footer.note')}</span>
           {/* Wraps: seven links do not fit one row on a phone. Each is 40px
-              tall to the finger and one line to the eye. The chart and the
-              ten free hands are here because they are the two things a
-              visitor can use without an account. */}
+              tall to the finger and one line to the eye. The chart, the
+              ten free hands, the counting drill and the calculator are here
+              because they are what a visitor can use without an account. */}
           <nav className="flex flex-wrap items-center gap-x-5">
             <Link to="/" className="inline-flex items-center min-h-10 hover:text-content">{t('common.backToHome')}</Link>
             <Link to="/strategy-chart" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.strategyChart')}</Link>
             <Link to="/try" className="inline-flex items-center min-h-10 hover:text-content" data-testid="footer-try">{t('landing.footer.try')}</Link>
+            <Link to="/card-counting-practice" className="inline-flex items-center min-h-10 hover:text-content" data-testid="footer-practice">{t('tools.links.practice')}</Link>
+            <Link to="/true-count-calculator" className="inline-flex items-center min-h-10 hover:text-content" data-testid="footer-calculator">{t('tools.links.calculator')}</Link>
             <Link to="/terms" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.terms')}</Link>
             <Link to="/privacy" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.privacy')}</Link>
             <Link to="/contact" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.contact')}</Link>
