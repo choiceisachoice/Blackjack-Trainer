@@ -139,3 +139,19 @@ describe('the currency checkout is asked to bill', () => {
     })
   })
 })
+
+describe('the ≈ amount in the visitor currency', () => {
+  it('is added from the rate when the page shows another currency', async () => {
+    const { withApprox } = await import('./plan-prices')
+    const plans = [{ id: 'yearly' as const, amount: 6900, currency: 'chf', interval: 'year' }]
+    expect(withApprox(plans, 'chf', 'usd', { usd: 1.1823, eur: 1.07 })[0].approx).toEqual({ amount: 8158, currency: 'usd' })
+  })
+
+  it('is left out for a visitor who already sees their currency, or without a rate', async () => {
+    const { withApprox } = await import('./plan-prices')
+    const plans = [{ id: 'yearly' as const, amount: 6900, currency: 'chf', interval: 'year' }]
+    expect(withApprox(plans, 'chf', 'chf', { usd: 1.18 })[0].approx).toBeUndefined()
+    expect(withApprox(plans, 'chf', 'usd', undefined)[0].approx).toBeUndefined()
+    expect(withApprox(plans, 'chf', null, { usd: 1.18 })[0].approx).toBeUndefined()
+  })
+})

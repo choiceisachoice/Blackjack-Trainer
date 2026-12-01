@@ -292,18 +292,25 @@ here, so this is what stands between a migration and `db push`.
 
 ## Prices in the visitor's currency (1 Dec 2026)
 
-Francs in Switzerland/Liechtenstein, euros in Europe, dollars elsewhere —
-picked from the browser's time zone (`services/price-currency.ts`, no IP
-lookup). The amounts are **fixed per currency on the Stripe price**
-(`currency_options`; CHF 69 / €69 / $79 yearly, 8.90 / 8.90 / 9.99 monthly),
-never converted in code. `get-plan-prices` returns them as `options`;
-`plan-prices.ts` shows a currency only when every plan has it and remembers
-it; `startCheckout` sends it and `create-checkout-session` bills exactly that
-currency (Adaptive Pricing off) where the price has it, else lets Adaptive
-Pricing convert as before. A returning customer keeps the currency they
-already pay in. The tax line follows the currency (Swiss VAT next to francs,
-"VAT included" next to euros, "Final price" next to dollars). Setup:
-`docs/STRIPE-SETUP.md` §2b.
+**What runs now (owner's choice):** the prices stay in CHF on Stripe, the page
+shows them in CHF and adds a hint in the visitor's currency — "≈ $82 · exact
+amount in your currency at checkout" — and Stripe's **Adaptive Pricing**
+converts at checkout (with its own rate and fee, which is why the page says
+"≈" and never a precise foreign figure). The visitor's currency comes from
+the browser's time zone (`services/price-currency.ts`: CH/LI francs, Europe
+euros, elsewhere dollars; no IP lookup). The rate is the ECB's daily
+reference rate, fetched by `get-plan-prices` (12 h cache, 3 s timeout, never
+blocks the prices; `_shared/fx-rates.ts`) and returned as `rates`;
+`plan-prices.ts` → `withApprox` adds `approx` to each plan; LandingPage and
+UpgradePanel show it (`formatApprox`: whole units from 20 up).
+
+**Built and dormant:** fixed amounts per currency on the Stripe price
+(`currency_options`) are honoured if ever set — the page then shows that
+currency exactly and checkout bills it with Adaptive Pricing off
+(`checkoutCurrency`; never the price's own currency, so CHF prices keep
+Adaptive Pricing on). Setup: `docs/STRIPE-SETUP.md` §2b. Stripe does not
+allow adding currencies to a price that has been paid — that needs new
+prices and new `STRIPE_PRICE_*` secrets.
 
 ## Withdrawal (Widerruf) — EU/EEA consumers
 

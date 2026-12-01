@@ -204,7 +204,8 @@
     "compareLabel": "bei monatlicher Zahlung",
     "perMonthShort": "= {{amount}} pro Monat",
     "vatNoteEu": "Endpreis · inkl. MwSt.",
-    "finalNote": "Endpreis"
+    "finalNote": "Endpreis",
+    "approxLocal": "≈ {{amount}} · genauer Betrag in deiner Währung an der Kasse"
   },
   "landing": {
     "nav": {

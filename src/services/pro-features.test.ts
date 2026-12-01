@@ -6,6 +6,7 @@ import {
   FREE_BENEFITS,
   FEATURE_GROUPS,
   formatMoney,
+  formatApprox,
   formatDecimal,
   yearlySaving,
   CH_VAT_PERCENT,
@@ -262,5 +263,16 @@ describe('isModeLocked', () => {
     expect(isModeLocked('casinoSessionTracker', false, true)).toBe(true)
     expect(isModeLocked('betSpread', false, true)).toBe(true)
     expect(isModeLocked('bankrollSim', false, true)).toBe(true)
+  })
+})
+
+describe('formatApprox', () => {
+  it('rounds to whole units from 20 up, so a hint never reads like a promise', () => {
+    expect(formatApprox(8158, 'usd', 'en')).toBe('$82')
+    expect(formatApprox(7421, 'eur', 'en')).toBe('€74')
+  })
+
+  it('keeps two decimals below 20', () => {
+    expect(formatApprox(1046, 'usd', 'en')).toBe('$10.46')
   })
 })

@@ -204,7 +204,8 @@
     "compareLabel": "en paiement mensuel",
     "perMonthShort": "= {{amount}} par mois",
     "vatNoteEu": "Prix final · TVA incluse",
-    "finalNote": "Prix final"
+    "finalNote": "Prix final",
+    "approxLocal": "≈ {{amount}} · montant exact dans votre devise au paiement"
   },
   "landing": {
     "nav": {

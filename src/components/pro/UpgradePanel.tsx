@@ -7,6 +7,7 @@ import {
   PLAN_IDS,
   FEATURE_GROUPS,
   formatMoney,
+  formatApprox,
   formatDecimal,
   yearlySaving,
   CH_VAT_PERCENT,
@@ -323,6 +324,12 @@ function UpgradePanelBody({ headline, atTable = false, subject, toLogin }: Upgra
             />
           )}
         </div>
+        {/* Roughly in the visitor's own currency; exact at checkout. */}
+        {selected?.approx && (
+          <div className="mt-1 text-[0.8125rem] text-content/60 tabular-nums" data-testid="paywall-approx">
+            {t('pricing.approxLocal', { amount: formatApprox(selected.approx.amount, selected.approx.currency, i18n.language) })}
+          </div>
+        )}
         <div className="mt-1.5 text-[0.8125rem] text-gold min-h-5" data-testid="paywall-saving">
           {isYearly
             ? saving && monthly && t('paywall.saveAgainst', {

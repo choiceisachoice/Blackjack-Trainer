@@ -111,7 +111,14 @@ describe('checkoutCurrency', () => {
   it('bills the currency the page showed when the price has it', () => {
     expect(checkoutCurrency('usd', MULTI)).toBe('usd')
     expect(checkoutCurrency('EUR', MULTI)).toBe('eur')
-    expect(checkoutCurrency('chf', MULTI)).toBe('chf')
+  })
+
+  it("never forces the price's own currency, so Adaptive Pricing stays on", () => {
+    // Forcing CHF would switch Adaptive Pricing off and bill an American in
+    // francs — the page sends 'chf' whenever it shows francs.
+    expect(checkoutCurrency('chf', MULTI)).toBeNull()
+    expect(checkoutCurrency('chf', USABLE)).toBeNull()
+    expect(checkoutCurrency('usd', MULTI, 'chf')).toBeNull()
   })
 
   it('lets Stripe decide when the price has no fixed amount in it', () => {

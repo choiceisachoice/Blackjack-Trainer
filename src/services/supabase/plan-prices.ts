@@ -18,6 +18,14 @@ export interface PlanPrice {
   interval: string
   /** Fixed amounts per currency (minor units), default included; see `price-currency.ts`. */
   options?: Record<string, number>
+  /**
+   * Roughly what this costs in the visitor's own currency, from the ECB's
+   * daily rate — shown as "≈ $82 · exact amount at checkout" under the real
+   * price. Stripe's Adaptive Pricing converts at the till with its own rate
+   * and fee, so this is a hint, never a promise. Absent for a visitor who
+   * already sees their own currency, or without rates.
+   */
+  approx?: { amount: number; currency: string }
 }
 
 /**
@@ -51,11 +59,28 @@ export async function fetchPlanPrices(): Promise<PlanPrice[]> {
   })
   if (error) throw error
 
-  const plans = (data as { plans?: PlanPrice[] } | null)?.plans
+  const answer = data as { plans?: PlanPrice[]; rates?: Record<string, number> } | null
+  const plans = answer?.plans
   if (!Array.isArray(plans) || plans.length === 0) throw new Error('No prices returned.')
   // The visitor's currency (francs, euros, dollars) where Stripe has a fixed
   // amount for it; otherwise the price's own.
-  const local = localizePlans(plans, visitorCurrency())
+  const visitor = visitorCurrency()
+  const local = localizePlans(plans, visitor)
   shownCurrency = local.currency
-  return local.plans
+  return withApprox(local.plans, local.currency, visitor, answer?.rates)
+}
+
+/**
+ * Add the "≈" amount in the visitor's currency when the page shows another
+ * one and a rate for it came with the prices. Pure; exported for tests.
+ */
+export function withApprox(
+  plans: PlanPrice[],
+  shown: string | null,
+  visitor: string | null,
+  rates: Record<string, number> | undefined,
+): PlanPrice[] {
+  const rate = visitor ? rates?.[visitor] : undefined
+  if (!visitor || visitor === shown || typeof rate !== 'number' || !(rate > 0)) return plans
+  return plans.map(p => ({ ...p, approx: { amount: Math.round(p.amount * rate), currency: visitor } }))
 }

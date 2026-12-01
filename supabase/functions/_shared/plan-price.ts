@@ -98,6 +98,10 @@ export const CHECKOUT_CURRENCIES = ['chf', 'eur', 'usd'] as const
 /**
  * Which currency to bill this checkout in, or `null` to let Stripe decide.
  *
+ * Never the price's own currency: forcing that would switch Adaptive Pricing
+ * off and bill an American in francs. Only a currency with its own fixed
+ * amount (`currency_options`) is forced.
+ *
  * `requested` is what the page showed the visitor (allowlisted). It is used
  * only when the price has a fixed amount in it. A returning customer who
  * already paid in some currency keeps it when the price supports it: a Stripe
@@ -110,10 +114,12 @@ export function checkoutCurrency(
   customerCurrency?: string | null,
 ): string | null {
   const amounts = fixedAmounts(price)
+  const own = price.currency.toLowerCase()
+  const fixed = (c: string | undefined) => (c && c !== own && c in amounts ? c : null)
   const kept = customerCurrency?.toLowerCase()
-  if (kept && kept in amounts) return kept
+  if (kept && kept in amounts) return fixed(kept)
   if (typeof requested !== 'string') return null
   const c = requested.toLowerCase()
   if (!(CHECKOUT_CURRENCIES as readonly string[]).includes(c)) return null
-  return c in amounts ? c : null
+  return fixed(c)
 }

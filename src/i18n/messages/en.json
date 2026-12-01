@@ -204,7 +204,8 @@
     "compareLabel": "if paid monthly",
     "perMonthShort": "= {{amount}} a month",
     "vatNoteEu": "Final price · VAT included",
-    "finalNote": "Final price"
+    "finalNote": "Final price",
+    "approxLocal": "≈ {{amount}} · exact amount in your currency at checkout"
   },
   "landing": {
     "nav": {

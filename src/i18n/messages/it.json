@@ -204,7 +204,8 @@
     "compareLabel": "pagando ogni mese",
     "perMonthShort": "= {{amount}} al mese",
     "vatNoteEu": "Prezzo finale · IVA inclusa",
-    "finalNote": "Prezzo finale"
+    "finalNote": "Prezzo finale",
+    "approxLocal": "≈ {{amount}} · importo esatto nella tua valuta al pagamento"
   },
   "landing": {
     "nav": {

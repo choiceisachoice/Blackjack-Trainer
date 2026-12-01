@@ -8,7 +8,7 @@ import { Spade, Check, Loader2 } from 'lucide-react'
 import { useAuthStore, isSupabaseConfigured } from '../store/auth-store'
 import { startCheckout, setPendingCheckout, type BillingPlan } from '../services/supabase/billing'
 import { useHasSubscription } from '../store/entitlement-store'
-import { PRO_BENEFITS, formatMoney, formatDecimal, yearlySaving, CH_VAT_PERCENT } from '../services/pro-features'
+import { PRO_BENEFITS, formatMoney, formatApprox, formatDecimal, yearlySaving, CH_VAT_PERCENT } from '../services/pro-features'
 import { usePlanPriceStore, selectPlan } from '../store/plan-price-store'
 import { logFailure } from '../services/failure-log'
 import { LEGAL_META } from './legal/legal-meta'
@@ -459,6 +459,13 @@ export function LandingPage() {
                   two prices on sale today, and the badge beside the price says
                   the difference in money. All three figures are derived from
                   the two Stripe prices, none is written. */}
+              {/* Roughly in the visitor's own currency (ECB daily rate); the
+                  exact amount is Stripe's, at checkout (Adaptive Pricing). */}
+              {current?.approx && (
+                <div className="text-sm text-content/60 mt-1 tabular-nums" data-testid="pricing-approx">
+                  {t('pricing.approxLocal', { amount: formatApprox(current.approx.amount, current.approx.currency, i18n.language) })}
+                </div>
+              )}
               <div className="text-xs mt-2 min-h-4 space-y-0.5" data-testid="pricing-compare">
                 {plan === 'yearly'
                   ? saving && yearly && saving.saved > 0 && (
