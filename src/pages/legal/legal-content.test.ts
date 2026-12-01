@@ -48,6 +48,8 @@ describe('Privacy Policy — required topics', () => {
     ['no card number stored', /card number/],
     ['no ad tracking', /advertising|tracking/],
     ['retention / deletion', /delete your account|as long as your account/],
+    ['Resend as the e-mail processor, with the transfer basis', /resend \(resend, inc\., usa\).*data privacy framework.*standard contractual clauses/],
+    ['what a withdrawal record holds and how long it is kept', /withdrawal from a contract.*kept for 3 years after receipt/],
   ])('mentions %s', (_label, re) => {
     expect(t).toMatch(re)
   })
@@ -71,6 +73,37 @@ describe('Terms of Use — required topics', () => {
     ['where the VAT is shown', /invoice|receipt/],
   ])('states %s', (_label, re) => {
     expect(t).toMatch(re)
+  })
+
+  it('no longer says that payments are non-refundable across the board', () => {
+    // EU/EEA consumers have a statutory 14-day right of withdrawal; a blanket
+    // no-refund clause would contradict it.
+    expect(t).not.toMatch(/non-refundable/)
+  })
+
+  describe('the withdrawal section', () => {
+    const section = TERMS_DOC.sections.find(s => /withdrawal/i.test(s.heading))
+    const prose = (section?.blocks ?? []).flatMap(b => (typeof b === 'string' ? [b] : b.list)).join(' ')
+
+    it('has a heading of its own, scoped to EU/EEA consumers', () => {
+      expect(section, 'no withdrawal section').toBeDefined()
+      expect(section!.heading).toMatch(/EU\/EEA/)
+    })
+
+    it.each([
+      ['the 14-day period from conclusion of the contract', /within 14 days.*14 days after the day of the conclusion of the contract/],
+      ['the button in the account, by its label', /“Withdraw from contract” button in your account/],
+      ['the e-mail route to the operator', new RegExp(LEGAL_META.contactEmail.replaceAll('.', '\\.'))],
+      ['the operator’s address', new RegExp(LEGAL_META.operatorLocation)],
+      ['the refund within 14 days via the original means of payment', /not later than 14 days.*same means of payment/],
+      ['the pro-rata value compensation, only on an express request', /in proportion to what has been provided.*expressly requested/],
+      ['the worked example', /CHF 69 × \(1 − 13\/365\) = CHF 66\.54/],
+      ['the model withdrawal form', /Model withdrawal form.*hereby give notice.*Name of consumer\(s\).*Delete as appropriate/],
+      ['no statutory right outside the EU/EEA, Switzerland named, no refund', /outside the EU\/EEA.*Switzerland.*no statutory right of withdrawal.*not refunded/],
+      ['the confirmation of receipt by e-mail', /confirm the receipt of your withdrawal by e-mail without delay/],
+    ])('states %s', (_label, re) => {
+      expect(prose).toMatch(re)
+    })
   })
 
   it('gives the VAT statement a heading of its own', () => {

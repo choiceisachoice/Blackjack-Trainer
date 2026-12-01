@@ -18,7 +18,7 @@
  * formatted from it (`formatLegalDate`), so the seven versions cannot
  * disagree about when the text changed.
  */
-const LAST_UPDATED_ISO = '2026-11-18'
+const LAST_UPDATED_ISO = '2026-11-30'
 
 /**
  * The last-updated date, written out the way a given locale writes dates.

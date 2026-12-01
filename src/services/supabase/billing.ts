@@ -1,5 +1,6 @@
 import { requireSupabase, isSupabaseConfigured } from './client'
 import { trackEvent } from '../analytics/events'
+import { activeLocale } from '../../i18n'
 
 /** The subscription plans offered at checkout. Price ids live server-side only. */
 export type BillingPlan = 'monthly' | 'yearly'
@@ -54,7 +55,9 @@ export async function startCheckout(plan: BillingPlan): Promise<CheckoutOutcome>
   // it is on its way while the Edge Function answers and the browser leaves.
   void trackEvent('checkout_start')
   const { data, error } = await requireSupabase().functions.invoke('create-checkout-session', {
-    body: { plan },
+    // The app's language: Checkout is drawn in it, and so is the withdrawal
+    // consent the customer must tick there (the server allowlists it).
+    body: { plan, locale: activeLocale() },
   })
   if (error) throw error
   const result = data as { url?: string; alreadySubscribed?: boolean } | null

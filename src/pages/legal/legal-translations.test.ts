@@ -91,7 +91,7 @@ const amounts = (text: string) =>
  */
 const PROPER_NOUNS: readonly string[] = [
   M.operator, M.productName, M.contactEmail, M.hostingRegion,
-  'Supabase', 'Stripe', 'Cloudflare', 'Turnstile',
+  'Supabase', 'Stripe', 'Cloudflare', 'Turnstile', 'Resend',
   'Global Privacy Control', 'Do Not Track', 'localStorage', 'HTTPS',
 ]
 
@@ -246,6 +246,16 @@ describe.each(TRANSLATED)('wording the app fixes — %s', locale => {
     // them looking for a button that is not on the page.
     const { accept, decline, settings } = MESSAGES[locale].consent
     for (const label of [accept, decline, settings]) expect(privacy).toContain(label)
+  })
+
+  it('names the withdrawal button exactly as the account page labels it', () => {
+    // The Terms and the Privacy Policy send the reader to a button. If the
+    // translation names it differently, they look for one that is not there.
+    const label = MESSAGES[locale].account.withdrawal.button
+    // In guillemets, as each translation quotes UI labels (French with spaces inside).
+    const quoted = new RegExp(`«\\s?${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s?»`)
+    expect(units(terms).map(u => u.text).join(' ')).toMatch(quoted)
+    expect(privacy).toMatch(quoted)
   })
 
   it('calls the bankroll tracker what the app calls it', () => {

@@ -38,6 +38,7 @@ import { logFailure } from '../services/failure-log'
 import { usePageMeta } from '../hooks/use-page-meta'
 import { LEGAL_META } from './legal/legal-meta'
 import { activeLocale } from '../i18n'
+import { WithdrawalSection, WITHDRAW_ANCHOR } from '../components/account/WithdrawalSection'
 
 /**
  * Human-readable label + tone for a subscription status.
@@ -269,11 +270,24 @@ export function AccountPage() {
               )}
             </div>
 
+            <WithdrawalSection />
+
             <DataSection />
           </div>
 
           <PreferencesSection />
         </div>
+
+        {/* The withdrawal function must be easy to reach for the whole
+            withdrawal period, whatever the client guesses about the period:
+            this link always opens it (§ 356a BGB). */}
+        <footer className="mt-10 pt-4 border-t border-white/8 flex flex-wrap gap-x-5 text-sm text-content/55">
+          <Link to={{ hash: WITHDRAW_ANCHOR }} data-testid="account-footer-withdraw" className="inline-flex items-center min-h-10 hover:text-content">
+            {t('account.withdrawal.button')}
+          </Link>
+          <Link to="/terms" className="inline-flex items-center min-h-10 hover:text-content">{t('contact.terms')}</Link>
+          <Link to="/privacy" className="inline-flex items-center min-h-10 hover:text-content">{t('contact.privacy')}</Link>
+        </footer>
       </div>
 
       {/* Mounted here because `/account` is its own route, outside the app

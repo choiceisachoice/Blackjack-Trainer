@@ -58,11 +58,37 @@ export const TERMS_IT: LegalDoc = {
       heading: '6. Piano gratuito e abbonamento Pro',
       blocks: [
         'Il Servizio prevede un piano gratuito e un abbonamento a pagamento «Pro». Pro è fatturato mensilmente o annualmente tramite il nostro fornitore di servizi di pagamento, Stripe, e si rinnova automaticamente finché non lo disdici.',
-        'Puoi disdire in qualsiasi momento dal tuo account; il tuo accesso Pro prosegue fino alla fine del periodo che hai già pagato. Salvo ove la legge disponga diversamente, i pagamenti già effettuati non sono rimborsabili. Possiamo modificare prezzi o funzionalità e daremo un ragionevole preavviso delle modifiche sostanziali prima che ti riguardino.',
+        'Puoi disdire in qualsiasi momento dal tuo account; il tuo accesso Pro prosegue fino alla fine del periodo che hai già pagato. Possiamo modificare prezzi o funzionalità e daremo un ragionevole preavviso delle modifiche sostanziali prima che ti riguardino.',
       ],
     },
     {
-      heading: '7. Prezzi e IVA svizzera',
+      // The statutory withdrawal information (Art. 6(1)(h) + Annex I CRD /
+      // Anlage 1 und 2 EGBGB). Wording verified by the owner's advisor; the
+      // button label is quoted exactly as the account page labels it.
+      heading: '7. Diritto di recesso (consumatori nell’UE/nel SEE)',
+      blocks: [
+        'Se sei un consumatore residente nell’Unione europea (UE) o nello Spazio economico europeo (SEE), hai il diritto di recesso previsto dalla legge descritto qui sotto. Per i clienti residenti altrove vale l’ultimo paragrafo di questa sezione.',
+        `Diritto di recesso: Hai il diritto di recedere dal presente contratto, senza indicarne le ragioni, entro 14 giorni. Il periodo di recesso scade dopo 14 giorni dal giorno della conclusione del contratto. Per esercitare il diritto di recesso, sei tenuto a informarci (${M.operator}, ${legalLocation('it')}, ${M.contactEmail}) della tua decisione di recedere dal presente contratto tramite una dichiarazione esplicita, per esempio via e-mail. Il modo più semplice è il pulsante «Recedi dal contratto» nel tuo account; puoi anche utilizzare il modulo tipo di recesso qui sotto, ma non è obbligatorio. Per rispettare il termine di recesso, è sufficiente che tu invii la comunicazione relativa all’esercizio del diritto di recesso prima della scadenza del periodo di recesso. Confermiamo senza ritardo il ricevimento del tuo recesso via e-mail.`,
+        'Effetti del recesso: Se recedi dal presente contratto, ti saranno rimborsati tutti i pagamenti che hai effettuato a nostro favore senza indebito ritardo e comunque entro 14 giorni dal giorno in cui siamo informati della tua decisione di recedere dal presente contratto. Detti rimborsi saranno effettuati utilizzando lo stesso mezzo di pagamento da te usato per la transazione iniziale, salvo che tu non abbia espressamente convenuto altrimenti; in ogni caso, non dovrai sostenere alcun costo quale conseguenza di tale rimborso. Con il recesso terminano il tuo abbonamento e il tuo accesso Pro.',
+        'Se hai chiesto che Pro iniziasse durante il periodo di recesso, sei tenuto a pagarci un importo proporzionale a quanto fornito fino al momento in cui ci hai comunicato il recesso dal presente contratto, rispetto a tutte le prestazioni previste dal contratto. Lo calcoliamo a giorni: prezzo del periodo pagato × giorni utilizzati ÷ giorni di quel periodo, contando come utilizzato ogni giorno iniziato; il resto ti viene rimborsato. Esempio: un abbonamento annuale da CHF 69, da cui si recede dopo 13 giorni, viene rimborsato con CHF 69 × (1 − 13/365) = CHF 66.54. Devi questo importo solo se, prima di pagare, hai chiesto espressamente al checkout che il tuo accesso Pro iniziasse subito e hai riconosciuto di pagare il periodo utilizzato in caso di recesso; altrimenti ricevi il rimborso completo.',
+        'Modulo tipo di recesso (compila e restituisci il presente modulo solo se desideri recedere dal contratto):',
+        {
+          list: [
+            `Destinatario: ${M.operator}, ${legalLocation('it')}, ${M.contactEmail}`,
+            'Con la presente io/noi (*) notifichiamo il recesso dal mio/nostro (*) contratto di vendita dei seguenti beni (*)/di prestazione del seguente servizio (*):',
+            'Ordinato il (*)/ricevuto il (*):',
+            'Nome del/dei consumatore(i):',
+            'Indirizzo del/dei consumatore(i):',
+            'Firma del/dei consumatore(i) (solo se il presente modulo è notificato in versione cartacea):',
+            'Data:',
+          ],
+        },
+        '(*) Cancellare la dicitura inutile.',
+        'Clienti fuori dall’UE/dal SEE: Se non sei un consumatore residente nell’UE o nel SEE — in particolare se vivi in Svizzera —, non hai alcun diritto di recesso previsto dalla legge. Puoi disdire il tuo abbonamento in qualsiasi momento con effetto alla fine del periodo già pagato (sezione 6); i pagamenti già effettuati non vengono rimborsati.',
+      ],
+    },
+    {
+      heading: '8. Prezzi e IVA svizzera',
       blocks: [
         'Tutti i prezzi indicati su questo sito e all’interno del Servizio sono espressi in franchi svizzeri e sono prezzi finali per i consumatori: l’importo mostrato è l’importo addebitato. Al momento del pagamento non viene aggiunto nulla.',
         `Per i clienti in Svizzera, questi prezzi comprendono l’imposta sul valore aggiunto (IVA) svizzera all’aliquota legale applicabile (attualmente ${legalNumber('it', CH_VAT_PERCENT)} %). L’IVA è compresa nel prezzo indicato ed è esposta separatamente nella tua fattura e nella ricevuta di pagamento.`,
@@ -71,56 +97,56 @@ export const TERMS_IT: LegalDoc = {
       ],
     },
     {
-      heading: '8. Nessuna consulenza finanziaria o sul gioco d’azzardo',
+      heading: '9. Nessuna consulenza finanziaria o sul gioco d’azzardo',
       blocks: [
         'Tutto ciò che il Servizio mostra — comprese le tabelle di strategia, i suggerimenti sulla scala delle puntate (bet spread) e le cifre della bankroll — ha esclusivamente finalità didattiche. Non costituisce consulenza finanziaria, in materia di investimenti o di gioco d’azzardo, e non garantisce alcun risultato. Ogni decisione che prendi riguardo al gioco d’azzardo reale è interamente tua.',
         'Gioca solo se è legale nel luogo in cui ti trovi, solo con denaro che puoi permetterti di perdere, e in modo responsabile.',
       ],
     },
     {
-      heading: '9. Conteggio delle carte e casinò',
+      heading: '10. Conteggio delle carte e casinò',
       blocks: [
         'Contare le carte a mente è legale — è pensare. Tuttavia i casinò sono imprese private che stabiliscono le proprie regole e possono rifiutare o limitare il gioco. Non siamo affiliati ad alcun casinò e non siamo responsabili di come un casinò ti tratta.',
       ],
     },
     {
-      heading: '10. Proprietà intellettuale',
+      heading: '11. Proprietà intellettuale',
       blocks: [
         'Il Servizio, i suoi contenuti e il suo design appartengono al gestore o ai suoi licenzianti. Ti concediamo un diritto limitato, personale e non trasferibile di utilizzare il Servizio ai sensi delle presenti Condizioni; non è concesso alcun altro diritto.',
       ],
     },
     {
-      heading: '11. Esclusione di garanzie',
+      heading: '12. Esclusione di garanzie',
       blocks: [
         'Il Servizio è fornito «così com’è» e «secondo disponibilità». Non garantiamo che sarà ininterrotto o privo di errori, né che i suoi contenuti siano completi o accurati per uno scopo particolare.',
       ],
     },
     {
-      heading: '12. Limitazione di responsabilità',
+      heading: '13. Limitazione di responsabilità',
       blocks: [
         'Nella misura massima consentita dalla legge, il gestore non risponde di perdite indirette, incidentali o consequenziali, né di perdite di gioco, derivanti dal tuo utilizzo del Servizio. Nulla nelle presenti Condizioni limita una responsabilità che per legge non può essere limitata.',
       ],
     },
     {
-      heading: '13. Sospensione e cessazione',
+      heading: '14. Sospensione e cessazione',
       blocks: [
         'Puoi smettere di utilizzare il Servizio ed eliminare il tuo account in qualsiasi momento. Possiamo sospendere o far cessare il tuo accesso se violi le presenti Condizioni o fai un uso improprio del Servizio.',
       ],
     },
     {
-      heading: '14. Modifiche alle presenti Condizioni',
+      heading: '15. Modifiche alle presenti Condizioni',
       blocks: [
         'Possiamo aggiornare le presenti Condizioni. In tal caso aggiorneremo questa pagina e la sua data, e l’uso continuato dopo una modifica significa che accetti le Condizioni aggiornate.',
       ],
     },
     {
-      heading: '15. Diritto applicabile',
+      heading: '16. Diritto applicabile',
       blocks: [
         `Le presenti Condizioni sono disciplinate dal ${legalGoverningLaw('it')}, fatte salve le tutele inderogabili dei consumatori di cui godi nel luogo in cui vivi.`,
       ],
     },
     {
-      heading: '16. Contatti',
+      heading: '17. Contatti',
       blocks: [
         `Domande sulle presenti Condizioni: ${M.contactEmail}.`,
       ],

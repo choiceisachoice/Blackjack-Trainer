@@ -7,7 +7,9 @@
 // off does not weaken anything — an unauthenticated caller gets a 401 below.
 //
 // The plan is chosen from a server-side allowlist — the client never sends a
-// price id or an amount.
+// price id or an amount. The body is `{ plan, locale }`; `locale` (one of the
+// seven site languages, else English) picks Checkout's language and the
+// language of the withdrawal consent text (`_shared/checkout-consent.ts`).
 //
 // Secrets (supabase secrets set): STRIPE_SECRET_KEY, STRIPE_PRICE_MONTHLY,
 // STRIPE_PRICE_YEARLY, APP_URL. Platform-provided: SUPABASE_URL,
@@ -18,6 +20,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno
 import { APP_URL, corsHeaders } from '../_shared/cors.ts'
 import { requireWrite } from '../_shared/db.ts'
 import { firstBillable, newestCustomer } from '../_shared/customer.ts'
+import { checkoutLocale, consentMessage } from '../_shared/checkout-consent.ts'
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
   apiVersion: '2025-01-27.acacia',
@@ -84,6 +87,12 @@ Deno.serve(async (req) => {
     const plan = (body as { plan?: string } | null)?.plan
     const priceId = plan ? PLAN_PRICES[plan] : undefined
     if (!priceId) return json({ error: 'Unknown plan' }, 400)
+
+    // The app's language, allowlisted (anything else is English). It sets the
+    // language Checkout is drawn in and the language of the consent text
+    // below — the consent has to be in a language the customer reads, or it
+    // is not an informed one.
+    const locale = checkoutLocale((body as { locale?: unknown } | null)?.locale)
 
     // Reuse the user's Stripe customer if we have one; otherwise create it and
     // persist it (service_role, so the entitlement trigger allows the write).
@@ -262,6 +271,22 @@ Deno.serve(async (req) => {
       success_url: `${APP_URL}/app?checkout=success`,
       cancel_url: `${APP_URL}/app?checkout=cancelled`,
       allow_promotion_codes: true,
+      locale,
+      // The withdrawal consent (docs/STRIPE-SETUP.md §9). A required checkbox
+      // the customer must tick to pay; its text is the EXPRESS request that
+      // Pro start immediately plus the acknowledgement that a withdrawal then
+      // costs the share of the time used (§ 357a Abs. 2 BGB / Art. 14(3)
+      // Directive 2011/83/EU). Stripe records the tick on the session
+      // (`consent.terms_of_service = 'accepted'`), and `withdraw-contract`
+      // reads it back: no recorded consent, full refund.
+      //
+      // ⚠ Stripe refuses EVERY session with `terms_of_service: 'required'`
+      // unless a Terms-of-service URL is set in Dashboard → Settings → Public
+      // details. Set it before deploying this, or nobody can buy anything.
+      consent_collection: { terms_of_service: 'required' as const },
+      custom_text: {
+        terms_of_service_acceptance: { message: consentMessage(APP_URL, locale) },
+      },
       // Show the price in the customer's own currency at the till. The
       // prices stay in CHF and stay in Stripe — nothing here or on the page
       // learns a second amount — and Stripe converts at checkout, so a

@@ -33,14 +33,15 @@ the client — it must NOT change the value (the trigger reverts it).
 ## 3. Deploy the Edge Functions
 
 ```bash
-# All four use --no-verify-jwt. The webhook authenticates by Stripe signature;
-# the other two verify the user INSIDE the function (getUser on the passed token).
+# All of them use --no-verify-jwt. The webhook authenticates by Stripe signature;
+# the others verify the user INSIDE the function (getUser on the passed token).
 # Leaving the platform JWT gate on would reject the browser's CORS preflight
 # (the OPTIONS request carries no JWT) → "Failed to send a request to the Edge Function".
 supabase functions deploy create-checkout-session --no-verify-jwt
 supabase functions deploy create-portal-session --no-verify-jwt
 supabase functions deploy get-plan-prices --no-verify-jwt
 supabase functions deploy stripe-webhook --no-verify-jwt
+supabase functions deploy withdraw-contract --no-verify-jwt   # the withdrawal function, see §9
 ```
 
 ## 4. Set the function secrets
@@ -195,3 +196,91 @@ Then read the row back: it must show the new values. Both halves are pinned
 by `supabase/tests/manual-entitlement-fix.test.ts`. (The trigger is not widened
 to the `postgres` role on purpose: SECURITY DEFINER functions run as `postgres`
 too, and one of them updating a profile would then bypass the guard.)
+
+### Withdrawals (Widerruf) — EU/EEA consumers, 14 days
+
+The legal basis, as verified by the owner's advisor: consumers resident in the
+EU/EEA may withdraw within 14 days of concluding the subscription (§ 355 BGB /
+Art. 9 Directive 2011/83/EU). On withdrawal they are refunded in full — unless
+they **expressly requested an immediate start and were informed beforehand**,
+in which case they pay pro rata for the time used (§ 357a Abs. 2 BGB /
+Art. 14(3) CRD). Customers outside the EU/EEA, Switzerland included: no
+statutory right; they cancel to the end of the paid period, no refund (owner's
+decision). The account page carries the withdrawal button required since
+19 June 2026 (§ 356a BGB, Directive (EU) 2023/2673).
+
+**How it arrives.** The customer presses "Vertrag widerrufen" in `/account`,
+confirms name, contract and e-mail, presses "Widerruf bestätigen".
+`withdraw-contract` writes a row to `contract_withdrawals` **first**, then
+mails the confirmation of receipt (Resend) to the customer and a notification
+to `info@impact-consult.ch`. A withdrawal by e-mail is just as valid — handle
+it the same way, by hand.
+
+**What to do with one** (within days, the refund deadline is 14 days from receipt):
+
+1. Read the owner e-mail, or in the SQL editor:
+   ```sql
+   select received_at, name, email, contract_ref, plan, subscription_started_at,
+          within_period, country, consent_immediate_start,
+          amount_paid_minor, currency, days_used, days_in_term, refund_minor,
+          email_sent, owner_notified
+   from public.contract_withdrawals order by received_at desc;
+   ```
+2. **Decide whether the statutory right applies.** `within_period` is computed
+   from Stripe's `start_date`: the day of conclusion does not count, the
+   period ends at the end of the 14th day after it, taken at the *latest*
+   midnight of any EU/EEA time zone (never shorter than the statute).
+   `country` is the billing address at Stripe, if any — an indication of
+   residence, not proof. EU/EEA consumer and in time → refund. Otherwise
+   (outside the period, or resident outside the EU/EEA incl. Switzerland) →
+   treat it as a cancellation at period end, no refund, and tell the customer.
+3. **The refund amount.** `refund_minor` is the computed suggestion, in the
+   invoice currency:
+   - `consent_immediate_start = true` (the customer ticked the Checkout box):
+     **refund = paid × (1 − daysUsed / daysInTerm)**, rounded to the cent
+     (half-up). `daysUsed` = started 24-hour days since the subscription
+     began (a started day counts as used); `daysInTerm` = days of the paid
+     period (365/366 for a year, 28–31 for a month).
+     Example: yearly 69 CHF, 13 days used →
+     69 × (1 − 13/365) = 69 × 352/365 = **66.54 CHF** (compensation 2.46 CHF).
+   - `consent_immediate_start` false or null (bought before the consent box
+     existed, or unknown): **full refund**.
+   - `amount_paid_minor` comes from the subscription's latest invoice. With a
+     promotion code or Adaptive Pricing (customer paid in EUR/USD) it differs
+     from the list price — refund what was actually paid, in the currency it
+     was paid in. Check the invoice in Stripe before refunding.
+4. **Refund in Stripe**: Payments → the payment → Refund → partial amount =
+   `refund_minor` / 100. Same payment method, no fee to the customer.
+5. **Cancel the subscription immediately** (Customers → Subscription → Cancel →
+   *Immediately*, no proration credit). A refund alone does not end Pro — see
+   above. The `customer.subscription.deleted` event removes Pro.
+6. If `email_sent` is false, the customer got no confirmation e-mail (they saw
+   the receipt on screen with a print button). Send one by hand with the
+   content and the received date/time. A repeat press of the button retries
+   both e-mails automatically.
+
+**One-time setup, in this order** (owner only; never paste keys into chat or the repo):
+
+1. **Stripe → Settings → Public details → Terms of service URL**:
+   `https://black-jack-training.com/terms`. Required *before* deploying the new
+   `create-checkout-session`: with `consent_collection.terms_of_service:
+   'required'` Stripe rejects every Checkout Session while no URL is set —
+   nobody could buy anything. Do it in live and in test mode.
+2. **Resend**: verify the sending domain `send.black-jack-training.com` (EU
+   region), create an API key with *sending access* only, then
+   `npx supabase secrets set RESEND_API_KEY=re_…` — run by the owner. Without
+   it withdrawals are still recorded; only the e-mails fail (logged loudly,
+   `email_sent = false`).
+3. **Migration**: paste `supabase/migrations/20261201120000_contract_withdrawals.sql`
+   into the SQL editor and run it (idempotent). Then check
+   `select jobname from cron.job;` lists `contract-withdrawals-purge`.
+4. **Deploy**:
+   ```bash
+   npx supabase functions deploy withdraw-contract --no-verify-jwt
+   npx supabase functions deploy create-checkout-session --no-verify-jwt
+   ```
+5. **Test (test mode)**: buy yearly with `4242…`, tick the box, open
+   `/account` → "Vertrag widerrufen" → confirm. Expect: receipt on screen, two
+   e-mails, one row with `within_period = true`,
+   `consent_immediate_start = true`, `refund_minor` ≈ `6900 × (1 − 1/365)`.
+   Press again: the same receipt, no second row.

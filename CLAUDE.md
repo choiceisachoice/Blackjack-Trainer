@@ -290,6 +290,44 @@ WebAssembly) with a stub `auth` schema, applies every migration, and calls the
 functions as `anon`, `authenticated` and the admin. Docker is not available
 here, so this is what stands between a migration and `db push`.
 
+## Withdrawal (Widerruf) — EU/EEA consumers
+
+Since 19 June 2026 an EU online contract needs a withdrawal **button**
+(§ 356a BGB, Directive (EU) 2023/2673). Built 30 Nov 2026; owner steps and
+the refund procedure in `docs/STRIPE-SETUP.md` §9.
+
+- **Checkout** (`create-checkout-session`): `consent_collection.terms_of_service:
+  'required'` + `custom_text.terms_of_service_acceptance` — the customer's
+  express request for an immediate start and the acknowledgement that a
+  withdrawal costs the time used, in their language (`_shared/checkout-consent.ts`;
+  the client sends `locale`, allowlisted, also sets Checkout's `locale`).
+  ⚠ Needs the ToS URL in Stripe → Settings → Public details first, or every
+  session is refused.
+- **Account** (`components/account/WithdrawalSection.tsx`): "Vertrag widerrufen"
+  while the subscription is ≤ 14 days old (client guess, `withdrawal-window.ts`,
+  errs towards showing), always at `/account#withdraw` (account footer, Terms
+  page) and whenever a receipt is on record → name, contract, e-mail →
+  "Widerruf bestätigen" → receipt with date/time, print button.
+- **Server** (`withdraw-contract`, `--no-verify-jwt`, getUser): contract = the
+  caller's own Stripe subscription; writes `contract_withdrawals` **before**
+  any e-mail (never lose a withdrawal), one per subscription (unique
+  `contract_ref`; a repeat returns the first receipt and retries unsent mail),
+  then Resend → customer receipt + owner notice to info@impact-consult.ch.
+  Rules in `_shared/withdrawal.ts` (period, refund, texts), tested.
+  `RESEND_API_KEY` missing → row kept, `email_sent = false`, loud log.
+- **Table** (migration `20261201120000`, pasted by the owner): RLS on, a user
+  reads own rows, no client write at all; outlives account deletion
+  (`on delete set null`); purged after 3 years (pg_cron weekly).
+- **Not automated, on purpose:** the refund and the immediate cancellation are
+  done by the owner in Stripe. Refund formula: paid × (1 − daysUsed/daysInTerm),
+  to the cent, only with the checkout consent; otherwise full.
+- **Terms §7 / Privacy** in all seven languages carry the withdrawal
+  information, the model form, the non-EU rule and Resend as processor.
+- **Looking at it locally** (offline dev server): `localStorage.dev_withdrawal =
+  'sent'` (or `'unsent'`) pretends a 3-day-old yearly subscription and answers
+  the submit with a receipt; DEV-only, only without Supabase
+  (`devWithdrawalPreview`).
+
 ## Dev-only screens
 
 Routes that exist only under `import.meta.env.DEV` and never reach a production

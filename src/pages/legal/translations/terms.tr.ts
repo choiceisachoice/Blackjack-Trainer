@@ -58,11 +58,37 @@ export const TERMS_TR: LegalDoc = {
       heading: '6. Ücretsiz kullanım ve Pro aboneliği',
       blocks: [
         'Hizmetin ücretsiz bir kademesi ve ücretli bir “Pro” aboneliği vardır. Pro, ödeme hizmeti sağlayıcımız Stripe aracılığıyla aylık veya yıllık olarak faturalandırılır ve siz iptal edene kadar otomatik olarak yenilenir.',
-        'Hesabınızdan istediğiniz zaman iptal edebilirsiniz; Pro erişiminiz, ödemesini yapmış olduğunuz dönemin sonuna kadar devam eder. Kanunun aksini gerektirdiği durumlar dışında, yapılmış ödemeler iade edilmez. Fiyatları veya özellikleri değiştirebiliriz; esaslı değişiklikleri, sizi etkilemeden önce makul bir süre öncesinden bildiririz.',
+        'Hesabınızdan istediğiniz zaman iptal edebilirsiniz; Pro erişiminiz, ödemesini yapmış olduğunuz dönemin sonuna kadar devam eder. Fiyatları veya özellikleri değiştirebiliriz; esaslı değişiklikleri, sizi etkilemeden önce makul bir süre öncesinden bildiririz.',
       ],
     },
     {
-      heading: '7. Fiyatlar ve İsviçre KDV’si',
+      // The statutory withdrawal information (Art. 6(1)(h) + Annex I CRD /
+      // Anlage 1 und 2 EGBGB). Wording verified by the owner's advisor; the
+      // button label is quoted exactly as the account page labels it.
+      heading: '7. Cayma hakkı (AB/AEA’daki tüketiciler)',
+      blocks: [
+        'Avrupa Birliği (AB) veya Avrupa Ekonomik Alanı (AEA) içinde ikamet eden bir tüketiciyseniz, aşağıda açıklanan yasal cayma hakkına sahipsiniz. Başka yerlerde ikamet eden müşteriler için bu bölümün son paragrafına bakın.',
+        `Cayma hakkı: Bu sözleşmeden herhangi bir gerekçe göstermeksizin 14 gün içinde cayma hakkına sahipsiniz. Cayma süresi, sözleşmenin kurulduğu günden itibaren 14 gün sonra sona erer. Cayma hakkınızı kullanmak için bu sözleşmeden cayma kararınızı açık bir beyanla, örneğin e-postayla, bize (${M.operator}, ${legalLocation('tr')}, ${M.contactEmail}) bildirmeniz gerekir. En kolay yol, hesabınızdaki «Sözleşmeden cay» düğmesidir; aşağıdaki örnek cayma formunu da kullanabilirsiniz, ancak bu zorunlu değildir. Cayma süresine uymak için, cayma hakkını kullandığınıza ilişkin bildiriminizi cayma süresi dolmadan göndermeniz yeterlidir. Cayma bildiriminizin alındığını gecikmeksizin e-postayla onaylarız.`,
+        'Caymanın sonuçları: Bu sözleşmeden caymanız halinde, sizden aldığımız tüm ödemeleri gecikmeksizin ve her durumda cayma kararınızın bize ulaştığı günden itibaren en geç 14 gün içinde iade ederiz. İadeyi, sizinle açıkça başka bir şey kararlaştırılmadıkça, ilk işlemde kullandığınız ödeme yöntemiyle yaparız; bu iade nedeniyle sizden hiçbir ücret alınmaz. Cayma ile aboneliğiniz ve Pro erişiminiz sona erer.',
+        'Pro’nun cayma süresi içinde başlamasını talep ettiyseniz, cayma bildiriminizi bize ilettiğiniz ana kadar sunulan hizmetin, sözleşmede öngörülen hizmetlerin tamamına oranla karşılığı olan bir tutarı bize ödersiniz. Bu tutarı gün bazında hesaplarız: ödenen dönemin fiyatı × kullanılan gün ÷ o dönemin gün sayısı; başlamış her gün kullanılmış sayılır; kalanı size iade edilir. Örnek: 13 gün sonra cayılan CHF 69 tutarındaki yıllık abonelik için CHF 69 × (1 − 13/365) = CHF 66,54 iade edilir. Bu tutarı yalnızca, ödeme yapmadan önce ödeme sayfasında Pro erişiminizin hemen başlamasını açıkça talep ettiyseniz ve cayma halinde kullanılan süreyi ödeyeceğinizi kabul ettiyseniz borçlanırsınız; aksi halde tutarın tamamı iade edilir.',
+        'Örnek cayma formu (bu formu yalnızca sözleşmeden caymak istiyorsanız doldurup gönderin):',
+        {
+          list: [
+            `Alıcı: ${M.operator}, ${legalLocation('tr')}, ${M.contactEmail}`,
+            'Aşağıdaki malların satışına (*)/hizmetin sunulmasına (*) ilişkin sözleşmemden/sözleşmemizden (*) caydığımı/caydığımızı (*) bildiririm/bildiririz (*):',
+            'Sipariş tarihi (*)/teslim tarihi (*):',
+            'Tüketicinin/tüketicilerin adı:',
+            'Tüketicinin/tüketicilerin adresi:',
+            'Tüketicinin/tüketicilerin imzası (yalnızca bu form kâğıt üzerinde bildiriliyorsa):',
+            'Tarih:',
+          ],
+        },
+        '(*) Uygun olmayanı çizin.',
+        'AB/AEA dışındaki müşteriler: AB veya AEA’da ikamet eden bir tüketici değilseniz — özellikle İsviçre’de yaşıyorsanız —, yasal bir cayma hakkınız yoktur. Aboneliğinizi istediğiniz zaman, ödenmiş dönemin sonu itibarıyla iptal edebilirsiniz (bölüm 6); yapılmış ödemeler iade edilmez.',
+      ],
+    },
+    {
+      heading: '8. Fiyatlar ve İsviçre KDV’si',
       blocks: [
         'Bu web sitesinde ve Hizmet içinde gösterilen tüm fiyatlar İsviçre frangı cinsindendir ve tüketiciler için nihai fiyatlardır: gösterilen tutar, tahsil edilen tutardır. Ödeme sırasında hiçbir şey eklenmez.',
         `İsviçre’deki müşteriler için bu fiyatlara, yürürlükteki yasal oran üzerinden (şu anda %${legalNumber('tr', CH_VAT_PERCENT)}) İsviçre katma değer vergisi (KDV) dahildir. KDV, gösterilen fiyatın içindedir ve faturanızda ve ödeme makbuzunuzda ayrıca belirtilir.`,
@@ -71,56 +97,56 @@ export const TERMS_TR: LegalDoc = {
       ],
     },
     {
-      heading: '8. Finansal tavsiye veya kumar tavsiyesi değildir',
+      heading: '9. Finansal tavsiye veya kumar tavsiyesi değildir',
       blocks: [
         'Hizmetin gösterdiği her şey — strateji tabloları, bahis aralığı (bet spread) önerileri ve bankroll rakamları dahil — yalnızca eğitim amaçlıdır. Finansal tavsiye, yatırım tavsiyesi veya kumar tavsiyesi değildir ve herhangi bir sonucu garanti etmez. Gerçek kumarla ilgili verdiğiniz her karar tamamen size aittir.',
         'Yalnızca bulunduğunuz yerde yasalsa, yalnızca kaybetmeyi göze alabileceğiniz parayla ve sorumlu bir şekilde oynayın.',
       ],
     },
     {
-      heading: '9. Kart sayma ve casinolar',
+      heading: '10. Kart sayma ve casinolar',
       blocks: [
         'Kartları akıldan saymak yasaldır — bu, düşünmektir. Bununla birlikte casinolar, kendi kurallarını koyan ve oyunu reddedebilen veya kısıtlayabilen özel işletmelerdir. Hiçbir casinoyla bağlantımız yoktur ve herhangi bir casinonun size nasıl davrandığından sorumlu değiliz.',
       ],
     },
     {
-      heading: '10. Fikri mülkiyet',
+      heading: '11. Fikri mülkiyet',
       blocks: [
         'Hizmet, içeriği ve tasarımı işletmeciye veya lisans verenlerine aittir. Size, Hizmeti bu Koşullar çerçevesinde kullanmanız için sınırlı, kişisel ve devredilemez bir hak tanıyoruz; başka hiçbir hak tanınmamaktadır.',
       ],
     },
     {
-      heading: '11. Garanti reddi',
+      heading: '12. Garanti reddi',
       blocks: [
         'Hizmet “olduğu gibi” ve “mevcut olduğu şekliyle” sunulur. Kesintisiz veya hatasız olacağını ya da içeriğinin belirli bir amaç için eksiksiz veya doğru olduğunu garanti etmiyoruz.',
       ],
     },
     {
-      heading: '12. Sorumluluğun sınırlandırılması',
+      heading: '13. Sorumluluğun sınırlandırılması',
       blocks: [
         'Kanunun izin verdiği azami ölçüde, işletmeci, Hizmeti kullanmanızdan doğan dolaylı, arızi veya netice kabilinden zararlardan ya da kumar kayıplarından sorumlu değildir. Bu Koşullardaki hiçbir hüküm, kanunen sınırlandırılamayan sorumluluğu sınırlamaz.',
       ],
     },
     {
-      heading: '13. Askıya alma ve sona erdirme',
+      heading: '14. Askıya alma ve sona erdirme',
       blocks: [
         'Hizmeti kullanmayı istediğiniz zaman bırakabilir ve hesabınızı silebilirsiniz. Bu Koşulları ihlal ederseniz veya Hizmeti kötüye kullanırsanız erişiminizi askıya alabilir veya sona erdirebiliriz.',
       ],
     },
     {
-      heading: '14. Bu Koşullardaki değişiklikler',
+      heading: '15. Bu Koşullardaki değişiklikler',
       blocks: [
         'Bu Koşulları güncelleyebiliriz. Güncellediğimizde bu sayfayı ve tarihini güncelleriz; bir değişiklikten sonra kullanıma devam etmeniz, güncellenmiş Koşulları kabul ettiğiniz anlamına gelir.',
       ],
     },
     {
-      heading: '15. Uygulanacak hukuk',
+      heading: '16. Uygulanacak hukuk',
       blocks: [
         `Bu Koşullar, yaşadığınız yerde sahip olduğunuz emredici tüketici koruma hükümlerine halel gelmeksizin, ${legalGoverningLaw('tr')} tabidir.`,
       ],
     },
     {
-      heading: '16. İletişim',
+      heading: '17. İletişim',
       blocks: [
         `Bu Koşullar hakkındaki sorular: ${M.contactEmail}.`,
       ],

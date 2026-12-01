@@ -77,7 +77,21 @@ describe('starting checkout', () => {
 
     await startCheckout('monthly')
 
-    expect(invoke).toHaveBeenCalledWith('create-checkout-session', { body: { plan: 'monthly' } })
+    expect(invoke).toHaveBeenCalledWith('create-checkout-session', { body: { plan: 'monthly', locale: expect.any(String) } })
+    const body = (invoke.mock.calls[0][1] as { body: Record<string, unknown> }).body
+    expect(Object.keys(body).sort()).toEqual(['locale', 'plan'])
+  })
+
+  it('sends the app language, so Checkout and its withdrawal consent are in it', async () => {
+    invoke.mockResolvedValue({ data: { url: 'https://checkout.stripe.com/x' }, error: null })
+    const i18n = (await import('../../i18n')).default
+    await i18n.changeLanguage('de')
+    try {
+      await startCheckout('yearly')
+      expect(invoke).toHaveBeenCalledWith('create-checkout-session', { body: { plan: 'yearly', locale: 'de' } })
+    } finally {
+      await i18n.changeLanguage('en')
+    }
   })
 
   it('fails loudly when the answer contains neither a url nor a refusal', async () => {

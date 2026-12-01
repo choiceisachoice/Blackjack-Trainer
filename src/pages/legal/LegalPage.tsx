@@ -6,6 +6,7 @@ import { hasUnsetPlaceholders } from './legal-meta'
 import { legalDate } from './legal-locale'
 import { TRANSLATION_NOTICE, isLegalTranslation, legalDoc, legalPath, type LegalKind } from './legal-docs'
 import { SocialLinks } from '../../components/common/SocialLinks'
+import { WithdrawalNotice } from './WithdrawalNotice'
 
 /**
  * Shared layout for the Terms and Privacy pages. Renders a `LegalDoc`
@@ -121,6 +122,10 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
             </section>
           ))}
         </div>
+
+        {/* Under the Terms: the way to withdraw (the button for a signed-in
+            reader, the e-mail route otherwise). */}
+        {kind === 'terms' && <WithdrawalNotice />}
 
         <footer className="mt-14 pt-4 border-t border-white/8 flex flex-wrap items-center gap-x-5 text-sm text-content/55">
           {/* 40px to the finger: three legal links at 20px each were the
