@@ -30,20 +30,26 @@ the client — it must NOT change the value (the trigger reverts it).
    `src/services/pro-features.ts` kept in step by hand, which is how the page
    came to advertise CHF 8.90 while the configured price charged 7.90.)
 
-### 2b. Dollar prices, converted at checkout (1 Dec 2026)
+### 2b. Dollar prices for everyone (1 Dec 2026)
 
 The page shows the currency of the configured Stripe prices, to everyone.
-The owner chose US dollars (the Higgsfield model): **$79 / year and $9.99 /
-month**, tax behaviour **inclusive**, on the Pro product. Checkout converts
-them into the customer's currency with Adaptive Pricing (Settings → Payments
-→ Adaptive Pricing; also forced on per session by `create-checkout-session`).
+The owner chose US dollars: **$79 / year and $9.99 / month**, tax behaviour
+**inclusive**, on the Pro product (`price_1Uhw5AR3rB09i6YBzHIKSEk0` yearly,
+`price_1Uhw5kR3rB09i6YBpW0kZMMQ` monthly — live mode). The old CHF prices
+are archived; existing subscriptions renew on them unchanged.
 
-A price that has been paid cannot change currency, so the switch from the
-old CHF prices is: create the two USD prices → set `STRIPE_PRICE_YEARLY` and
-`STRIPE_PRICE_MONTHLY` to their ids (Supabase → Edge Functions → Secrets) →
-check the page shows dollars → only then archive the CHF prices (an archived
-configured price makes `get-plan-prices` refuse). Existing subscriptions
-renew on their old price. Do the same in test mode.
+Checkout bills dollars as well. `create-checkout-session` asks for Adaptive
+Pricing, but Stripe only converts prices in one of the account's settlement
+currencies, and this account settles in CHF only — so a Swiss or German
+customer sees $79 and their bank converts. Adding a USD settlement account
+in Stripe would switch local-currency checkout on with no code change.
+
+Switching prices again: create the new prices → set `STRIPE_PRICE_YEARLY`
+and `STRIPE_PRICE_MONTHLY` (Supabase → Edge Functions → Secrets) → check the
+page → only then archive the old ones (an archived configured price makes
+`get-plan-prices` refuse). A paid price cannot change currency. Check a
+secret without seeing it: `supabase secrets list` shows SHA-256 digests —
+compare with `printf %s <value> | sha256sum`.
 
 Optional, not set up: fixed amounts per currency (`currency_options`) are
 honoured by the code if ever added to a new price — the page then shows that

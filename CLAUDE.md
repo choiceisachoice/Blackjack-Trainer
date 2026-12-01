@@ -290,19 +290,26 @@ WebAssembly) with a stub `auth` schema, applies every migration, and calls the
 functions as `anon`, `authenticated` and the admin. Docker is not available
 here, so this is what stands between a migration and `db push`.
 
-## Prices: dollars on the page, Stripe converts at checkout (1 Dec 2026)
+## Prices: dollars everywhere, the customer's bank converts (1 Dec 2026)
 
-**Owner's decision (1 Dec 2026), the Higgsfield model:** the page shows one
-price in US dollars to every visitor, and Stripe's **Adaptive Pricing**
-converts it at checkout into the customer's own currency (CHF in
-Switzerland, EUR in Germany …). The page always shows the currency of the
-Stripe price itself, so this is set in Stripe, not in code: the configured
-prices (`STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`) are USD prices
-($9.99 / $79, tax-inclusive). The tax line follows the shown currency
-("Final price" next to dollars, Swiss VAT next to francs).
+**Owner's decision (1 Dec 2026):** one price in US dollars for every
+visitor — **$79 / year, $9.99 / month**, tax-inclusive — on the page *and* at
+checkout. The audience is ~95 % American. The page always shows the currency
+of the Stripe price itself (`STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`,
+read by `get-plan-prices`), so the currency is set in Stripe, not in code.
+The old CHF prices (69 / 8.90) are archived; the subscriptions on them renew
+unchanged.
 
-`checkoutCurrency` never forces the price's own currency — forcing it would
-switch Adaptive Pricing off. The code also still honours fixed amounts per
+**Checkout does not convert.** Verified live 1 Dec 2026 from Switzerland:
+Checkout shows $79. Adaptive Pricing only converts a price whose currency is
+one of the account's *settlement* currencies, and this account settles in
+CHF only. A non-dollar card is converted by the customer's bank; Stripe
+converts the payout to CHF (conversion fee on the owner's side). To get
+local-currency checkout one day: add a USD settlement (bank) account in
+Stripe — then the existing code already requests Adaptive Pricing.
+
+`checkoutCurrency` never forces the price's own currency (forcing it would
+switch Adaptive Pricing off). The code also still honours fixed amounts per
 currency (`currency_options`, `services/price-currency.ts` picks one by the
 browser's time zone) if they are ever added to a price; today none are.
 Setup notes: `docs/STRIPE-SETUP.md` §2b.
