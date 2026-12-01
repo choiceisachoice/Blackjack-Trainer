@@ -202,7 +202,9 @@
     "cancelInAccount": "Jederzeit im Konto kündbar.",
     "youSave": "Du sparst {{amount}}",
     "compareLabel": "bei monatlicher Zahlung",
-    "perMonthShort": "= {{amount}} pro Monat"
+    "perMonthShort": "= {{amount}} pro Monat",
+    "vatNoteEu": "Endpreis · inkl. MwSt.",
+    "finalNote": "Endpreis"
   },
   "landing": {
     "nav": {

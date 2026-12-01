@@ -79,7 +79,9 @@ Deno.serve(async (req) => {
       // `toPlanPrice` refuses an archived, one-off, or non-flat price. Each of
       // those is a real way to bill the wrong amount silently, and each is
       // covered by a test in `_shared/plan-price.test.ts`.
-      plans.push(toPlanPrice(id, await stripe.prices.retrieve(priceId)))
+      // `currency_options` carries the fixed euro and dollar amounts, so the
+      // page can show a visitor their own currency (`options` on the answer).
+      plans.push(toPlanPrice(id, await stripe.prices.retrieve(priceId, { expand: ['currency_options'] })))
     }
 
     cached = { plans, at: Date.now() }

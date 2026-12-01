@@ -202,7 +202,9 @@
     "cancelInAccount": "Disdici quando vuoi dal tuo account.",
     "youSave": "Risparmi {{amount}}",
     "compareLabel": "pagando ogni mese",
-    "perMonthShort": "= {{amount}} al mese"
+    "perMonthShort": "= {{amount}} al mese",
+    "vatNoteEu": "Prezzo finale · IVA inclusa",
+    "finalNote": "Prezzo finale"
   },
   "landing": {
     "nav": {

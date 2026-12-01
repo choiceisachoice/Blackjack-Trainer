@@ -1,4 +1,5 @@
 import { requireSupabase, isSupabaseConfigured } from './client'
+import { shownPriceCurrency } from './plan-prices'
 import { trackEvent } from '../analytics/events'
 import { activeLocale } from '../../i18n'
 
@@ -48,6 +49,12 @@ export type CheckoutOutcome = 'redirecting' | 'already-subscribed'
  * Returns `redirecting` right before the browser leaves, so in practice that
  * value is rarely observed.
  */
+/** `{ currency }` once prices were shown, else nothing (the server then decides). */
+function currencyField(): { currency?: string } {
+  const currency = shownPriceCurrency()
+  return currency ? { currency } : {}
+}
+
 export async function startCheckout(plan: BillingPlan): Promise<CheckoutOutcome> {
   if (!isSupabaseConfigured) throw new Error('Billing is unavailable in this environment.')
   // Counted here, once, for every way a checkout begins: the paywall, the
@@ -57,7 +64,9 @@ export async function startCheckout(plan: BillingPlan): Promise<CheckoutOutcome>
   const { data, error } = await requireSupabase().functions.invoke('create-checkout-session', {
     // The app's language: Checkout is drawn in it, and so is the withdrawal
     // consent the customer must tick there (the server allowlists it).
-    body: { plan, locale: activeLocale() },
+    // And the currency the prices were shown in, so checkout bills the same
+    // figure (the server honours it only where Stripe has a fixed amount).
+    body: { plan, locale: activeLocale(), ...currencyField() },
   })
   if (error) throw error
   const result = data as { url?: string; alreadySubscribed?: boolean } | null

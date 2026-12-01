@@ -30,6 +30,30 @@ the client — it must NOT change the value (the trigger reverts it).
    `src/services/pro-features.ts` kept in step by hand, which is how the page
    came to advertise CHF 8.90 while the configured price charged 7.90.)
 
+### 2b. Prices in euros and dollars (1 Dec 2026)
+
+The site shows francs in Switzerland/Liechtenstein, euros in Europe and dollars
+everywhere else (`src/services/price-currency.ts`, from the browser's time
+zone), and checkout bills **exactly** that currency. The amounts are fixed on
+the two existing prices — no new price ids, no new secrets:
+
+| Plan | CHF | EUR | USD |
+|---|---|---|---|
+| Monthly | 8.90 | 8.90 | 9.99 |
+| Yearly | 69.00 | 69.00 | 79.00 |
+
+Dashboard → Product catalog → the Pro product → each price → **⋯ → Edit
+price** (or "Add currency") → add EUR and USD with the amounts above and **the
+same tax behaviour as the CHF amount (inclusive)**. An option without the tax
+behaviour is ignored on purpose (`_shared/plan-price.ts` → `fixedAmounts`):
+Stripe would not bill it, so the page does not show it. Do it in live and test
+mode.
+
+Until a currency is added, visitors see francs and Checkout converts as before
+(Adaptive Pricing). A **percent** promotion code works in every currency; an
+**amount** code (e.g. "10 CHF off") needs the same amount per currency, or
+Stripe refuses it in euros/dollars.
+
 ## 3. Deploy the Edge Functions
 
 ```bash

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { toPlanPrice } from './plan-price'
+import { toPlanPrice, fixedAmounts, checkoutCurrency } from './plan-price'
 
 /**
  * Turning a Stripe Price into something a paywall may quote.
@@ -25,6 +25,7 @@ describe('toPlanPrice', () => {
       amount: 890,
       currency: 'chf',
       interval: 'month',
+      options: { chf: 890 },
     })
   })
 
@@ -64,5 +65,67 @@ describe('toPlanPrice', () => {
     // Distinct from `null`. Zero is a decision someone made; null means the
     // price cannot be expressed as one number.
     expect(toPlanPrice('monthly', { ...USABLE, unit_amount: 0 }).amount).toBe(0)
+  })
+})
+
+const MULTI = {
+  ...USABLE,
+  unit_amount: 6900,
+  recurring: { interval: 'year' },
+  tax_behavior: 'inclusive',
+  currency_options: {
+    chf: { unit_amount: 6900, tax_behavior: 'inclusive' },
+    eur: { unit_amount: 6900, tax_behavior: 'inclusive' },
+    usd: { unit_amount: 7900, tax_behavior: 'inclusive' },
+  },
+}
+
+describe('fixedAmounts', () => {
+  it('lists the default currency and every fixed option', () => {
+    expect(fixedAmounts(MULTI)).toEqual({ chf: 6900, eur: 6900, usd: 7900 })
+  })
+
+  it('is just the default currency for a price without options', () => {
+    expect(fixedAmounts(USABLE)).toEqual({ chf: 890 })
+  })
+
+  it('leaves out an option whose tax behaviour differs from the price', () => {
+    // Stripe would not localize to it with Stripe Tax on, so the page must not
+    // show it either: one number on the page, another at the till.
+    const price = { ...MULTI, currency_options: { ...MULTI.currency_options, usd: { unit_amount: 7900, tax_behavior: 'unspecified' } } }
+    expect(fixedAmounts(price)).toEqual({ chf: 6900, eur: 6900 })
+  })
+
+  it('leaves out an option without a flat amount', () => {
+    const price = { ...MULTI, currency_options: { eur: { unit_amount: null, tax_behavior: 'inclusive' } } }
+    expect(fixedAmounts(price)).toEqual({ chf: 6900 })
+  })
+
+  it('never lets an option overwrite the default amount', () => {
+    const price = { ...MULTI, currency_options: { chf: { unit_amount: 1, tax_behavior: 'inclusive' } } }
+    expect(fixedAmounts(price)).toEqual({ chf: 6900 })
+  })
+})
+
+describe('checkoutCurrency', () => {
+  it('bills the currency the page showed when the price has it', () => {
+    expect(checkoutCurrency('usd', MULTI)).toBe('usd')
+    expect(checkoutCurrency('EUR', MULTI)).toBe('eur')
+    expect(checkoutCurrency('chf', MULTI)).toBe('chf')
+  })
+
+  it('lets Stripe decide when the price has no fixed amount in it', () => {
+    expect(checkoutCurrency('usd', USABLE)).toBeNull()
+  })
+
+  it('ignores anything outside the allowlist or not a string', () => {
+    expect(checkoutCurrency('gbp', { ...MULTI, currency_options: { ...MULTI.currency_options, gbp: { unit_amount: 6000, tax_behavior: 'inclusive' } } })).toBeNull()
+    expect(checkoutCurrency(42, MULTI)).toBeNull()
+    expect(checkoutCurrency(undefined, MULTI)).toBeNull()
+  })
+
+  it("keeps a returning customer's currency when the price supports it", () => {
+    expect(checkoutCurrency('usd', MULTI, 'eur')).toBe('eur')
+    expect(checkoutCurrency('usd', MULTI, 'jpy')).toBe('usd')
   })
 })

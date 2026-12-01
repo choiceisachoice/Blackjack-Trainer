@@ -290,6 +290,21 @@ WebAssembly) with a stub `auth` schema, applies every migration, and calls the
 functions as `anon`, `authenticated` and the admin. Docker is not available
 here, so this is what stands between a migration and `db push`.
 
+## Prices in the visitor's currency (1 Dec 2026)
+
+Francs in Switzerland/Liechtenstein, euros in Europe, dollars elsewhere —
+picked from the browser's time zone (`services/price-currency.ts`, no IP
+lookup). The amounts are **fixed per currency on the Stripe price**
+(`currency_options`; CHF 69 / €69 / $79 yearly, 8.90 / 8.90 / 9.99 monthly),
+never converted in code. `get-plan-prices` returns them as `options`;
+`plan-prices.ts` shows a currency only when every plan has it and remembers
+it; `startCheckout` sends it and `create-checkout-session` bills exactly that
+currency (Adaptive Pricing off) where the price has it, else lets Adaptive
+Pricing convert as before. A returning customer keeps the currency they
+already pay in. The tax line follows the currency (Swiss VAT next to francs,
+"VAT included" next to euros, "Final price" next to dollars). Setup:
+`docs/STRIPE-SETUP.md` §2b.
+
 ## Withdrawal (Widerruf) — EU/EEA consumers
 
 Since 19 June 2026 an EU online contract needs a withdrawal **button**

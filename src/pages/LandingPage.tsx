@@ -109,6 +109,15 @@ export function LandingPage() {
   const current = usePlanPriceStore(s => selectPlan(s, plan))
   const monthly = usePlanPriceStore(s => selectPlan(s, 'monthly'))
   const yearly = usePlanPriceStore(s => selectPlan(s, 'yearly'))
+  // The currency the prices are shown in (francs, euros or dollars, by the
+  // visitor's region — `price-currency.ts`). The tax line follows it: Swiss
+  // VAT only means something next to francs.
+  const shownCurrency = monthly?.currency ?? yearly?.currency ?? 'chf'
+  const priceNote = shownCurrency === 'eur'
+    ? t('pricing.vatNoteEu')
+    : shownCurrency === 'usd'
+      ? t('pricing.finalNote')
+      : t('pricing.vatNote', { rate: formatDecimal(CH_VAT_PERCENT, i18n.language) })
   useEffect(() => { void loadPrices() }, [loadPrices])
 
   const saving = monthly && yearly ? yearlySaving(monthly.amount, yearly.amount) : null
@@ -375,7 +384,7 @@ export function LandingPage() {
           {/* Free */}
           <div className="surface rounded-2xl p-7 flex flex-col">
             <div className="text-sm uppercase tracking-wide text-content/60 font-semibold">{t('pricing.free')}</div>
-            <div className="mt-3.5 flex items-baseline gap-1.5"><span className="text-4xl font-extrabold">CHF 0</span><span className="text-content/60 text-sm">{t('pricing.forever')}</span></div>
+            <div className="mt-3.5 flex items-baseline gap-1.5"><span className="text-4xl font-extrabold">{shownCurrency === 'chf' ? 'CHF 0' : formatMoney(0, shownCurrency, i18n.language)}</span><span className="text-content/60 text-sm">{t('pricing.forever')}</span></div>
             <div className="text-xs text-gold mt-1.5">{t('pricing.noCard')}</div>
             <div className="mt-5 mb-6 flex flex-col gap-2.5 text-sm text-content/60">
               {[t('landing.freeCard.l1'), t('landing.freeCard.l2'), t('landing.freeCard.l3'), t('landing.freeCard.l4')].map(item => (
@@ -484,7 +493,7 @@ export function LandingPage() {
                 <p className="mt-3 text-sm text-error" role="alert">{checkoutError}</p>
               )}
               <div className="mt-3 text-xs text-content/45 leading-relaxed">
-                <span data-testid="pricing-vat-note">{t('pricing.vatNote', { rate: formatDecimal(CH_VAT_PERCENT, i18n.language) })}</span>
+                <span data-testid="pricing-vat-note">{priceNote}</span>
                 {' · '}
                 <span>{t('pricing.cancelInAccount')}</span>
               </div>

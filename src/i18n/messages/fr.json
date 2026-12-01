@@ -202,7 +202,9 @@
     "cancelInAccount": "Résiliable à tout moment depuis votre compte.",
     "youSave": "Vous économisez {{amount}}",
     "compareLabel": "en paiement mensuel",
-    "perMonthShort": "= {{amount}} par mois"
+    "perMonthShort": "= {{amount}} par mois",
+    "vatNoteEu": "Prix final · TVA incluse",
+    "finalNote": "Prix final"
   },
   "landing": {
     "nav": {

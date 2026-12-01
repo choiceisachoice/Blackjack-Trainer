@@ -202,7 +202,9 @@
     "cancelInAccount": "Hesabından istediğin zaman iptal et.",
     "youSave": "{{amount}} tasarruf",
     "compareLabel": "aylık ödemede",
-    "perMonthShort": "= ayda {{amount}}"
+    "perMonthShort": "= ayda {{amount}}",
+    "vatNoteEu": "Nihai fiyat · KDV dahil",
+    "finalNote": "Nihai fiyat"
   },
   "landing": {
     "nav": {

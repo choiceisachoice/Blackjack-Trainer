@@ -108,6 +108,13 @@ function UpgradePanelBody({ headline, atTable = false, subject, toLogin }: Upgra
   const selected = usePlanPriceStore(s => selectPlan(s, plan))
   const monthly = usePlanPriceStore(s => selectPlan(s, 'monthly'))
   const yearly = usePlanPriceStore(s => selectPlan(s, 'yearly'))
+  // Swiss VAT only means something next to francs (`price-currency.ts`).
+  const shownCurrency = monthly?.currency ?? yearly?.currency ?? 'chf'
+  const priceNote = shownCurrency === 'eur'
+    ? t('pricing.vatNoteEu')
+    : shownCurrency === 'usd'
+      ? t('pricing.finalNote')
+      : t('pricing.vatNote', { rate: formatDecimal(CH_VAT_PERCENT, i18n.language) })
   useEffect(() => { void loadPrices() }, [loadPrices])
 
   // The path to purchase: this panel was shown. Once per mount; the server
@@ -361,7 +368,7 @@ function UpgradePanelBody({ headline, atTable = false, subject, toLogin }: Upgra
           </li>
           <li className="flex gap-2 items-start" data-testid="paywall-vat-note">
             <ReceiptText size={14} className="shrink-0 mt-px text-content/45" />
-            <span>{t('pricing.vatNote', { rate: formatDecimal(CH_VAT_PERCENT, i18n.language) })}</span>
+            <span>{priceNote}</span>
           </li>
         </ul>
       </div>

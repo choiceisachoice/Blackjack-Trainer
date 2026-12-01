@@ -1,5 +1,6 @@
 import { requireSupabase, isSupabaseConfigured } from './client'
 import type { PlanId } from '../pro-features'
+import { localizePlans, visitorCurrency } from '../price-currency'
 
 /**
  * What one plan costs, as Stripe states it.
@@ -15,6 +16,20 @@ export interface PlanPrice {
   /** ISO 4217, lower case, as Stripe returns it. */
   currency: string
   interval: string
+  /** Fixed amounts per currency (minor units), default included; see `price-currency.ts`. */
+  options?: Record<string, number>
+}
+
+/**
+ * The currency the page last showed the prices in, or `null` before they
+ * loaded. Checkout is asked to bill exactly this one (`billing.ts`), so the
+ * figure the visitor read is the figure at the till.
+ */
+let shownCurrency: string | null = null
+
+/** The currency the prices are shown in; `null` until they have loaded. */
+export function shownPriceCurrency(): string | null {
+  return shownCurrency
 }
 
 /**
@@ -38,5 +53,9 @@ export async function fetchPlanPrices(): Promise<PlanPrice[]> {
 
   const plans = (data as { plans?: PlanPrice[] } | null)?.plans
   if (!Array.isArray(plans) || plans.length === 0) throw new Error('No prices returned.')
-  return plans
+  // The visitor's currency (francs, euros, dollars) where Stripe has a fixed
+  // amount for it; otherwise the price's own.
+  const local = localizePlans(plans, visitorCurrency())
+  shownCurrency = local.currency
+  return local.plans
 }

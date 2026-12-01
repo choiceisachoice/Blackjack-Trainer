@@ -7,7 +7,9 @@
 // off does not weaken anything — an unauthenticated caller gets a 401 below.
 //
 // The plan is chosen from a server-side allowlist — the client never sends a
-// price id or an amount. The body is `{ plan, locale }`; `locale` (one of the
+// price id or an amount. The body is `{ plan, locale, currency }`; `currency`
+// is the one the page showed (chf/eur/usd) and is only honoured where the
+// price has a fixed amount in it (`_shared/plan-price.ts` → checkoutCurrency); `locale` (one of the
 // seven site languages, else English) picks Checkout's language and the
 // language of the withdrawal consent text (`_shared/checkout-consent.ts`).
 //
@@ -21,6 +23,7 @@ import { APP_URL, corsHeaders } from '../_shared/cors.ts'
 import { requireWrite } from '../_shared/db.ts'
 import { firstBillable, newestCustomer } from '../_shared/customer.ts'
 import { checkoutLocale, consentMessage } from '../_shared/checkout-consent.ts'
+import { checkoutCurrency } from '../_shared/plan-price.ts'
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
   apiVersion: '2025-01-27.acacia',
@@ -260,6 +263,20 @@ Deno.serve(async (req) => {
       }
     }
 
+    // The currency to bill: the one the page showed, at the fixed amount set
+    // on the price in Stripe, so the figure on the page is the figure at the
+    // till. A returning customer keeps the currency they already pay in.
+    // `null` (no fixed amount for it) leaves the choice to Adaptive Pricing,
+    // which converts the CHF amount, as before.
+    const price = await stripe.prices.retrieve(priceId, { expand: ['currency_options'] })
+    const customer = await stripe.customers.retrieve(customerId)
+    const customerCurrency = customer.deleted ? null : (customer.currency ?? null)
+    const currency = checkoutCurrency(
+      (body as { currency?: unknown } | null)?.currency,
+      price,
+      customerCurrency,
+    )
+
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: customerId,
@@ -287,15 +304,13 @@ Deno.serve(async (req) => {
       custom_text: {
         terms_of_service_acceptance: { message: consentMessage(APP_URL, locale) },
       },
-      // Show the price in the customer's own currency at the till. The
-      // prices stay in CHF and stay in Stripe — nothing here or on the page
-      // learns a second amount — and Stripe converts at checkout, so a
-      // German reader sees euros and a US reader dollars without a second
-      // price list to keep in step. The parameter overrides the Dashboard
-      // setting, so this is on whatever the Dashboard says. The cost of the
-      // conversion is carried by the customer as part of the localized
-      // price, which is Stripe's rule, not ours.
-      adaptive_pricing: { enabled: true },
+      // A currency with a fixed amount is billed exactly, with Adaptive
+      // Pricing off so nothing converts it. Without one, Adaptive Pricing
+      // shows the customer's own currency, converted from CHF by Stripe (the
+      // conversion cost is carried by the customer, Stripe's rule).
+      ...(currency
+        ? { currency, adaptive_pricing: { enabled: false } }
+        : { adaptive_pricing: { enabled: true } }),
       ...(AUTOMATIC_TAX
         ? {
             automatic_tax: { enabled: true },
