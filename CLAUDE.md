@@ -290,27 +290,22 @@ WebAssembly) with a stub `auth` schema, applies every migration, and calls the
 functions as `anon`, `authenticated` and the admin. Docker is not available
 here, so this is what stands between a migration and `db push`.
 
-## Prices in the visitor's currency (1 Dec 2026)
+## Prices: dollars on the page, Stripe converts at checkout (1 Dec 2026)
 
-**What runs now (owner's choice):** the prices stay in CHF on Stripe, the page
-shows them in CHF and adds a hint in the visitor's currency — "≈ $82 · exact
-amount in your currency at checkout" — and Stripe's **Adaptive Pricing**
-converts at checkout (with its own rate and fee, which is why the page says
-"≈" and never a precise foreign figure). The visitor's currency comes from
-the browser's time zone (`services/price-currency.ts`: CH/LI francs, Europe
-euros, elsewhere dollars; no IP lookup). The rate is the ECB's daily
-reference rate, fetched by `get-plan-prices` (12 h cache, 3 s timeout, never
-blocks the prices; `_shared/fx-rates.ts`) and returned as `rates`;
-`plan-prices.ts` → `withApprox` adds `approx` to each plan; LandingPage and
-UpgradePanel show it (`formatApprox`: whole units from 20 up).
+**Owner's decision (1 Dec 2026), the Higgsfield model:** the page shows one
+price in US dollars to every visitor, and Stripe's **Adaptive Pricing**
+converts it at checkout into the customer's own currency (CHF in
+Switzerland, EUR in Germany …). The page always shows the currency of the
+Stripe price itself, so this is set in Stripe, not in code: the configured
+prices (`STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`) are USD prices
+($9.99 / $79, tax-inclusive). The tax line follows the shown currency
+("Final price" next to dollars, Swiss VAT next to francs).
 
-**Built and dormant:** fixed amounts per currency on the Stripe price
-(`currency_options`) are honoured if ever set — the page then shows that
-currency exactly and checkout bills it with Adaptive Pricing off
-(`checkoutCurrency`; never the price's own currency, so CHF prices keep
-Adaptive Pricing on). Setup: `docs/STRIPE-SETUP.md` §2b. Stripe does not
-allow adding currencies to a price that has been paid — that needs new
-prices and new `STRIPE_PRICE_*` secrets.
+`checkoutCurrency` never forces the price's own currency — forcing it would
+switch Adaptive Pricing off. The code also still honours fixed amounts per
+currency (`currency_options`, `services/price-currency.ts` picks one by the
+browser's time zone) if they are ever added to a price; today none are.
+Setup notes: `docs/STRIPE-SETUP.md` §2b.
 
 ## Withdrawal (Widerruf) — EU/EEA consumers
 

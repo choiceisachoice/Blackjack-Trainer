@@ -30,21 +30,24 @@ the client — it must NOT change the value (the trigger reverts it).
    `src/services/pro-features.ts` kept in step by hand, which is how the page
    came to advertise CHF 8.90 while the configured price charged 7.90.)
 
-### 2b. Prices in euros and dollars (1 Dec 2026) — optional, not set up
+### 2b. Dollar prices, converted at checkout (1 Dec 2026)
 
-Today the prices are CHF only: the page shows CHF plus "≈ $82" from the ECB
-daily rate, and Checkout converts with Adaptive Pricing. Nothing to do.
+The page shows the currency of the configured Stripe prices, to everyone.
+The owner chose US dollars (the Higgsfield model): **$79 / year and $9.99 /
+month**, tax behaviour **inclusive**, on the Pro product. Checkout converts
+them into the customer's currency with Adaptive Pricing (Settings → Payments
+→ Adaptive Pricing; also forced on per session by `create-checkout-session`).
 
-If fixed round prices per currency are ever wanted (e.g. 69 € / $79), the code
-honours them: the page then shows that currency exactly and checkout bills it.
-A price that has already been paid cannot get new currencies in the dashboard
-("Um Währungen hinzuzufügen, entfernen Sie diesen Preis …"), so create **new**
-prices on the Pro product with the extra currencies (same tax behaviour,
-inclusive), set `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY` to the new ids,
-and archive the old prices only after that (an archived configured price makes
-`get-plan-prices` refuse). Existing subscriptions renew on their old price.
-A percent promotion code works in every currency; an amount code needs an
-amount per currency.
+A price that has been paid cannot change currency, so the switch from the
+old CHF prices is: create the two USD prices → set `STRIPE_PRICE_YEARLY` and
+`STRIPE_PRICE_MONTHLY` to their ids (Supabase → Edge Functions → Secrets) →
+check the page shows dollars → only then archive the CHF prices (an archived
+configured price makes `get-plan-prices` refuse). Existing subscriptions
+renew on their old price. Do the same in test mode.
+
+Optional, not set up: fixed amounts per currency (`currency_options`) are
+honoured by the code if ever added to a new price — the page then shows that
+currency by the visitor's time zone and checkout bills it exactly.
 
 ## 3. Deploy the Edge Functions
 

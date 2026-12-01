@@ -24,7 +24,6 @@
 import Stripe from 'https://esm.sh/stripe@18?target=deno'
 import { corsHeaders } from '../_shared/cors.ts'
 import { toPlanPrice, type PlanPrice } from '../_shared/plan-price.ts'
-import { parseEcbRates, ratesFrom, type EuroRates } from '../_shared/fx-rates.ts'
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
   apiVersion: '2025-01-27.acacia',
@@ -50,34 +49,6 @@ const PLAN_PRICES: Record<string, string | undefined> = {
 const CACHE_MS = 5 * 60_000
 let cached: { plans: PlanPrice[]; at: number } | null = null
 
-/**
- * The ECB's daily rates, for the "≈ $82" hint under the price
- * (`_shared/fx-rates.ts`). Kept 12 hours; a failed fetch is remembered for
- * 10 minutes so a dead ECB costs one slow request, not one per visitor.
- * Never blocks the prices: without rates the answer simply has none.
- */
-const ECB_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'
-const RATES_MS = 12 * 60 * 60_000
-const RATES_RETRY_MS = 10 * 60_000
-let ratesCache: { rates: EuroRates | null; at: number } | null = null
-
-async function euroRates(): Promise<EuroRates | null> {
-  const now = Date.now()
-  if (ratesCache && now - ratesCache.at < (ratesCache.rates ? RATES_MS : RATES_RETRY_MS)) {
-    return ratesCache.rates
-  }
-  try {
-    const res = await fetch(ECB_URL, { signal: AbortSignal.timeout(3000) })
-    if (!res.ok) throw new Error(`ECB answered ${res.status}`)
-    const rates = parseEcbRates(await res.text())
-    ratesCache = { rates: Object.keys(rates).length > 1 ? rates : null, at: now }
-  } catch (e) {
-    console.warn('exchange rates unavailable', e)
-    ratesCache = { rates: null, at: now }
-  }
-  return ratesCache.rates
-}
-
 Deno.serve(async (req) => {
   const cors = corsHeaders(req)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -94,14 +65,7 @@ Deno.serve(async (req) => {
       },
     })
 
-  // Rates from the plans' currency into the visitor currencies, or none.
-  const withRates = async (plans: PlanPrice[]) => {
-    const euro = await euroRates()
-    const rates = euro && plans[0] ? ratesFrom(plans[0].currency, euro) : null
-    return rates ? { plans, rates } : { plans }
-  }
-
-  if (cached && Date.now() - cached.at < CACHE_MS) return json(await withRates(cached.plans))
+  if (cached && Date.now() - cached.at < CACHE_MS) return json({ plans: cached.plans })
 
   try {
     const plans: PlanPrice[] = []
@@ -121,7 +85,7 @@ Deno.serve(async (req) => {
     }
 
     cached = { plans, at: Date.now() }
-    return json(await withRates(plans))
+    return json({ plans })
   } catch (e) {
     // Logged in full, returned in outline. The message can name a price id and
     // the shape of the misconfiguration, which belongs in the function logs and

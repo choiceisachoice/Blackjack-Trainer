@@ -204,8 +204,7 @@
     "compareLabel": "aylık ödemede",
     "perMonthShort": "= ayda {{amount}}",
     "vatNoteEu": "Nihai fiyat · KDV dahil",
-    "finalNote": "Nihai fiyat",
-    "approxLocal": "≈ {{amount}} · kesin tutar ödeme sayfasında kendi para biriminizde"
+    "finalNote": "Nihai fiyat"
   },
   "landing": {
     "nav": {

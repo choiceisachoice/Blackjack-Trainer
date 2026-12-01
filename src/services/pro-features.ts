@@ -78,18 +78,6 @@ export function formatMoney(minorUnits: number, currency: string, locale: string
 }
 
 /**
- * An approximate amount, for the "≈ $82" hint: whole units from 20 up
- * ("≈ $82", not "≈ $81.58" — a precise-looking figure would read as a
- * promise), two decimals below ("≈ $10.46").
- */
-export function formatApprox(minorUnits: number, currency: string, locale: string): string {
-  const major = minorUnits / 100
-  return major >= 20
-    ? formatMoney(Math.round(major) * 100, currency, locale)
-    : formatMoney(minorUnits, currency, locale)
-}
-
-/**
  * A plain decimal in the reader's language.
  *
  * The VAT rate reaches the page as the number 8.1 and was interpolated raw, so
