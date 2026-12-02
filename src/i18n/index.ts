@@ -167,10 +167,13 @@ void i18next
  *
  * Never rejects: a language that fails to load leaves English up.
  */
+//
+// Never stored either: arriving on `/tr/learn` from a shared link is not a
+// choice of Turkish. Storing it turned every unprefixed (English) page Turkish
+// for that visitor from then on, at an English URL. Only the language switcher
+// (`setLocale`) remembers a language.
 export const localeReady: Promise<void> =
-  startingLocale !== DEFAULT_LOCALE
-    ? setLocale(startingLocale)
-    : loadLocale(DEFAULT_LOCALE).then(() => i18next.changeLanguage(DEFAULT_LOCALE)).then(() => undefined)
+  loadLocale(startingLocale).then(() => i18next.changeLanguage(startingLocale)).then(() => undefined)
 reflectLocale(startingLocale)
 
 /**

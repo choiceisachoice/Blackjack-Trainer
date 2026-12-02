@@ -17,6 +17,7 @@
 import Stripe from 'https://esm.sh/stripe@18?target=deno'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno'
 import { requireWrite } from '../_shared/db.ts'
+import { subscriptionToShow } from '../_shared/customer.ts'
 import { acceptsEvent } from '../_shared/stripe-mode.ts'
 import { dispatchEvent, type WebhookDeps, type WebhookEvent } from '../_shared/webhook-dispatch.ts'
 
@@ -55,7 +56,20 @@ function resolvePeriodEnd(sub: Stripe.Subscription): string | null {
  * otherwise clobber the live status back to `incomplete`.
  */
 async function syncSubscriptionById(subId: string): Promise<void> {
-  const sub = await stripe.subscriptions.retrieve(subId)
+  const named = await stripe.subscriptions.retrieve(subId)
+  // The profile holds one subscription, so write the customer's best one, not
+  // the one this event names: an event for a dead duplicate (or a late retry
+  // for an old subscription) must not overwrite a live one with `canceled`.
+  // See `subscriptionToShow`.
+  const all = await stripe.subscriptions.list({
+    customer: named.customer as string,
+    status: 'all',
+    limit: 100,
+  })
+  const sub = subscriptionToShow([named, ...all.data.filter(s => s.id !== named.id)]) ?? named
+  if (sub.id !== named.id) {
+    console.warn(`event named ${named.id} (${named.status}); profile keeps ${sub.id} (${sub.status})`)
+  }
   const userId = sub.metadata?.supabase_user_id
   const priceId = sub.items.data[0]?.price.id ?? null
   const periodEnd = resolvePeriodEnd(sub)

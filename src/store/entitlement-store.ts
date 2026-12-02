@@ -149,11 +149,14 @@ export const useEntitlementStore = create<EntitlementStore>((set, get) => ({
     }
   },
 
-  async refreshUntilPro(attempts = 8, intervalMs = 1500) {
+  // 8 quick tries (12 s), then slower ones up to about a minute and a half: a
+  // webhook that lands late used to leave a customer who had just paid looking
+  // at the free tier until they reloaded.
+  async refreshUntilPro(attempts = 24, intervalMs = 1500) {
     for (let i = 0; i < attempts; i++) {
       await get().loadEntitlement()
       if (selectIsPro(get())) return
-      if (i < attempts - 1) await new Promise((r) => setTimeout(r, intervalMs))
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, i < 8 ? intervalMs : intervalMs * 4))
     }
   },
 

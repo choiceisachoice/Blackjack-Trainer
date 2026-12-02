@@ -1,4 +1,5 @@
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
+import { localizedPath, resolveLocale } from '../../i18n/locales'
 import { useEffect, useState } from 'react'
 import { PasswordInput } from './PasswordInput'
 import { Spade, Loader2 } from 'lucide-react'
@@ -36,7 +37,7 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
    */
   initialMode?: 'signin' | 'signup'
 } = {}) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const signIn = useAuthStore(s => s.signIn)
   const signUp = useAuthStore(s => s.signUp)
   const requestPasswordReset = useAuthStore(s => s.requestPasswordReset)
@@ -240,6 +241,20 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
             {busy && <Loader2 size={16} className="animate-spin" />}
             {mode === 'reset' ? t('auth.sendResetLink') : mode === 'signin' ? t('auth.signIn') : t('auth.createAccount')}
           </button>
+
+          {/* The Terms require 18+ (§3); say so where the account is made, with
+              the documents one tap away. */}
+          {mode === 'signup' && (
+            <p className="text-sm text-content/70 text-center" data-testid="signup-legal">
+              <Trans
+                i18nKey="auth.signupLegal"
+                components={[
+                  <a key="0" href={localizedPath('/terms', resolveLocale(i18n.language))} className="underline hover:text-content" />,
+                  <a key="1" href={localizedPath('/privacy', resolveLocale(i18n.language))} className="underline hover:text-content" />,
+                ]}
+              />
+            </p>
+          )}
 
           {/* Recovery lives under the form, not in the mode toggle: it is a way
               back in when something has gone wrong, not a way to use the app. */}

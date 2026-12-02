@@ -45,7 +45,7 @@ describe('structured data', () => {
     expect(json).toContain('"@type":"WebSite"')
     expect(json).toContain('https://black-jack-training.com/')
     const app = data['@graph'].find(n => n['@type'] === 'SoftwareApplication')
-    expect(app?.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'CHF' })
+    expect(app?.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'USD' })
     // The only price is the free one; Pro's comes from Stripe at runtime.
     expect(json.match(/"price"/g)).toHaveLength(1)
     expect(json).not.toMatch(/aggregateRating|review/i)
@@ -63,7 +63,7 @@ describe('structured data', () => {
     expect(app['@type']).toBe('WebApplication')
     expect(app.inLanguage).toBe('de')
     expect(app.isAccessibleForFree).toBe(true)
-    expect(app.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'CHF' })
+    expect(app.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'USD' })
     const items = crumbs.itemListElement as { position: number; item: string }[]
     expect(items.map(i => i.item)).toEqual(['https://black-jack-training.com/de', 'https://black-jack-training.com/de/true-count-calculator'])
     expect(JSON.stringify(data)).not.toMatch(/aggregateRating|review/i)

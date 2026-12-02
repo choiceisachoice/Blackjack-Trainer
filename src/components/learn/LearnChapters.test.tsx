@@ -41,9 +41,9 @@ describe('LearnChapters', () => {
     useStatsStore.setState({ sessions: [session('speedDrill', 0), session('speedDrill', 1), session('speedDrill', 2)] })
     render(<LearnChapters />)
     expect(within(screen.getByTestId('chapter-hi-lo')).getByText('Practised 3×')).toBeInTheDocument()
-    expect(within(screen.getByTestId('chapter-bet-spread')).getByText('Not practised yet')).toBeInTheDocument()
+    expect(within(screen.getByTestId('chapter-bet-spread')).getByText('Not practiced yet')).toBeInTheDocument()
     // Two chapters are practised in the Speed Drill.
-    expect(screen.getByTestId('learn-progress')).toHaveTextContent('2 of 9 chapters practised')
+    expect(screen.getByTestId('learn-progress')).toHaveTextContent('2 of 9 chapters practiced')
   })
 
   it('opens the matching training mode from a card', () => {

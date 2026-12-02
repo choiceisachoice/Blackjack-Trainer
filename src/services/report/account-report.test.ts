@@ -56,7 +56,7 @@ describe('buildAccountReport', () => {
   it('shows level, XP and the way to the next level in words', () => {
     const profile = buildAccountReport(input()).sections[0]
     const v = Object.fromEntries(profile.facts!.map(f => [f.label, f.value]))
-    expect(v['E-mail']).toBe('ada@example.com')
+    expect(v['Email']).toBe('ada@example.com')
     expect(v['Total XP']).toBe('1,665')
     expect(v['Level']).toMatch(/^Level \d+ — /)
     expect(v['Next level']).toMatch(/XP to level \d+/)

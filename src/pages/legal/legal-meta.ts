@@ -18,12 +18,12 @@
  * formatted from it (`formatLegalDate`), so the seven versions cannot
  * disagree about when the text changed.
  */
-const LAST_UPDATED_ISO = '2026-11-30'
+const LAST_UPDATED_ISO = '2026-12-01'
 
 /**
  * The last-updated date, written out the way a given locale writes dates.
  *
- * @param tag - A BCP 47 tag, e.g. `en-GB` → "18 November 2026", `de-CH` → "18. November 2026"
+ * @param tag - A BCP 47 tag, e.g. `en-US` → "November 18, 2026", `de-CH` → "18. November 2026"
  * @param iso - The day to format; defaults to the documents' last-updated date
  */
 export function formatLegalDate(tag: string, iso: string = LAST_UPDATED_ISO): string {
@@ -83,7 +83,7 @@ export const LEGAL_META = {
   lastUpdatedIso: LAST_UPDATED_ISO,
 
   /** The same date as the English pages print it ("18 November 2026"). */
-  lastUpdated: formatLegalDate('en-GB'),
+  lastUpdated: formatLegalDate('en-US'),
 } as const
 
 /**

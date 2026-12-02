@@ -129,13 +129,15 @@ describe('the currency checkout is asked to bill', () => {
       },
       error: null,
     })
+    // One currency for everyone: the price's own, even where Stripe carries
+    // other fixed amounts (a regional choice once showed Americans francs).
     const plans = await fetchPlanPrices()
-    expect(plans.map(p => `${p.amount} ${p.currency}`)).toEqual(['999 usd', '7900 usd'])
+    expect(plans.map(p => `${p.amount} ${p.currency}`)).toEqual(['890 chf', '6900 chf'])
 
     invoke.mockResolvedValueOnce({ data: { url: 'https://checkout.stripe.com/x' }, error: null })
     await startCheckout('yearly')
     expect(invoke).toHaveBeenLastCalledWith('create-checkout-session', {
-      body: { plan: 'yearly', locale: expect.any(String), currency: 'usd' },
+      body: { plan: 'yearly', locale: expect.any(String), currency: 'chf' },
     })
   })
 })

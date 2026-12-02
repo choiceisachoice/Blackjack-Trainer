@@ -75,7 +75,7 @@ export function articleJsonLd(t: Translate, info: ArticleInfo): Record<string, u
 /**
  * The site and the product, for the landing page.
  *
- * One `Offer`, the free tier at 0 CHF — the only price that is a fact of the
+ * One `Offer`, the free tier at 0 USD — the only price that is a fact of the
  * product rather than a Stripe setting. The Pro prices come from Stripe at
  * runtime and are deliberately not written anywhere else, so a Pro price
  * here would be exactly the drift that was removed from the paywall in
@@ -105,7 +105,7 @@ export function siteJsonLd(t: Translate): Record<string, unknown> {
         operatingSystem: 'Web',
         url: `${SITE_ORIGIN}/`,
         description: t('meta.description'),
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
     ],
   }
@@ -149,7 +149,7 @@ export function toolJsonLd(t: Translate, info: ToolInfo): Record<string, unknown
         operatingSystem: 'Web',
         browserRequirements: 'Requires JavaScript',
         isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         isPartOf: { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, name: t('landing.brand') },
         publisher: { '@type': 'Organization', name: t('landing.brand'), url: `${SITE_ORIGIN}/` },
       },

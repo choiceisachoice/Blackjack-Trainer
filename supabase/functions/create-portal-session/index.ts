@@ -40,11 +40,14 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
-    const { data: profile } = await admin
+    const { data: profile, error: profileError } = await admin
       .from('profiles')
       .select('stripe_customer_id')
       .eq('id', user.id)
       .maybeSingle()
+    // A failed read is not "no customer": throw, so the caller gets a 500 and
+    // retries instead of a wrong "nothing to manage / no contract".
+    if (profileError) throw new Error(`profile read failed: ${profileError.message}`)
 
     const customerId = profile?.stripe_customer_id as string | undefined
     if (!customerId) return json({ error: 'No subscription to manage' }, 400)

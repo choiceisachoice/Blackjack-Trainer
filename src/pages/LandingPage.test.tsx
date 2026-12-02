@@ -156,14 +156,17 @@ describe('the landing page checkout', () => {
 })
 
 describe('the price shown on the public page', () => {
-  it('states that it is the final amount, VAT included', () => {
-    // Swiss consumer price rules want an all-in figure, and a visitor who reads
-    // one number on the page and meets a larger one at checkout does not come
-    // back. The note is part of the price, not decoration.
+  it('says the price renews and has no hidden fees — and never shows francs or Swiss VAT', () => {
+    // Before the prices arrive (and in the prerendered HTML) the page once
+    // showed "CHF 0" and a Swiss VAT note to a mostly American audience.
+    // Dollars are the only currency; the note is the renewal disclosure US
+    // auto-renewal rules want next to the button.
     renderPage()
-    expect(screen.getByTestId('pricing-vat-note')).toHaveTextContent(/final price/i)
-    expect(screen.getByTestId('pricing-vat-note')).toHaveTextContent(/8\.1%/)
-    expect(screen.getByTestId('pricing-vat-note')).toHaveTextContent(/Switzerland/i)
+    const note = screen.getByTestId('pricing-vat-note')
+    expect(note).toHaveTextContent(/renews automatically/i)
+    expect(note).toHaveTextContent(/no hidden fees/i)
+    expect(note).not.toHaveTextContent(/Switzerland|VAT|CHF/i)
+    expect(document.body.textContent).not.toMatch(/CHF/)
   })
 
   it('keeps the note when the visitor switches to monthly', () => {

@@ -107,7 +107,7 @@ describe('WithdrawalSection', () => {
     fireEvent.change(screen.getByTestId('withdrawal-name'), { target: { value: 'Anna' } })
     fireEvent.change(screen.getByTestId('withdrawal-email'), { target: { value: 'anna@' } })
     fireEvent.click(screen.getByRole('button', { name: 'Confirm withdrawal' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('valid e-mail')
+    expect(screen.getByRole('alert')).toHaveTextContent('valid email')
     expect(submitWithdrawal).not.toHaveBeenCalled()
   })
 

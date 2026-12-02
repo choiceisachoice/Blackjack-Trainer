@@ -62,3 +62,27 @@ export function firstBillable(subs: SubscriptionLike[]): SubscriptionLike | unde
 export function newestCustomer(candidates: CustomerLike[]): CustomerLike | undefined {
   return [...candidates].sort((a, b) => b.created - a.created)[0]
 }
+
+export interface DatedSubscriptionLike extends SubscriptionLike {
+  /** Stripe's creation timestamp, seconds since the epoch. */
+  created: number
+}
+
+/**
+ * The one subscription the profile row should reflect, out of everything the
+ * customer has.
+ *
+ * The profile holds ONE subscription. Writing whichever subscription an event
+ * happened to name let a dead one overwrite a live one: a duplicate purchase
+ * cancelled by the owner, or a late retry of an old subscription's
+ * `customer.subscription.deleted`, wrote `canceled` over an `active` row and
+ * locked out someone who was still paying — for a yearly plan until its next
+ * event, a year later.
+ *
+ * So: a billable subscription always wins over a non-billable one, and among
+ * equals the newest wins. Copies before sorting.
+ */
+export function subscriptionToShow<T extends DatedSubscriptionLike>(subs: T[]): T | undefined {
+  const rank = (s: T) => (BILLABLE_STATUSES.has(s.status) ? 1 : 0)
+  return [...subs].sort((a, b) => rank(b) - rank(a) || b.created - a.created)[0]
+}

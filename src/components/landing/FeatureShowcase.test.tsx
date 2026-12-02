@@ -60,7 +60,7 @@ describe('FeatureShowcase', () => {
     const proBand = bandFor('Full Casino Session')
     expect(freeBand).not.toBe(proBand)
 
-    for (const title of ['Analytics that don’t lie', 'Levels & achievements']) {
+    for (const title of ['Stats that don’t flatter', 'Levels & achievements']) {
       expect(within(freeBand).getByRole('heading', { name: title })).toBeInTheDocument()
       expect(within(proBand).queryByRole('heading', { name: title })).not.toBeInTheDocument()
     }

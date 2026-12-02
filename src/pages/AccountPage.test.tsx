@@ -35,7 +35,7 @@ import { useStatsStore } from '../store/stats-store'
 /** Supabase is unconfigured under test, so everything is unlocked and the
  *  Pro "Manage subscription" path is the one on screen. */
 const renderPage = () => render(<MemoryRouter><AccountPage /></MemoryRouter>)
-const manageButton = () => screen.getByRole('button', { name: /Manage subscription/i })
+const manageButton = () => screen.getByRole('button', { name: /Cancel or change subscription/i })
 
 const T = { timeout: 5000 }
 
@@ -59,7 +59,7 @@ describe('AccountPage', () => {
     expect(screen.getByRole('heading', { name: 'Account' })).toBeInTheDocument()
     // By id: the preferences hint now also says "sign out", in prose.
     expect(screen.getByTestId('account-sign-out')).toHaveTextContent(/Sign out/i)
-    expect(screen.getByText(/Manage subscription/i)).toBeInTheDocument()
+    expect(screen.getByText(/Cancel or change subscription/i)).toBeInTheDocument()
   })
 })
 
@@ -195,7 +195,7 @@ describe('a subscription that has been cancelled', () => {
     useEntitlementStore.setState({ status: 'active', currentPeriodEnd: IN_A_MONTH, cancelAtPeriodEnd: true })
     renderPage()
 
-    expect(screen.getByText('Pro — cancelled')).toBeInTheDocument()
+    expect(screen.getByText('Pro — canceled')).toBeInTheDocument()
     expect(screen.queryByText('Pro — active')).toBeNull()
   })
 

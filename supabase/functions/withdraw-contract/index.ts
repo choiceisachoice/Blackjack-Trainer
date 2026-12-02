@@ -154,6 +154,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
+  // Who declared what, kept outside the try: a withdrawal counts when it is
+  // SENT, so if recording it fails (Stripe down, database error) the owner
+  // still has to learn of it — see the catch below.
+  let declared: { userId: string; name: string; email: string } | null = null
+
   try {
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -167,6 +172,7 @@ Deno.serve(async (req) => {
     // 200 with a code, like checkout's `alreadySubscribed`: an outcome the
     // form acts on, and supabase-js hides a non-2xx body behind an opaque error.
     if ('error' in input) return json({ status: 'invalid', error: input.error })
+    declared = { userId: user.id, name: input.name, email: input.email }
 
     const admin = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -174,11 +180,14 @@ Deno.serve(async (req) => {
     )
     const resendKey = Deno.env.get('RESEND_API_KEY') || undefined
 
-    const { data: profile } = await admin
+    const { data: profile, error: profileError } = await admin
       .from('profiles')
       .select('stripe_customer_id')
       .eq('id', user.id)
       .maybeSingle()
+    // A failed read is not "no customer": throw, so the caller gets a 500 and
+    // retries instead of a wrong "nothing to manage / no contract".
+    if (profileError) throw new Error(`profile read failed: ${profileError.message}`)
     const customerId = profile?.stripe_customer_id as string | undefined
     if (!customerId) return json({ status: 'no_contract' })
 
@@ -294,6 +303,27 @@ Deno.serve(async (req) => {
     return json({ status: 'recorded', receipt: receiptFor(row, sent) })
   } catch (e) {
     console.error('withdraw-contract failed', e)
+    if (declared) {
+      // Never lose a withdrawal: the automatic record failed, so the owner gets
+      // the declaration by e-mail and records it by hand (docs/STRIPE-SETUP.md §9).
+      const at = new Date().toISOString()
+      await sendMail(
+        Deno.env.get('RESEND_API_KEY') || undefined,
+        OWNER,
+        'Widerruf eingegangen – automatische Erfassung fehlgeschlagen',
+        [
+          'Ein Kunde hat über die Website widerrufen, aber die automatische Erfassung ist fehlgeschlagen.',
+          'Bitte von Hand erfassen und bearbeiten.',
+          '',
+          `Eingang: ${at}`,
+          `Name: ${declared.name}`,
+          `E-Mail: ${declared.email}`,
+          `Supabase-User: ${declared.userId}`,
+          `Fehler: ${e instanceof Error ? e.message : String(e)}`,
+        ].join('\n'),
+        `withdrawal-failed-${declared.userId}-${at.slice(0, 16)}`,
+      )
+    }
     return json({ error: 'Internal error' }, 500)
   }
 })

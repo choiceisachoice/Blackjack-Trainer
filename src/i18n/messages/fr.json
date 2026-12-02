@@ -1,7 +1,7 @@
 {
   "common": {
     "back": "Retour",
-    "cancel": "Annuler",
+    "cancel": "Retour",
     "continue": "Continuer",
     "loading": "Chargement…",
     "language": "Langue",
@@ -81,7 +81,7 @@
     "paymentDueBy": "Paiement dû avant le",
     "upgradeHint": "Passez à Pro pour débloquer la table de casino, les déviations et l'analyse complète.",
     "proEndsNotice": "À la fin de l'accès, les modes Pro se ferment — table de casino, écart de mises, estimation des paquets et outils de bankroll. Une session mise en pause pour la finir plus tard ne sera plus accessible après cette date.",
-    "manageSubscription": "Gérer l'abonnement",
+    "manageSubscription": "Résilier ou modifier l'abonnement",
     "comparePlans": "Comparer les formules →",
     "sectionAccount": "COMPTE",
     "backToApp": "Retour à l’app",
@@ -144,7 +144,7 @@
     "downloadPreparing": "Préparation…",
     "downloadError": "Le fichier n’a pas pu être créé. Veuillez réessayer.",
     "withdrawal": {
-      "section": "Droit de rétractation",
+      "section": "Droit de rétractation (clients de l’UE/EEE)",
       "button": "Se rétracter du contrat",
       "scope": "Pour les clients résidant dans l’UE/l’EEE, 14 jours à compter de la conclusion du contrat",
       "formTitle": "Se rétracter du contrat",
@@ -168,7 +168,7 @@
       "emailLabel": "E-mail",
       "emailSent": "Nous avons envoyé un accusé de réception à {{email}}.",
       "emailNotSent": "L’e-mail de confirmation n’a pas pu être envoyé. Veuillez enregistrer ou imprimer cette confirmation : elle prouve la réception.",
-      "next": "Remboursement sous 14 jours par votre moyen de paiement initial. Si vous avez demandé que Pro commence immédiatement, la part correspondant à la période utilisée est déduite. Hors UE/EEE (y compris en Suisse), il n’existe pas de droit légal de rétractation ; nous traitons alors ceci comme une résiliation à la fin de la période payée.",
+      "next": "Hors UE/EEE (par exemple aux États-Unis ou en Suisse), il n’existe pas de droit légal de rétractation : nous traitons ceci comme une résiliation à la fin de la période payée, et les paiements déjà effectués ne sont pas remboursés. Dans l’UE/EEE : remboursement sous 14 jours par votre moyen de paiement initial ; si vous avez demandé que Pro commence immédiatement, la part correspondant à la période utilisée est déduite.",
       "print": "Imprimer / enregistrer",
       "error": "Votre rétractation n’a pas pu être envoyée. Réessayez — ou écrivez à {{email}} : une rétractation par e-mail est tout aussi valable.",
       "noContract": "Nous n’avons trouvé aucun abonnement sur ce compte. Pour vous rétracter, écrivez à {{email}}.",
@@ -194,17 +194,17 @@
     "saveAgainstMonthly": "Économisez {{amount}} — {{percent}}% de moins qu'au mois",
     "flexibleCancel": "Flexible — résiliable à tout moment",
     "flexibleSwitch": "Flexible — passez à l'annuel quand vous voulez",
-    "secureCheckout": "Paiement sécurisé par Stripe. Résiliable à tout moment depuis votre compte.",
+    "secureCheckout": "Paiement sécurisé par Stripe. Résiliable à tout moment depuis votre compte. Facturé par Impact Trading & Consulting GmbH (Suisse), la société derrière Blackjack Trainer.",
     "everythingInFree": "Tout le gratuit, plus :",
     "goProPrice": "Passer à Pro — {{price}}",
     "atCheckout": "Prix affiché au moment du paiement",
     "perMonthEquiv": "= {{amount}} par mois · {{percent}}% de moins qu’au mois",
-    "cancelInAccount": "Résiliable à tout moment depuis votre compte.",
+    "cancelInAccount": "Résiliable à tout moment depuis votre compte. Facturé par Impact Trading & Consulting GmbH (Suisse), la société derrière Blackjack Trainer.",
     "youSave": "Vous économisez {{amount}}",
     "compareLabel": "en paiement mensuel",
     "perMonthShort": "= {{amount}} par mois",
     "vatNoteEu": "Prix final · TVA incluse",
-    "finalNote": "Prix final"
+    "finalNote": "Prix final · renouvellement automatique jusqu’à résiliation"
   },
   "landing": {
     "nav": {
@@ -287,8 +287,8 @@
       "proSub": "Là où le comptage cesse d’être un exercice et devient un vrai avantage.",
       "t1title": "Vitesse & cartes mémoire",
       "t1body": "Tenez le running count sous pression, et travaillez chaque main de stratégie de base jusqu’au réflexe.",
-      "t2title": "Une analyse qui ne ment pas",
-      "t2body": "Courbe de précision, carte de chaleur et vos mains les plus faibles — issues de vos vraies sessions.",
+      "t2title": "Des statistiques qui ne flattent pas",
+      "t2body": "Votre précision et vos résultats de session, sans fard — Pro ajoute la courbe, la carte de chaleur et vos mains les plus faibles.",
       "t3title": "Niveaux & trophées",
       "t3body": "Près de 100 objectifs et un parcours de 25 niveaux qui vous mènent de la première main au vrai jeu d’avantage.",
       "t4title": "Session de casino complète",
@@ -359,6 +359,7 @@
     "signIn": "Se connecter",
     "register": "S’inscrire",
     "createAccount": "Créer un compte",
+    "signupLegal": "En créant un compte, vous confirmez avoir 18 ans ou plus et acceptez les <0>Conditions d’utilisation</0> et la <1>Politique de confidentialité</1>.",
     "authMode": "Mode de connexion",
     "subSignIn": "Connectez-vous pour synchroniser votre progression.",
     "subSignUp": "Créez un compte pour commencer.",
@@ -3056,5 +3057,12 @@
         "p3": "Chaque point de true count vaut environ un demi pour cent au joueur, et la maison part avec environ un demi pour cent d’avance. Sous +2, on mise le minimum ; ensuite la mise double à chaque point : 2, 4, 8, puis 16 unités. Le raisonnement est dans le <bet>chapitre sur l’écart de mise</bet>, la division dans le <tc>chapitre sur le true count</tc>. Pour gagner en vitesse sur le compte courant lui-même, utilisez l’<practice>entraînement au comptage</practice>."
       }
     }
+  },
+  "checkoutReturn": {
+    "activating": "Paiement reçu — activation de Pro…",
+    "done": "Bienvenue dans Pro ! Votre reçu arrive par e-mail de Stripe.",
+    "slow": "Votre paiement est bien passé. L’activation peut prendre une minute — rechargez la page, ou écrivez à {{email}} si Pro reste verrouillé.",
+    "cancelled": "Paiement annulé — vous n’avez pas été débité.",
+    "close": "Fermer"
   }
 }

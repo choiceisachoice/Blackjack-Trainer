@@ -6,6 +6,8 @@ import { handleSignedIn } from './services/supabase/cloud-sync'
 import { useEntitlementStore } from './store/entitlement-store'
 import { startCheckout, consumePendingCheckout } from './services/supabase/billing'
 import { flushPendingFailures } from './services/failure-report'
+import { logFailure } from './services/failure-log'
+import { useUpgradePrompt } from './store/upgrade-prompt-store'
 import { useFirstSessionEvent } from './services/analytics/use-first-session-event'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AdminRoute } from './routes/AdminRoute'
@@ -13,6 +15,7 @@ import { ScrollToTop } from './routes/ScrollToTop'
 import { PageViewTracker } from './components/analytics-web/PageViewTracker'
 import { CookieBanner } from './components/common/CookieBanner'
 import { OfflineNotice } from './components/common/OfflineNotice'
+import { CheckoutReturnNotice } from './components/common/CheckoutReturnNotice'
 // Imported for its listener: the browser offers the install once, shortly
 // after load, long before the account page (where the button is) has arrived.
 import './hooks/use-install-prompt'
@@ -98,24 +101,23 @@ function App() {
   useEffect(() => {
     if (authStatus !== 'signedIn') return
     const plan = consumePendingCheckout()
-    if (plan) startCheckout(plan).catch(e => console.error('pending checkout failed', e))
+    if (!plan) return
+    // Not fire-and-forget: a failure here used to leave a buyer who had just
+    // signed up in the app with nothing happening. Now it is reported and the
+    // upgrade panel opens, where the button shows its own error if it fails
+    // again. Already subscribed: refresh the entitlement instead of selling.
+    startCheckout(plan)
+      .then(outcome => {
+        if (outcome === 'already-subscribed') void useEntitlementStore.getState().loadEntitlement()
+      })
+      .catch(e => {
+        logFailure('checkout-landing', e)
+        useUpgradePrompt.getState().show()
+      })
   }, [authStatus])
 
-  // Returning from Stripe Checkout. Stripe sends ?checkout=success on completion
-  // and ?checkout=cancelled when the user backs out; clear either one so it
-  // doesn't linger in the address bar or re-trigger on a manual refresh. Only
-  // success starts the poll — the entitlement webhook lands a beat after the
-  // redirect, so we wait for Pro to flip on.
-  useEffect(() => {
-    if (authStatus !== 'signedIn') return
-    const params = new URLSearchParams(window.location.search)
-    const outcome = params.get('checkout')
-    if (outcome !== 'success' && outcome !== 'cancelled') return
-    params.delete('checkout')
-    const qs = params.toString()
-    window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''))
-    if (outcome === 'success') void useEntitlementStore.getState().refreshUntilPro()
-  }, [authStatus])
+  // Returning from Stripe Checkout: `CheckoutReturnNotice` clears the
+  // parameter, waits for Pro and tells the buyer what is happening.
 
   /**
    * Whether the route behind the loading screen has actually finished arriving.
@@ -193,6 +195,7 @@ function App() {
         be uploaded. Renders nothing signed out, outside the app, or in a
         build without Supabase. */}
     <OfflineNotice />
+    <CheckoutReturnNotice />
     <Suspense fallback={<RouteLoader />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />

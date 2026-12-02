@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { BILLABLE_STATUSES, firstBillable, newestCustomer } from './customer'
+import { BILLABLE_STATUSES, firstBillable, newestCustomer, subscriptionToShow } from './customer'
 
 /**
  * Deciding whether this person is already being billed, and by which customer.
@@ -95,5 +95,33 @@ describe('newestCustomer', () => {
     const list = [{ id: 'a', created: 1 }, { id: 'b', created: 2 }]
     newestCustomer(list)
     expect(list.map(c => c.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('subscriptionToShow', () => {
+  const sub = (id: string, status: string, created: number) => ({ id, status, created })
+
+  it('keeps a live subscription when an older one is cancelled', () => {
+    const live = sub('sub_live', 'active', 100)
+    const dead = sub('sub_dup', 'canceled', 200)
+    expect(subscriptionToShow([dead, live])?.id).toBe('sub_live')
+  })
+
+  it('prefers the newest of several billable subscriptions', () => {
+    expect(subscriptionToShow([sub('a', 'active', 100), sub('b', 'past_due', 300)])?.id).toBe('b')
+  })
+
+  it('shows the newest ended subscription when none is billable', () => {
+    expect(subscriptionToShow([sub('a', 'canceled', 100), sub('b', 'incomplete_expired', 300)])?.id).toBe('b')
+  })
+
+  it('returns nothing for no subscriptions', () => {
+    expect(subscriptionToShow([])).toBeUndefined()
+  })
+
+  it('leaves the caller’s array untouched', () => {
+    const list = [sub('a', 'canceled', 300), sub('b', 'active', 100)]
+    subscriptionToShow(list)
+    expect(list.map(s => s.id)).toEqual(['a', 'b'])
   })
 })

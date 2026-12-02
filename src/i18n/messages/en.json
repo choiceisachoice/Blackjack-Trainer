@@ -1,7 +1,7 @@
 {
   "common": {
     "back": "Back",
-    "cancel": "Cancel",
+    "cancel": "Back",
     "continue": "Continue",
     "loading": "Loading…",
     "language": "Language",
@@ -74,14 +74,14 @@
     "proActive": "Pro — active",
     "proTrial": "Pro — trial",
     "proPaymentDue": "Pro — payment due",
-    "proCancelled": "Pro — cancelled",
+    "proCancelled": "Pro — canceled",
     "renewsOn": "Renews on",
     "accessEndsOn": "Access ends on",
     "trialEnds": "Trial ends",
     "paymentDueBy": "Payment due by",
     "upgradeHint": "Upgrade to unlock the casino table, deviations and full analytics.",
     "proEndsNotice": "When access ends, the Pro modes close — the casino table, bet spread, deck estimation and the bankroll tools. A session you paused to finish later will not be reachable after that date.",
-    "manageSubscription": "Manage subscription",
+    "manageSubscription": "Cancel or change subscription",
     "comparePlans": "Compare plans →",
     "sectionAccount": "ACCOUNT",
     "backToApp": "Back to app",
@@ -144,11 +144,11 @@
     "downloadPreparing": "Preparing…",
     "downloadError": "The file could not be created. Please try again.",
     "withdrawal": {
-      "section": "Right of withdrawal",
+      "section": "Right of withdrawal (EU/EEA customers)",
       "button": "Withdraw from contract",
       "scope": "For customers resident in the EU/EEA, 14 days from conclusion of the contract",
       "formTitle": "Withdraw from contract",
-      "formIntro": "Check your details. “Confirm withdrawal” withdraws you from the contract below; we confirm receipt by e-mail straight away.",
+      "formIntro": "Check your details. “Confirm withdrawal” withdraws you from the contract below; we confirm receipt by email straight away.",
       "name": "Your name",
       "contract": "Contract",
       "contractValue": "Blackjack Trainer Pro, {{plan}}, since {{date}}",
@@ -156,25 +156,25 @@
       "planMonthly": "monthly subscription",
       "planYearly": "yearly subscription",
       "planUnknown": "subscription",
-      "email": "E-mail for the confirmation",
+      "email": "Email for the confirmation",
       "confirm": "Confirm withdrawal",
       "cancel": "Cancel",
       "nameInvalid": "Please enter your name.",
-      "emailInvalid": "Please enter a valid e-mail address.",
+      "emailInvalid": "Please enter a valid email address.",
       "receiptTitle": "Withdrawal received",
       "receiptLead": "You have withdrawn from this contract:",
       "receivedAt": "Received",
       "nameLabel": "Name",
-      "emailLabel": "E-mail",
+      "emailLabel": "Email",
       "emailSent": "We have sent a confirmation of receipt to {{email}}.",
-      "emailNotSent": "The confirmation e-mail could not be sent. Please save or print this confirmation — it is your proof of receipt.",
-      "next": "Refund within 14 days via your original payment method. If you asked for Pro to start immediately, the share for the time used is deducted. Outside the EU/EEA (including Switzerland) there is no statutory right of withdrawal; we then treat this as a cancellation at the end of the paid period.",
+      "emailNotSent": "The confirmation email could not be sent. Please save or print this confirmation — it is your proof of receipt.",
+      "next": "Outside the EU/EEA (for example in the US or Switzerland) there is no statutory right of withdrawal: we treat this as a cancellation at the end of the paid period, and payments already made are not refunded. In the EU/EEA: refund within 14 days via your original payment method; if you asked for Pro to start immediately, the share for the time used is deducted.",
       "print": "Print / save",
-      "error": "Your withdrawal could not be sent. Please try again — or write to {{email}}: a withdrawal by e-mail is just as valid.",
+      "error": "Your withdrawal could not be sent. Please try again — or write to {{email}}: a withdrawal by email is just as valid.",
       "noContract": "We found no subscription on this account. To withdraw, write to {{email}}.",
       "termsTitle": "Withdrawing from your contract",
       "termsSignedIn": "Withdraw directly in your account:",
-      "termsSignedOut": "To withdraw, sign in and use “Withdraw from contract” in your account — or write to {{email}} with your name and the e-mail address of your account."
+      "termsSignedOut": "To withdraw, sign in and use “Withdraw from contract” in your account — or write to {{email}} with your name and the email address of your account."
     }
   },
   "pricing": {
@@ -194,17 +194,17 @@
     "saveAgainstMonthly": "Save {{amount}} — {{percent}}% off monthly",
     "flexibleCancel": "Flexible — cancel anytime",
     "flexibleSwitch": "Flexible — switch to yearly anytime",
-    "secureCheckout": "Secure checkout by Stripe. Cancel anytime from your account.",
+    "secureCheckout": "Secure checkout by Stripe. Cancel anytime from your account. Billed by Impact Trading & Consulting GmbH (Switzerland), the company behind Blackjack Trainer.",
     "everythingInFree": "Everything in Free, plus:",
     "goProPrice": "Go Pro — {{price}}",
     "atCheckout": "Price shown at checkout",
     "perMonthEquiv": "= {{amount}} a month · {{percent}}% less than monthly",
-    "cancelInAccount": "Cancel anytime in your account.",
+    "cancelInAccount": "Cancel anytime in your account. Billed by Impact Trading & Consulting GmbH (Switzerland), the company behind Blackjack Trainer.",
     "youSave": "You save {{amount}}",
     "compareLabel": "if paid monthly",
     "perMonthShort": "= {{amount}} a month",
     "vatNoteEu": "Final price · VAT included",
-    "finalNote": "Final price"
+    "finalNote": "Renews automatically until you cancel · No hidden fees"
   },
   "landing": {
     "nav": {
@@ -287,8 +287,8 @@
       "proSub": "Where the count stops being a drill and turns into an actual edge.",
       "t1title": "Speed Drill & Flashcards",
       "t1body": "Keep the running count under time pressure, and drill every basic-strategy hand until it’s reflex.",
-      "t2title": "Analytics that don’t lie",
-      "t2body": "Accuracy trend, practice heatmap and your weakest hands — from your real sessions.",
+      "t2title": "Stats that don’t flatter",
+      "t2body": "Your accuracy and session results, honestly — Pro adds the trend, the practice heatmap and your weakest hands.",
       "t3title": "Levels & achievements",
       "t3body": "Nearly 100 goals and a 25-level track that pull you from first hand to genuine advantage play.",
       "t4title": "Full Casino Session",
@@ -359,6 +359,7 @@
     "signIn": "Sign In",
     "register": "Register",
     "createAccount": "Create Account",
+    "signupLegal": "By creating an account you confirm you are 18 or older and agree to the <0>Terms</0> and the <1>Privacy Policy</1>.",
     "authMode": "Auth mode",
     "subSignIn": "Sign in to sync your progress.",
     "subSignUp": "Create an account to get started.",
@@ -368,7 +369,7 @@
     "email": "Email",
     "password": "Password",
     "sendResetLink": "Send reset link",
-    "forgot": "Forgotten your password?",
+    "forgot": "Forgot your password?",
     "backToSignIn": "Back to sign in",
     "resetSent": "If that address has an account, a reset link is on its way.",
     "accountCreated": "Account created. Check your email for the confirmation link, then sign in.",
@@ -716,7 +717,7 @@
         "excellent": "Excellent",
         "strong": "Strong",
         "solid": "Solid",
-        "practice": "Keep practising"
+        "practice": "Keep practicing"
       },
       "rightOf": "{{n}} of {{total}} right",
       "best": {
@@ -1088,7 +1089,7 @@
     },
     "analytics": {
       "title": "Analytics",
-      "body": "Your accuracy over time, which hands you get wrong most, and how much you have actually practised. Worth a look after a few sessions — it is thin before that, and honestly so."
+      "body": "Your accuracy over time, which hands you get wrong most, and how much you have actually practiced. Worth a look after a few sessions — it is thin before that, and honestly so."
     },
     "awards": {
       "title": "Awards",
@@ -1473,7 +1474,7 @@
       "bust": "{{n}} — bust"
     },
     "hub": {
-      "sub": "Nine chapters, from the rules of the game to the bet spread. Read one, then practise it.",
+      "sub": "Nine chapters, from the rules of the game to the bet spread. Read one, then practice it.",
       "colStart": "Start here",
       "colCount": "Counting",
       "basicsTitle": "How blackjack works",
@@ -1490,10 +1491,10 @@
         "faq": "Is it legal, how long does it take, how big is the edge?",
         "modes": "What each training mode builds, and when to use it."
       },
-      "progress": "{{done}} of {{total}} chapters practised",
+      "progress": "{{done}} of {{total}} chapters practiced",
       "minutes": "{{n}} min read",
       "practised": "Practised {{n}}×",
-      "notYet": "Not practised yet",
+      "notYet": "Not practiced yet",
       "reference": "Reference",
       "chapterN": "Chapter {{n}}",
       "back": "All chapters",
@@ -2528,7 +2529,7 @@
   },
   "meta": {
     "title": "Blackjack Trainer — Hi-Lo Card Counting & Basic Strategy",
-    "description": "Blackjack trainer, free to start: practise basic strategy and Hi-Lo card counting with timed drills, a full casino table and stats that find your leaks.",
+    "description": "Blackjack trainer, free to start: practice basic strategy and Hi-Lo card counting with timed drills, a full casino table and stats that find your leaks.",
     "pages": {
       "learn": {
         "title": "Learn Card Counting — Hi-Lo, True Count, Basic Strategy, Illustrious 18",
@@ -2760,7 +2761,7 @@
       "about": "About this document"
     },
     "label": {
-      "email": "E-mail",
+      "email": "Email",
       "level": "Level",
       "xp": "Total XP",
       "nextLevel": "Next level",
@@ -2981,7 +2982,7 @@
       "q2": "Is the chart different for a single deck?",
       "a2": "Slightly. This chart is for six decks, the usual shoe; with four or eight decks the differences are too small to matter. With one or two decks a few cells change: 11 against an ace and 9 against a 2 become doubles, for example. The bigger difference is the payout: many single-deck tables pay 6:5 for a blackjack, which makes them worse than a six-deck shoe that pays 3:2.",
       "q3": "Can I use the chart in a casino?",
-      "a3": "In most land-based casinos, yes: a printed strategy card at the table is generally tolerated, and some casinos sell them. Ask the dealer first and do not hold up the game. Phones are usually not allowed at the table, so print the chart; the button above puts all four tables on one page. Better still, practise until you no longer need it.",
+      "a3": "In most land-based casinos, yes: a printed strategy card at the table is generally tolerated, and some casinos sell them. Ask the dealer first and do not hold up the game. Phones are usually not allowed at the table, so print the chart; the button above puts all four tables on one page. Better still, practice until you no longer need it.",
       "q4": "What if the casino does not offer surrender?",
       "a4": "Then every SU cell becomes the play you would make without it: hit 15 and 16, and under H17 stand on 17 and split 8,8 against an ace. Surrender exists because giving back half the bet loses less than playing out hands like 16 against a 10. Most six-deck tables that offer it offer late surrender, after the dealer has checked for blackjack."
     }
@@ -3009,7 +3010,7 @@
       "ctaButton": "Train free in the trainer",
       "ctaApp": "Open the trainer",
       "howTo": {
-        "title": "How to practise the running count",
+        "title": "How to practice the running count",
         "p1": "Hi-Lo gives every card one of three values. <g>2, 3, 4, 5 and 6 count +1</g>: low cards leaving the shoe leave the rest richer in tens and aces, which helps the player. <g>7, 8 and 9 count 0</g>. <g>Tens, picture cards and aces count −1</g>. A full deck adds up to zero, so after a shuffle the count starts at 0.",
         "p2": "The running count is the sum of those values for every card seen so far. Do not add up the cards themselves, only their values: a 5, a king and a 6 are +1, −1, +1, so the count is +1. A low card and a high card together make 0, and you can skip the pair.",
         "p3": "Start slow, at two seconds a card, until you are exact three rounds in a row; then speed up. At the table you keep the count at about a card a second while you also play your hand.",
@@ -3056,5 +3057,12 @@
         "p3": "Each point of true count is worth roughly half a percent to the player, and the house starts about half a percent ahead. Below +2 you bet the minimum; from there the bet doubles with each point: 2, 4, 8, then 16 units. The reasoning is in the <bet>bet spread chapter</bet>, the division in the <tc>true count chapter</tc>. To get quick at the running count itself, use the <practice>counting practice</practice>."
       }
     }
+  },
+  "checkoutReturn": {
+    "activating": "Payment received — unlocking Pro…",
+    "done": "Welcome to Pro! Your receipt is on its way from Stripe.",
+    "slow": "Your payment went through. Pro can take a minute to unlock — reload the page, or write to {{email}} if it stays locked.",
+    "cancelled": "Checkout canceled — you were not charged.",
+    "close": "Close"
   }
 }

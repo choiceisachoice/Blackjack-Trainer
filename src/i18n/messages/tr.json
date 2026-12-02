@@ -1,7 +1,7 @@
 {
   "common": {
     "back": "Geri",
-    "cancel": "Vazgeç",
+    "cancel": "Geri",
     "continue": "Devam",
     "loading": "Yükleniyor…",
     "language": "Dil",
@@ -81,7 +81,7 @@
     "paymentDueBy": "Son ödeme tarihi",
     "upgradeHint": "Kumarhane masasını, sapmaları ve tam analizi açmak için Pro'ya geçin.",
     "proEndsNotice": "Erişim sona erdiğinde Pro modları kapanır — kumarhane masası, bahis aralığı, deste tahmini ve kasa araçları. Daha sonra bitirmek için duraklattığınız bir oturuma o tarihten sonra ulaşamazsınız.",
-    "manageSubscription": "Aboneliği yönet",
+    "manageSubscription": "Aboneliği iptal et veya değiştir",
     "comparePlans": "Planları karşılaştır →",
     "sectionAccount": "HESAP",
     "backToApp": "Uygulamaya dön",
@@ -144,7 +144,7 @@
     "downloadPreparing": "Hazırlanıyor…",
     "downloadError": "Dosya oluşturulamadı. Lütfen tekrar dene.",
     "withdrawal": {
-      "section": "Cayma hakkı",
+      "section": "Cayma hakkı (AB/AEA müşterileri)",
       "button": "Sözleşmeden cay",
       "scope": "AB/AEA’da ikamet eden müşteriler için, sözleşmenin kurulmasından itibaren 14 gün",
       "formTitle": "Sözleşmeden cay",
@@ -168,7 +168,7 @@
       "emailLabel": "E-posta",
       "emailSent": "{{email}} adresine bir alındı onayı gönderdik.",
       "emailNotSent": "Onay e-postası gönderilemedi. Lütfen bu onayı kaydedin veya yazdırın: alındığının kanıtıdır.",
-      "next": "İade, 14 gün içinde ilk ödeme yönteminizle yapılır. Pro’nun hemen başlamasını talep ettiyseniz, kullanılan süreye düşen pay düşülür. AB/AEA dışında (İsviçre dahil) yasal cayma hakkı yoktur; bu durumda bunu ödenmiş dönemin sonunda geçerli bir iptal olarak işleriz.",
+      "next": "AB/AEA dışında (örneğin ABD’de veya İsviçre’de) yasal cayma hakkı yoktur: bunu ödenmiş dönemin sonunda geçerli bir iptal olarak işleriz ve yapılmış ödemeler iade edilmez. AB/AEA’da: iade, 14 gün içinde ilk ödeme yönteminizle yapılır; Pro’nun hemen başlamasını talep ettiyseniz, kullanılan süreye düşen pay düşülür.",
       "print": "Yazdır / kaydet",
       "error": "Cayma bildiriminiz gönderilemedi. Lütfen tekrar deneyin — ya da {{email}} adresine yazın: e-postayla cayma da aynı şekilde geçerlidir.",
       "noContract": "Bu hesapta abonelik bulamadık. Caymak için {{email}} adresine yazın.",
@@ -194,17 +194,17 @@
     "saveAgainstMonthly": "{{amount}} tasarruf edin — aylıktan %{{percent}} daha ucuz",
     "flexibleCancel": "Esnek — istediğiniz zaman iptal",
     "flexibleSwitch": "Esnek — istediğiniz zaman yıllığa geçin",
-    "secureCheckout": "Stripe ile güvenli ödeme. Hesabınızdan istediğiniz zaman iptal edebilirsiniz.",
+    "secureCheckout": "Stripe ile güvenli ödeme. Hesabınızdan istediğiniz zaman iptal edebilirsiniz. Faturalandıran: Blackjack Trainer’ın arkasındaki şirket Impact Trading & Consulting GmbH (İsviçre).",
     "everythingInFree": "Ücretsizdeki her şey, ayrıca:",
     "goProPrice": "Pro'ya geç — {{price}}",
     "atCheckout": "Fiyat ödeme adımında gösterilir",
     "perMonthEquiv": "= ayda {{amount}} · aylıktan %{{percent}} daha ucuz",
-    "cancelInAccount": "Hesabından istediğin zaman iptal et.",
+    "cancelInAccount": "Hesabından istediğin zaman iptal et. Faturalandıran: Blackjack Trainer’ın arkasındaki şirket Impact Trading & Consulting GmbH (İsviçre).",
     "youSave": "{{amount}} tasarruf",
     "compareLabel": "aylık ödemede",
     "perMonthShort": "= ayda {{amount}}",
     "vatNoteEu": "Nihai fiyat · KDV dahil",
-    "finalNote": "Nihai fiyat"
+    "finalNote": "Nihai fiyat · iptal edene kadar otomatik yenilenir"
   },
   "landing": {
     "nav": {
@@ -287,8 +287,8 @@
       "proSub": "Sayımın alıştırma olmaktan çıkıp gerçek bir avantaja dönüştüğü yer.",
       "t1title": "Hız & bilgi kartları",
       "t1body": "Running count’u zaman baskısı altında tutun ve her temel strateji elini refleks olana kadar çalışın.",
-      "t2title": "Yalan söylemeyen analiz",
-      "t2body": "Doğruluk eğrisi, çalışma ısı haritası ve en zayıf elleriniz — gerçek oturumlarınızdan.",
+      "t2title": "Pohpohlamayan istatistikler",
+      "t2body": "Doğruluğunuz ve oturum sonuçlarınız, olduğu gibi — Pro buna doğruluk eğrisini, ısı haritasını ve en zayıf ellerinizi ekler.",
       "t3title": "Seviyeler & başarımlar",
       "t3body": "100’e yakın hedef ve sizi ilk elden gerçek avantaj oyununa taşıyan 25 seviyelik bir yol.",
       "t4title": "Tam kumarhane oturumu",
@@ -359,6 +359,7 @@
     "signIn": "Giriş yap",
     "register": "Kayıt ol",
     "createAccount": "Hesap oluştur",
+    "signupLegal": "Hesap oluşturarak 18 yaşında veya daha büyük olduğunuzu onaylar, <0>Kullanım Koşulları</0>’nı ve <1>Gizlilik Politikası</1>’nı kabul edersiniz.",
     "authMode": "Giriş modu",
     "subSignIn": "İlerlemenizi eşitlemek için giriş yapın.",
     "subSignUp": "Başlamak için bir hesap oluşturun.",
@@ -3056,5 +3057,12 @@
         "p3": "True count’un her puanı oyuncuya yaklaşık yarım yüzde kazandırır ve kasa yaklaşık yarım yüzde önde başlar. +2’nin altında minimum oynarsın; oradan sonra bahis her puanda ikiye katlanır: 2, 4, 8, sonra 16 birim. Gerekçesi <bet>bet spread bölümünde</bet>, bölme işlemi <tc>true count bölümünde</tc>. Running count’un kendisinde hızlanmak için <practice>kart sayma alıştırmasını</practice> kullan."
       }
     }
+  },
+  "checkoutReturn": {
+    "activating": "Ödeme alındı — Pro açılıyor…",
+    "done": "Pro’ya hoş geldiniz! Makbuzunuz Stripe’tan e-postayla geliyor.",
+    "slow": "Ödemeniz alındı. Pro’nun açılması bir dakika sürebilir — sayfayı yenileyin veya kilitli kalırsa {{email}} adresine yazın.",
+    "cancelled": "Ödeme iptal edildi — sizden ücret alınmadı.",
+    "close": "Kapat"
   }
 }

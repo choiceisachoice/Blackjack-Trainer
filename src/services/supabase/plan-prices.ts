@@ -1,6 +1,5 @@
 import { requireSupabase, isSupabaseConfigured } from './client'
 import type { PlanId } from '../pro-features'
-import { localizePlans, visitorCurrency } from '../price-currency'
 
 /**
  * What one plan costs, as Stripe states it.
@@ -53,9 +52,9 @@ export async function fetchPlanPrices(): Promise<PlanPrice[]> {
 
   const plans = (data as { plans?: PlanPrice[] } | null)?.plans
   if (!Array.isArray(plans) || plans.length === 0) throw new Error('No prices returned.')
-  // The visitor's currency (francs, euros, dollars) where Stripe has a fixed
-  // amount for it; otherwise the price's own.
-  const local = localizePlans(plans, visitorCurrency())
-  shownCurrency = local.currency
-  return local.plans
+  // Always the price's own currency (US dollars today), for every visitor.
+  // Picking a currency by region showed francs to Americans once; the owner's
+  // rule since 1 Dec 2026 is one currency for everyone (CLAUDE.md, "Prices").
+  shownCurrency = plans[0].currency.toLowerCase()
+  return plans
 }

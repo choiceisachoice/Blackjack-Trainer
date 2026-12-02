@@ -108,8 +108,8 @@ function UpgradePanelBody({ headline, atTable = false, subject, toLogin }: Upgra
   const selected = usePlanPriceStore(s => selectPlan(s, plan))
   const monthly = usePlanPriceStore(s => selectPlan(s, 'monthly'))
   const yearly = usePlanPriceStore(s => selectPlan(s, 'yearly'))
-  // Swiss VAT only means something next to francs (`price-currency.ts`).
-  const shownCurrency = monthly?.currency ?? yearly?.currency ?? 'chf'
+  // The Stripe price's currency; dollars until it arrives (never francs by default).
+  const shownCurrency = monthly?.currency ?? yearly?.currency ?? 'usd'
   const priceNote = shownCurrency === 'eur'
     ? t('pricing.vatNoteEu')
     : shownCurrency === 'usd'

@@ -1,7 +1,7 @@
 {
   "common": {
     "back": "Zurück",
-    "cancel": "Abbrechen",
+    "cancel": "Zurück",
     "continue": "Weiter",
     "loading": "Wird geladen…",
     "language": "Sprache",
@@ -81,7 +81,7 @@
     "paymentDueBy": "Zahlung fällig bis",
     "upgradeHint": "Hol dir Pro und schalte den Casino-Tisch, die Abweichungen und die vollständige Auswertung frei.",
     "proEndsNotice": "Wenn der Zugang endet, schliessen die Pro-Modi — Casino-Tisch, Bet Spread, Deck-Schätzung und die Bankroll-Werkzeuge. Eine Session, die du zum späteren Weitermachen pausiert hast, ist danach nicht mehr erreichbar.",
-    "manageSubscription": "Abo verwalten",
+    "manageSubscription": "Abo kündigen oder ändern",
     "comparePlans": "Tarife vergleichen →",
     "sectionAccount": "KONTO",
     "backToApp": "Zurück zur App",
@@ -144,7 +144,7 @@
     "downloadPreparing": "Wird erstellt…",
     "downloadError": "Die Datei konnte nicht erstellt werden. Bitte versuch es noch einmal.",
     "withdrawal": {
-      "section": "Widerrufsrecht",
+      "section": "Widerrufsrecht (Kunden in der EU/im EWR)",
       "button": "Vertrag widerrufen",
       "scope": "Für Kunden mit Wohnsitz in der EU/im EWR, 14 Tage ab Vertragsschluss",
       "formTitle": "Vertrag widerrufen",
@@ -168,7 +168,7 @@
       "emailLabel": "E-Mail",
       "emailSent": "Eine Eingangsbestätigung haben wir an {{email}} gesendet.",
       "emailNotSent": "Die Bestätigung per E-Mail konnte nicht gesendet werden. Bitte speichere oder drucke diese Bestätigung — sie ist dein Nachweis des Eingangs.",
-      "next": "Erstattung innerhalb von 14 Tagen über dein ursprüngliches Zahlungsmittel. Hast du verlangt, dass Pro sofort beginnt, wird der Anteil für die genutzte Zeit abgezogen. Ausserhalb der EU/des EWR (auch in der Schweiz) besteht kein gesetzliches Widerrufsrecht; dann gilt dies als Kündigung auf das Ende des bezahlten Zeitraums.",
+      "next": "Ausserhalb der EU/des EWR (zum Beispiel in den USA oder der Schweiz) besteht kein gesetzliches Widerrufsrecht: Dann gilt dies als Kündigung auf das Ende des bezahlten Zeitraums, und bereits geleistete Zahlungen werden nicht erstattet. In der EU/im EWR: Erstattung innerhalb von 14 Tagen über dein ursprüngliches Zahlungsmittel; hast du verlangt, dass Pro sofort beginnt, wird der Anteil für die genutzte Zeit abgezogen.",
       "print": "Drucken / speichern",
       "error": "Dein Widerruf konnte nicht gesendet werden. Bitte versuche es nochmals — oder schreib an {{email}}: Ein Widerruf per E-Mail ist genauso gültig.",
       "noContract": "Zu diesem Konto haben wir kein Abo gefunden. Für einen Widerruf schreib an {{email}}.",
@@ -194,17 +194,17 @@
     "saveAgainstMonthly": "Spare {{amount}} — {{percent}}% günstiger als monatlich",
     "flexibleCancel": "Flexibel — jederzeit kündbar",
     "flexibleSwitch": "Flexibel — jederzeit auf jährlich wechseln",
-    "secureCheckout": "Sichere Zahlung über Stripe. Jederzeit im Konto kündbar.",
+    "secureCheckout": "Sichere Zahlung über Stripe. Jederzeit im Konto kündbar. Abgerechnet von der Impact Trading & Consulting GmbH (Schweiz), der Firma hinter Blackjack Trainer.",
     "everythingInFree": "Alles aus Gratis, plus:",
     "goProPrice": "Pro holen — {{price}}",
     "atCheckout": "Preis wird an der Kasse angezeigt",
     "perMonthEquiv": "= {{amount}} pro Monat · {{percent}}% günstiger als monatlich",
-    "cancelInAccount": "Jederzeit im Konto kündbar.",
+    "cancelInAccount": "Jederzeit im Konto kündbar. Abgerechnet von der Impact Trading & Consulting GmbH (Schweiz), der Firma hinter Blackjack Trainer.",
     "youSave": "Du sparst {{amount}}",
     "compareLabel": "bei monatlicher Zahlung",
     "perMonthShort": "= {{amount}} pro Monat",
     "vatNoteEu": "Endpreis · inkl. MwSt.",
-    "finalNote": "Endpreis"
+    "finalNote": "Endpreis · verlängert sich automatisch bis zur Kündigung"
   },
   "landing": {
     "nav": {
@@ -287,8 +287,8 @@
       "proSub": "Wo aus der Übung ein echter Vorteil wird.",
       "t1title": "Speed Drill & Lernkarten",
       "t1body": "Halte den Running Count unter Zeitdruck und übe jede Basisstrategie-Hand, bis sie Reflex ist.",
-      "t2title": "Auswertung, die nicht schmeichelt",
-      "t2body": "Trefferquoten-Verlauf, Übungs-Heatmap und deine schwächsten Hände — aus deinen echten Sessions.",
+      "t2title": "Statistik, die nicht schmeichelt",
+      "t2body": "Deine Trefferquote und Session-Ergebnisse, ehrlich — Pro zeigt dazu den Verlauf, die Übungs-Heatmap und deine schwächsten Hände.",
       "t3title": "Level & Auszeichnungen",
       "t3body": "Fast 100 Ziele und eine 25-Stufen-Strecke, die dich von der ersten Hand bis zum echten Vorteilsspiel ziehen.",
       "t4title": "Vollständige Casino-Session",
@@ -359,6 +359,7 @@
     "signIn": "Anmelden",
     "register": "Registrieren",
     "createAccount": "Konto erstellen",
+    "signupLegal": "Mit dem Erstellen eines Kontos bestätigst du, dass du mindestens 18 Jahre alt bist, und stimmst den <0>Nutzungsbedingungen</0> und der <1>Datenschutzerklärung</1> zu.",
     "authMode": "Anmeldeart",
     "subSignIn": "Melde dich an, um deinen Fortschritt zu synchronisieren.",
     "subSignUp": "Erstelle ein Konto, um loszulegen.",
@@ -3056,5 +3057,12 @@
         "p3": "Jeder Punkt True Count ist dem Spieler etwa ein halbes Prozent wert, und das Haus startet mit etwa einem halben Prozent Vorsprung. Unter +2 setzt du das Minimum; ab dort verdoppelt sich der Einsatz mit jedem Punkt: 2, 4, 8, dann 16 Einheiten. Die Begründung steht im <bet>Kapitel zum Bet Spread</bet>, die Division im <tc>Kapitel zum True Count</tc>. Um beim Running Count selbst schneller zu werden, nutze das <practice>Kartenzählen-Training</practice>."
       }
     }
+  },
+  "checkoutReturn": {
+    "activating": "Zahlung erhalten — Pro wird freigeschaltet…",
+    "done": "Willkommen bei Pro! Deine Quittung kommt per E-Mail von Stripe.",
+    "slow": "Deine Zahlung ist angekommen. Die Freischaltung kann eine Minute dauern — lade die Seite neu, oder schreib an {{email}}, falls Pro gesperrt bleibt.",
+    "cancelled": "Bezahlung abgebrochen — dir wurde nichts belastet.",
+    "close": "Schliessen"
   }
 }

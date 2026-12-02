@@ -1,7 +1,7 @@
 {
   "common": {
     "back": "Indietro",
-    "cancel": "Annulla",
+    "cancel": "Indietro",
     "continue": "Continua",
     "loading": "Caricamento…",
     "language": "Lingua",
@@ -81,7 +81,7 @@
     "paymentDueBy": "Pagamento dovuto entro il",
     "upgradeHint": "Passa a Pro per sbloccare il tavolo da casinò, le deviazioni e l'analisi completa.",
     "proEndsNotice": "Alla fine dell'accesso le modalità Pro si chiudono — tavolo da casinò, spread delle puntate, stima dei mazzi e gli strumenti di bankroll. Una sessione messa in pausa per finirla più tardi non sarà più raggiungibile dopo quella data.",
-    "manageSubscription": "Gestisci l'abbonamento",
+    "manageSubscription": "Disdici o modifica l'abbonamento",
     "comparePlans": "Confronta i piani →",
     "sectionAccount": "ACCOUNT",
     "backToApp": "Torna all’app",
@@ -144,7 +144,7 @@
     "downloadPreparing": "Preparazione…",
     "downloadError": "Non è stato possibile creare il file. Riprova.",
     "withdrawal": {
-      "section": "Diritto di recesso",
+      "section": "Diritto di recesso (clienti UE/SEE)",
       "button": "Recedi dal contratto",
       "scope": "Per i clienti residenti nell’UE/nel SEE, 14 giorni dalla conclusione del contratto",
       "formTitle": "Recedi dal contratto",
@@ -168,7 +168,7 @@
       "emailLabel": "E-mail",
       "emailSent": "Abbiamo inviato una conferma di ricevimento a {{email}}.",
       "emailNotSent": "Non è stato possibile inviare l’e-mail di conferma. Salva o stampa questa conferma: è la prova del ricevimento.",
-      "next": "Rimborso entro 14 giorni con il mezzo di pagamento originale. Se hai chiesto che Pro iniziasse subito, viene trattenuta la quota per il periodo utilizzato. Fuori dall’UE/dal SEE (anche in Svizzera) non esiste un diritto di recesso previsto dalla legge; in tal caso lo trattiamo come disdetta alla fine del periodo pagato.",
+      "next": "Fuori dall’UE/dal SEE (ad esempio negli Stati Uniti o in Svizzera) non esiste un diritto di recesso previsto dalla legge: lo trattiamo come disdetta alla fine del periodo pagato e i pagamenti già effettuati non vengono rimborsati. Nell’UE/nel SEE: rimborso entro 14 giorni con il mezzo di pagamento originale; se hai chiesto che Pro iniziasse subito, viene trattenuta la quota per il periodo utilizzato.",
       "print": "Stampa / salva",
       "error": "Non è stato possibile inviare il tuo recesso. Riprova — oppure scrivi a {{email}}: un recesso via e-mail è altrettanto valido.",
       "noContract": "Non abbiamo trovato alcun abbonamento su questo account. Per recedere, scrivi a {{email}}.",
@@ -194,17 +194,17 @@
     "saveAgainstMonthly": "Risparmi {{amount}} — {{percent}}% in meno del mensile",
     "flexibleCancel": "Flessibile — disdici quando vuoi",
     "flexibleSwitch": "Flessibile — passa all'annuale quando vuoi",
-    "secureCheckout": "Pagamento sicuro con Stripe. Disdici quando vuoi dal tuo account.",
+    "secureCheckout": "Pagamento sicuro con Stripe. Disdici quando vuoi dal tuo account. Fatturato da Impact Trading & Consulting GmbH (Svizzera), la società dietro Blackjack Trainer.",
     "everythingInFree": "Tutto il gratuito, più:",
     "goProPrice": "Passa a Pro — {{price}}",
     "atCheckout": "Prezzo mostrato al pagamento",
     "perMonthEquiv": "= {{amount}} al mese · {{percent}}% in meno del mensile",
-    "cancelInAccount": "Disdici quando vuoi dal tuo account.",
+    "cancelInAccount": "Disdici quando vuoi dal tuo account. Fatturato da Impact Trading & Consulting GmbH (Svizzera), la società dietro Blackjack Trainer.",
     "youSave": "Risparmi {{amount}}",
     "compareLabel": "pagando ogni mese",
     "perMonthShort": "= {{amount}} al mese",
     "vatNoteEu": "Prezzo finale · IVA inclusa",
-    "finalNote": "Prezzo finale"
+    "finalNote": "Prezzo finale · rinnovo automatico fino alla disdetta"
   },
   "landing": {
     "nav": {
@@ -287,8 +287,8 @@
       "proSub": "Dove il conteggio smette di essere un esercizio e diventa un vantaggio vero.",
       "t1title": "Velocità & carte mnemoniche",
       "t1body": "Tieni il running count sotto pressione e allena ogni mano di strategia di base fino al riflesso.",
-      "t2title": "Analisi che non mente",
-      "t2body": "Andamento della precisione, mappa di calore e le tue mani più deboli — dalle tue sessioni reali.",
+      "t2title": "Statistiche che non adulano",
+      "t2body": "La tua precisione e i risultati delle sessioni, senza filtri — Pro aggiunge l’andamento, la mappa di calore e le tue mani più deboli.",
       "t3title": "Livelli & premi",
       "t3body": "Quasi 100 obiettivi e un percorso a 25 livelli che ti portano dalla prima mano al vero gioco di vantaggio.",
       "t4title": "Sessione di casinò completa",
@@ -359,6 +359,7 @@
     "signIn": "Accedi",
     "register": "Registrati",
     "createAccount": "Crea un account",
+    "signupLegal": "Creando un account confermi di avere almeno 18 anni e accetti i <0>Termini d’uso</0> e l’<1>Informativa sulla privacy</1>.",
     "authMode": "Modalità di accesso",
     "subSignIn": "Accedi per sincronizzare i tuoi progressi.",
     "subSignUp": "Crea un account per iniziare.",
@@ -3056,5 +3057,12 @@
         "p3": "Ogni punto di true count vale al giocatore circa mezzo punto percentuale, e il banco parte con circa mezzo punto di vantaggio. Sotto +2 punti il minimo; da lì la puntata raddoppia a ogni punto: 2, 4, 8, poi 16 unità. Il ragionamento è nel <bet>capitolo sul bet spread</bet>, la divisione nel <tc>capitolo sul true count</tc>. Per diventare rapido sul running count stesso, usa l’<practice>allenamento al conteggio</practice>."
       }
     }
+  },
+  "checkoutReturn": {
+    "activating": "Pagamento ricevuto — attivazione di Pro…",
+    "done": "Benvenuto in Pro! La ricevuta arriva via e-mail da Stripe.",
+    "slow": "Il pagamento è andato a buon fine. L’attivazione può richiedere un minuto: ricarica la pagina o scrivi a {{email}} se Pro resta bloccato.",
+    "cancelled": "Pagamento annullato: non ti è stato addebitato nulla.",
+    "close": "Chiudi"
   }
 }

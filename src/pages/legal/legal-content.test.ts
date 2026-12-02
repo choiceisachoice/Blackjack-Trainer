@@ -97,7 +97,7 @@ describe('Terms of Use — required topics', () => {
       ['the operator’s address', new RegExp(LEGAL_META.operatorLocation)],
       ['the refund within 14 days via the original means of payment', /not later than 14 days.*same means of payment/],
       ['the pro-rata value compensation, only on an express request', /in proportion to what has been provided.*expressly requested/],
-      ['the worked example', /CHF 69 × \(1 − 13\/365\) = CHF 66\.54/],
+      ['the worked example', /USD 79 × \(1 − 13\/365\) = USD 76\.19/],
       ['the model withdrawal form', /Model withdrawal form.*hereby give notice.*Name of consumer\(s\).*Delete as appropriate/],
       ['no statutory right outside the EU/EEA, Switzerland named, no refund', /outside the EU\/EEA.*Switzerland.*no statutory right of withdrawal.*not refunded/],
       ['the confirmation of receipt by e-mail', /confirm the receipt of your withdrawal by e-mail without delay/],

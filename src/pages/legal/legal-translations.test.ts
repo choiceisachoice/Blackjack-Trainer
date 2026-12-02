@@ -115,13 +115,13 @@ function englishWordsIn(text: string): string[] {
 const STREET_AND_TOWN = M.operatorLocation.split(', ').slice(0, -1).join(', ')
 
 /** How each language names the currency the prices are quoted in. */
-const SWISS_FRANCS: Record<TranslatedLocale, string> = {
-  de: 'Schweizer Franken',
-  fr: 'francs suisses',
-  it: 'franchi svizzeri',
-  es: 'francos suizos',
-  pt: 'francos suíços',
-  tr: 'İsviçre frangı',
+const US_DOLLARS: Record<TranslatedLocale, string> = {
+  de: 'US-Dollar',
+  fr: 'dollars américains',
+  it: 'dollari statunitensi',
+  es: 'dólares estadounidenses',
+  pt: 'dólares norte-americanos',
+  tr: 'ABD doları',
 }
 
 describe('the language map', () => {
@@ -269,12 +269,12 @@ describe.each(TRANSLATED)('wording the app fixes — %s', locale => {
     expect(terms.sections[index].blocks.join(' ')).toContain(legalGoverningLaw(locale))
   })
 
-  it('quotes prices in Swiss francs where the English does', () => {
+  it('quotes prices in US dollars where the English does', () => {
     const english = units(legalDoc('terms', 'en'))
     const translated = units(terms)
-    const index = english.findIndex(u => u.text.includes('Swiss francs'))
+    const index = english.findIndex(u => u.text.includes('US dollars (USD)'))
     expect(index).toBeGreaterThanOrEqual(0)
-    expect(translated[index].text).toContain(SWISS_FRANCS[locale])
+    expect(translated[index].text).toContain(US_DOLLARS[locale])
   })
 })
 
@@ -311,7 +311,7 @@ describe('the translation notice', () => {
 describe('the last-updated date', () => {
   it('comes from one ISO date in legal-meta', () => {
     expect(M.lastUpdatedIso).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    expect(M.lastUpdated).toBe(formatLegalDate('en-GB', M.lastUpdatedIso))
+    expect(M.lastUpdated).toBe(formatLegalDate('en-US', M.lastUpdatedIso))
     for (const locale of LOCALES) {
       expect(legalDate(locale)).toBe(formatLegalDate(LEGAL_LOCALE_TAGS[locale], M.lastUpdatedIso))
     }
@@ -320,7 +320,7 @@ describe('the last-updated date', () => {
   it('is written the way each language writes a date', () => {
     // A fixed day, so the expectation does not move when the documents do.
     const on = (locale: Locale) => formatLegalDate(LEGAL_LOCALE_TAGS[locale], '2026-11-18')
-    expect(on('en')).toBe('18 November 2026')
+    expect(on('en')).toBe('November 18, 2026')
     expect(on('de')).toBe('18. November 2026')
     expect(on('fr')).toBe('18 novembre 2026')
     expect(on('it')).toBe('18 novembre 2026')

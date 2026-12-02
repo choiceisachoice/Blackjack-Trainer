@@ -18,11 +18,11 @@ export type TranslatedLocale = Exclude<Locale, 'en'>
  * The regional format each language's legal pages use for dates and numbers.
  *
  * The operator is Swiss, so the three Swiss languages take their Swiss form
- * (`de-CH` writes 8.1, not 8,1). English takes the British day-month-year
- * order the original was written in.
+ * (`de-CH` writes 8.1, not 8,1). English takes the US form (month day, year):
+ * most of its readers are American.
  */
 export const LEGAL_LOCALE_TAGS: Record<Locale, string> = {
-  en: 'en-GB',
+  en: 'en-US',
   de: 'de-CH',
   fr: 'fr-CH',
   it: 'it-CH',

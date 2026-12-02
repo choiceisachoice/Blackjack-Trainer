@@ -21,7 +21,7 @@ import Stripe from 'https://esm.sh/stripe@18?target=deno'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno'
 import { APP_URL, corsHeaders } from '../_shared/cors.ts'
 import { requireWrite } from '../_shared/db.ts'
-import { firstBillable, newestCustomer } from '../_shared/customer.ts'
+import { firstBillable } from '../_shared/customer.ts'
 import { checkoutLocale, consentMessage } from '../_shared/checkout-consent.ts'
 import { checkoutCurrency } from '../_shared/plan-price.ts'
 
@@ -103,13 +103,31 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
-    const { data: profile } = await admin
+    const { data: profile, error: profileError } = await admin
       .from('profiles')
       .select('stripe_customer_id')
       .eq('id', user.id)
       .maybeSingle()
+    // A failed read is NOT "no stored customer": treating it so could create a
+    // second Stripe customer, overwrite the stored id and sell a second
+    // subscription. Refuse; the customer retries.
+    if (profileError) {
+      console.error('profile read failed', profileError)
+      return json({ error: 'Could not start checkout' }, 500)
+    }
 
     let customerId = profile?.stripe_customer_id as string | undefined
+
+    // A customer deleted in the Stripe dashboard leaves a dead id behind, and
+    // every checkout on it would fail with "No such customer" forever. Treat it
+    // as missing, so the e-mail lookup below adopts or creates a live one.
+    if (customerId) {
+      const stored = await stripe.customers.retrieve(customerId)
+      if (stored.deleted) {
+        console.warn(`stored customer ${customerId} for user ${user.id} is deleted; replacing it`)
+        customerId = undefined
+      }
+    }
 
     // No stored customer does NOT mean no customer.
     //
@@ -140,47 +158,28 @@ Deno.serve(async (req) => {
     // someone who merely typed another person's email at sign-up. Supabase
     // requires confirmation today; this keeps that true if the setting ever
     // changes.
-    if (!customerId && user.email && user.email_confirmed_at) {
+    // ⚠ Never ADOPT a customer by e-mail. Production signs up with e-mail
+    // confirmation off (`mailer_autoconfirm`), so `email_confirmed_at` proves
+    // nothing: anyone could register a paying customer's address and adopt
+    // their Stripe customer — their billing portal (card, address, invoices,
+    // cancel), their Pro, their withdrawal. Found 1 Dec 2026.
+    //
+    // What stays is the part that protects against a double charge: if any
+    // customer under this e-mail is being billed, refuse to sell, without
+    // writing anything. A genuine owner who deleted their account and signed up
+    // again is then helped by hand (support), which is rare; a hijack is not.
+    if (!customerId && user.email) {
       const byEmail = await stripe.customers.list({ email: user.email, limit: 100 })
-
       for (const candidate of byEmail.data) {
         const subs = await stripe.subscriptions.list({
           customer: candidate.id,
           status: 'all',
           limit: 100,
         })
-        const live = firstBillable(subs.data)
-        if (live) {
-          // Adopt before refusing. Refusing alone would leave them billed, with
-          // no entitlement and no route to the customer portal — which needs
-          // exactly this id. Adopting restores the portal, so "you already have
-          // a subscription" comes with a way to act on it.
-          const claimed = await admin
-            .from('profiles')
-            .update({ stripe_customer_id: candidate.id })
-            .eq('id', user.id)
-            .select('id')
-          requireWrite(claimed, `adopting stripe customer ${candidate.id} for user ${user.id}`)
-
-          console.warn(
-            `adopted existing customer ${candidate.id} for user ${user.id} and refused a second subscription`,
-          )
-          return json({ alreadySubscribed: true, subscriptionId: live.id })
+        if (firstBillable(subs.data)) {
+          console.warn(`user ${user.id}: e-mail matches billed customer ${candidate.id}; refused a second subscription, nothing adopted`)
+          return json({ alreadySubscribed: true })
         }
-      }
-
-      // None of them is being billed. Adopt the newest anyway rather than
-      // creating yet another — it carries this person's payment history, and
-      // one customer per human is the state worth converging on.
-      const adopt = newestCustomer(byEmail.data)
-      if (adopt) {
-        const claimed = await admin
-          .from('profiles')
-          .update({ stripe_customer_id: adopt.id })
-          .eq('id', user.id)
-          .select('id')
-        requireWrite(claimed, `adopting stripe customer ${adopt.id} for user ${user.id}`)
-        customerId = adopt.id
       }
     }
 
@@ -276,6 +275,20 @@ Deno.serve(async (req) => {
       price,
       customerCurrency,
     )
+
+    // One open checkout per customer. Two sessions created before either was
+    // paid (two tabs, a double click, the resumed checkout after sign-up plus a
+    // click) could BOTH be completed — two subscriptions, two charges. Expire
+    // any still open before making the new one.
+    const open = await stripe.checkout.sessions.list({ customer: customerId, status: 'open', limit: 20 })
+    for (const old of open.data) {
+      try {
+        await stripe.checkout.sessions.expire(old.id)
+      } catch (e) {
+        // Already completed or expired in the meantime: nothing to close.
+        console.warn(`could not expire open checkout ${old.id}`, e)
+      }
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
