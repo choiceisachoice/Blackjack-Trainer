@@ -578,6 +578,35 @@ issue and was dealt with".
 
 ### Closed
 
+- **Dokploy auto-deploy had silently stopped — fixed** (2 Dec 2026). The repository
+  was renamed (`Blackjack-Card-Counting-Experiment` → `choiceisachoice/Blackjack-Trainer`)
+  and Dokploy kept the old name under Provider → Repository. Every push reached
+  Dokploy (GitHub App → Recent Deliveries: all green) and was answered
+  `{"message":"No apps to deploy"}`, because the payload's repository name no
+  longer matched. A manual Deploy still worked — GitHub redirects the old name
+  on clone — which is why nobody noticed. Fixed by selecting `Blackjack-Trainer`
+  in Dokploy; verified with the next push (live 75 s later). **After every push,
+  check the live page changed** (`Last-Modified`, or the hashed `/assets/index-*.js`
+  in the HTML), not only that CI is green. If it did not: open the push in
+  Recent Deliveries and read the response body.
+
+- **Abuse guards on the paid functions** (2 Dec 2026). Per-account rate limits
+  (`_shared/rate-limit.ts`, migration `20261203120000`: checkout 10/10 min,
+  portal 20/10 min, get-subscription 60/10 min, withdraw 5/h; fail open) —
+  Stripe's API limit is shared by the whole account, Resend's free tier is 100
+  mails a day. 64 kB caps on the four client-written jsonb columns (migration
+  `20261202120000`; largest real row was 1.2 kB). The CSP's `connect-src` names
+  this project's Supabase host only — **moving to another Supabase project means
+  changing it in the Caddyfile in the same deploy**, or sign-in is blocked in the
+  browser with nothing in any log.
+
+- **Slow-network load measured, deliberately unchanged** (2 Dec 2026). Emulated
+  slow 4G + 4× CPU: the landing is readable at ~2.5 s (local) / ~3.5 s (live) and
+  does not shift. Putting the stylesheet first changed nothing; dropping the
+  modulepreload links painted ~0.1 s sooner but made the app interactive ~0.9 s
+  later (median of 6) — so they stay. The remaining lever is the 190 kB (gzip)
+  entry chunk.
+
 - **A bot's temperament is no longer an "anomaly"** (22 Nov 2026). The session summary showed
   "⚠ Anomalies detected during the session: 3" after nearly every table with other players at
   it. `SessionRecorder` flags a bot that departs from basic strategy — a self-check from when

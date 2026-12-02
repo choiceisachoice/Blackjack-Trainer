@@ -67,6 +67,7 @@ supabase functions deploy create-portal-session --no-verify-jwt
 supabase functions deploy get-plan-prices --no-verify-jwt
 supabase functions deploy stripe-webhook --no-verify-jwt
 supabase functions deploy withdraw-contract --no-verify-jwt   # the withdrawal function, see §9
+supabase functions deploy get-subscription --no-verify-jwt    # plan + amount on /account (2 Dec 2026)
 ```
 
 ## 4. Set the function secrets
