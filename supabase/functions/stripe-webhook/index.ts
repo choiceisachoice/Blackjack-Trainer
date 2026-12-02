@@ -14,8 +14,8 @@
 // dropped. See the guard in the handler for why that is not redundant with the
 // signature check.
 
-import Stripe from 'https://esm.sh/stripe@18?target=deno'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno'
+import Stripe from 'https://esm.sh/stripe@18.5.0?target=deno'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0?target=deno'
 import { requireWrite } from '../_shared/db.ts'
 import { subscriptionToShow } from '../_shared/customer.ts'
 import { acceptsEvent } from '../_shared/stripe-mode.ts'

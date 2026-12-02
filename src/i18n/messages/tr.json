@@ -51,13 +51,13 @@
   "session": {
     "leave": {
       "title": "Oturumdan çıkılsın mı?",
-      "body": "Duraklatılıp olduğu gibi saklanacak — geri döndüğünüzde aynı elden, aynı ayakkabı ve aynı sayımla devam edersiniz.",
+      "body": "Duraklatılıp olduğu gibi saklanacak — geri döndüğünüzde aynı elden, aynı kart kutusu ve aynı sayımla devam edersiniz.",
       "stay": "Oynamaya devam et",
       "leave": "Duraklat ve çık"
     },
     "resume": {
       "title": "Oturumunuz hâlâ burada",
-      "body": "{{hand}}. elde duraklatıldı; ayakkabı ve sayım aynı. Kaldığınız yerden devam edin ya da yeni bir ayakkabı ile başlayın.",
+      "body": "{{hand}}. elde duraklatıldı; kart kutusu ve sayım aynı. Kaldığınız yerden devam edin ya da yeni bir kart kutusu ile başlayın.",
       "continue": "Bu oturuma devam et",
       "restart": "Yeni bir oturum başlat"
     },
@@ -65,7 +65,7 @@
     "resumeButton": "Devam et",
     "quit": "Oturumu bitir",
     "shuffling": "Kartlar karılıyor…",
-    "newShoe": "Yeni ayakkabı"
+    "newShoe": "Yeni kart kutusu"
   },
   "account": {
     "title": "Hesap",
@@ -225,10 +225,10 @@
       "tags": "Illustrious 18 · Fab 4",
       "cancel": "İstediğiniz zaman iptal",
       "eyebrow": "Blackjack antrenörü · Hi-Lo kart sayımı",
-      "headline": "Ayakkabıyı yenen <1>avantajı</1> çalışın.",
+      "headline": "Kart kutusunu yenen <1>avantajı</1> çalışın.",
       "chipStrategy": "Temel strateji",
       "chipRules": "S17 / H17",
-      "shoe": "6 destelik ayakkabı",
+      "shoe": "6 destelik kart kutusu",
       "ctaTry": "Bir tur dene — hesap gerekmez"
     },
     "steps": {
@@ -305,23 +305,23 @@
     "manifesto": {
       "eyebrow": "Sayıcılar neden kazanır",
       "p1": "Sayım gizli bir sistem değil, kumarhanelerin gözden kaçırdığı bir numara da değil. Küçük ve ölçülebilir bir avantaj — yüzde bir iki — ve ancak yüzlerce el sonunda, o da mükemmel oynarsanız ortaya çıkar.",
-      "p2": "Bu; masa konuşurken sayımı tutmak, yorgunken bile temel stratejiyi tam uygulamak ve bahislerinizi ayakkabının gerçekten söylediğine göre ayarlamak demek. Bunların hiçbiri bir kez okunup geçilecek bilgi değil. Bu bir reflekstir ve refleksler çalışılarak kazanılır.",
+      "p2": "Bu; masa konuşurken sayımı tutmak, yorgunken bile temel stratejiyi tam uygulamak ve bahislerinizi kart kutusunun gerçekten söylediğine göre ayarlamak demek. Bunların hiçbiri bir kez okunup geçilecek bilgi değil. Bu bir reflekstir ve refleksler çalışılarak kazanılır.",
       "p3": "Bu eğitmenin bütün amacı tam olarak bu.",
       "phrases": [
         "Olasılıkları lehinize çevirin.",
         "Kartları sayın. Kasayı yenin.",
         "Disiplinin şansı yendiği yer.",
-        "Hi-Lo’yu öğrenin. Ayakkabıya hâkim olun.",
+        "Hi-Lo’yu öğrenin. Kart kutusuna hâkim olun.",
         "Sezgiyi değil, sayımı oynayın.",
         "Gerçek sayımı görün. Fırsatı yakalayın.",
         "Kasa hep kazanır — siz sayana kadar.",
         "Deste ısınınca büyük oynayın.",
         "Başlangıçtan avantaj oyuncusuna.",
-        "Ayakkabıyı bir profesyonel gibi okuyun.",
+        "Kart kutusunu bir profesyonel gibi okuyun.",
         "Avantajınız bir beceridir, sır değil.",
         "İçgüdünüzü el el keskinleştirin.",
         "Gerçek sayımla düşünün.",
-        "Sabır kazandırır — her ayakkabıda.",
+        "Sabır kazandırır — her kart kutusunda.",
         "Sayım yükselince bahsi yükseltin.",
         "Küçük avantaj, kusursuz oynanmış.",
         "Önce temel strateji. Sonra sapmalar.",
@@ -425,7 +425,7 @@
     "addTableBody": "Botlar, bölmeler ve ödemeler; count ve kendi kurallarınızla.",
     "addDeviationsBody": "Illustrious 18 ve Fab 4: count’un temel stratejinin önüne geçtiği anlar.",
     "addDrillsTitle": "Bet spread ve deste tahmini",
-    "addDrillsBody": "Bahsinizi true count’a göre ayarlayın ve ayakkabıda kalan desteleri tahmin edin.",
+    "addDrillsBody": "Bahsinizi true count’a göre ayarlayın ve kart kutusunda kalan desteleri tahmin edin.",
     "compareAll": "Ücretsiz ve Pro’yu karşılaştır",
     "included": "Dahil",
     "notIncluded": "Dahil değil",
@@ -631,8 +631,8 @@
     },
     "deck": {
       "title": "Deste tahmini",
-      "sub": "Ayakkabıda kalan deste sayısını tahmin edin.",
-      "decksInShoe": "Ayakkabıdaki deste",
+      "sub": "Kart kutusunda kalan deste sayısını tahmin edin.",
+      "decksInShoe": "Kart kutusundaki deste",
       "nDecks": "{{n}} deste",
       "precision": "Hassasiyet",
       "halfDecks": "Yarım deste",
@@ -706,9 +706,9 @@
       "proTip": "İpucu"
     },
     "newRoundSpace": "Yeni el [Boşluk]",
-    "shoe": "Ayakkabı",
+    "shoe": "Kart kutusu",
     "discard": "Iskarta",
-    "deckShoeTray": "{{n}} destelik ayakkabı · Iskarta tepsisi",
+    "deckShoeTray": "{{n}} destelik kart kutusu · Iskarta tepsisi",
     "betSpreadUnit": "{{mult}}× ({{amount}})",
     "summary": {
       "title": "Tur tamamlandı",
@@ -857,7 +857,7 @@
       "hand": "El:",
       "bankroll": "Bankroll:",
       "session": "Oturum:",
-      "shoe": "Ayakkabı",
+      "shoe": "Kart kutusu",
       "speed": "Hız",
       "pause": "Duraklat",
       "ambientVolume": "Ortam sesi",
@@ -951,7 +951,7 @@
     },
     "end": {
       "handsTitle": "{{hands}} el oynandı",
-      "body": "Sonucunu görmek ve oturumu kaydetmek için kasadan çık — ya da oynamaya devam et. Ayakkabı olduğu gibi kalır.",
+      "body": "Sonucunu görmek ve oturumu kaydetmek için kasadan çık — ya da oynamaya devam et. Kart kutusu olduğu gibi kalır.",
       "keepPlaying": "Oynamaya devam et",
       "keepNote": "Bundan sonra sınır yok — istediğin zaman kasadan çık.",
       "timeTitle_one": "1 dakikan doldu",
@@ -1121,7 +1121,7 @@
     },
     "hi-lo": {
       "title": "Hi-Lo sayımı",
-      "goal": "Masa hızında, bir ayakkabı boyunca doğru bir running count tutmak.",
+      "goal": "Masa hızında, bir kart kutusu boyunca doğru bir running count tutmak.",
       "why": "Tüm avantajın dayandığı beceri budur. Sonraki her şey bu sayının üzerine yapılan bir hesaptır.",
       "read": "Oku: Hi-Lo"
     },
@@ -1340,14 +1340,14 @@
     "sections": {
       "basics": "Temeller",
       "strategy": "Strateji",
-      "betting": "Bahisler ve ayakkabı"
+      "betting": "Bahisler ve kart kutusu"
     },
     "topics": {
       "what-is-counting": {
         "title": "Kart sayma nedir?",
         "body": "Kartlar çıktıkça basit bir sayım tutarsınız. Yüksek kartların çoğu hâlâ gelecekse olasılıklar sizin lehinize döner — o zaman daha çok yatırır ve birkaç hamlenizi değiştirirsiniz. Bu bir dikkat ve matematik becerisidir, hile değildir ve tamamen yasaldır.",
         "more": {
-          "p1": "Kart saymak tek bir şeyi takip etmektir: ayakkabıda hâlâ kalan yüksek kartların düşük kartlara oranı. Dağıtılan her kart kalanı değiştirir ve sayım tüm bunları aklında taşıyabileceğin tek bir sayıya sıkıştırır.",
+          "p1": "Kart saymak tek bir şeyi takip etmektir: kart kutusunda hâlâ kalan yüksek kartların düşük kartlara oranı. Dağıtılan her kart kalanı değiştirir ve sayım tüm bunları aklında taşıyabileceğin tek bir sayıya sıkıştırır.",
           "p2": "İşe yaramasının nedeni destenin iki yarısının eşit olmamasıdır. Yüksek kartlar — <c>onluklar ve aslar</c> — senin lehinedir: <g>3:2</g> ödenen daha çok blackjack, daha güçlü katlamalar ve zayıf bir elle çekmek zorunda kaldığında daha sık batan bir krupiye. Düşük kartlar krupiyenin lehinedir. Gelecek kartlar onluk açısından zenginse avantaj sessizce kasadan sana geçer.",
           "p3": "Ne olmadığı: her kartı ezberlemek ya da herhangi bir hile. Hi-Lo sayımı <g>+1</g> ve <g>−1</g>’lerden oluşan bir toplamdır ve arkasındaki matematiği Edward Thorp 1962’de yayımladı. Her yerde yasaldır; bir casino kazanan bir sayıcıdan yine de ayrılmasını isteyebilir, çünkü orası onun evidir.",
           "p4": "Masada iş dört alışkanlığa iner: sayımı tutmak, true count’a çevirmek, pozitifken daha çok bahis yapmak ve bir avuç oyunu değiştirmek. Geri kalan her şey düz temel stratejidir. Bu antrenördeki <c>Speed Drill</c> bu alışkanlıkların ilkini kendi kendine işleyene kadar inşa eder."
@@ -1357,7 +1357,7 @@
         "title": "Hi-Lo sayımı",
         "body": "Her kartın bir değeri vardır: düşük kartlar <g>2–6 = +1</g>, orta kartlar <g>7–9 = 0</g>, yüksek kartlar <g>10, J, Q, K, A = −1</g>. Kartlar geldikçe toplayın — bu toplam sizin <c>running count</c>’unuzdur. Yüksek pozitif bir sayım, çok sayıda yüksek kartın kaldığı anlamına gelir; bu sizin lehinizedir.",
         "more": {
-          "p1": "Hi-Lo <c>dengeli</c> bir sayımdır: tam bir deste tam olarak sıfır eder. Yirmi düşük kart (2–6) <g>+20</g> katar, yirmi yüksek kart (10, J, Q, K, A) <g>−20</g> katar ve on iki orta kart (7, 8, 9) hiçbir şey katmaz. Bu yüzden pozitif bir sayım, ayakkabının başlangıca göre yüksek kart açısından daha zengin olduğu anlamına gelir.",
+          "p1": "Hi-Lo <c>dengeli</c> bir sayımdır: tam bir deste tam olarak sıfır eder. Yirmi düşük kart (2–6) <g>+20</g> katar, yirmi yüksek kart (10, J, Q, K, A) <g>−20</g> katar ve on iki orta kart (7, 8, 9) hiçbir şey katmaz. Bu yüzden pozitif bir sayım, kart kutusunun başlangıca göre yüksek kart açısından daha zengin olduğu anlamına gelir.",
           "p2": "Çözülmüş bir tur. Kartlar 5, K, 2, 9, A, 7, 4 olarak gelir. Adım adım: <g>+1, −1, +1, 0, −1, 0, +1</g>. Bu yedi karttan sonra running count <g>+1</g>’dir. Kafanda kart kart bu toplamadan başka bir şey olmaz.",
           "p3": "Hızlandıran hile çiftler halinde silmektir: bir yüksek ve bir düşük kart birlikte sıfırdır, bu yüzden <g>K + 5 = 0</g>’ı tek birim olarak görüp atlamayı öğrenirsin. Evde tek deste ile çalış — hepsini dağıt ve tam sıfırda bitmelisin; bu sana kaçırıp kaçırmadığını söyler.",
           "p4": "Neden Hi-Lo, neden düzine kadar başka sistemden biri değil? Çünkü mevcut avantajın neredeyse tamamını yakalar — bahis korelasyonu yaklaşık <g>0,97</g> — ve casino gürültüsünde tutulacak kadar basittir. Omega II gibi çok seviyeli sistemler yüzde birin bir kesrini kazandırır ve çok daha fazla dikkat ister. Profesyonel ekipler Hi-Lo kullanır, bu antrenördeki her mod da öyle."
@@ -1367,7 +1367,7 @@
         "title": "Running count ve true count",
         "body": "Running count tek başına yetmez — altı deste kalmışken +6 zayıf, bir deste kalmışken +6 güçlüdür. Bu yüzden bölersiniz: <g>true count = running count ÷ kalan deste</g>. Gerçek avantajınız true count’tur; hem bahsinizi hem sapmalarınızı o belirler.",
         "more": {
-          "p1": "Running count kaç fazla yüksek kart kaldığını söyler ama ne kadar yoğun olduklarını söylemez. Dağıtılacak altı deste varken <g>+6</g>, deste başına bir fazla yüksek karttır — neredeyse hiç. Bir deste kalmışken aynı <g>+6</g>, sonraki elli iki kartta altı fazla yüksek karttır. Bu çok farklı bir ayakkabıdır.",
+          "p1": "Running count kaç fazla yüksek kart kaldığını söyler ama ne kadar yoğun olduklarını söylemez. Dağıtılacak altı deste varken <g>+6</g>, deste başına bir fazla yüksek karttır — neredeyse hiç. Bir deste kalmışken aynı <g>+6</g>, sonraki elli iki kartta altı fazla yüksek karttır. Bu çok farklı bir kart kutusudur.",
           "p2": "O yüzden bölersin. <g>True Count = Running Count ÷ kalan deste</g>. Dört deste kalmışken <g>+8</g> running count, <g>+2</g> true count verir; iki deste kalmışken aynı <g>+8</g>, <g>+4</g> verir. Çoğu sayıcı bahis kararlarında sıfıra doğru yuvarlar, yani +2,7 +2 sayılır — temkinli taraf.",
           "p3": "Sayının para olarak anlamı: her true count puanı avantajı yaklaşık <g>yarım puan</g> kaydırır. True count sıfırda kasa, kusursuz temel strateji oynayan birine karşı yaklaşık %0,5 tutar. <g>+1</g>’de oyun neredeyse başa baştır, <g>+2</g>’de yaklaşık yarım puan sendedir, <g>+3</g>’te yaklaşık bir puan. Bütün iş modeli budur: +1’in altında küçük, üstünde büyük oyna.",
           "p4": "True count yöntemin iki yarısını da yönetir — ne kadar bahis yaptığını ve hangi oyunları değiştirdiğini. Masadan okuyamadığın tek girdi kalan deste sayısıdır; onu gözle tahmin etmen gerekir. O becerinin kendi bölümü ve kendi antrenman modu var."
@@ -1387,7 +1387,7 @@
         "title": "Sapmalar",
         "body": "Sayım yükseldiğinde ya da düştüğünde bir avuç hamle temel stratejiden ayrılır. Klasik örnek: krupiyenin 10’una karşı sert 16’da normalde <c>kart alırsınız</c> — ama true count 0 ve üzerindeyse <c>durursunuz</c>. Ek avantaj işte bu sayıma dayalı değişikliklerden gelir.",
         "more": {
-          "p1": "Temel strateji nötr bir ayakkabı varsayar. Sayım ayakkabının onluk açısından zengin olduğunu söylediğinde bazı oyunları artık en iyi değildir: daha sık durursun, çünkü krupiye daha sık batar; daha sık katlarsın, çünkü tek kartının onluk olma olasılığı artar; ve sigorta alırsın, çünkü krupiyenin kapalı kartının onluk olma olasılığı artar. Sayım düşükken tersi — normalde duracağın ellerde çekersin.",
+          "p1": "Temel strateji nötr bir kart kutusu varsayar. Sayım kart kutusunun onluk açısından zengin olduğunu söylediğinde bazı oyunları artık en iyi değildir: daha sık durursun, çünkü krupiye daha sık batar; daha sık katlarsın, çünkü tek kartının onluk olma olasılığı artar; ve sigorta alırsın, çünkü krupiyenin kapalı kartının onluk olma olasılığı artar. Sayım düşükken tersi — normalde duracağın ellerde çekersin.",
           "p2": "Klasik örnek <g>10’a karşı sert 16</g>’dır. Temel strateji çeker ve çoğu zaman zaten kaybeder. <g>0 veya üstü</g> true count’ta bunun yerine durursun, çünkü seni batıracak onluk artık en olası karttır. Tüm sapmaların en değerlisi <g>+3</g> true count’ta sigortadır: sigorta krupiyenin blackjack’i olduğuna dair yan bahistir ve kalan kartların üçte birinden fazlası onlukken kazandırır.",
           "p3": "Her sapmanın bir <c>indeksi</c> vardır: daha iyi oyunun değiştiği true count. İndekste veya üstünde sapmayı yaparsın; altında temel strateji oynarsın. Bazı indeksler negatiftir — bunlar sayım düşükken değiştirdiğin oyunlardır, örneğin −1 veya daha kötü true count’ta 2’ye karşı 13 çekmek.",
           "p4": "Sapmalar bir sayıcının beklenen kârına yaklaşık <g>%10–20</g> ekler; gerisini bahis aralığı üretir. O yüzden onları en son, sayım ve temel strateji otomatikleştiğinde öğren ve önce değerli olanları öğren — sonraki bölüm o listedir."
@@ -1417,8 +1417,8 @@
         "title": "Deste tahmini",
         "body": "Running count’u true count’a çevirmek için kaç deste kaldığını kestirmeniz gerekir — gözle, atık tepsisinin kalınlığından, tıpkı gerçek bir masadaki gibi. Zor gibi görünür ama alıştırmayla hızlanır. <c>Deste tahmini</c> modunun çalıştırdığı tam da budur.",
         "more": {
-          "p1": "True count’un masanın sana göstermediği bir sayıya ihtiyacı var: dağıtılacak kaç deste kaldığı. Onu ıskarta yığınından okursun. 52 kartlık bir deste yaklaşık <g>1,5 cm</g> (0,6 inç) yüksekliğindedir, yani altı desteli bir ayakkabı yaklaşık 9 cm’dir ve 3 cm kart tutan bir ıskarta iki destenin gittiği, dördün kaldığı anlamına gelir.",
-          "p2": "Kart değil, yarım deste olarak tahmin et. Iskartaya bak, atılan kartları tahmin et, ayakkabıdan çıkar. Iskartada yaklaşık <g>2,5 deste</g> olan altı desteli bir ayakkabıda <g>3,5</g> kalır. Kesme kartının genellikle %75 penetrasyon civarında olduğunu unutma; son bir buçuk deste asla dağıtılmaz — önemli olan, gerçekten oynanacak olana karşı sayımdır.",
+          "p1": "True count’un masanın sana göstermediği bir sayıya ihtiyacı var: dağıtılacak kaç deste kaldığı. Onu ıskarta yığınından okursun. 52 kartlık bir deste yaklaşık <g>1,5 cm</g> (0,6 inç) yüksekliğindedir, yani altı desteli bir kart kutusu yaklaşık 9 cm’dir ve 3 cm kart tutan bir ıskarta iki destenin gittiği, dördün kaldığı anlamına gelir.",
+          "p2": "Kart değil, yarım deste olarak tahmin et. Iskartaya bak, atılan kartları tahmin et, kart kutusundan çıkar. Iskartada yaklaşık <g>2,5 deste</g> olan altı desteli bir kart kutusunda <g>3,5</g> kalır. Kesme kartının genellikle %75 penetrasyon civarında olduğunu unutma; son bir buçuk deste asla dağıtılmaz — önemli olan, gerçekten oynanacak olana karşı sayımdır.",
           "p3": "Yarım deste hassasiyeti yeter, daha azı yetmez. Üç deste kalmışken +6 running count <g>+2</g> true count’tur; ıskartayı bir deste yanlış tahmin edersen <g>+3</g> dersin, yanlış miktarı oynarsın ve yapmaman gereken bir sapma yaparsın. Gerçek masalardaki sayım hatalarının çoğu toplama değil, tahmin hatasıdır.",
           "p4": "Tekrarla hızlanır, bir bardağı yarı dolu diye değerlendirmek gibi. <c>Deste tahmini</c> modu sana rastgele boyutta ıskarta yığınları gösterir ve tahminini puanlar; her seferinde yarım deste içinde kalmayı hedefle, sonra aynı anda sayım çalışırken yap."
         }
@@ -1568,10 +1568,10 @@
     },
     "b8": {
       "title": "Bütün bunlar neden yenilebilir",
-      "fig": "Bu kartlar bakımından zengin bir ayakkabı size daha sık 3:2 öder — ve krupiyeyi de daha sık batırır.",
-      "p1": "Kartlar yerine konmadan dağıtılır. Çıkan çıkmıştır; bu yüzden eller ilerledikçe ayakkabının bileşimi kayar — ve bazen sizin lehinize.",
+      "fig": "Bu kartlar bakımından zengin bir kart kutusu size daha sık 3:2 öder — ve krupiyeyi de daha sık batırır.",
+      "p1": "Kartlar yerine konmadan dağıtılır. Çıkan çıkmıştır; bu yüzden eller ilerledikçe kart kutusunun bileşimi kayar — ve bazen sizin lehinize.",
       "p2": "Yüksek kartlar sizin işinize yarar: 3:2 ödeyen daha çok blackjack, daha iyi çiftlemeler ve zor bir elde kart çekmek zorunda kalan bir krupiye. Düşük kartlar krupiyenin işine yarar.",
-      "p3": "Sayım, ayakkabının hangi yöne kaydığını izlemekten ve lehinize olduğunda daha çok yatırmaktan ibarettir. Sıradaki bölüm bu."
+      "p3": "Sayım, kart kutusunun hangi yöne kaydığını izlemekten ve lehinize olduğunda daha çok yatırmaktan ibarettir. Sıradaki bölüm bu."
     }
   },
   "ach": {
@@ -2035,7 +2035,7 @@
       "speedDrill": "Hızla geçen kartlarla sayma hızınızı çalışın",
       "deviationTraining": "Her eli çalışın — ve ne zaman sapmanız gerektiğini",
       "betSpread": "True count’a göre en uygun bahsi çalışın",
-      "deckEstimation": "Ayakkabıda kalan desteyi tahmin edin",
+      "deckEstimation": "Kart kutusunda kalan desteyi tahmin edin",
       "casinoSession": "Gerçekçi bir masada tam bir oturum oynayın",
       "bankrollSim": "Gerçek bir casinodaki oturumlarınızı, gerçek parayla kaydedin",
       "tracker": "Antrenman masasındaki her oturum, kendiliğinden kaydedilir",
@@ -2068,7 +2068,7 @@
     },
     "running": {
       "label": "Kartları çıktıkça takip edebiliyorum",
-      "hint": "Bir ayakkabı boyunca running count tutmak."
+      "hint": "Bir kart kutusu boyunca running count tutmak."
     },
     "true": {
       "label": "Bu sayımı kalan kartlara göre ayarlıyorum",
@@ -3011,7 +3011,7 @@
       "ctaApp": "Trainer’ı aç",
       "howTo": {
         "title": "Running count nasıl çalışılır",
-        "p1": "Hi-Lo her karta üç değerden birini verir. <g>2, 3, 4, 5 ve 6 +1 sayılır</g>: küçük kartlar ayakkabıdan çıktıkça geriye daha çok onlu ve as kalır, bu da oyuncuya yarar. <g>7, 8 ve 9 0 sayılır</g>. <g>Onlular, resimli kartlar ve aslar −1 sayılır</g>. Tam bir deste sıfıra eşittir, bu yüzden karıştırmadan sonra sayım 0’dan başlar.",
+        "p1": "Hi-Lo her karta üç değerden birini verir. <g>2, 3, 4, 5 ve 6 +1 sayılır</g>: küçük kartlar kart kutusundan çıktıkça geriye daha çok onlu ve as kalır, bu da oyuncuya yarar. <g>7, 8 ve 9 0 sayılır</g>. <g>Onlular, resimli kartlar ve aslar −1 sayılır</g>. Tam bir deste sıfıra eşittir, bu yüzden karıştırmadan sonra sayım 0’dan başlar.",
         "p2": "Running count, şimdiye kadar görülen tüm kartların bu değerlerinin toplamıdır. Kartların kendisini değil, yalnızca değerlerini topla: bir 5, bir papaz ve bir 6 +1, −1, +1 eder, yani sayım +1’dir. Bir küçük ve bir büyük kart birlikte 0 eder: bu çifti atlayabilirsin.",
         "p3": "Yavaş başla, kart başına iki saniyeyle, üst üste üç tur tam doğru bilene kadar; sonra hızlan. Masada sayım, elini oynarken saniyede yaklaşık bir kartla tutulur.",
         "p4": "Değerlerin neden böyle olduğu <hilo>Hi-Lo bölümünde</hilo> anlatılıyor. Sayımı gerçek bir masada kullanmak için <try>on ücretsiz el</try> oyna."
@@ -3026,7 +3026,7 @@
       "runningCount": "Running count",
       "decksRemaining": "Kalan desteler",
       "decksHint": "Iskarta kutusuna bakarak yarım deste hassasiyetle tahmin et.",
-      "decksInShoe": "Ayakkabıdaki desteler",
+      "decksInShoe": "Kart kutusundaki desteler",
       "cardsSeen": "Karıştırmadan beri dağıtılan kartlar",
       "decksLeft": "Geriye {{decks}} deste kalıyor.",
       "decrease": "Azalt",
@@ -3047,12 +3047,12 @@
       "errors": {
         "runningCount": "Running count’u gir: −200 ile +200 arasında bir sayı.",
         "decksRemaining": "Kalan desteler: 0’dan fazla ve en çok 8, örneğin 2,5.",
-        "decksInShoe": "Ayakkabıdaki desteler: 1 ile 8 arasında tam sayı.",
+        "decksInShoe": "Kart kutusundaki desteler: 1 ile 8 arasında tam sayı.",
         "cardsSeen": "Dağıtılan kartlar: 0 ile {{max}} arasında tam sayı."
       },
       "howTo": {
         "title": "True count nedir ve neden bölünür",
-        "p1": "Running count, ayakkabıdan büyük kartlardan kaç tane fazla küçük kart çıktığını söyler. Ne kadar az kart kalırsa o kadar ağır basar: bir deste kalmışken +6 zengin bir destedir, altı deste kalmışken +6 neredeyse hiçtir. <g>True count</g>, daha dağıtılacak deste başına running count’tur: <g>running count ÷ kalan desteler</g>.",
+        "p1": "Running count, kart kutusundan büyük kartlardan kaç tane fazla küçük kart çıktığını söyler. Ne kadar az kart kalırsa o kadar ağır basar: bir deste kalmışken +6 zengin bir destedir, altı deste kalmışken +6 neredeyse hiçtir. <g>True count</g>, daha dağıtılacak deste başına running count’tur: <g>running count ÷ kalan desteler</g>.",
         "p2": "Masada kalan desteler ıskarta kutusuna bakılarak yarım deste hassasiyetle tahmin edilir. Hesaplayıcı true count’u trainer gibi en yakın yarıma yuvarlar; bahis için yarım aşağı yuvarlanır, yani +2,5 tıpkı +2 gibi oynanır.",
         "p3": "True count’un her puanı oyuncuya yaklaşık yarım yüzde kazandırır ve kasa yaklaşık yarım yüzde önde başlar. +2’nin altında minimum oynarsın; oradan sonra bahis her puanda ikiye katlanır: 2, 4, 8, sonra 16 birim. Gerekçesi <bet>bet spread bölümünde</bet>, bölme işlemi <tc>true count bölümünde</tc>. Running count’un kendisinde hızlanmak için <practice>kart sayma alıştırmasını</practice> kullan."
       }

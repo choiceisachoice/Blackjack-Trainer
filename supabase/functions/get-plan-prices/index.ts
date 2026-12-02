@@ -21,7 +21,7 @@
 //
 // Secrets: STRIPE_SECRET_KEY, STRIPE_PRICE_MONTHLY, STRIPE_PRICE_YEARLY.
 
-import Stripe from 'https://esm.sh/stripe@18?target=deno'
+import Stripe from 'https://esm.sh/stripe@18.5.0?target=deno'
 import { corsHeaders } from '../_shared/cors.ts'
 import { toPlanPrice, type PlanPrice } from '../_shared/plan-price.ts'
 

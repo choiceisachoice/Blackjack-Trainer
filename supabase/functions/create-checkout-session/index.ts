@@ -17,8 +17,8 @@
 // STRIPE_PRICE_YEARLY, APP_URL. Platform-provided: SUPABASE_URL,
 // SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
 
-import Stripe from 'https://esm.sh/stripe@18?target=deno'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno'
+import Stripe from 'https://esm.sh/stripe@18.5.0?target=deno'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0?target=deno'
 import { APP_URL, corsHeaders } from '../_shared/cors.ts'
 import { requireWrite } from '../_shared/db.ts'
 import { firstBillable } from '../_shared/customer.ts'
