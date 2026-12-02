@@ -173,8 +173,8 @@
 
 	# The 404 (and any other error) is the app shell with the error's status:
 	# `file_server` keeps the status inside `handle_errors`. A visitor who
-	# followed a broken link still lands somewhere — the app's router sends an
-	# unknown path to the landing — while a crawler sees the 404.
+	# followed a broken link still lands somewhere — the app draws its own
+	# "page not found" with the way home — while a crawler sees the 404.
 	handle_errors {
 		import security_headers
 		header Cache-Control "no-cache"

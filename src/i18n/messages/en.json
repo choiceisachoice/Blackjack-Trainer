@@ -3064,5 +3064,14 @@
     "slow": "Your payment went through. Pro can take a minute to unlock — reload the page, or write to {{email}} if it stays locked.",
     "cancelled": "Checkout canceled — you were not charged.",
     "close": "Close"
+  },
+  "notFound": {
+    "metaTitle": "Page not found — Blackjack Card Counting Trainer",
+    "title": "This page does not exist",
+    "body": "The link may be old or mistyped. These are the places most people are looking for:",
+    "home": "Home page",
+    "learn": "Learn card counting",
+    "chart": "Basic strategy chart",
+    "app": "Open the trainer"
   }
 }

@@ -24,6 +24,7 @@ const startCheckout = vi.fn<(plan: string) => Promise<'redirecting' | 'already-s
 vi.mock('../services/supabase/billing', () => ({
   openBillingPortal: () => openBillingPortal(),
   startCheckout: (plan: string) => startCheckout(plan),
+  fetchMySubscription: async () => null,
 }))
 
 import { AccountPage } from './AccountPage'

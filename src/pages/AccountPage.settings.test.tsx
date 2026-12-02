@@ -27,6 +27,7 @@ vi.mock('../services/supabase/cloud-sync', () => ({
 vi.mock('../services/supabase/billing', () => ({
   openBillingPortal: vi.fn().mockResolvedValue(undefined),
   startCheckout: vi.fn(),
+  fetchMySubscription: vi.fn().mockResolvedValue(null),
 }))
 
 const updateDisplayName = vi.fn<(name: string) => Promise<void>>()

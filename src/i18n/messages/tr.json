@@ -3064,5 +3064,14 @@
     "slow": "Ödemeniz alındı. Pro’nun açılması bir dakika sürebilir — sayfayı yenileyin veya kilitli kalırsa {{email}} adresine yazın.",
     "cancelled": "Ödeme iptal edildi — sizden ücret alınmadı.",
     "close": "Kapat"
+  },
+  "notFound": {
+    "metaTitle": "Sayfa bulunamadı — Blackjack Card Counting Trainer",
+    "title": "Bu sayfa mevcut değil",
+    "body": "Bağlantı eski ya da yanlış yazılmış olabilir. Çoğu ziyaretçinin aradığı yerler:",
+    "home": "Ana sayfa",
+    "learn": "Kart saymayı öğren",
+    "chart": "Temel strateji tablosu",
+    "app": "Eğitmeni aç"
   }
 }

@@ -89,3 +89,30 @@ export async function openBillingPortal(): Promise<void> {
   if (!url) throw new Error('Could not open the billing portal.')
   window.location.href = url
 }
+
+/** The signed-in customer's plan and price, as `get-subscription` states it. */
+export interface MySubscription {
+  /** `monthly` / `yearly`, or null for an interval without a name here. */
+  plan: BillingPlan | null
+  /** Smallest currency unit (7900 = $79.00). */
+  amount: number
+  /** ISO 4217, lower case. */
+  currency: string
+}
+
+/**
+ * The signed-in customer's own plan and amount, read from Stripe.
+ *
+ * Null when there is no running subscription. Throws on a failed request;
+ * the account page treats that as "say nothing" — the plan card stands
+ * without the line, and the portal one click away has the full detail.
+ */
+export async function fetchMySubscription(): Promise<MySubscription | null> {
+  if (!isSupabaseConfigured) return null
+  const { data, error } = await requireSupabase().functions.invoke('get-subscription', {})
+  if (error) throw error
+  const sub = (data as { subscription?: MySubscription | null } | null)?.subscription
+  if (!sub || typeof sub.amount !== 'number' || typeof sub.currency !== 'string') return null
+  const plan = sub.plan === 'monthly' || sub.plan === 'yearly' ? sub.plan : null
+  return { plan, amount: sub.amount, currency: sub.currency }
+}

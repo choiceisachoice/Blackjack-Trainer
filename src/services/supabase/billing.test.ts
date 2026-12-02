@@ -18,7 +18,7 @@ vi.mock('./client', () => ({
   supabase: { functions: { invoke } },
 }))
 
-import { setPendingCheckout, consumePendingCheckout, startCheckout } from './billing'
+import { setPendingCheckout, consumePendingCheckout, startCheckout, fetchMySubscription } from './billing'
 import { fetchPlanPrices } from './plan-prices'
 
 describe('pending checkout intent', () => {
@@ -139,5 +139,30 @@ describe('the currency checkout is asked to bill', () => {
     expect(invoke).toHaveBeenLastCalledWith('create-checkout-session', {
       body: { plan: 'yearly', locale: expect.any(String), currency: 'chf' },
     })
+  })
+})
+
+describe('fetchMySubscription', () => {
+  beforeEach(() => invoke.mockReset())
+
+  it('asks get-subscription and passes the plan and amount on', async () => {
+    invoke.mockResolvedValue({ data: { subscription: { plan: 'yearly', amount: 7900, currency: 'usd' } }, error: null })
+    await expect(fetchMySubscription()).resolves.toEqual({ plan: 'yearly', amount: 7900, currency: 'usd' })
+    expect(invoke).toHaveBeenCalledWith('get-subscription', {})
+  })
+
+  it('answers null when there is no running subscription', async () => {
+    invoke.mockResolvedValue({ data: { subscription: null }, error: null })
+    await expect(fetchMySubscription()).resolves.toBeNull()
+  })
+
+  it('drops a plan name it does not know but keeps the amount', async () => {
+    invoke.mockResolvedValue({ data: { subscription: { plan: 'weekly', amount: 300, currency: 'usd' } }, error: null })
+    await expect(fetchMySubscription()).resolves.toEqual({ plan: null, amount: 300, currency: 'usd' })
+  })
+
+  it('throws on a failed request, so the caller can stay silent instead of guessing', async () => {
+    invoke.mockResolvedValue({ data: null, error: new Error('non-2xx') })
+    await expect(fetchMySubscription()).rejects.toThrow('non-2xx')
   })
 })

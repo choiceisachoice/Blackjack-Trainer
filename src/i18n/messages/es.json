@@ -3064,5 +3064,14 @@
     "slow": "Tu pago se ha completado. La activación puede tardar un minuto: recarga la página o escribe a {{email}} si Pro sigue bloqueado.",
     "cancelled": "Pago cancelado: no se te ha cobrado nada.",
     "close": "Cerrar"
+  },
+  "notFound": {
+    "metaTitle": "Página no encontrada — Blackjack Card Counting Trainer",
+    "title": "Esta página no existe",
+    "body": "Puede que el enlace sea antiguo o esté mal escrito. Esto es lo que la mayoría busca:",
+    "home": "Página de inicio",
+    "learn": "Aprende a contar cartas",
+    "chart": "Tabla de estrategia básica",
+    "app": "Abrir el entrenador"
   }
 }

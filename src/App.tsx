@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { useAuthStore } from './store/auth-store'
 import { handleSignedIn } from './services/supabase/cloud-sync'
@@ -23,6 +23,7 @@ import { AppLoader } from './components/common/AppLoader'
 import { IntroGate } from './components/common/IntroGate'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { AppSkeleton } from './components/common/AppSkeleton'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { unprefixedPath } from './i18n/locales'
 import {
   LandingPage, LoginPage, TrainerApp, AccountPage, ResetPasswordPage, TermsPage, PrivacyPage, ContactPage,
@@ -228,7 +229,9 @@ function App() {
         {LevelGallery && <Route path="/dev/levels" element={<LevelGallery />} />}
         {MotionFilm && <Route path="/dev/motion" element={<MotionFilm />} />}
         {SplitPreview && <Route path="/dev/split" element={<SplitPreview />} />}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* An unknown address says so (the server already answers 404),
+            instead of dropping the visitor on the landing without a word. */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
     </ErrorBoundary>

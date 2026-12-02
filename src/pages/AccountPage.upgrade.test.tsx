@@ -28,10 +28,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 const openBillingPortal = vi.fn<() => Promise<void>>()
 const startCheckout = vi.fn<(plan: string) => Promise<'redirecting' | 'already-subscribed'>>()
+type Sub = { plan: 'monthly' | 'yearly' | null; amount: number; currency: string } | null
+const fetchMySubscription = vi.fn<() => Promise<Sub>>()
 
 vi.mock('../services/supabase/billing', () => ({
   openBillingPortal: () => openBillingPortal(),
   startCheckout: (plan: string) => startCheckout(plan),
+  fetchMySubscription: () => fetchMySubscription(),
 }))
 
 vi.mock('../services/supabase/cloud-sync', () => ({
@@ -56,6 +59,8 @@ const goPro = () => screen.getByTestId('account-go-pro')
 beforeEach(() => {
   startCheckout.mockReset()
   openBillingPortal.mockReset()
+  fetchMySubscription.mockReset()
+  fetchMySubscription.mockResolvedValue(null)
   useUpgradePrompt.getState().hide()
   useEntitlementStore.setState({
     status: 'free',
@@ -141,5 +146,42 @@ describe('upgrading from the account page', () => {
     useEntitlementStore.setState({ status: 'active', currentPeriodEnd: Date.now() + 2_592_000_000 })
     renderPage()
     expect(screen.queryByTestId('account-go-pro')).toBeNull()
+  })
+})
+
+describe('the plan and what it costs', () => {
+  const asPro = () => useEntitlementStore.setState({
+    status: 'active', currentPeriodEnd: Date.UTC(2027, 11, 2), cancelAtPeriodEnd: false, loaded: true,
+  })
+
+  it('names the plan and the amount a subscriber pays', async () => {
+    asPro()
+    fetchMySubscription.mockResolvedValue({ plan: 'yearly', amount: 7900, currency: 'usd' })
+    renderPage()
+    const line = await screen.findByTestId('account-plan-price', {}, T)
+    expect(line).toHaveTextContent('Yearly · $79/year')
+  })
+
+  it('states an old CHF subscription in CHF', async () => {
+    asPro()
+    fetchMySubscription.mockResolvedValue({ plan: 'monthly', amount: 890, currency: 'chf' })
+    renderPage()
+    const line = await screen.findByTestId('account-plan-price', {}, T)
+    expect(line.textContent).toMatch(/^Monthly · CHF\s?8\.90\/month$/)
+  })
+
+  it('says nothing when the summary cannot be loaded', async () => {
+    asPro()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    fetchMySubscription.mockRejectedValue(new Error('down'))
+    renderPage()
+    await waitFor(() => expect(warn).toHaveBeenCalled(), T)
+    expect(screen.queryByTestId('account-plan-price')).not.toBeInTheDocument()
+    warn.mockRestore()
+  })
+
+  it('does not ask for a free account', () => {
+    renderPage()
+    expect(fetchMySubscription).not.toHaveBeenCalled()
   })
 })

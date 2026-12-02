@@ -10,7 +10,8 @@ import { DEALING_SPEEDS } from '../store/app-store'
 import { useStatsStore } from '../store/stats-store'
 import { useLevelStore } from '../store/level-store'
 import { useAchievementStore } from '../store/achievement-store'
-import { openBillingPortal } from '../services/supabase/billing'
+import { openBillingPortal, fetchMySubscription, type MySubscription } from '../services/supabase/billing'
+import { formatMoney } from '../services/pro-features'
 import { isAppAdmin } from '../services/supabase/app-admin'
 import { useGuardedSignOut } from '../hooks/use-guarded-sign-out'
 import { UnsavedSignOutDialog } from '../components/common/UnsavedSignOutDialog'
@@ -162,6 +163,24 @@ export function AccountPage() {
     if (isSupabaseConfigured && !loaded) void loadEntitlement()
   }, [loaded, loadEntitlement])
 
+  /**
+   * Which plan and what it costs, from Stripe (`get-subscription`).
+   *
+   * The card said "Pro — active" and a date, and nothing about the money: a
+   * customer asking themselves "am I on yearly? what am I paying?" had to open
+   * the Stripe portal to find out. A failure says nothing — the card stands
+   * as before and the portal is one click away — rather than show a guess.
+   */
+  const [subscription, setSubscription] = useState<MySubscription | null>(null)
+  useEffect(() => {
+    if (!isSupabaseConfigured || !loaded || !isPro) return
+    let alive = true
+    fetchMySubscription()
+      .then(s => { if (alive) setSubscription(s) })
+      .catch(e => console.warn('could not load the subscription summary', e))
+    return () => { alive = false }
+  }, [loaded, isPro])
+
   const plan = planLabel(status, isPro, cancelAtPeriodEnd)
   const periodEnd = formatDate(currentPeriodEnd)
   const renewLabel =
@@ -211,6 +230,13 @@ export function AccountPage() {
                       </span>
                       <div>
                         <div className="font-bold text-lg">{t(plan.titleKey)}</div>
+                        {isPro && subscription && (
+                          <div className="text-sm text-content/70" data-testid="account-plan-price">
+                            {subscription.plan ? `${t(`pricing.${subscription.plan}`)} · ` : ''}
+                            {formatMoney(subscription.amount, subscription.currency, activeLocale())}
+                            {subscription.plan === 'yearly' ? t('pricing.perYear') : subscription.plan === 'monthly' ? t('pricing.perMonth') : ''}
+                          </div>
+                        )}
                         {isPro && periodEnd && <div className="text-sm text-content/50">{renewLabel} {periodEnd}</div>}
                         {!isPro && <div className="text-sm text-content/50">{t('account.upgradeHintShort')}</div>}
                         {cancelAtPeriodEnd && (

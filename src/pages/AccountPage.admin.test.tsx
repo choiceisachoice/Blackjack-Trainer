@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const isAppAdmin = vi.fn<() => Promise<boolean>>()
 vi.mock('../services/supabase/app-admin', () => ({ isAppAdmin: () => isAppAdmin() }))
 vi.mock('../services/supabase/cloud-sync', () => ({ signOutAndClearLocal: vi.fn() }))
-vi.mock('../services/supabase/billing', () => ({ openBillingPortal: vi.fn(), startCheckout: vi.fn() }))
+vi.mock('../services/supabase/billing', () => ({ openBillingPortal: vi.fn(), startCheckout: vi.fn(), fetchMySubscription: vi.fn().mockResolvedValue(null) }))
 
 import { AccountPage } from './AccountPage'
 import { useEntitlementStore } from '../store/entitlement-store'

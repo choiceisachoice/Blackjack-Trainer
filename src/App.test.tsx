@@ -94,8 +94,11 @@ describe('App routing', () => {
     expect(await screen.findByRole('heading', { name: 'Training Modes' }, T)).toBeInTheDocument()
   }, 20000)
 
-  it('redirects unknown routes to the landing', async () => {
+  it('says an unknown address does not exist, and offers the way home', async () => {
     renderAt('/does-not-exist')
-    expect(await screen.findByRole('heading', { name: /beats the shoe/i }, T)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'This page does not exist' }, T)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /home page/i })).toHaveAttribute('href', '/')
+    // Not silently swapped for the landing any more.
+    expect(screen.queryByRole('heading', { name: /beats the shoe/i })).not.toBeInTheDocument()
   })
 })

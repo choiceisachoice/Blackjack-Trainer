@@ -38,8 +38,8 @@ export const AdminAnalyticsPage = lazyRoute(() => import('../pages/AdminAnalytic
  * The page a path opens, for fetching its chunk ahead of the render.
  *
  * Mirrors the `<Routes>` in `App.tsx`; a test holds the two together. An
- * unknown path answers null — the router redirects it to `/` and the landing
- * loads the ordinary way.
+ * unknown path answers null — the router draws `NotFoundPage`, which is in
+ * the main bundle and needs no chunk.
  *
  * @param path - The pathname with any language prefix already removed
  */
