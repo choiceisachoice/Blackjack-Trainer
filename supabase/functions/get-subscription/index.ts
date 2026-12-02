@@ -15,6 +15,7 @@
 import Stripe from 'https://esm.sh/stripe@18.5.0?target=deno'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0?target=deno'
 import { corsHeaders } from '../_shared/cors.ts'
+import { isRateLimited, RATE_LIMITED_BODY } from '../_shared/rate-limit.ts'
 import { summarizeSubscription, type StripeSubscriptionLike } from '../_shared/subscription-summary.ts'
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
@@ -46,6 +47,9 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
+    // One account in a loop must not use up the Stripe rate limit (or the
+    // mail quota) every other customer shares. Fails open; see rate-limit.ts.
+    if (await isRateLimited(admin, user.id, 'subscription')) return json(RATE_LIMITED_BODY, 429)
     const { data: profile, error: profileError } = await admin
       .from('profiles')
       .select('stripe_customer_id')
