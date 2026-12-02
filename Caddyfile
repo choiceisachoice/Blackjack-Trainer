@@ -73,7 +73,14 @@
 		# and restore `Content-Security-Policy "frame-ancestors 'none'"`.
 		# A new third-party origin (a payment script, an embed, an analytics
 		# host) has to be added here first, or it is silently blocked.
-		Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		#
+		# connect-src names this project's Supabase host, not *.supabase.co
+		# (2 Dec 2026): with the wildcard, a script injected into the page could
+		# send data to any Supabase project, including one an attacker owns.
+		# MOVING TO ANOTHER SUPABASE PROJECT means changing this host in the same
+		# deploy as VITE_SUPABASE_URL — otherwise sign-in and every request are
+		# blocked in the browser, with nothing in any server log.
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://sdxuovdsjwfjmpmzlgch.supabase.co wss://sdxuovdsjwfjmpmzlgch.supabase.co; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
 		-Server
 	}

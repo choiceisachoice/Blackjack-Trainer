@@ -72,3 +72,17 @@ describe('the Caddyfile caching and compression', () => {
     expect(caddy).toMatch(/\(security_headers\) \{[\s\S]*Content-Security-Policy "default-src 'self'; script-src 'self' https:\/\/challenges\.cloudflare\.com;/)
   })
 })
+
+describe('the Caddyfile content security policy', () => {
+  const csp = caddy.match(/Content-Security-Policy "(default-src [^"]+)"/)?.[1] ?? ''
+  const connect = csp.split(';').map(d => d.trim()).find(d => d.startsWith('connect-src')) ?? ''
+
+  it('lets the page talk to one Supabase project only, never any *.supabase.co', () => {
+    expect(connect).not.toContain('*.supabase.co')
+    const hosts = connect.match(/[a-z0-9]+\.supabase\.co/g) ?? []
+    // https and wss for the same project, and nothing else.
+    expect(new Set(hosts).size).toBe(1)
+    expect(connect).toMatch(/https:\/\/[a-z0-9]+\.supabase\.co/)
+    expect(connect).toMatch(/wss:\/\/[a-z0-9]+\.supabase\.co/)
+  })
+})
