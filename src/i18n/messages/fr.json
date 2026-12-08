@@ -2532,7 +2532,7 @@
     "description": "Entraîne-toi au comptage Hi-Lo : exercices chronométrés, stratégie de base, les Illustrious 18, une vraie table de casino et des analyses de tes failles.",
     "pages": {
       "learn": {
-        "title": "Apprendre le comptage de cartes — Hi-Lo, True Count, stratégie de base, Illustrious 18",
+        "title": "Apprendre le comptage de cartes — Hi-Lo, True Count",
         "description": "Le comptage Hi-Lo expliqué aux débutants : running count, true count, stratégie de base, Illustrious 18 et Fab 4, écart de mise, estimation du sabot."
       },
       "login": {
@@ -2556,12 +2556,12 @@
         "description": "Quelles données le service conserve, où elles sont traitées, combien de temps, et tes droits selon le droit suisse et européen."
       },
       "contact": {
-        "title": "Contact et mentions légales — Entraîneur de comptage de cartes",
+        "title": "Contact et mentions légales — Blackjack Trainer",
         "description": "Qui exploite le service et comment nous joindre pour l’assistance, la facturation et les demandes liées aux données."
       },
       "learn-card-counting": {
-        "title": "Qu’est-ce que le comptage de cartes ? Comment ça marche au blackjack",
-        "description": "Le comptage de cartes expliqué : pourquoi le sabot dérive, ce que suit le décompte courant, et pourquoi compter est légal mais mal vu. Avec des exemples chiffrés."
+        "title": "Qu’est-ce que le comptage de cartes au blackjack ?",
+        "description": "Le comptage expliqué : pourquoi le sabot dérive, ce que suit le décompte courant, et pourquoi compter est légal mais mal vu. Avec des exemples chiffrés."
       },
       "learn-hi-lo-system": {
         "title": "Le système Hi-Lo — valeurs, running count, entraînement",
@@ -2573,19 +2573,19 @@
       },
       "learn-basic-strategy": {
         "title": "Stratégie de base au blackjack — chaque main, S17 et H17",
-        "description": "Le meilleur coup mathématique pour chaque main face à chaque carte du croupier : tirer, rester, doubler, séparer, abandonner — et pourquoi elle précède le comptage."
+        "description": "Le meilleur coup pour chaque main face à chaque carte du croupier : tirer, rester, doubler, séparer, abandonner — et pourquoi elle précède le comptage."
       },
       "learn-deviations": {
         "title": "Déviations au blackjack — quand le count change le coup",
-        "description": "Les index expliqués : quand un true count haut ou bas l’emporte sur la stratégie de base, pourquoi l’assurance bascule à +3, et comment apprendre sans casser les bases."
+        "description": "Les index expliqués : quand un true count haut ou bas l’emporte sur la stratégie de base, pourquoi l’assurance bascule à +3, et comment les apprendre."
       },
       "learn-illustrious-18-fab-4": {
         "title": "Illustrious 18 & Fab 4 — tableau des index Hi-Lo",
-        "description": "Les Illustrious 18 et Fab 4 en tableau : chaque main, son index de true count et le coup au-dessus et en dessous — les déviations qui portent l’essentiel du gain."
+        "description": "Les Illustrious 18 et Fab 4 en tableau : chaque main, son index de true count et le coup au-dessus et en dessous — les déviations qui rapportent le plus."
       },
       "learn-bet-spread": {
         "title": "Écart de mise — miser selon le true count",
-        "description": "Comment dimensionner ses mises avec le count : unités, rampes, un écart 1–8, et le risque qui vient avec un écart plus large. Avec les maths derrière l’avantage."
+        "description": "Dimensionner ses mises avec le count : unités, rampes, un écart 1–8, et le risque d’un écart plus large. Avec les maths derrière l’avantage."
       },
       "learn-deck-estimation": {
         "title": "Estimation des jeux — lire la défausse",
@@ -2601,7 +2601,7 @@
       },
       "try": {
         "title": "Joue la stratégie de base au blackjack à la table — gratuit",
-        "description": "Dix mains de blackjack à une vraie table, gratuitement et sans compte. Tu décides chaque main ; ensuite tu vois le coup de la stratégie de base, et à la fin ton score."
+        "description": "Dix mains de blackjack à une vraie table, gratuites et sans compte. Tu décides chaque main ; puis le coup de la stratégie de base, et à la fin ton score."
       },
       "card-counting-practice": {
         "title": "Compter les cartes au blackjack — entraînement gratuit",

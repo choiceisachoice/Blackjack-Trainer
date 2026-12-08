@@ -1,8 +1,10 @@
 # Blackjack Card Counting Trainer
-# The landing, the theory and the legal pages are public, in seven languages
-# (/, /learn, /terms, /privacy, /contact and the same under /de, /fr, /it,
-# /es, /pt, /tr). Everything behind /app is per-user and needs a login, so
-# there is nothing there for a crawler to index — in any language.
+# The public pages are prerendered in seven languages (English at the root,
+# the others under /de, /fr, /it, /es, /pt, /tr): the landing, /learn and its
+# eight chapters, /strategy-chart, /try, /card-counting-practice,
+# /true-count-calculator, /terms, /privacy, /contact. sitemap.xml lists them
+# all. Everything behind /app is per-user and needs a login, so there is
+# nothing there for a crawler to index — in any language.
 
 User-agent: *
 Allow: /

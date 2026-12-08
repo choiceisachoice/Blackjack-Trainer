@@ -2532,7 +2532,7 @@
     "description": "Treina a sério a contagem Hi-Lo: exercícios cronometrados, estratégia básica, as Illustrious 18, uma mesa de casino completa e análises das tuas falhas.",
     "pages": {
       "learn": {
-        "title": "Aprender a contar cartas — Hi-Lo, True Count, estratégia básica, Illustrious 18",
+        "title": "Aprender a contar cartas — Hi-Lo, True Count, estratégia",
         "description": "Contagem de cartas Hi-Lo para iniciantes: running count, true count, estratégia básica, Illustrious 18 e Fab 4, bet spread e estimativa de baralhos."
       },
       "login": {
@@ -2556,12 +2556,12 @@
         "description": "Que dados o serviço guarda, onde são processados, por quanto tempo, e os teus direitos segundo a lei suíça e da UE."
       },
       "contact": {
-        "title": "Contacto e informação legal — Treinador de contagem de cartas",
+        "title": "Contacto e informação legal — Blackjack Trainer",
         "description": "Quem opera o serviço e como nos contactar para suporte, faturação e pedidos de dados."
       },
       "learn-card-counting": {
         "title": "O que é a contagem de cartas? Como funciona no blackjack",
-        "description": "A contagem de cartas explicada: porque o shoe desequilibra, o que a contagem corrente segue e porque contar é legal mas indesejado. Capítulo para iniciantes com exemplos."
+        "description": "A contagem de cartas explicada: porque o shoe desequilibra, o que a contagem corrente segue e porque contar é legal mas indesejado. Com exemplos."
       },
       "learn-hi-lo-system": {
         "title": "O sistema Hi-Lo — valores, running count, prática",
@@ -2577,7 +2577,7 @@
       },
       "learn-deviations": {
         "title": "Desvios no blackjack — quando o count muda a jogada",
-        "description": "Os índices explicados: quando um true count alto ou baixo se sobrepõe à estratégia básica, porque o seguro vira em +3, e como aprender desvios sem quebrar a base."
+        "description": "Os índices explicados: quando um true count alto ou baixo se sobrepõe à estratégia básica, porque o seguro vira em +3, e como aprender desvios."
       },
       "learn-illustrious-18-fab-4": {
         "title": "Illustrious 18 e Fab 4 — tabela de índices Hi-Lo",

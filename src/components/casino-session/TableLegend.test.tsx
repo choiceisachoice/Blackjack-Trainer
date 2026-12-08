@@ -17,4 +17,17 @@ describe('TableLegend', () => {
     expect(screen.getByText('BLACKJACK PAYS 6 TO 5')).toBeInTheDocument()
     expect(screen.getByText('DEALER MUST HIT SOFT 17')).toBeInTheDocument()
   })
+
+  it('keeps its path ids unique when two tables are on one page', () => {
+    const { container } = render(<><TableLegend blackjackPays={1.5} dealerHitsSoft17={false} /><TableLegend blackjackPays={1.5} dealerHitsSoft17={false} /></>)
+    const ids = [...container.querySelectorAll('path[id]')].map(p => p.id)
+    expect(ids).toHaveLength(6)
+    expect(new Set(ids).size).toBe(6)
+    // Every textPath points at a path of its own legend.
+    container.querySelectorAll('svg').forEach(svg => {
+      svg.querySelectorAll('textPath').forEach(tp => {
+        expect(svg.querySelector(tp.getAttribute('href')!)).not.toBeNull()
+      })
+    })
+  })
 })

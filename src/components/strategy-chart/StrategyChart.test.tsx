@@ -85,4 +85,10 @@ describe('StrategyChart', () => {
     render(<StrategyChart />)
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Basic Strategy Chart')
   })
+
+  it('puts the section titles one level below an h1 title, so the outline does not skip', () => {
+    render(<StrategyChart heading="h1" />)
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThanOrEqual(4)
+    expect(screen.getAllByRole('table').every(t => t.querySelector('caption h2'))).toBe(true)
+  })
 })

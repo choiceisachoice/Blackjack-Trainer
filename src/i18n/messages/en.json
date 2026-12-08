@@ -2532,7 +2532,7 @@
     "description": "Blackjack trainer, free to start: practice basic strategy and Hi-Lo card counting with timed drills, a full casino table and stats that find your leaks.",
     "pages": {
       "learn": {
-        "title": "Learn Card Counting — Hi-Lo, True Count, Basic Strategy, Illustrious 18",
+        "title": "Learn Card Counting — Hi-Lo, True Count & Basic Strategy",
         "description": "Hi-Lo card counting explained for beginners: running count, true count, basic strategy, the Illustrious 18 and Fab 4, bet spread and deck estimation."
       },
       "login": {
@@ -2564,7 +2564,7 @@
         "description": "Card counting explained: why the shoe drifts, what the running tally tracks, and why counting is legal but unwelcome. A beginner chapter with worked numbers."
       },
       "learn-hi-lo-system": {
-        "title": "The Hi-Lo Card Counting System — Values, Running Count, Practice",
+        "title": "The Hi-Lo Counting System — Card Values & Running Count",
         "description": "How the Hi-Lo count works: +1 for 2–6, 0 for 7–9, −1 for tens and aces. Counting in pairs, cancelling, and the drills that make it a reflex."
       },
       "learn-true-count": {
@@ -2601,7 +2601,7 @@
       },
       "try": {
         "title": "Play Blackjack Basic Strategy at the Table — Free",
-        "description": "Ten hands of blackjack at a real table, free and without an account. You decide every hand; after each one you see the basic-strategy play, at the end your score."
+        "description": "Ten hands of blackjack at a real table, free, no account. You decide every hand; after each you see the basic-strategy play, at the end your score."
       },
       "card-counting-practice": {
         "title": "Card Counting Practice — Free Hi-Lo Trainer",

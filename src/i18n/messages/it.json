@@ -2532,7 +2532,7 @@
     "description": "Allena il conteggio Hi-Lo sul serio: esercizi a tempo, strategia di base, le Illustrious 18, un tavolo da casinò completo e analisi dei tuoi punti deboli.",
     "pages": {
       "learn": {
-        "title": "Imparare a contare le carte — Hi-Lo, True Count, strategia di base, Illustrious 18",
+        "title": "Imparare a contare le carte — Hi-Lo, True Count, strategia",
         "description": "Il conteggio Hi-Lo spiegato ai principianti: running count, true count, strategia di base, Illustrious 18 e Fab 4, bet spread e stima dei mazzi."
       },
       "login": {
@@ -2556,12 +2556,12 @@
         "description": "Quali dati conserva il servizio, dove vengono trattati, per quanto tempo, e i tuoi diritti secondo il diritto svizzero ed europeo."
       },
       "contact": {
-        "title": "Contatti e note legali — Trainer per il conteggio delle carte",
+        "title": "Contatti e note legali — Blackjack Trainer",
         "description": "Chi gestisce il servizio e come raggiungerci per assistenza, fatturazione e richieste sui dati."
       },
       "learn-card-counting": {
         "title": "Cos’è il conteggio delle carte? Come funziona nel blackjack",
-        "description": "Il conteggio spiegato: perché il sabot si sbilancia, cosa segue il conteggio corrente e perché contare è legale ma sgradito. Capitolo per principianti con esempi numerici."
+        "description": "Il conteggio spiegato: perché il sabot si sbilancia, cosa segue il conteggio corrente e perché contare è legale ma sgradito. Con esempi numerici."
       },
       "learn-hi-lo-system": {
         "title": "Il sistema Hi-Lo — valori, running count, allenamento",
@@ -2573,11 +2573,11 @@
       },
       "learn-basic-strategy": {
         "title": "Strategia di base del blackjack — ogni mano, S17 e H17",
-        "description": "La giocata matematicamente migliore per ogni mano contro ogni carta del banco: chiedere, stare, raddoppiare, dividere, arrendersi — e perché viene prima del conteggio."
+        "description": "La giocata migliore per ogni mano contro ogni carta del banco: chiedere, stare, raddoppiare, dividere, arrendersi — e perché viene prima del conteggio."
       },
       "learn-deviations": {
         "title": "Deviazioni nel blackjack — quando il count cambia la giocata",
-        "description": "Gli index spiegati: quando un true count alto o basso supera la strategia di base, perché l’assicurazione scatta a +3, e come imparare le deviazioni senza rompere le basi."
+        "description": "Gli index spiegati: quando un true count alto o basso supera la strategia di base, perché l’assicurazione scatta a +3, e come imparare le deviazioni."
       },
       "learn-illustrious-18-fab-4": {
         "title": "Illustrious 18 e Fab 4 — tabella degli index Hi-Lo",

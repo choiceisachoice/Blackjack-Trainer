@@ -2532,7 +2532,7 @@
     "description": "Entrena el conteo Hi-Lo en serio: ejercicios cronometrados, estrategia básica, las Illustrious 18, una mesa de casino completa y análisis de tus fugas.",
     "pages": {
       "learn": {
-        "title": "Aprender a contar cartas — Hi-Lo, True Count, estrategia básica, Illustrious 18",
+        "title": "Aprender a contar cartas — Hi-Lo, True Count y estrategia",
         "description": "Conteo de cartas Hi-Lo para principiantes: running count, true count, estrategia básica, Illustrious 18 y Fab 4, bet spread y estimación de mazos."
       },
       "login": {
@@ -2576,12 +2576,12 @@
         "description": "La mejor jugada matemática para cada mano contra cada carta del crupier: pedir, plantarse, doblar, dividir, rendirse — y por qué va antes que el conteo."
       },
       "learn-deviations": {
-        "title": "Desviaciones en el blackjack — cuando el count cambia la jugada",
-        "description": "Los índices explicados: cuándo un true count alto o bajo anula la estrategia básica, por qué el seguro cambia en +3, y cómo aprender desviaciones sin romper la base."
+        "title": "Desviaciones en blackjack — cuando el count cambia la jugada",
+        "description": "Los índices explicados: cuándo un true count alto o bajo anula la estrategia básica, por qué el seguro cambia en +3 y cómo aprender desviaciones."
       },
       "learn-illustrious-18-fab-4": {
         "title": "Illustrious 18 y Fab 4 — tabla de índices Hi-Lo",
-        "description": "Las Illustrious 18 y Fab 4 en una tabla: cada mano, su índice de true count y la jugada por encima y por debajo — las desviaciones que aportan casi todo el valor."
+        "description": "Las Illustrious 18 y Fab 4 en una tabla: cada mano, su índice de true count y la jugada por encima y por debajo — las desviaciones que más aportan."
       },
       "learn-bet-spread": {
         "title": "Bet spread — apostar según el true count",

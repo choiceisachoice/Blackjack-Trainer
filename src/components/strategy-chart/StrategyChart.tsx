@@ -171,6 +171,8 @@ export function StrategyChart({
   subtitle,
   actions,
 }: StrategyChartProps = {}) {
+  // One level below the title, so the outline never skips (h1 → h2, h2 → h3).
+  const SectionHeading = Heading === 'h1' ? 'h2' : 'h3'
   const { t } = useTranslation()
   const [selected, setSelected] = useState<CellInfo | null>(null)
   const dealerHitsSoft17 = useAppStore(s => s.selectedRules.dealerHitsSoft17)
@@ -304,7 +306,7 @@ export function StrategyChart({
                   columns scroll under them: scrolled to the right, a row of
                   colours without its hand is not a chart. */}
               <caption className="block sticky left-0 w-max text-left mb-2">
-                <h3 className="text-sm font-semibold text-gold">{section.title}</h3>
+                <SectionHeading className="text-sm font-semibold text-gold">{section.title}</SectionHeading>
                 <span className="sr-only">{t('chartPage.captionHint')}</span>
               </caption>
 

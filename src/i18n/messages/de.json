@@ -2532,7 +2532,7 @@
     "description": "Blackjack-Trainer, kostenlos starten: Basisstrategie und Hi-Lo-Kartenzählen üben, mit Übungen auf Zeit, Casino-Tisch und einer Auswertung deiner Schwächen.",
     "pages": {
       "learn": {
-        "title": "Kartenzählen lernen — Hi-Lo, True Count, Basisstrategie, Illustrious 18",
+        "title": "Kartenzählen lernen — Hi-Lo, True Count, Basisstrategie",
         "description": "Hi-Lo-Kartenzählen für Einsteiger: Running Count, True Count, Basisstrategie, Illustrious 18 und Fab 4, Bet Spread und Deck-Schätzung."
       },
       "login": {
@@ -2561,7 +2561,7 @@
       },
       "learn-card-counting": {
         "title": "Was ist Kartenzählen? So funktioniert es beim Blackjack",
-        "description": "Kartenzählen erklärt: warum der Schlitten kippt, was die laufende Bilanz verfolgt und warum Zählen legal, aber unerwünscht ist. Einsteigerkapitel mit Rechenbeispielen."
+        "description": "Kartenzählen erklärt: warum der Schlitten kippt, was die laufende Bilanz verfolgt und warum Zählen legal, aber unerwünscht ist. Mit Rechenbeispielen."
       },
       "learn-hi-lo-system": {
         "title": "Das Hi-Lo-System — Werte, Running Count, Training",
@@ -2577,7 +2577,7 @@
       },
       "learn-deviations": {
         "title": "Blackjack-Abweichungen — wenn der Count den Zug ändert",
-        "description": "Index-Züge erklärt: wann ein hoher oder tiefer True Count die Basisstrategie überstimmt, warum die Versicherung bei +3 kippt, und wie du Abweichungen sicher lernst."
+        "description": "Index-Züge erklärt: wann ein hoher oder tiefer True Count die Basisstrategie überstimmt, warum die Versicherung bei +3 kippt und wie du sie lernst."
       },
       "learn-illustrious-18-fab-4": {
         "title": "Illustrious 18 & Fab 4 — Hi-Lo-Indextabelle",
@@ -2601,7 +2601,7 @@
       },
       "try": {
         "title": "Blackjack-Basisstrategie am Tisch spielen — kostenlos",
-        "description": "Zehn Hände Blackjack an einem echten Tisch, kostenlos und ohne Konto. Du entscheidest jede Hand; danach siehst du den Zug der Basisstrategie, am Ende dein Ergebnis."
+        "description": "Zehn Hände Blackjack an einem echten Tisch, kostenlos, ohne Konto. Du entscheidest jede Hand; danach den Zug der Basisstrategie, am Ende dein Ergebnis."
       },
       "card-counting-practice": {
         "title": "Kartenzählen üben — kostenloser Hi-Lo-Trainer",

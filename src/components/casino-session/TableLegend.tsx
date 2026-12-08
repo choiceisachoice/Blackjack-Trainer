@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 interface TableLegendProps {
   /** Blackjack payout multiplier (1.5 = 3:2, 1.2 = 6:5). */
   blackjackPays: number
@@ -18,6 +20,10 @@ const BOX_PATH = 'M 165 120 Q 400 192 635 120 Q 653 165 622 172 Q 400 246 178 17
 export function TableLegend({ blackjackPays, dealerHitsSoft17 }: TableLegendProps) {
   const payLine = `BLACKJACK PAYS ${blackjackPays >= 1.5 ? '3 TO 2' : '6 TO 5'}`
   const dealerLine = `DEALER MUST ${dealerHitsSoft17 ? 'HIT' : 'STAND ON'} SOFT 17`
+  // The landing draws more than one table, and an id must be unique in the
+  // page: with two `tl-top`s every textPath follows the first one.
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const top = `tl-top-${uid}`, mid = `tl-mid-${uid}`, bot = `tl-bot-${uid}`
 
   return (
     <svg
@@ -27,22 +33,22 @@ export function TableLegend({ blackjackPays, dealerHitsSoft17 }: TableLegendProp
       data-testid="table-legend"
     >
       <defs>
-        <path id="tl-top" d="M 180 96 Q 400 170 620 96" fill="none" />
-        <path id="tl-mid" d="M 205 140 Q 400 210 595 140" fill="none" />
-        <path id="tl-bot" d="M 200 162 Q 400 230 600 162" fill="none" />
+        <path id={top} d="M 180 96 Q 400 170 620 96" fill="none" />
+        <path id={mid} d="M 205 140 Q 400 210 595 140" fill="none" />
+        <path id={bot} d="M 200 162 Q 400 230 600 162" fill="none" />
       </defs>
 
       {/* Box around the two lower lines */}
       <path d={BOX_PATH} fill="rgba(0,0,0,0.05)" stroke="rgba(212,168,71,0.6)" strokeWidth={1.8} />
 
       <text textAnchor="middle" style={{ fontWeight: 800, fontSize: 22, letterSpacing: '3px', fill: '#ecc873' }}>
-        <textPath href="#tl-top" startOffset="50%">{payLine}</textPath>
+        <textPath href={`#${top}`} startOffset="50%">{payLine}</textPath>
       </text>
       <text textAnchor="middle" style={{ fontWeight: 600, fontSize: 12, letterSpacing: '1px', fill: 'rgba(233,197,113,0.85)' }}>
-        <textPath href="#tl-mid" startOffset="50%">{dealerLine}</textPath>
+        <textPath href={`#${mid}`} startOffset="50%">{dealerLine}</textPath>
       </text>
       <text textAnchor="middle" style={{ fontWeight: 800, fontSize: 15, letterSpacing: '2px', fill: '#ecc873' }}>
-        <textPath href="#tl-bot" startOffset="50%">INSURANCE PAYS 2 TO 1</textPath>
+        <textPath href={`#${bot}`} startOffset="50%">INSURANCE PAYS 2 TO 1</textPath>
       </text>
     </svg>
   )
