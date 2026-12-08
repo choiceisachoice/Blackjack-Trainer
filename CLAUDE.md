@@ -542,8 +542,16 @@ issue and was dealt with".
    - **A failure on a device that never comes back is never reported.** The
      queue is per tab and dies with it. Offline at the till and gone for good
      is still invisible.
-   - **Nothing notifies anyone.** No mail, no push. The signal is a list the
-     operator has to open; an unread list is no signal.
+   - **A mail goes out, at most once an hour** (since 8 Dec 2026, verified
+     live with a test row). Database Webhook (Integrations → Database
+     Webhooks, `failure-alert`, INSERT on `client_failures`, header "Add
+     secret key") → Edge Function `failure-alert` → Resend → the address in
+     the secret `FAILURE_ALERT_TO` (the owner's phone; customer and
+     withdrawal mail still go to info@impact-consult.ch). Throttle:
+     `claim_failure_alert` (migration `20261204120000`); a mail that fails
+     hands the hour back. The webhook runs after the insert via pg_net, so a
+     broken alert never loses the row or slows the app — it only loses the
+     mail.
    - **The migration `20261118120000_client_failures.sql` is written and
      tested (PGlite), not pushed.** Until the owner runs `supabase db push`,
      every report answers `PGRST202`, is dropped with one console warning per
