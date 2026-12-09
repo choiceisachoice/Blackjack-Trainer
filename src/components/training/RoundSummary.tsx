@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { AwardMedal } from '../achievements/AwardMedal'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Award, Check, Crosshair, RotateCcw, Sparkles, Target, Trophy, X } from 'lucide-react'
@@ -531,7 +532,7 @@ function AwardBlock({ next }: { next: NearestAward }) {
         {t('training.summary.award.title')}
       </span>
       <div className="mt-1.5 flex items-center gap-2.5" title={desc}>
-        <span aria-hidden className="grid place-items-center w-8 h-8 rounded-lg bg-contrast/6 border border-contrast/10 text-base shrink-0">{next.achievement.icon}</span>
+        <AwardMedal icon={next.achievement.icon} tier={next.achievement.tier} size={34} />
         <div className="min-w-0 flex-1">
           {/* Wraps rather than cutting the name: on a phone the count goes under it. */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">

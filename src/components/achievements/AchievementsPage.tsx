@@ -11,28 +11,39 @@ import { ProgressBar, EmptyState } from '../common/ui'
 import { LevelMedal } from '../common/LevelMedal'
 import { medalProgress } from './medal-progress'
 import { wholeRungs } from './roadmap-window'
-import { Lock, Trophy } from 'lucide-react'
+import { AwardMedal } from './AwardMedal'
+import {
+  BadgeCheck, Calculator, CalendarDays, CircleCheck, ClipboardList, Coins, Dices, Flame, Hash, Landmark,
+  Lock, Spade, Star, Target, Trophy, Zap, type LucideIcon,
+} from 'lucide-react'
 
 /** Filter options for the collection. */
 type FilterMode = 'all' | 'unlocked' | 'locked'
 
 /** Category display config. */
 // Only the icons live here now; every label is `awards.cat.<category>`.
-const CATEGORY_ICON: Record<AchievementCategory, string> = {
-  getting_started:  '🎰',
-  dedication:       '🔥',
-  mastery:          '✅',
-  speed:            '⚡',
-  counting:         '🔢',
-  deviations:       '📋',
-  simulation:       '🏦',
-  casino_session:   '🎰',
-  challenges:       '📅',
-  level_system:     '⭐',
-  milestones:       '🎯',
-  extreme:          '💯',
-  counting_mastery: '🔢',
-  bankrollTracker:  '💰',
+/** Category marks: line icons in gold, like the medals, not emoji. */
+const CATEGORY_ICON: Record<AchievementCategory, LucideIcon> = {
+  getting_started:  Dices,
+  dedication:       Flame,
+  mastery:          CircleCheck,
+  speed:            Zap,
+  counting:         Hash,
+  deviations:       ClipboardList,
+  simulation:       Landmark,
+  casino_session:   Spade,
+  challenges:       CalendarDays,
+  level_system:     Star,
+  milestones:       Target,
+  extreme:          BadgeCheck,
+  counting_mastery: Calculator,
+  bankrollTracker:  Coins,
+}
+
+/** A category's mark, in gold. */
+function CategoryIcon({ cat }: { cat: AchievementCategory }) {
+  const Icon = CATEGORY_ICON[cat]
+  return <Icon size={18} aria-hidden className="text-gold shrink-0" />
 }
 
 const CATEGORY_ORDER: AchievementCategory[] = [
@@ -229,7 +240,7 @@ export function AchievementsPage() {
                 <div key={a.id} className="flex items-center gap-3.5 p-4 rounded-2xl border border-contrast/15 bg-surface"
                   data-testid={`next-up-${a.id}`}>
                   <ProgressRing percent={p} size={56} color={TIER_HEX[a.tier]}>
-                    <span className="text-[1.3rem]">{a.icon}</span>
+                    <AwardMedal icon={a.icon} tier={a.tier} size={42} />
                   </ProgressRing>
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm truncate text-content">{achievementName(a, t)}</div>
@@ -276,7 +287,7 @@ export function AchievementsPage() {
             return (
               <div key={cat} className="mt-6">
                 <div className="flex items-center gap-2.5 mb-3">
-                  <span className="text-lg">{CATEGORY_ICON[cat]}</span>
+                  <CategoryIcon cat={cat} />
                   <span className="text-sm font-semibold text-content">{t(`awards.cat.${cat}`)}</span>
                   <ProgressBar
                     value={catDone}
@@ -287,7 +298,7 @@ export function AchievementsPage() {
                   />
                   <span className="text-[0.75rem] text-content/40">{catDone}/{catTotal}</span>
                 </div>
-                <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))' }}>
+                <div className="grid gap-3 items-start" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))' }}>
                   {items.map(a => (
                     <Medal
                       key={a.id}
@@ -517,15 +528,8 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
       data-testid={`achievement-card-${achievement.id}`}
     >
-      <span
-        className="relative grid w-14 h-14 mx-auto rounded-full place-items-center text-[1.5rem] border-2"
-        style={
-          unlocked
-            ? { borderColor: tc, background: `radial-gradient(circle at 50% 35%, color-mix(in srgb, ${tc} 22%, var(--color-surface)), var(--color-surface))`, boxShadow: `0 0 14px -4px color-mix(in srgb, ${tc} 55%, transparent)` }
-            : { borderColor: 'var(--color-line-strong, rgba(255,255,255,.14))', background: 'var(--color-surface-2)' }
-        }
-      >
-        <span style={unlocked ? undefined : { filter: 'grayscale(1)', opacity: 0.45 }}>{achievement.icon}</span>
+      <span className="relative grid w-14 h-14 mx-auto place-items-center">
+        <AwardMedal icon={achievement.icon} tier={achievement.tier} unlocked={unlocked} size={56} />
         {/* The medal's own rim, filled as far as the award is earned. No
             number: that stays in the description a tap opens. Decorative for
             a screen reader, which is read the percentage below. */}

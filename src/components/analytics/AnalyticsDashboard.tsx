@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { AwardMedal } from '../achievements/AwardMedal'
 import { useTranslation } from 'react-i18next'
 import { useStatsStore } from '../../store/stats-store'
 import { useAchievementStore } from '../../store/achievement-store'
@@ -675,7 +676,7 @@ function RecentAchievements() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {recent.map(({ achievementId, unlockedAt, achievement }) => (
             <div key={achievementId} className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 flex items-center gap-3">
-              <span className="text-2xl">{achievement!.icon}</span>
+              <AwardMedal icon={achievement!.icon} tier={achievement!.tier} size={36} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-content truncate">{achievementName(achievement!, t)}</p>
                 <p className="text-xs text-content/40">

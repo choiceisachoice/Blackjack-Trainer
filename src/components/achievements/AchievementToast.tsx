@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { AwardMedal } from './AwardMedal'
 import { useTranslation } from 'react-i18next'
 import { achievementName, achievementDescription } from '../../services/achievements/achievement-list'
 import { useAchievementStore } from '../../store/achievement-store'
@@ -108,7 +109,7 @@ export function AchievementToast() {
       `}
     >
       {/* Icon */}
-      <span className="text-4xl shrink-0">{current.icon}</span>
+      <AwardMedal icon={current.icon} tier={current.tier} size={48} />
 
       {/* Text */}
       <div className="flex-1 min-w-0">
