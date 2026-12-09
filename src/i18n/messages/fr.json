@@ -2120,10 +2120,11 @@
     "tierNext": "Palier {{tier}} · ensuite : {{name}}",
     "tierMax": "Palier {{tier}} · niveau maximal",
     "tier": {
-      "beginner": "Débutant",
-      "mid": "Intermédiaire",
-      "advanced": "Avancé",
-      "elite": "Élite"
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or",
+      "royal": "Royal",
+      "legend": "Légende"
     },
     "jumped": "{{n}} niveaux d’un coup",
     "total": "Total",

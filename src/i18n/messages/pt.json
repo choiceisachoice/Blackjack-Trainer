@@ -2120,10 +2120,11 @@
     "tierNext": "Escalão {{tier}} · a seguir: {{name}}",
     "tierMax": "Escalão {{tier}} · nível máximo",
     "tier": {
-      "beginner": "Iniciante",
-      "mid": "Intermédio",
-      "advanced": "Avançado",
-      "elite": "Elite"
+      "bronze": "Bronze",
+      "silver": "Prata",
+      "gold": "Ouro",
+      "royal": "Real",
+      "legend": "Lenda"
     },
     "jumped": "{{n}} níveis de uma vez",
     "total": "Total",

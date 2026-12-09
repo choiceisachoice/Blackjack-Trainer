@@ -86,10 +86,12 @@ describe('the pictures a climb hands out', () => {
 
 describe('a tier change', () => {
   it('is a change of tier, not of level', () => {
-    expect(tierChanged(LEVELS[4], LEVELS[5])).toBe(true)   // 5 beginner → 6 mid
-    expect(tierChanged(LEVELS[0], LEVELS[2])).toBe(false)  // 1 → 3, both beginner
-    expect(tierChanged(LEVELS[9], LEVELS[10])).toBe(true)  // 10 mid → 11 advanced
-    expect(tierChanged(LEVELS[16], LEVELS[17])).toBe(true) // 17 advanced → 18 elite
+    expect(tierChanged(LEVELS[4], LEVELS[5])).toBe(true)   // 5 bronze → 6 silver
+    expect(tierChanged(LEVELS[0], LEVELS[2])).toBe(false)  // 1 → 3, both bronze
+    expect(tierChanged(LEVELS[9], LEVELS[10])).toBe(true)  // 10 silver → 11 gold
+    expect(tierChanged(LEVELS[14], LEVELS[15])).toBe(true) // 15 gold → 16 royal
+    expect(tierChanged(LEVELS[16], LEVELS[17])).toBe(false) // 17 → 18, both royal
+    expect(tierChanged(LEVELS[19], LEVELS[20])).toBe(true) // 20 royal → 21 legend
   })
 })
 

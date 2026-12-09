@@ -277,19 +277,19 @@ describe('LevelUpPopup', () => {
 
 describe('LevelUpPopup — a tier change', () => {
   it('is a moment of its own when the climb crosses into a new tier', () => {
-    show(5, 6) // beginner → mid
+    show(5, 6) // bronze → silver
     render(<LevelUpPopup />)
     const tier = screen.getByTestId('level-up-tier-change')
     expect(tier).toHaveTextContent('New tier')
-    expect(tier).toHaveTextContent('Beginner')
-    expect(tier).toHaveTextContent('Intermediate')
+    expect(tier).toHaveTextContent('Bronze')
+    expect(tier).toHaveTextContent('Silver')
     expect(screen.queryByTestId('level-up-tier')).toBeNull()
   })
 
   it('is a quiet label when the tier stays the same', () => {
     show(2, 3)
     render(<LevelUpPopup />)
-    expect(screen.getByTestId('level-up-tier')).toHaveTextContent('Beginner')
+    expect(screen.getByTestId('level-up-tier')).toHaveTextContent('Bronze')
     expect(screen.queryByTestId('level-up-tier-change')).toBeNull()
   })
 })

@@ -2120,10 +2120,11 @@
     "tierNext": "{{tier}} kademesi · sonraki: {{name}}",
     "tierMax": "{{tier}} kademesi · en yüksek seviye",
     "tier": {
-      "beginner": "Başlangıç",
-      "mid": "Orta",
-      "advanced": "İleri",
-      "elite": "Elit"
+      "bronze": "Bronz",
+      "silver": "Gümüş",
+      "gold": "Altın",
+      "royal": "Kraliyet",
+      "legend": "Efsane"
     },
     "jumped": "Bir seferde {{n}} seviye",
     "total": "Toplam",

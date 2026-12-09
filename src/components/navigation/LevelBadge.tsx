@@ -1,11 +1,12 @@
 import { useLevelStore } from '../../store/level-store'
 import { useTranslation } from 'react-i18next'
 import { activeLocale } from '../../i18n'
+import { LevelMedal } from '../common/LevelMedal'
 
 /**
  * Compact level badge displayed on the HomeScreen.
  *
- * Shows: level number, title with tier glow, and a mini XP progress bar.
+ * Shows: the level's medal, number and title, and a mini XP progress bar.
  */
 export function LevelBadge() {
   const { t } = useTranslation()
@@ -16,12 +17,14 @@ export function LevelBadge() {
   return (
     <div
       data-testid="level-badge"
-      className="flex items-center gap-2 px-3.5 py-1.5 rounded-full"
+      className="flex items-center gap-2 pl-1.5 pr-3.5 py-1 rounded-full"
       style={{
         border: `1px solid ${level.color}40`,
         backgroundColor: `${level.color}10`,
       }}
     >
+      <LevelMedal level={level.level} size={22} showNumber={false} />
+
       {/* Level number */}
       <span
         className="text-sm font-bold"
@@ -33,10 +36,7 @@ export function LevelBadge() {
       {/* Title */}
       <span
         className="text-sm"
-        style={{
-          color: level.color,
-          textShadow: `0 0 10px ${level.glowColor}`,
-        }}
+        style={{ color: level.color }}
       >
         {t(level.titleKey)}
       </span>

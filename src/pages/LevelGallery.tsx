@@ -4,6 +4,7 @@ import { LEVELS } from '../services/level-system'
 import type { LevelDefinition } from '../services/level-system'
 import { useLevelStore } from '../store/level-store'
 import { LevelUpPopup } from '../components/navigation/LevelUpPopup'
+import { LevelMedal } from '../components/common/LevelMedal'
 import { hasSeenLevelIntro } from '../services/level-intro'
 
 /**
@@ -109,11 +110,11 @@ export function LevelGallery() {
               boxShadow: `0 0 24px -12px ${l.glowColor}`,
             }}
           >
-            <div
-              className="text-2xl font-extrabold"
-              style={{ color: l.color, textShadow: `0 0 18px ${l.glowColor}` }}
-            >
-              {t('levels.abbr', { n: l.level })}
+            <div className="flex items-center gap-3">
+              <LevelMedal level={l.level} size={56} />
+              <div className="text-2xl font-extrabold" style={{ color: l.color }}>
+                {t('levels.abbr', { n: l.level })}
+              </div>
             </div>
             <div className="mt-1 font-bold leading-tight" style={{ color: l.color }}>
               {t(l.titleKey)}

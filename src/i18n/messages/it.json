@@ -2120,10 +2120,11 @@
     "tierNext": "Fascia {{tier}} · poi: {{name}}",
     "tierMax": "Fascia {{tier}} · livello massimo",
     "tier": {
-      "beginner": "Principiante",
-      "mid": "Intermedio",
-      "advanced": "Avanzato",
-      "elite": "Élite"
+      "bronze": "Bronzo",
+      "silver": "Argento",
+      "gold": "Oro",
+      "royal": "Reale",
+      "legend": "Leggenda"
     },
     "jumped": "{{n}} livelli in un colpo",
     "total": "Totale",

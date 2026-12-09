@@ -63,6 +63,6 @@ describe('LevelUpPopup with reduced motion requested', () => {
 
   it('still shows the tier change, just without the sweep', () => {
     render(<LevelUpPopup />)
-    expect(screen.getByTestId('level-up-tier-change')).toHaveTextContent('Intermediate')
+    expect(screen.getByTestId('level-up-tier-change')).toHaveTextContent('Silver')
   })
 })

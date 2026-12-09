@@ -2120,10 +2120,11 @@
     "tierNext": "{{tier}} tier · next: {{name}}",
     "tierMax": "{{tier}} tier · max level",
     "tier": {
-      "beginner": "Beginner",
-      "mid": "Intermediate",
-      "advanced": "Advanced",
-      "elite": "Elite"
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "royal": "Royal",
+      "legend": "Legend"
     },
     "jumped": "Jumped {{n}} levels",
     "total": "Total",

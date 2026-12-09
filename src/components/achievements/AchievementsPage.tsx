@@ -8,7 +8,9 @@ import { ALL_ACHIEVEMENTS, achievementName, achievementDescription } from '../..
 import { LEVELS } from '../../services/level-system'
 import type { Achievement, AchievementCategory, AchievementTier } from '../../services/achievements/achievement-types'
 import { ProgressBar, EmptyState } from '../common/ui'
+import { LevelMedal } from '../common/LevelMedal'
 import { medalProgress } from './medal-progress'
+import { wholeRungs } from './roadmap-window'
 import { Lock, Trophy } from 'lucide-react'
 
 /** Filter options for the collection. */
@@ -187,10 +189,8 @@ export function AchievementsPage() {
           <div className="absolute inset-0 pointer-events-none"
             style={{ background: `radial-gradient(45% 120% at 12% 50%, ${level.glowColor}, transparent 70%)` }} />
           <ProgressRing percent={levelProgress.required === 0 ? 100 : levelProgress.percent} size={96} color={level.color}>
-            <span className="text-center">
-              <span className="block text-3xl font-extrabold leading-none" style={{ color: level.color }}>{level.level}</span>
-              <span className="block text-[0.625rem] tracking-[0.18em] uppercase text-content/50 mt-0.5">{t('awards.level')}</span>
-            </span>
+            <span className="sr-only">{t('awards.level')} {level.level}</span>
+            <LevelMedal level={level.level} size={64} />
           </ProgressRing>
           <div className="relative flex-1 min-w-[220px]">
             <div className="text-xl md:text-2xl font-extrabold tracking-tight" style={{ color: level.color }} data-testid="rank-title">{t(level.titleKey)}</div>
@@ -337,13 +337,31 @@ function LevelRoadmap({ currentLevel }: { currentLevel: number }) {
   const { t } = useTranslation()
   const scrollRef = useRef<HTMLDivElement>(null)
   const currentRef = useRef<HTMLDivElement>(null)
+  const [whole, setWhole] = useState<[number, number]>([0, LEVELS.length - 1])
 
   useEffect(() => {
+    const box = scrollRef.current
+    if (!box) return
     // Bring the current level into view horizontally without scrolling the page.
     const cur = currentRef.current
-    const box = scrollRef.current
-    if (cur && box) {
-      box.scrollLeft = Math.max(0, cur.offsetLeft - box.clientWidth / 2 + cur.clientWidth / 2)
+    if (cur) box.scrollLeft = Math.max(0, cur.offsetLeft - box.clientWidth / 2 + cur.clientWidth / 2)
+    let frame = 0
+    const measure = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        // jsdom has no layout: a zero width means "unknown", so show every name.
+        if (box.clientWidth === 0) return
+        const next = wholeRungs(box.scrollLeft, box.clientWidth, LEVELS.length)
+        setWhole(prev => (prev[0] === next[0] && prev[1] === next[1] ? prev : next))
+      })
+    }
+    measure()
+    box.addEventListener('scroll', measure, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      cancelAnimationFrame(frame)
+      box.removeEventListener('scroll', measure)
+      window.removeEventListener('resize', measure)
     }
   }, [currentLevel])
 
@@ -363,34 +381,26 @@ function LevelRoadmap({ currentLevel }: { currentLevel: number }) {
           WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent)',
         }}
       >
-      <div className="relative min-w-max px-11 pb-1">
+      <div className="relative min-w-max px-11 pt-2 pb-1">
         {/* connecting line */}
-        <div className="absolute left-0 right-0 top-[15px] h-[3px] rounded-full"
+        <div className="absolute left-0 right-0 top-[26px] h-[3px] rounded-full"
           style={{ background: 'linear-gradient(90deg, var(--color-gold), var(--color-gold) 0%, var(--color-line-strong, rgba(255,255,255,.14)))' }} />
         <div className="relative flex gap-1">
-          {LEVELS.map(l => {
+          {LEVELS.map((l, i) => {
             const done = l.level < currentLevel
             const current = l.level === currentLevel
             return (
               <div key={l.level} ref={current ? currentRef : undefined} className="flex flex-col items-center gap-2 w-[92px] shrink-0">
-                <div
-                  className="w-[30px] h-[30px] rounded-full grid place-items-center text-xs font-bold border-2 relative z-[1]"
-                  style={
-                    done
-                      ? { background: 'var(--color-gold)', borderColor: 'var(--color-gold)', color: 'var(--color-on-gold)' }
-                      : current
-                        // 8%, not 25%: the numeral is the level's own colour
-                        // sitting on a wash of that same colour, and at 25% it
-                        // measured 3.75:1. The ring keeps its 25% — it is
-                        // decoration, not a ground for text.
-                        ? { background: `color-mix(in srgb, ${l.color} 8%, var(--color-surface))`, borderColor: l.color, color: l.color, boxShadow: `0 0 0 4px color-mix(in srgb, ${l.color} 25%, transparent)` }
-                        : { background: 'var(--color-surface-2)', borderColor: 'var(--color-line-strong, rgba(255,255,255,.14))', color: 'var(--color-content)', opacity: 0.5 }
-                  }
+                {/* Every rung shows its medal; the ones not reached yet are
+                    drained, and the current one carries a ring in its metal. */}
+                <span
+                  className="relative z-[1] rounded-full"
+                  style={current ? { boxShadow: `0 0 0 3px var(--color-surface), 0 0 0 5px color-mix(in srgb, ${l.color} 70%, transparent)` } : undefined}
                 >
-                  {done ? '✓' : l.level}
-                </div>
-                <div className={`text-[10.5px] text-center leading-tight ${current ? 'font-bold' : 'text-content/50'}`}
-                  style={current ? { color: l.color } : undefined}>
+                  <LevelMedal level={l.level} size={36} locked={!done && !current} />
+                </span>
+                <div className={`text-[10.5px] text-center leading-tight transition-opacity duration-150 ${current ? 'font-bold' : 'text-content/50'}`}
+                  style={{ ...(current ? { color: l.color } : {}), opacity: i >= whole[0] && i <= whole[1] ? undefined : 0 }}>
                   {t(l.titleKey)}
                 </div>
               </div>

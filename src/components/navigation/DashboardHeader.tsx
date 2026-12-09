@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flame, Target, Clock, Trophy } from 'lucide-react'
 import { useLevelStore } from '../../store/level-store'
@@ -8,6 +8,7 @@ import { ALL_ACHIEVEMENTS } from '../../services/achievements/achievement-list'
 import { LEVELS } from '../../services/level-system'
 import { formatDuration } from '../analytics/analytics-derive'
 import { ExampleTag } from '../common/ExampleTag'
+import { LevelMedal } from '../common/LevelMedal'
 
 /** Sample figures for the preview a learner sees before their first session. */
 const EXAMPLE = { streak: 3, accuracy: 86, seconds: 4_800, awards: 4 }
@@ -121,13 +122,6 @@ function LevelRing({ level, percent, color, label }: {
   label: string
 }) {
   const pct = Math.max(0, Math.min(100, percent))
-  // Struck, as on the level-up medal: the level's colour lit from above.
-  const metal: CSSProperties = {
-    backgroundImage: `linear-gradient(180deg, color-mix(in oklab, ${color} 45%, white) 30%, ${color} 56%, color-mix(in oklab, ${color} 72%, black) 80%)`,
-    WebkitBackgroundClip: 'text',
-    backgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-  }
   return (
     <div
       className="relative grid place-items-center size-[76px] shrink-0"
@@ -160,14 +154,8 @@ function LevelRing({ level, percent, color, label }: {
           data-testid="level-ring-fill"
         />
       </svg>
-      <span
-        aria-hidden
-        className="absolute inset-[17%] rounded-full border border-contrast/8"
-        style={{ background: 'radial-gradient(circle at 50% 30%, rgba(255,255,255,0.06), rgba(0,0,0,0.28) 75%)' }}
-      />
-      <span aria-hidden className="relative text-2xl font-extrabold tabular-nums tracking-tight" style={{ color, ...metal }}>
-        {level}
-      </span>
+      {/* The level's medal inside the progress ring: bronze → legend. */}
+      <LevelMedal level={level} size={50} />
     </div>
   )
 }

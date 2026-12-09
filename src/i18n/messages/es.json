@@ -2120,10 +2120,11 @@
     "tierNext": "Categoría {{tier}} · siguiente: {{name}}",
     "tierMax": "Categoría {{tier}} · nivel máximo",
     "tier": {
-      "beginner": "Principiante",
-      "mid": "Intermedio",
-      "advanced": "Avanzado",
-      "elite": "Élite"
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "royal": "Real",
+      "legend": "Leyenda"
     },
     "jumped": "{{n}} niveles de golpe",
     "total": "Total",

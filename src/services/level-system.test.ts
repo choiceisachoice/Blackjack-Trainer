@@ -58,24 +58,11 @@ describe('LEVELS definition', () => {
     }
   })
 
-  it('beginner tier is levels 1-5', () => {
-    const beginners = LEVELS.filter(l => l.tier === 'beginner')
-    expect(beginners.map(l => l.level)).toEqual([1, 2, 3, 4, 5])
-  })
-
-  it('mid tier is levels 6-10', () => {
-    const mids = LEVELS.filter(l => l.tier === 'mid')
-    expect(mids.map(l => l.level)).toEqual([6, 7, 8, 9, 10])
-  })
-
-  it('advanced tier is levels 11-17', () => {
-    const advanced = LEVELS.filter(l => l.tier === 'advanced')
-    expect(advanced.map(l => l.level)).toEqual([11, 12, 13, 14, 15, 16, 17])
-  })
-
-  it('elite tier is levels 18-25', () => {
-    const elites = LEVELS.filter(l => l.tier === 'elite')
-    expect(elites.map(l => l.level)).toEqual([18, 19, 20, 21, 22, 23, 24, 25])
+  it('tiers are the five metal groups of five', () => {
+    const tiers = ['bronze', 'silver', 'gold', 'royal', 'legend']
+    tiers.forEach((tier, i) => {
+      expect(LEVELS.filter(l => l.tier === tier).map(l => l.level)).toEqual([1, 2, 3, 4, 5].map(n => n + i * 5))
+    })
   })
 
   it('all levels have non-empty color and glowColor', () => {

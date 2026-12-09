@@ -1,11 +1,17 @@
+import type { MedalGroup } from './level-medal'
 import { minAnswersFor } from './accuracy-sample'
 import { dayKey } from './date-utils'
 import type { TrainingSessionResult } from './stats-types'
 
 const STORAGE_KEY = 'bjt_level_xp'
 
-/** Tier categories for level groups. */
-export type LevelTier = 'beginner' | 'mid' | 'advanced' | 'elite'
+/**
+ * Tier of a level — its metal group: bronze 1-5, silver 6-10, gold 11-15,
+ * royal 16-20, legend 21-25 (see `level-medal.ts`). The tiers used to be
+ * beginner/mid/advanced/elite with breaks at 6, 11 and 18; they follow the
+ * medal now, so the "new tier" moment and the change of metal are one event.
+ */
+export type LevelTier = MedalGroup
 
 /** A single level definition. */
 export interface LevelDefinition {
@@ -46,58 +52,49 @@ export interface LevelDefinition {
  * away from somebody who already earned it.
  */
 /*
- * ## Why four of these are lighter than they look designed to be
+ * ## Colours (9 Dec 2026)
  *
- * Levels 1, 10, 11 and 12 were the four darkest rungs, and they were the four
- * that failed. Measured on the live app against the three grounds these ever
- * appear on — the page, the top bar and a card — they read 3.71, 3.47, 4.24 and
- * 3.15 against AA's 4.5. Level 1 is the one a new account sees, in the nav bar,
- * on every screen.
- *
- * Two of them were the awkward ones: 10 and 12 were authored as *darker*
- * variants of their neighbours, and on a dark theme that direction does not
- * exist. Lightening them the minimum needed to clear AA turned them into
- * near-duplicates — 17 and 9 units from their neighbour where the ladder's
- * typical spacing is 53. They are lightened further and slightly desaturated
- * instead, which buys back the separation (45 and 43) without moving the hue,
- * so the climb still reads grey → green → blue → violet → gold → diamond.
- *
- * `level-system.contrast.test.ts` walks the whole table, so a rung added later
- * cannot quietly reintroduce this.
+ * The rainbow ladder (grey → neon green → blue → violet → gold → ice) was
+ * replaced by the metal one the medals use — see `level-medal.ts`. Within a
+ * group each rung is a step lighter. Every colour still clears AA on the page,
+ * the top bar and a card, and no two neighbours sit closer than 14 RGB units;
+ * `level-system.contrast.test.ts` walks the whole table.
  */
 export const LEVELS: LevelDefinition[] = [
-  // Beginner (grey tones) — levels 1-5
-  { level: 1,  titleKey: 'levels.l1',                   xpRequired: 0,        tier: 'beginner', color: '#7a8190', glowColor: 'rgba(122,129,144,0.3)' },
-  { level: 2,  titleKey: 'levels.l2',                  xpRequired: 50,       tier: 'beginner', color: '#9ca3af', glowColor: 'rgba(156,163,175,0.3)' },
-  { level: 3,  titleKey: 'levels.l3',               xpRequired: 200,      tier: 'beginner', color: '#a8a29e', glowColor: 'rgba(168,162,158,0.3)' },
-  { level: 4,  titleKey: 'levels.l4',             xpRequired: 450,      tier: 'beginner', color: '#b8b8b8', glowColor: 'rgba(184,184,184,0.3)' },
-  { level: 5,  titleKey: 'levels.l5',              xpRequired: 850,    tier: 'beginner', color: '#d4d4d4', glowColor: 'rgba(212,212,212,0.3)' },
+  // Bronze — levels 1-5
+  { level: 1, titleKey: 'levels.l1', xpRequired: 0, tier: 'bronze', color: '#b9784a', glowColor: 'rgba(185,120,74,0.3)' },
+  { level: 2, titleKey: 'levels.l2', xpRequired: 50, tier: 'bronze', color: '#c4834f', glowColor: 'rgba(196,131,79,0.3)' },
+  { level: 3, titleKey: 'levels.l3', xpRequired: 200, tier: 'bronze', color: '#cd8d58', glowColor: 'rgba(205,141,88,0.3)' },
+  { level: 4, titleKey: 'levels.l4', xpRequired: 450, tier: 'bronze', color: '#d69862', glowColor: 'rgba(214,152,98,0.3)' },
+  { level: 5, titleKey: 'levels.l5', xpRequired: 850, tier: 'bronze', color: '#dea36d', glowColor: 'rgba(222,163,109,0.3)' },
 
-  // Mid (green → blue) — levels 6-10
-  { level: 6,  titleKey: 'levels.l6',            xpRequired: 1_400,    tier: 'mid', color: '#22c55e', glowColor: 'rgba(34,197,94,0.3)' },
-  { level: 7,  titleKey: 'levels.l7',             xpRequired: 2_200,    tier: 'mid', color: '#16a34a', glowColor: 'rgba(22,163,74,0.3)' },
-  { level: 8,  titleKey: 'levels.l8',           xpRequired: 3_300,    tier: 'mid', color: '#0ea5e9', glowColor: 'rgba(14,165,233,0.3)' },
-  { level: 9,  titleKey: 'levels.l9',          xpRequired: 4_800,    tier: 'mid', color: '#3b82f6', glowColor: 'rgba(59,130,246,0.3)' },
-  { level: 10, titleKey: 'levels.l10',                  xpRequired: 6_800,   tier: 'mid', color: '#628ae1', glowColor: 'rgba(98,138,225,0.4)' },
+  // Silver — levels 6-10
+  { level: 6, titleKey: 'levels.l6', xpRequired: 1_400, tier: 'silver', color: '#a3aab4', glowColor: 'rgba(163,170,180,0.3)' },
+  { level: 7, titleKey: 'levels.l7', xpRequired: 2_200, tier: 'silver', color: '#b2b9c2', glowColor: 'rgba(178,185,194,0.3)' },
+  { level: 8, titleKey: 'levels.l8', xpRequired: 3_300, tier: 'silver', color: '#c1c7cf', glowColor: 'rgba(193,199,207,0.3)' },
+  { level: 9, titleKey: 'levels.l9', xpRequired: 4_800, tier: 'silver', color: '#d0d5db', glowColor: 'rgba(208,213,219,0.3)' },
+  { level: 10, titleKey: 'levels.l10', xpRequired: 6_800, tier: 'silver', color: '#dfe3e8', glowColor: 'rgba(223,227,232,0.3)' },
 
-  // Advanced (purple → gold) — levels 11-17
-  { level: 11, titleKey: 'levels.l11',            xpRequired: 9_400,   tier: 'advanced', color: '#9266f7', glowColor: 'rgba(146,102,247,0.3)' },
-  { level: 12, titleKey: 'levels.l12',             xpRequired: 12_800,   tier: 'advanced', color: '#aa86e8', glowColor: 'rgba(170,134,232,0.3)' },
-  { level: 13, titleKey: 'levels.l13',              xpRequired: 17_000,   tier: 'advanced', color: '#a855f7', glowColor: 'rgba(168,85,247,0.4)' },
-  { level: 14, titleKey: 'levels.l14',            xpRequired: 22_000,   tier: 'advanced', color: '#c084fc', glowColor: 'rgba(192,132,252,0.4)' },
-  { level: 15, titleKey: 'levels.l15',               xpRequired: 28_000,   tier: 'advanced', color: '#d4a843', glowColor: 'rgba(212,168,67,0.4)' },
-  { level: 16, titleKey: 'levels.l16',                 xpRequired: 35_500,   tier: 'advanced', color: '#eab308', glowColor: 'rgba(234,179,8,0.4)' },
-  { level: 17, titleKey: 'levels.l17',                xpRequired: 44_500,  tier: 'advanced', color: '#f59e0b', glowColor: 'rgba(245,158,11,0.5)' },
+  // Gold — levels 11-15
+  { level: 11, titleKey: 'levels.l11', xpRequired: 9_400, tier: 'gold', color: '#c99a35', glowColor: 'rgba(201,154,53,0.4)' },
+  { level: 12, titleKey: 'levels.l12', xpRequired: 12_800, tier: 'gold', color: '#d2a53e', glowColor: 'rgba(210,165,62,0.4)' },
+  { level: 13, titleKey: 'levels.l13', xpRequired: 17_000, tier: 'gold', color: '#dbaf47', glowColor: 'rgba(219,175,71,0.4)' },
+  { level: 14, titleKey: 'levels.l14', xpRequired: 22_000, tier: 'gold', color: '#e3ba52', glowColor: 'rgba(227,186,82,0.4)' },
+  { level: 15, titleKey: 'levels.l15', xpRequired: 28_000, tier: 'gold', color: '#ebc55e', glowColor: 'rgba(235,197,94,0.4)' },
 
-  // Elite (gold → diamond) — levels 18-25
-  { level: 18, titleKey: 'levels.l18',              xpRequired: 55_000,  tier: 'elite', color: '#fbbf24', glowColor: 'rgba(251,191,36,0.4)' },
-  { level: 19, titleKey: 'levels.l19',              xpRequired: 67_500,  tier: 'elite', color: '#fcd34d', glowColor: 'rgba(252,211,77,0.5)' },
-  { level: 20, titleKey: 'levels.l20',                 xpRequired: 82_000,  tier: 'elite', color: '#fde68a', glowColor: 'rgba(253,230,138,0.5)' },
-  { level: 21, titleKey: 'levels.l21',           xpRequired: 99_000,  tier: 'elite', color: '#ffd700', glowColor: 'rgba(255,215,0,0.5)' },
-  { level: 22, titleKey: 'levels.l22',          xpRequired: 119_000,  tier: 'elite', color: '#ffec80', glowColor: 'rgba(255,236,128,0.5)' },
-  { level: 23, titleKey: 'levels.l23',               xpRequired: 143_000,  tier: 'elite', color: '#e0f2fe', glowColor: 'rgba(224,242,254,0.4)' },
-  { level: 24, titleKey: 'levels.l24',               xpRequired: 172_000,  tier: 'elite', color: '#bae6fd', glowColor: 'rgba(186,230,253,0.5)' },
-  { level: 25, titleKey: 'levels.l25',    xpRequired: 210_000, tier: 'elite', color: '#b9f2ff', glowColor: 'rgba(185,242,255,0.6)' },
+  // Royal (gold on crimson, crowned) — levels 16-20
+  { level: 16, titleKey: 'levels.l16', xpRequired: 35_500, tier: 'royal', color: '#e9b13f', glowColor: 'rgba(233,177,63,0.4)' },
+  { level: 17, titleKey: 'levels.l17', xpRequired: 44_500, tier: 'royal', color: '#eebb4c', glowColor: 'rgba(238,187,76,0.4)' },
+  { level: 18, titleKey: 'levels.l18', xpRequired: 55_000, tier: 'royal', color: '#f2c55a', glowColor: 'rgba(242,197,90,0.4)' },
+  { level: 19, titleKey: 'levels.l19', xpRequired: 67_500, tier: 'royal', color: '#f5ce68', glowColor: 'rgba(245,206,104,0.4)' },
+  { level: 20, titleKey: 'levels.l20', xpRequired: 82_000, tier: 'royal', color: '#f8d777', glowColor: 'rgba(248,215,119,0.4)' },
+
+  // Legend (gold on black) — levels 21-25
+  { level: 21, titleKey: 'levels.l21', xpRequired: 99_000, tier: 'legend', color: '#f9dc84', glowColor: 'rgba(249,220,132,0.4)' },
+  { level: 22, titleKey: 'levels.l22', xpRequired: 119_000, tier: 'legend', color: '#fbe292', glowColor: 'rgba(251,226,146,0.4)' },
+  { level: 23, titleKey: 'levels.l23', xpRequired: 143_000, tier: 'legend', color: '#fce8a0', glowColor: 'rgba(252,232,160,0.4)' },
+  { level: 24, titleKey: 'levels.l24', xpRequired: 172_000, tier: 'legend', color: '#fdedae', glowColor: 'rgba(253,237,174,0.4)' },
+  { level: 25, titleKey: 'levels.l25', xpRequired: 210_000, tier: 'legend', color: '#fff3bd', glowColor: 'rgba(255,243,189,0.4)' },
 ]
 
 /**

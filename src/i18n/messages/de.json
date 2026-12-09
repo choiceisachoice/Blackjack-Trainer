@@ -2120,10 +2120,11 @@
     "tierNext": "Stufe {{tier}} · als Nächstes: {{name}}",
     "tierMax": "Stufe {{tier}} · höchstes Level",
     "tier": {
-      "beginner": "Anfänger",
-      "mid": "Fortgeschritten",
-      "advanced": "Profi",
-      "elite": "Elite"
+      "bronze": "Bronze",
+      "silver": "Silber",
+      "gold": "Gold",
+      "royal": "Königlich",
+      "legend": "Legende"
     },
     "jumped": "{{n}} Level auf einmal",
     "total": "Gesamt",

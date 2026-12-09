@@ -2,13 +2,15 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as 
 import { useTranslation } from 'react-i18next'
 import { useInRouterContext, useNavigate } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
-import { ArrowRight, CircleHelp, Club, Diamond, Heart, Spade, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CircleHelp, Club, Crown, Diamond, Heart, Spade, UserRound, type LucideIcon } from 'lucide-react'
 import { useLevelStore } from '../../store/level-store'
 import { useLiveSessionStore } from '../../store/live-session-store'
 import { hasSeenLevelIntro, markLevelIntroSeen } from '../../services/level-intro'
 import { levelAvatarId } from '../../services/avatar-catalog'
 import type { LevelDefinition, LevelTier } from '../../services/level-system'
 import { Avatar } from '../common/Avatar'
+import { LevelMedal } from '../common/LevelMedal'
+import { medalSpec } from '../../services/level-medal'
 import {
   EASE, ink, levelUpTimeline, picturesFor, sparks, tierChanged, tint, xpRows,
   type Beat, type LevelUpTimeline,
@@ -16,14 +18,16 @@ import {
 
 /**
  * The tiers climb the suits in bridge order — clubs, diamonds, hearts, spades —
- * so the mark itself says "higher" to anyone who plays cards. Drawn as icons,
- * not emoji: an emoji is a different picture on every platform.
+ * and the last one is crowned, so the mark itself says "higher" to anyone who
+ * plays cards. Drawn as icons, not emoji: an emoji is a different picture on
+ * every platform.
  */
 const TIER_ICON: Record<LevelTier, LucideIcon> = {
-  beginner: Club,
-  mid: Diamond,
-  advanced: Heart,
-  elite: Spade,
+  bronze: Club,
+  silver: Diamond,
+  gold: Heart,
+  royal: Spade,
+  legend: Crown,
 }
 
 /**
@@ -66,11 +70,12 @@ function Medal({ from, to, color, timeline, reduced }: {
   // through the one in between — the jump is seen, not only stated.
   const numbers = Array.from({ length: to - from + 1 }, (_, i) => from + i)
   const steps = numbers.length - 1
-  // Struck, not printed: the level's colour lit from above and shaded below,
-  // so grey reads as silver and gold as gold. `color` stays underneath as the
-  // fallback where text clipping is not supported.
+  // Struck, not printed: the medal's own metal, lit from above and shaded
+  // below. `color` stays underneath as the fallback where text clipping is not
+  // supported.
+  const m = medalSpec(to)
   const metal: CSSProperties = {
-    backgroundImage: `linear-gradient(180deg, color-mix(in oklab, ${color} 45%, white) 30%, ${color} 56%, color-mix(in oklab, ${color} 72%, black) 76%)`,
+    backgroundImage: `linear-gradient(180deg, ${m.hi} 22%, ${m.base} 52%, ${m.lo} 84%)`,
     WebkitBackgroundClip: 'text',
     backgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
@@ -82,33 +87,9 @@ function Medal({ from, to, color, timeline, reduced }: {
         className="absolute -inset-[22%] rounded-full pointer-events-none"
         style={{ background: `radial-gradient(circle, ${tint(color, 0.2)}, transparent 64%)` }}
       />
-      <svg viewBox="0 0 120 120" aria-hidden className="absolute inset-0 size-full -rotate-90">
-        {/* A bezel of fine ticks, every fifth a little longer. */}
-        <g stroke="var(--color-gold)" strokeLinecap="round">
-          {Array.from({ length: 60 }, (_, i) => (
-            <line
-              key={i}
-              x1="60" y1={i % 5 === 0 ? 1.5 : 2.5} x2="60" y2="5"
-              strokeWidth={i % 5 === 0 ? 1 : 0.6}
-              strokeOpacity={i % 5 === 0 ? 0.5 : 0.2}
-              transform={`rotate(${i * 6} 60 60)`}
-            />
-          ))}
-        </g>
-        <circle cx="60" cy="60" r="51" fill="none" stroke="var(--color-content)" strokeOpacity="0.08" strokeWidth="2.5" />
-        <circle
-          className="lu-anim"
-          cx="60" cy="60" r="51" fill="none"
-          stroke={color} strokeWidth="2.5" strokeLinecap="round"
-          pathLength={100} strokeDasharray="100" strokeDashoffset="0"
-          style={{ filter: `drop-shadow(0 0 3px ${tint(color, 0.55)})`, ...play(reduced, ['lu-arc', timeline.roll, EASE.standard]) }}
-        />
-      </svg>
-      <span
-        aria-hidden
-        className="absolute inset-[14.5%] rounded-full border border-contrast/8"
-        style={{ background: 'radial-gradient(circle at 50% 30%, rgba(255,255,255,0.06), rgba(0,0,0,0.28) 75%)' }}
-      />
+      {/* The medal itself, in the new level's metal (bronze → legend). The
+          number is not struck into it here: it rolls on top, below. */}
+      <span aria-hidden className="absolute inset-x-0 top-[-2%]"><LevelMedal level={to} fluid showNumber={false} /></span>
       {!reduced && (
         <>
           <span
