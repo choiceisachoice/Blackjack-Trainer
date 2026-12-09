@@ -7,6 +7,9 @@ interface TableLegendProps {
   dealerHitsSoft17: boolean
 }
 
+/** The product's spade, as in the favicon (32-unit box). */
+const SPADE_PATH = 'M16 5c0 0-9.5 7.4-9.5 13.1a4.8 4.8 0 0 0 8.1 3.4c-.4 2.4-1.4 4.3-3.2 6.1h9.2c-1.8-1.8-2.8-3.7-3.2-6.1a4.8 4.8 0 0 0 8.1-3.4C25.5 12.4 16 5 16 5z'
+
 /** Curved box around the two lower lines (Variant B). */
 const BOX_PATH = 'M 165 120 Q 400 192 635 120 Q 653 165 622 172 Q 400 246 178 172 Q 147 165 165 120 Z'
 
@@ -37,6 +40,20 @@ export function TableLegend({ blackjackPays, dealerHitsSoft17 }: TableLegendProp
         <path id={mid} d="M 205 140 Q 400 210 595 140" fill="none" />
         <path id={bot} d="M 200 162 Q 400 230 600 162" fill="none" />
       </defs>
+
+      {/* The house mark, printed at both ends of the top line, turned with
+          its curve: the product's spade (the favicon's). Inside the line's
+          own width, so it can never meet the dealer's cards or total. */}
+      {([[-1, 212, 106], [1, 588, 106]] as const).map(([side, x, y]) => (
+        <path
+          key={side}
+          data-testid="felt-emblem"
+          transform={`translate(${x} ${y}) rotate(${-side * 16}) translate(-10.4 -19) scale(0.65)`}
+          d={SPADE_PATH}
+          fill="#ecc873"
+          fillOpacity={0.9}
+        />
+      ))}
 
       {/* Box around the two lower lines */}
       <path d={BOX_PATH} fill="rgba(0,0,0,0.05)" stroke="rgba(212,168,71,0.6)" strokeWidth={1.8} />

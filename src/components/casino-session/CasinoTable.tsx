@@ -6,6 +6,7 @@ import type { BotPlayer, BotRoundResult, BotTurnHandView } from '../../engine/ca
 import { DealerView } from './DealerView'
 import { HumanSeat, BotSeat, EmptySeat } from './SeatView'
 import { TableLegend } from './TableLegend'
+import { FeltPrint } from './FeltPrint'
 import { ShoeHousing, DiscardTray } from '../table/ShoeProgress'
 import { fitTable, fitStackedTable, isStackedBox, tableMinWidth, visibleForBox, stackedBotZoom, STACKED_RAIL_ZOOM, TABLE_DESIGN, TABLE_MAX_SCALE, type TableFit, type BotStatus, type GameStep, type HandInfo } from './helpers'
 
@@ -303,6 +304,7 @@ export function CasinoTable({
           padding: stacked ? '14px 18px 30px' : '14px 18px 12px',
         }}
       >
+        <FeltPrint />
         {/* Top rail: discard tray (outer-left) · dealer (center) · shoe (outer-right) */}
         <div className="grid items-start gap-2" style={{ gridTemplateColumns: '1fr auto 1fr' }}>
           <div className="justify-self-start" style={stacked ? { zoom: STACKED_RAIL_ZOOM } : undefined}>

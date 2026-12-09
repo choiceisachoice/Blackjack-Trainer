@@ -234,6 +234,12 @@ const SPLIT_MAX_HEIGHT = CARDS_ROOM + 44
 /** The betting circle printed on the felt, and the room its chips stand in. */
 export const SPOT_SIZE = 66
 const SPOT_ROOM = SPOT_SIZE + 26
+/**
+ * A betting circle as it is printed on real felt: a gold ring with a fine
+ * second ring inside it, and the cloth a shade darker within — not a white
+ * outline drawn over the table.
+ */
+const PRINTED_SPOT = 'border-gold/55 bg-black/[.08] shadow-[inset_0_0_0_4px_rgba(0,0,0,.10),inset_0_0_0_5px_rgba(236,200,115,.28)]'
 
 /**
  * One seat at the table, the same for everybody who sits at it.
@@ -325,7 +331,7 @@ function BetSpot({ amount, outcome = null, payout, pick }: {
       <span
         aria-hidden
         className={`absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full border-2 transition-[border-color,box-shadow,background-color] duration-150
-          ${pick?.selected ? 'border-gold bg-gold/10 shadow-[0_0_0_4px_rgba(212,168,71,.22)]' : 'border-white/25'}`}
+          ${pick?.selected ? 'border-gold bg-gold/10 shadow-[0_0_0_4px_rgba(212,168,71,.22)]' : PRINTED_SPOT}`}
         style={{ width: SPOT_SIZE, height: SPOT_SIZE }}
         data-testid="bet-spot"
       />
@@ -389,7 +395,7 @@ export function EmptySeat({ seat, slotWidth = 200, onOpen }: {
       ) : (
         <span
           aria-hidden
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full border-2 border-white/25"
+          className={`absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full border-2 ${PRINTED_SPOT}`}
           style={{ width: SPOT_SIZE, height: SPOT_SIZE }}
           data-testid="bet-spot"
         />
