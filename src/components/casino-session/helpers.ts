@@ -390,21 +390,39 @@ export interface ChipColor {
 }
 
 /**
- * The colour of a chip of this value, by the convention every casino uses:
- * white 1, red 5, blue 10, green 25, black 100, purple 500, and gold from
- * 1,000 — the only place on the table gold is a denomination.
+ * Chip colours by denomination, as American casinos print them: white 1,
+ * red 5, blue 10, green 25, orange 50, black 100, purple 500, gold 1,000.
+ * The rack offers a few values in between (15, 200, 250, 2,500, 5,000); each
+ * gets a colour of its own, because three black chips side by side for $100,
+ * $200 and $250 can only be told apart by reading them.
+ */
+const CHIP_COLORS: ReadonlyArray<readonly [number, ChipColor]> = [
+  [5000, { fill: '#7a4a24', edge: '#3f2410', inlay: '#f6e6d2', ink: '#ffffff' }],
+  [2500, { fill: '#0e7fb8', edge: '#07476a', inlay: '#e3f5ff', ink: '#ffffff' }],
+  [1000, { fill: '#d4a847', edge: '#8a6a1f', inlay: '#fff6dc', ink: '#1a1405' }],
+  [500, { fill: '#6d28d9', edge: '#3f1487', inlay: '#f3ecff', ink: '#ffffff' }],
+  [250, { fill: '#d6407f', edge: '#7e1844', inlay: '#fff0f6', ink: '#ffffff' }],
+  [200, { fill: '#8c939c', edge: '#4b5058', inlay: '#1c1917', ink: '#ffffff' }],
+  [100, { fill: '#1c1917', edge: '#000000', inlay: '#f2f1ee', ink: '#ffffff' }],
+  [50, { fill: '#e8701a', edge: '#8a3c06', inlay: '#fff3e6', ink: '#ffffff' }],
+  [25, { fill: '#15803d', edge: '#0b4a23', inlay: '#eafff1', ink: '#ffffff' }],
+  [15, { fill: '#0f8a80', edge: '#07514b', inlay: '#e6fffb', ink: '#ffffff' }],
+  [10, { fill: '#1e3a8a', edge: '#12234f', inlay: '#e8efff', ink: '#ffffff' }],
+  [5, { fill: '#c41e3a', edge: '#7a1022', inlay: '#fff0f2', ink: '#ffffff' }],
+]
+const WHITE_CHIP: ChipColor = { fill: '#e8eaed', edge: '#9aa0a8', inlay: '#3b4048', ink: '#14161a' }
+
+/**
+ * The colour of a chip of this value (see `CHIP_COLORS`): white 1, red 5,
+ * blue 10, green 25, orange 50, black 100, purple 500, gold 1,000, with
+ * colours of their own for the rack's other values.
  *
- * @param value - The chip's denomination; in-between values take the colour
- *   of the denomination below them
+ * @param value - The chip's denomination; a value with no colour of its own
+ *   takes the colour of the denomination below it
  */
 export function chipColor(value: number): ChipColor {
-  if (value >= 1000) return { fill: '#d4a847', edge: '#8a6a1f', inlay: '#fff6dc', ink: '#1a1405' }
-  if (value >= 500) return { fill: '#6d28d9', edge: '#3f1487', inlay: '#f3ecff', ink: '#ffffff' }
-  if (value >= 100) return { fill: '#1c1917', edge: '#000000', inlay: '#f2f1ee', ink: '#ffffff' }
-  if (value >= 25) return { fill: '#15803d', edge: '#0b4a23', inlay: '#eafff1', ink: '#ffffff' }
-  if (value >= 10) return { fill: '#1e3a8a', edge: '#12234f', inlay: '#e8efff', ink: '#ffffff' }
-  if (value >= 5) return { fill: '#c41e3a', edge: '#7a1022', inlay: '#fff0f2', ink: '#ffffff' }
-  return { fill: '#e8eaed', edge: '#9aa0a8', inlay: '#3b4048', ink: '#14161a' }
+  for (const [from, color] of CHIP_COLORS) if (value >= from) return color
+  return WHITE_CHIP
 }
 
 /** Denominations a bet is cut into, largest first. */

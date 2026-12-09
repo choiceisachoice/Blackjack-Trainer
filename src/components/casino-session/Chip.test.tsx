@@ -10,8 +10,13 @@ describe('chipColor', () => {
   })
 
   it('an in-between value takes the colour of the denomination below it', () => {
-    expect(chipColor(50).fill).toBe(chipColor(25).fill)
-    expect(chipColor(250).fill).toBe(chipColor(100).fill)
+    expect(chipColor(30).fill).toBe(chipColor(25).fill)
+    expect(chipColor(150).fill).toBe(chipColor(100).fill)
+  })
+
+  it('every value the rack can offer has a colour of its own', () => {
+    const rack = [1, 5, 10, 15, 25, 50, 100, 200, 250, 500, 1000, 2500, 5000]
+    expect(new Set(rack.map(v => chipColor(v).fill)).size).toBe(rack.length)
   })
 })
 
