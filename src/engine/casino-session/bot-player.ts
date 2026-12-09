@@ -14,7 +14,7 @@ export const BOT_NAMES = [
   'Tommy', 'Anna', 'Jack', 'Eva', 'Sam',
 ]
 
-/** How a bot plays and how it bets: the two halves of a temperament. */
+/** A bot's temperament. Since 9 Dec 2026 every bot plays by the book; the temperament decides how it bets. */
 export interface BotProfile {
   skillLevel: BotPlayer['skillLevel']
   bettingPattern: BotPlayer['bettingPattern']
@@ -23,26 +23,22 @@ export interface BotProfile {
 /**
  * The people at a blackjack table.
  *
- * Every bot used to play perfect basic strategy and bet the same amount every
- * round: five copies of a chart. A real table is not like that, and a counter
- * has to hold the count while the seat beside them hits a 13 against a 5.
+ * Every bot plays perfect basic strategy (see `botAction`). What sets them
+ * apart is the money: most bet a flat amount of their own, one bets the table
+ * minimum, one presses its bet after a win — so the chips in the circles move
+ * the way they do at a real table, and a counter still has to hold the count
+ * while the bets around them rise and fall.
  *
- * - **by the book** — basic strategy, flat bet. Listed twice: most tables have
- *   more of these than of any other kind.
- * - **timid** — afraid of the card that busts and of putting more money out:
- *   never doubles, splits only aces and eights, often stands on 15 and 16
- *   against a high card. Bets the minimum.
- * - **gambler** — wants action: doubles any 8 to 11, hits 12 and 13 against a
- *   low card, sometimes splits tens. Presses the bet after a win.
- * - **never bust** — the oldest wrong system there is: stand on every hard 12
- *   or more, whatever the dealer shows.
+ * Until 9 Dec 2026 three of the five also played wrong on purpose (timid,
+ * gambler, never-bust). Their skill levels remain in the type so a table
+ * saved before then still loads; `botAction` plays the book for all of them.
  */
 export const BOT_PROFILES: readonly BotProfile[] = [
   { skillLevel: 'basic_strategy', bettingPattern: 'flat' },
   { skillLevel: 'basic_strategy', bettingPattern: 'flat' },
-  { skillLevel: 'timid', bettingPattern: 'minimum' },
-  { skillLevel: 'gambler', bettingPattern: 'press' },
-  { skillLevel: 'never_bust', bettingPattern: 'flat' },
+  { skillLevel: 'basic_strategy', bettingPattern: 'minimum' },
+  { skillLevel: 'basic_strategy', bettingPattern: 'press' },
+  { skillLevel: 'basic_strategy', bettingPattern: 'flat' },
 ]
 
 /**
@@ -62,65 +58,28 @@ export function pickBotProfiles(count: number, random: () => number = Math.rando
 }
 
 /**
- * What a bot of a given temperament does with a hand.
+ * What a bot does with a hand: perfect basic strategy, for every bot.
  *
- * Starts from basic strategy and bends it the way that kind of player does.
- * The mistakes are the common ones, not random ones: a bot is wrong in
- * character, and right the rest of the time.
+ * Bots used to bend the chart by temperament — a timid one never doubled, a
+ * gambler hit 12 against a 5, another stood on every 12 (15 Nov 2026). The
+ * owner reversed that on 9 Dec 2026, after a bot hit 10 against a 3 beside
+ * him: a trainer's table must show correct play at every seat, or the player
+ * learns from the wrong hands. The temperaments live on in how bots bet.
  *
- * @param skill - The bot's temperament
  * @param cards - The hand
  * @param dealerUpCard - The dealer's face-up card
  * @param rules - The table's rules
- * @param canSplit - Whether a split is possible now
- * @param canDouble - Whether a double is possible now
- * @param random - A source of numbers in [0, 1), for the habits that are not constant
+ * @param canSplit - Whether a split is possible now (hand limit, bankroll)
+ * @param canDouble - Whether a double is possible now (cards, DAS, bankroll)
  */
-export function temperedAction(
-  skill: BotPlayer['skillLevel'],
+export function botAction(
   cards: Card[],
   dealerUpCard: Card,
   rules: CasinoRules,
   canSplit: boolean,
   canDouble: boolean,
-  random: () => number = Math.random,
 ): Action {
-  const book = getOptimalAction(cards, dealerUpCard, rules, canSplit, canDouble)
-  if (skill === 'basic_strategy') return book
-
-  const { hard, best } = getHandValue(cards)
-  const soft = best !== hard
-  const up = dealerUpCard.rank === Rank.Ace ? 11 : Math.min(10, getHandValue([dealerUpCard]).best)
-  const pair = cards.length === 2 && isPair(cards)
-
-  if (skill === 'never_bust') {
-    // Never takes the card that could bust — and gives nothing up either.
-    if (!soft && best >= 12 && (book === Action.Hit || book === Action.Surrender)) return Action.Stand
-    return book
-  }
-
-  if (skill === 'timid') {
-    // No extra money on the table: a double becomes whatever the chart says
-    // without one, and only aces and eights are split.
-    let action = book
-    if (action === Action.Double) action = getOptimalAction(cards, dealerUpCard, rules, canSplit, false)
-    if (action === Action.Split && cards[0].rank !== Rank.Ace && cards[0].rank !== Rank.Eight) {
-      action = getOptimalAction(cards, dealerUpCard, rules, false, false)
-    }
-    if (action === Action.Surrender) action = Action.Hit
-    if (action === Action.Hit) {
-      if (!soft && (best === 15 || best === 16) && up >= 7 && random() < 0.6) return Action.Stand
-      if (soft && best === 18) return Action.Stand
-    }
-    return action
-  }
-
-  // gambler
-  if (pair && canSplit && getHandValue([cards[0]]).best === 10 && random() < 0.3) return Action.Split
-  if (book === Action.Stand && !soft && (best === 12 || best === 13) && up <= 6 && random() < 0.5) return Action.Hit
-  if (book === Action.Hit && canDouble && cards.length === 2 && !soft && best >= 8 && best <= 11 && random() < 0.7) return Action.Double
-  if (book === Action.Surrender) return Action.Hit
-  return book
+  return getOptimalAction(cards, dealerUpCard, rules, canSplit, canDouble)
 }
 
 /**
@@ -230,7 +189,7 @@ export function refillBotBankroll(
 }
 
 /**
- * Plays a complete bot turn the way its temperament plays (`temperedAction`);
+ * Plays a complete bot turn by basic strategy (`botAction`);
  * a by-the-book bot plays perfect basic strategy.
  *
  * Every card drawn goes through the provided `drawCard` function so the
@@ -322,7 +281,7 @@ export function playBotTurn(
     // a stand and "D" a hit, as the chart means it — not a hit for both.
     const canDoubleNow =
       hand.cards.length === 2 && bot.bankroll >= hand.bet && (!hand.isSplit || rules.doubleAfterSplit)
-    const action = temperedAction(bot.skillLevel, hand.cards, dealerUpCard, rules, canSplitNow, canDoubleNow)
+    const action = botAction(hand.cards, dealerUpCard, rules, canSplitNow, canDoubleNow)
 
     if (action === Action.Stand) {
       hand.isStanding = true

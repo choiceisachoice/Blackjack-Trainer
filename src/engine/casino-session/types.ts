@@ -108,8 +108,8 @@ export interface BotPlayer {
   isActive: boolean
 
   /**
-   * How the bot plays its hands: by the book, or with the habits of a kind of
-   * player every table has (see `temperedAction`).
+   * The bot's kind of player. Every bot plays by the book since 9 Dec 2026
+   * (see `botAction`); the other values remain so older saved tables load.
    */
   skillLevel: BotSkillLevel
   /** How the bot sizes its bets from round to round (see `nextBotBet`). */
