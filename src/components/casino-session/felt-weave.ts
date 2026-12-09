@@ -11,7 +11,7 @@ export const FELT_WEAVE: string = (() => {
   const svg =
     "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>" +
     "<filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/>" +
-    "<feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.27 -0.055'/></filter>" +
+    "<feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.14 0.01'/></filter>" +
     "<rect width='100%' height='100%' filter='url(%23w)'/></svg>"
   return `url("data:image/svg+xml;utf8,${svg}")`
 })()
