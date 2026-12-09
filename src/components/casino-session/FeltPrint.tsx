@@ -23,7 +23,7 @@ export function FeltPrint() {
       {/* The weave: fine, faint, and blended into the green rather than laid on it. */}
       <div
         className="absolute inset-0"
-        style={{ backgroundImage: FELT_WEAVE, backgroundSize: '180px 180px', opacity: 0.2, mixBlendMode: 'soft-light' }}
+        style={{ backgroundImage: FELT_WEAVE, backgroundSize: '180px 180px', mixBlendMode: 'soft-light' }}
       />
       {/* Light over the middle of the table, falling off towards the rail. */}
       <div
