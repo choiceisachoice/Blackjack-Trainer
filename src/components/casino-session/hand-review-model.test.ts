@@ -3,7 +3,7 @@ import { Action } from '../../engine/rules/types'
 import { Rank, Suit, type Card } from '../../engine/shoe/types'
 import type { PlayDecision, PlayerHandRecord } from '../../engine/casino-session/types'
 import { DEFAULT_CONFIG } from './helpers'
-import { chartRowForHand, formatTrueCount, handVerdict, reviewHand, sessionMisses, spotName } from './hand-review-model'
+import { chartRowForHand, formatTrueCount, handVerdict, reviewHand, sessionMisses, spotName, wantsReview } from './hand-review-model'
 
 const c = (rank: Rank, suit: Suit = Suit.Hearts): Card => ({ rank, suit })
 const d = (action: Action, correctAction: Action, over: Partial<PlayDecision> = {}): PlayDecision =>
@@ -169,5 +169,26 @@ describe('words and numbers', () => {
     expect(formatTrueCount(1.5, 'de')).toBe('+1,5')
     expect(formatTrueCount(0, 'en')).toBe('0')
     expect(formatTrueCount(-2, 'en')).toMatch(/^[-−]2$/)
+  })
+})
+
+describe('wantsReview', () => {
+  const indexHand = record({ decisions: [d(Action.Stand, Action.Stand, { trueCount: 2, basicAction: Action.Hit, deviationName: '16 vs 10' })] })
+  const plainHand = record({ decisions: [d(Action.Stand, Action.Stand)] })
+
+  it('reviews every hand while the review is on', () => {
+    expect(wantsReview({ ...COUNTING, trainingMode: true }, plainHand)).toBe(true)
+    expect(wantsReview({ ...BASIC, trainingMode: true }, plainHand)).toBe(true)
+  })
+
+  it('with the review off, reviews only a hand the count changed — and only with hints on', () => {
+    const off = { ...COUNTING, trainingMode: false }
+    expect(wantsReview({ ...off, showDeviationHints: true }, indexHand)).toBe(true)
+    expect(wantsReview({ ...off, showDeviationHints: true }, plainHand)).toBe(false)
+    expect(wantsReview({ ...off, showDeviationHints: false }, indexHand)).toBe(false)
+  })
+
+  it('never calls a review for hints at a basic-strategy table', () => {
+    expect(wantsReview({ ...BASIC, trainingMode: false, showDeviationHints: true }, indexHand)).toBe(false)
   })
 })

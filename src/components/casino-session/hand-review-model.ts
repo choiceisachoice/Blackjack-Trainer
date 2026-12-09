@@ -369,3 +369,21 @@ export function spotName(hand: string): KeyedText {
   if (b !== undefined && a === 'A') return { key: 'training.flash.softTotal', values: { n: 11 + Number(b) } }
   return { key: 'training.flash.hardTotal', values: { n: Number(hand) } }
 }
+
+/**
+ * Whether the review is shown after this hand.
+ *
+ * After every hand when the table's review is on (`trainingMode`). With it off,
+ * still after a hand where the count called for an index play — when the
+ * "deviation hints" switch is on, which is what that switch promises. Without
+ * this the switch was read by nothing at all. A basic-strategy table has no
+ * index plays, so its hints never call a review.
+ *
+ * @param config - The table
+ * @param record - The settled hand's record
+ */
+export function wantsReview(config: CasinoSessionConfig, record: PlayerHandRecord): boolean {
+  if (config.trainingMode) return true
+  if (config.playStyle === 'basic' || !config.showDeviationHints) return false
+  return record.decisions.some(d => indexPlayOf(d) !== null)
+}

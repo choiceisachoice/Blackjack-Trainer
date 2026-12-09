@@ -105,6 +105,21 @@ function isConfig(v: unknown): v is CasinoSessionConfig {
   return true
 }
 
+/**
+ * A table configuration read back from storage, checked field by field the
+ * same way a saved table's configuration is.
+ *
+ * @param raw - Whatever came out of `JSON.parse`
+ * @returns A copy of the configuration, or null when it is not one this build can play
+ */
+export function parseConfig(raw: unknown): CasinoSessionConfig | null {
+  try {
+    return isConfig(raw) ? { ...raw } : null
+  } catch {
+    return null
+  }
+}
+
 function isBotHand(v: unknown): v is BotHand {
   return isObject(v) && isCards(v.cards) && isNumber(v.bet)
     && isBool(v.isDoubled) && isBool(v.isSplit) && isBool(v.isBusted) && isBool(v.isStanding)

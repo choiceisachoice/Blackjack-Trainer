@@ -12,6 +12,7 @@ import {
   type SavedLiveSession,
 } from '../../services/casino-live-session'
 import { DEFAULT_CONFIG } from './helpers'
+import { loadCasinoSetup, saveCasinoSetup } from '../../services/casino-setup'
 import type { Phase } from './helpers'
 import { CasinoSessionConfigView } from './CasinoSessionConfig'
 import { CasinoSessionSummary } from './CasinoSessionSummary'
@@ -73,10 +74,11 @@ export function CasinoSession({ backgrounded = false }: CasinoSessionProps = {})
   useEffect(() => { useLiveSessionStore.getState().clearResumeRequest() }, [])
 
   const [phase, setPhase] = useState<Phase>(boot ? 'playing' : 'config')
-  const [lastConfig, setLastConfig] = useState<CasinoSessionConfig>(boot ? boot.config : {
+  // The setup screen opens on the table the player chose last time.
+  const [lastConfig, setLastConfig] = useState<CasinoSessionConfig>(() => (boot ? boot.config : loadCasinoSetup({
     ...DEFAULT_CONFIG,
     countingSystem: selectedSystem,
-  })
+  })))
   const [result, setResult] = useState<CasinoSessionResult | null>(null)
   // State, not a ref: the recorder is handed to child components, so it is
   // render-relevant data. As a ref it worked only because every write happened
@@ -140,6 +142,7 @@ export function CasinoSession({ backgrounded = false }: CasinoSessionProps = {})
   if (phase === 'playing' && !isPro && lastConfig.trial !== true) setPhase('config')
 
   const handleStart = useCallback((config: CasinoSessionConfig) => {
+    saveCasinoSetup(config)
     const begin = () => {
       const id = newLiveSessionId()
       liveIdRef.current = id

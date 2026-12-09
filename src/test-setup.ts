@@ -40,3 +40,18 @@ void i18next.use(initReactI18next).init({
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 })
+
+/**
+ * Every test opens the casino table's setup on the defaults.
+ *
+ * The setup screen remembers the last table (`bjt_casino_setup`), and most
+ * suites do not clear localStorage between tests — so one test's table (a
+ * single hand, the review off) would become the next test's starting point.
+ * A test of the memory itself writes the key inside the test.
+ */
+import { beforeEach } from 'vitest'
+import { CASINO_SETUP_KEY } from './services/casino-setup'
+
+beforeEach(() => {
+  try { localStorage.removeItem(CASINO_SETUP_KEY) } catch { /* no storage in this environment */ }
+})

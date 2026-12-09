@@ -315,6 +315,7 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
     rules: config.dealerHitsSoft17 ? 'H17' : 'S17',
     trail,
     target: config.sessionMode === 'hands' ? config.targetHands : undefined,
+    hints: !basicPlay && config.showDeviationHints,
   }
 
   // The ground under the table follows the theme. It used to be a hard

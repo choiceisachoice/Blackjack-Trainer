@@ -56,6 +56,14 @@ describe('HandReview', () => {
     expect(list).toHaveTextContent('Stand')
   })
 
+  it('with the deviation hints off, grades the index play but does not explain it', () => {
+    render(<HandReview review={model()} rules="S17" trail={['wrong']} placement="side" hints={false} />)
+    const list = screen.getByTestId('review-play')
+    expect(list).toHaveTextContent('DeviationStand')
+    expect(list).not.toHaveTextContent('Basic strategy: Hit')
+    expect(list).not.toHaveTextContent('At True Count 0 or higher')
+  })
+
   it('shows the chart row of the hand, with the dealer’s cell marked', () => {
     render(<HandReview review={model()} rules="S17" trail={[]} placement="side" />)
     expect(screen.getByTestId('chart-row')).toHaveAttribute('data-revealed', 'true')

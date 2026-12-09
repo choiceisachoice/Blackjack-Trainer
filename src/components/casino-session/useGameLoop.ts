@@ -37,6 +37,7 @@ import type {
 import type { SessionRecorder } from '../../services/session-recorder'
 import type { GameStep, BotStatus, HandInfo } from './helpers'
 import { isNaturalBlackjack, visibleForBox } from './helpers'
+import { wantsReview } from './hand-review-model'
 import { MAX_PLAYER_HANDS } from '../../engine/casino-session/types'
 import { buildSplitReplay } from './split-replay'
 import { sessionLimitReached, type SessionLimit } from './session-limit'
@@ -2069,7 +2070,7 @@ export function useGameLoop(
     }
 
     schedule(() => {
-      if (config.trainingMode && handRecordRef.current._built) {
+      if (handRecordRef.current._built && wantsReview(config, handRecordRef.current._built as PlayerHandRecord)) {
         setHandReview(handRecordRef.current._built as PlayerHandRecord)
         setGameStep('hand_review')
       } else {
@@ -2132,7 +2133,7 @@ export function useGameLoop(
         setGameStep('count_check')
         return
       }
-      if (config.trainingMode && handRecordRef.current._built) {
+      if (handRecordRef.current._built && wantsReview(config, handRecordRef.current._built as PlayerHandRecord)) {
         setHandReview(handRecordRef.current._built as PlayerHandRecord)
         setGameStep('hand_review')
         return

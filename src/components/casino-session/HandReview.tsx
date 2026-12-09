@@ -92,7 +92,7 @@ function DecisionRow({ ok, label, sub, you, right, rightLabel, note, testId }: {
   )
 }
 
-function ReviewRowView({ row }: { row: ReviewRow }) {
+function ReviewRowView({ row, hints = true }: { row: ReviewRow; hints?: boolean }) {
   const { t, i18n } = useTranslation()
   const tc = (n: number) => formatTrueCount(n, i18n.language)
   const act = (a: Action) => t(ACTION_KEY[a])
@@ -133,7 +133,7 @@ function ReviewRowView({ row }: { row: ReviewRow }) {
       you={act(row.chosen)}
       right={act(row.correct)}
       rightLabel={index ? t('casino.review.deviation') : t('casino.review.basic')}
-      note={index && (
+      note={index && hints && (
         <>
           {row.trueCount !== null && <Tag>{`TC ${tc(row.trueCount)}`}</Tag>}
           {t('casino.review.chartSays', { action: act(index.basic) })}
@@ -227,6 +227,11 @@ export interface HandReviewProps {
   placement: ReviewPlacement
   /** For `side`: the edge it docks to, which is the side it slides in from. */
   side?: 'left' | 'right'
+  /**
+   * The table's "deviation hints" switch: whether an index play is explained
+   * (the count, what the chart says, the rule). Off, the play is still graded.
+   */
+  hints?: boolean
   /** The way on, drawn at the foot of the panel (the sheet and the column hold their own button). */
   next?: ReactNode
   className?: string
@@ -241,7 +246,7 @@ export interface HandReviewProps {
  * insurance answer, every play, the count check. A hand with no play (a
  * blackjack, the dealer's) says why instead of an empty list.
  */
-export function HandReview({ review, rules, trail, target, placement, side = 'right', next, className = '', style }: HandReviewProps) {
+export function HandReview({ review, rules, trail, target, placement, side = 'right', hints = true, next, className = '', style }: HandReviewProps) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
   const verdictText = review.verdict === 'none'
@@ -301,7 +306,7 @@ export function HandReview({ review, rules, trail, target, placement, side = 'ri
         {(review.bet || review.rows.length > 0) && (
           <ul className="mt-3 border-t border-contrast/10" data-testid="review-play" data-correct={String(allPlaysRight)}>
             {review.bet && <BetRowView bet={review.bet} />}
-            {review.rows.map((row, i) => <ReviewRowView key={i} row={row} />)}
+            {review.rows.map((row, i) => <ReviewRowView key={i} row={row} hints={hints} />)}
           </ul>
         )}
         {review.nothing && (
