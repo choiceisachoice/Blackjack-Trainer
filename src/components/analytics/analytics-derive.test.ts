@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import i18next from 'i18next'
 import { CountingSystemId } from '../../engine/counting/types'
 import type { TrainingSessionResult, SessionDetails, TrainingMode } from '../../services/stats-types'
@@ -248,6 +248,11 @@ describe('buildWeakestHands', () => {
 })
 
 describe('deriveInsight', () => {
+  // These read the resolved English text. Another test file in the same
+  // worker may leave i18next on another language (or one without resources),
+  // which turned the text into raw keys on CI depending on file order.
+  beforeEach(async () => { await i18next.changeLanguage('en') })
+
   it('prioritizes a clearly weak hand', () => {
     const sessions = [makeSession({ mode: 'deviationFlashCards', details: dev({ '16 vs 10': [2, 8] }) })]
     const insight = deriveInsight(sessions, 'all', 1, NOW)
