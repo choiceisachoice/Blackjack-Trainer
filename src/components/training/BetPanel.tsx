@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BET_SPREAD } from './bet-spread-math'
+import { pluralCount } from '../../services/plural-count'
 import { money, num, rampStepOfBet, rampStepOfTc, signed, type BetAnswer, type BetQuestion } from './bet-model'
 
 /**
@@ -33,7 +34,7 @@ export function BetSpot({ question: q, className = '' }: { question: BetQuestion
       <p className="text-[1.75rem] xl:text-[2rem] [@media(max-height:760px)]:text-2xl leading-tight font-extrabold text-content tracking-tight tabular-nums">
         {q.type === 'B'
           ? `${t('training.flash.trueCount')} ${signed(q.tc)}`
-          : t('training.bet.spotRc', { rc: signed(q.rc), decks: num(q.remainingDecks) })}
+          : t('training.bet.spotRc', { rc: signed(q.rc), decks: num(q.remainingDecks), count: pluralCount(q.remainingDecks, 2) })}
       </p>
       <p className="mt-0.5 text-sm text-content/60 tabular-nums">
         {t('training.bet.tableMinimum')} <b className="font-semibold text-gold">{money(q.tableMin)}</b>

@@ -619,6 +619,7 @@
       "rampHint": "Dopo la puntata la tabella si riempie e illumina il gradino giusto.",
       "keysHint": "Tasti: 1–5 fiche · Backspace ne riprende una · Invio punta",
       "historySpot": "TC {{tc}} · tavolo da {{min}}",
+      "spotRc_one": "RC {{rc}} · {{decks}} mazzo",
       "spotRc": "RC {{rc}} · {{decks}} mazzi",
       "tcRight": "True count {{tc}} — giusto",
       "oneUnit": "1 unità",
@@ -627,6 +628,7 @@
       "reasonPlain_one": "{{tc}}: {{count}} unità × {{min}} = <h>{{bet}}</h>",
       "reason_other": "{{tc}} → {{step}}: {{count}} unità × {{min}} = <h>{{bet}}</h>",
       "reasonPlain_other": "{{tc}}: {{count}} unità × {{min}} = <h>{{bet}}</h>",
+      "tcWorked_one": "Hai detto {{said}} · RC {{rc}} ÷ {{decks}} mazzo = <h>{{right}}</h>",
       "tcWorked": "Hai detto {{said}} · RC {{rc}} ÷ {{decks}} mazzi = <h>{{right}}</h>"
     },
     "deck": {
@@ -641,6 +643,7 @@
       "normal": "Normale",
       "quickFire": "Fuoco rapido",
       "quickFireHint": "{{rounds}} round da {{secs}} s",
+      "avgErrorValue_one": "±{{v}} mazzo",
       "avgErrorValue": "±{{v}} mazzi",
       "avgErrorInline": "Errore medio: ±{{v}} mazzi",
       "round": "Round {{n}}/{{total}}",
@@ -648,8 +651,10 @@
       "howMany": "Quanti mazzi restano?",
       "closeEnough": "Abbastanza vicino!",
       "timesUp": "Tempo scaduto!",
+      "remaining_one": "~{{n}} mazzo rimasto",
       "remaining": "~{{n}} mazzi rimasti",
       "youSaid": " (hai detto {{v}})",
+      "offBy_one": "Sbagliato di {{v}} mazzo",
       "offBy": "Sbagliato di {{v}} mazzi",
       "numRoundsAria": "Numero di round",
       "markTrue": "Restano {{v}}",
@@ -721,10 +726,11 @@
       },
       "rightOf": "{{n}} su {{total}} giuste",
       "best": {
-        "new": "Nuovo record — {{gain}} punti sopra il {{previous}}",
+        "new_one": "Nuovo record — {{gain}} punto percentuale sopra il {{previous}}",
+        "new_other": "Nuovo record — {{gain}} punti percentuali sopra il {{previous}}",
         "equal": "Pari al tuo record",
-        "below_one": "A {{count}} punto dal tuo record",
-        "below_other": "A {{count}} punti dal tuo record",
+        "below_one": "A {{count}} punto percentuale dal tuo record",
+        "below_other": "A {{count}} punti percentuali dal tuo record",
         "first": "Il tuo primo round valutato. È il segno da battere.",
         "short": "Troppe poche risposte per confrontarle con il tuo record di {{previous}}",
         "shortNone": "Troppe poche risposte per un punteggio"
@@ -757,8 +763,8 @@
       "moreMisses_other": "e altri {{count}}",
       "again": "Ancora",
       "back": "Cambia impostazioni",
-      "drillMisses_one": "Allena questa mano",
-      "drillMisses_other": "Allena queste {{count}} mani",
+      "drillMisses_one": "Allena questa deviazione",
+      "drillMisses_other": "Allena queste {{count}} deviazioni",
       "thisRound": "Questo round",
       "yourBest": "Il tuo record",
       "unlocked_one": "{{count}} traguardo sbloccato",
@@ -1016,6 +1022,7 @@
     "roi": "ROI:",
     "gradeScore": "Voto: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
+    "deckMin_one": "{{decks}} mazzo, min {{min}}",
     "deckMin": "{{decks}} mazzi, min {{min}}",
     "playPct": "Gioco: {{pct}}%",
     "betPct": "Puntata: {{pct}}%",
@@ -1617,7 +1624,7 @@
     },
     "thousand_hands": {
       "name": "Mille mani",
-      "desc": "Rispondi a 1.000 domande delle flashcard"
+      "desc": "Rispondi a 1000 domande delle flashcard"
     },
     "marathon_mind": {
       "name": "Mente da maratona",
@@ -1697,7 +1704,7 @@
     },
     "counting_grinder": {
       "name": "Macinatore di flashcard",
-      "desc": "Rispondi a 5.000 domande delle flashcard"
+      "desc": "Rispondi a 5000 domande delle flashcard"
     },
     "deviation_virtuoso": {
       "name": "Virtuoso delle deviazioni",
@@ -1781,7 +1788,7 @@
     },
     "five_thousand_hands": {
       "name": "Cinquemila",
-      "desc": "Rispondi in totale a 5.000 domande in tutte le modalità"
+      "desc": "Rispondi in totale a 5000 domande in tutte le modalità"
     },
     "ten_thousand_hands": {
       "name": "Diecimila",
@@ -1869,11 +1876,11 @@
     },
     "casino_high_roller": {
       "name": "Giocatore d’alto bordo",
-      "desc": "Guadagna oltre 1.000 $ in una sola sessione al casinò"
+      "desc": "Guadagna oltre 1000 $ in una sola sessione al casinò"
     },
     "casino_whale": {
       "name": "Balena",
-      "desc": "Guadagna oltre 5.000 $ in una sola sessione al casinò"
+      "desc": "Guadagna oltre 5000 $ in una sola sessione al casinò"
     },
     "casino_natural": {
       "name": "Naturale",
@@ -1929,7 +1936,7 @@
     },
     "tracker_profit_1000": {
       "name": "Primo migliaio",
-      "desc": "Raggiungi 1.000 $ di profitto totale"
+      "desc": "Raggiungi 1000 $ di profitto totale"
     },
     "tracker_25_hours": {
       "name": "Investitore di tempo",
@@ -1949,7 +1956,7 @@
     },
     "tracker_profit_5000": {
       "name": "Club dei cinquemila",
-      "desc": "Raggiungi 5.000 $ di profitto totale"
+      "desc": "Raggiungi 5000 $ di profitto totale"
     },
     "tracker_100_hours": {
       "name": "Centurione del tavolo",
@@ -2235,7 +2242,7 @@
     },
     "high_roller": {
       "title": "Giocatore d’alto bordo",
-      "desc": "Guadagna oltre 1.000 $ in una sessione al casinò"
+      "desc": "Guadagna oltre 1000 $ in una sessione al casinò"
     },
     "daily": "Sfida giornaliera",
     "weekly": "Sfida settimanale",
@@ -2247,8 +2254,8 @@
     "xpEarned": "+{{xp}} XP guadagnati!",
     "msTarget": "{{done}} / obiettivo {{target}} ms",
     "complete": "Completata",
-    "toGo_one": "ne manca {{count}}",
-    "toGo_other": "ne mancano {{count}}"
+    "toGo_one": "ne manca {{v}}",
+    "toGo_other": "ne mancano {{v}}"
   },
   "wchal": {
     "weekly_grinder": {
@@ -2285,7 +2292,7 @@
     },
     "profit_hunter": {
       "title": "Cacciatore di profitti",
-      "desc": "Guadagna in totale 2.000 $ nelle sessioni al casinò"
+      "desc": "Guadagna in totale 2000 $ nelle sessioni al casinò"
     },
     "daily_warrior": {
       "title": "Guerriero quotidiano",
@@ -2297,7 +2304,7 @@
     },
     "ultimate_grinder": {
       "title": "Macinatore supremo",
-      "desc": "Gioca 1.000 mani questa settimana"
+      "desc": "Gioca 1000 mani questa settimana"
     },
     "training_addict": {
       "title": "Dipendente dall’allenamento",
@@ -2309,7 +2316,7 @@
     },
     "high_roller_week": {
       "title": "Settimana da alto bordo",
-      "desc": "Guadagna in totale 5.000 $ nelle sessioni al casinò"
+      "desc": "Guadagna in totale 5000 $ nelle sessioni al casinò"
     },
     "streak_master": {
       "title": "Maestro delle serie",
@@ -2395,6 +2402,8 @@
     "axisBetting": "Puntata",
     "axisEstimation": "Stima",
     "axisTablePlay": "Gioco al tavolo",
+    "axisNotPractised": "non ancora allenato",
+    "deltaPoints": "{{v}} p.p.",
     "streakUnit_one": "giorno",
     "streakUnit_other": "giorni",
     "bestStreak": "Record {{n}}",
@@ -2909,6 +2918,7 @@
       "exact": "Hai detto {{answer}} — esatto.",
       "youSaid": "Hai detto {{answer}}.",
       "skipped": "Nessuna risposta — ecco come si conta.",
+      "trueCount_one": "True count: {{rc}} ÷ {{decks}} mazzo rimasto ≈ {{tc}}",
       "trueCount": "True count: {{rc}} ÷ {{decks}} mazzi rimasti ≈ {{tc}}",
       "edge": {
         "house": "A {{tc}} le carte rimaste favoriscono il banco: un contatore punta il minimo.",
@@ -3029,6 +3039,7 @@
       "decksHint": "Stimali dal vassoio degli scarti, al mezzo mazzo.",
       "decksInShoe": "Mazzi nel sabot",
       "cardsSeen": "Carte distribuite dalla mescolata",
+      "decksLeft_one": "Resta {{decks}} mazzo.",
       "decksLeft": "Restano {{decks}} mazzi.",
       "decrease": "Meno",
       "increase": "Più",

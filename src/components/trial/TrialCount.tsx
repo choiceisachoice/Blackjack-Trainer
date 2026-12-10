@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, Minus, Plus } from 'lucide-react'
 import { countRound, parseCountAnswer, type RoundCount } from '../../services/trial-count'
 import type { SettledHand } from './trial-verdict'
+import { pluralCount } from '../../services/plural-count'
 import { STAGE_FRAME, STAGE_MIN_HEIGHT } from './stage-layout'
 
 interface TrialCountProps {
@@ -160,7 +161,7 @@ function Reveal({ count, answer, onDone }: { count: RoundCount; answer: number |
 
       <div className="mt-6 w-full max-w-[34rem] border-t border-contrast/10 pt-5">
         <p className="text-sm text-content/65 tabular-nums" data-testid="try-count-tc" data-value={count.trueCount}>
-          {t('try.count.trueCount', { rc, decks, tc })}
+          {t('try.count.trueCount', { rc, decks, tc, count: pluralCount(count.decksLeft, 1, 1) })}
         </p>
         <p className="mt-2 text-base font-semibold text-content text-balance" data-testid="try-count-advice" data-edge={count.edge}>
           {t(`try.count.edge.${count.edge}`, { tc, units: count.units })}

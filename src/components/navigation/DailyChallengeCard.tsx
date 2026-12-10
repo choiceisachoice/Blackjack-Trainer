@@ -30,7 +30,8 @@ function secondsUntilMidnight(): number {
  * per unit for a small tally, and how many are left.
  */
 export function DailyChallengeCard() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const n = (v: number) => v.toLocaleString(i18n.language)
   const challenge = useChallengeStore(s => s.challenge)
   const state = useChallengeStore(s => s.state)
   const streak = useChallengeStore(s => s.streak)
@@ -99,9 +100,9 @@ export function DailyChallengeCard() {
     t('chal.msTarget', { done: state.progress > 0 ? `${state.progress}ms` : '—', target: challenge.target })
   ) : (
     <>
-      <span className="text-content/80 font-semibold">{Math.min(state.progress, challenge.target)}</span> / {challenge.target}
+      <span className="text-content/80 font-semibold">{n(Math.min(state.progress, challenge.target))}</span> / {n(challenge.target)}
       {meter.remaining != null && meter.remaining > 0 && state.progress > 0 && (
-        <span className="text-content/40"> · {t('chal.toGo', { count: meter.remaining })}</span>
+        <span className="text-content/40"> · {t('chal.toGo', { count: meter.remaining, v: n(meter.remaining) })}</span>
       )}
     </>
   )

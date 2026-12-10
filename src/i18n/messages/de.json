@@ -619,6 +619,7 @@
       "rampHint": "Nach deinem Einsatz füllt sich die Tabelle und zeigt die richtige Stufe.",
       "keysHint": "Tasten: 1–5 Chips · Rücktaste nimmt einen zurück · Enter setzt",
       "historySpot": "TC {{tc}} · Tisch {{min}}",
+      "spotRc_one": "RC {{rc}} · {{decks}} Deck",
       "spotRc": "RC {{rc}} · {{decks}} Decks",
       "tcRight": "True Count {{tc}} — richtig",
       "oneUnit": "1 Einheit",
@@ -627,6 +628,7 @@
       "reasonPlain_one": "{{tc}}: {{count}} Einheit × {{min}} = <h>{{bet}}</h>",
       "reason_other": "{{tc}} → {{step}}: {{count}} Einheiten × {{min}} = <h>{{bet}}</h>",
       "reasonPlain_other": "{{tc}}: {{count}} Einheiten × {{min}} = <h>{{bet}}</h>",
+      "tcWorked_one": "Du sagtest {{said}} · RC {{rc}} ÷ {{decks}} Deck = <h>{{right}}</h>",
       "tcWorked": "Du sagtest {{said}} · RC {{rc}} ÷ {{decks}} Decks = <h>{{right}}</h>"
     },
     "deck": {
@@ -641,6 +643,7 @@
       "normal": "Normal",
       "quickFire": "Schnellfeuer",
       "quickFireHint": "{{rounds}} Runden, je {{secs}} s",
+      "avgErrorValue_one": "±{{v}} Deck",
       "avgErrorValue": "±{{v}} Decks",
       "avgErrorInline": "Ø Abweichung: ±{{v}} Decks",
       "round": "Runde {{n}}/{{total}}",
@@ -648,8 +651,10 @@
       "howMany": "Wie viele Decks sind noch übrig?",
       "closeEnough": "Nah genug!",
       "timesUp": "Zeit abgelaufen!",
+      "remaining_one": "~{{n}} Deck übrig",
       "remaining": "~{{n}} Decks übrig",
       "youSaid": " (du sagtest {{v}})",
+      "offBy_one": "Daneben um {{v}} Deck",
       "offBy": "Daneben um {{v}} Decks",
       "numRoundsAria": "Anzahl Runden",
       "markTrue": "Übrig {{v}}",
@@ -721,10 +726,11 @@
       },
       "rightOf": "{{n}} von {{total}} richtig",
       "best": {
-        "new": "Neuer Bestwert — {{gain}} Punkte über deinen {{previous}}",
+        "new_one": "Neuer Bestwert — {{gain}} Prozentpunkt über deinen {{previous}}",
+        "new_other": "Neuer Bestwert — {{gain}} Prozentpunkte über deinen {{previous}}",
         "equal": "Gleichauf mit deinem Bestwert",
-        "below_one": "Noch {{count}} Punkt bis zu deinem Bestwert",
-        "below_other": "Noch {{count}} Punkte bis zu deinem Bestwert",
+        "below_one": "Noch {{count}} Prozentpunkt bis zu deinem Bestwert",
+        "below_other": "Noch {{count}} Prozentpunkte bis zu deinem Bestwert",
         "first": "Deine erste gewertete Runde. Das ist die Marke, die du schlagen willst.",
         "short": "Zu wenige Antworten für einen Vergleich mit deinem Bestwert von {{previous}}",
         "shortNone": "Zu wenige Antworten für eine Wertung"
@@ -757,8 +763,8 @@
       "moreMisses_other": "und {{count}} weitere",
       "again": "Nochmal",
       "back": "Einstellungen ändern",
-      "drillMisses_one": "Diese Hand üben",
-      "drillMisses_other": "Diese {{count}} Hände üben",
+      "drillMisses_one": "Diese Abweichung üben",
+      "drillMisses_other": "Diese {{count}} Abweichungen üben",
       "thisRound": "Diese Runde",
       "yourBest": "Dein Bestwert",
       "unlocked_one": "{{count}} Auszeichnung freigeschaltet",
@@ -1016,6 +1022,7 @@
     "roi": "ROI:",
     "gradeScore": "Note: {{grade}} ({{pct}} %)",
     "gradeShort": "{{grade}} ({{pct}} %)",
+    "deckMin_one": "{{decks}} Deck, Min. {{min}}",
     "deckMin": "{{decks}} Decks, Min. {{min}}",
     "playPct": "Spiel: {{pct}} %",
     "betPct": "Einsatz: {{pct}} %",
@@ -1617,7 +1624,7 @@
     },
     "thousand_hands": {
       "name": "Tausend Hände",
-      "desc": "Beantworte 1 000 Lernkarten-Fragen"
+      "desc": "Beantworte 1.000 Lernkarten-Fragen"
     },
     "marathon_mind": {
       "name": "Marathonkopf",
@@ -1697,7 +1704,7 @@
     },
     "counting_grinder": {
       "name": "Lernkarten-Malocher",
-      "desc": "Beantworte 5 000 Lernkarten-Fragen"
+      "desc": "Beantworte 5.000 Lernkarten-Fragen"
     },
     "deviation_virtuoso": {
       "name": "Abweichungs-Virtuose",
@@ -1781,11 +1788,11 @@
     },
     "five_thousand_hands": {
       "name": "Fünftausend",
-      "desc": "Beantworte insgesamt 5 000 Fragen über alle Modi"
+      "desc": "Beantworte insgesamt 5.000 Fragen über alle Modi"
     },
     "ten_thousand_hands": {
       "name": "Zehntausend",
-      "desc": "Beantworte insgesamt 10 000 Fragen über alle Modi"
+      "desc": "Beantworte insgesamt 10.000 Fragen über alle Modi"
     },
     "twenty_hours": {
       "name": "Zwanzig Stunden",
@@ -1817,7 +1824,7 @@
     },
     "mega_profit": {
       "name": "Mega-Gewinn",
-      "desc": "Verdiene 10 000 $+ in einer einzigen Casino-Session"
+      "desc": "Verdiene 10.000 $+ in einer einzigen Casino-Session"
     },
     "unstoppable_run": {
       "name": "Unaufhaltsame Serie",
@@ -1869,11 +1876,11 @@
     },
     "casino_high_roller": {
       "name": "Grossspieler",
-      "desc": "Verdiene 1 000 $+ in einer einzigen Casino-Session"
+      "desc": "Verdiene 1.000 $+ in einer einzigen Casino-Session"
     },
     "casino_whale": {
       "name": "Der grosse Fisch",
-      "desc": "Verdiene 5 000 $+ in einer einzigen Casino-Session"
+      "desc": "Verdiene 5.000 $+ in einer einzigen Casino-Session"
     },
     "casino_natural": {
       "name": "Naturell",
@@ -1929,7 +1936,7 @@
     },
     "tracker_profit_1000": {
       "name": "Erster Tausender",
-      "desc": "Erreiche 1 000 $ Gesamtgewinn"
+      "desc": "Erreiche 1.000 $ Gesamtgewinn"
     },
     "tracker_25_hours": {
       "name": "Zeitinvestor",
@@ -1949,7 +1956,7 @@
     },
     "tracker_profit_5000": {
       "name": "Fünftausender-Klub",
-      "desc": "Erreiche 5 000 $ Gesamtgewinn"
+      "desc": "Erreiche 5.000 $ Gesamtgewinn"
     },
     "tracker_100_hours": {
       "name": "Tisch-Veteran",
@@ -1965,7 +1972,7 @@
     },
     "tracker_profit_10000": {
       "name": "Zehntausend",
-      "desc": "Erreiche 10 000 $ Gesamtgewinn"
+      "desc": "Erreiche 10.000 $ Gesamtgewinn"
     },
     "casino_deans_list": {
       "name": "Bestenliste",
@@ -2235,7 +2242,7 @@
     },
     "high_roller": {
       "title": "Grossspieler",
-      "desc": "Mach 1 000 $+ Gewinn in einer Casino-Session"
+      "desc": "Mach 1.000 $+ Gewinn in einer Casino-Session"
     },
     "daily": "Tagesaufgabe",
     "weekly": "Wochenaufgabe",
@@ -2247,8 +2254,8 @@
     "xpEarned": "+{{xp}} XP verdient!",
     "msTarget": "{{done}} / Ziel {{target}} ms",
     "complete": "Erledigt",
-    "toGo_one": "noch {{count}}",
-    "toGo_other": "noch {{count}}"
+    "toGo_one": "noch {{v}}",
+    "toGo_other": "noch {{v}}"
   },
   "wchal": {
     "weekly_grinder": {
@@ -2285,7 +2292,7 @@
     },
     "profit_hunter": {
       "title": "Gewinnjäger",
-      "desc": "Mach insgesamt 2 000 $ Gewinn in Casino-Sessions"
+      "desc": "Mach insgesamt 2.000 $ Gewinn in Casino-Sessions"
     },
     "daily_warrior": {
       "title": "Täglicher Krieger",
@@ -2297,7 +2304,7 @@
     },
     "ultimate_grinder": {
       "title": "Der grosse Malocher",
-      "desc": "Spiele diese Woche 1 000 Hände"
+      "desc": "Spiele diese Woche 1.000 Hände"
     },
     "training_addict": {
       "title": "Trainingssüchtig",
@@ -2309,7 +2316,7 @@
     },
     "high_roller_week": {
       "title": "Woche der Grossspieler",
-      "desc": "Mach insgesamt 5 000 $ Gewinn in Casino-Sessions"
+      "desc": "Mach insgesamt 5.000 $ Gewinn in Casino-Sessions"
     },
     "streak_master": {
       "title": "Serienmeister",
@@ -2395,6 +2402,8 @@
     "axisBetting": "Einsatz",
     "axisEstimation": "Schätzen",
     "axisTablePlay": "Tischspiel",
+    "axisNotPractised": "noch nicht geübt",
+    "deltaPoints": "{{v}} Pp",
     "streakUnit_one": "Tag",
     "streakUnit_other": "Tage",
     "bestStreak": "Rekord {{n}}",
@@ -2909,6 +2918,7 @@
       "exact": "Du hast {{answer}} gesagt — genau richtig.",
       "youSaid": "Du hast {{answer}} gesagt.",
       "skipped": "Ohne Antwort — so wird er gezählt.",
+      "trueCount_one": "True Count: {{rc}} ÷ {{decks}} Deck übrig ≈ {{tc}}",
       "trueCount": "True Count: {{rc}} ÷ {{decks}} Decks übrig ≈ {{tc}}",
       "edge": {
         "house": "Bei {{tc}} sprechen die restlichen Karten fürs Haus: Ein Zähler setzt das Minimum.",
@@ -3029,6 +3039,7 @@
       "decksHint": "Am Ablagefach schätzen, auf ein halbes Deck genau.",
       "decksInShoe": "Decks im Schlitten",
       "cardsSeen": "Seit dem Mischen ausgeteilte Karten",
+      "decksLeft_one": "Bleibt {{decks}} Deck.",
       "decksLeft": "Bleiben {{decks}} Decks.",
       "decrease": "Weniger",
       "increase": "Mehr",

@@ -8,6 +8,7 @@ import {
   BET_RAMP, MAX_DECKS, computeTrueCount, decksLeft, formatDecimal, parseDecimal,
   type TrueCountField, type TrueCountInput,
 } from '../../services/true-count-calculator'
+import { pluralCount } from '../../services/plural-count'
 import { learnTopicById, learnTopicPath } from '../../services/learn-topics'
 
 /** What the visitor knows about the shoe. */
@@ -209,7 +210,7 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
               min={0}
               max={shoe * 52 - 1}
               error={errorFor('cardsSeen') ?? errorFor('decksInShoe')}
-              hint={seenLeft !== null ? t('tools.tc.decksLeft', { decks: formatDecimal(seenLeft, lang, 2) }) : null}
+              hint={seenLeft !== null ? t('tools.tc.decksLeft', { decks: formatDecimal(seenLeft, lang, 2), count: pluralCount(seenLeft, 2) }) : null}
               testId="tc-seen"
             />
           </div>

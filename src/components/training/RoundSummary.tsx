@@ -291,7 +291,7 @@ export function RoundSummary({
           {/* Phone: "Again" across the full width, the two quieter ways side by
               side under it. Desk: one row, back at the left end, "Again" at
               the right. */}
-          <div className="max-w-xl lg:max-w-none mx-auto grid grid-cols-2 gap-2 lg:flex lg:items-center lg:gap-3">
+          <div className="max-w-xl lg:max-w-none mx-auto grid grid-cols-[auto_minmax(0,1fr)] gap-2 lg:flex lg:items-center lg:gap-3">
             <button
               type="button"
               onClick={onBack}
@@ -306,9 +306,12 @@ export function RoundSummary({
                 type="button"
                 onClick={drill.onDrill}
                 data-testid="drill-misses"
-                className="order-3 lg:order-none h-10 lg:h-12 px-2 lg:px-5 whitespace-nowrap rounded-xl inline-flex items-center justify-center gap-2 text-sm font-semibold text-content bg-contrast/8 hover:bg-contrast/12 border border-contrast/15 transition-colors cursor-pointer"
+                // On a phone it takes the room "back" leaves, and where
+                // "Diese 2 Abweichungen üben" is still wider than that it wraps
+                // instead of running out of the button. One line from a desk up.
+                className="order-3 lg:order-none min-h-10 py-1 lg:h-12 lg:py-0 px-2 lg:px-5 text-center leading-tight lg:whitespace-nowrap rounded-xl inline-flex items-center justify-center gap-2 text-sm font-semibold text-content bg-contrast/8 hover:bg-contrast/12 border border-contrast/15 transition-colors cursor-pointer"
               >
-                <Crosshair size={16} aria-hidden className="text-gold" />
+                <Crosshair size={16} aria-hidden className="text-gold shrink-0" />
                 {drill.label}
               </button>
             )}
@@ -360,7 +363,7 @@ function BestLine({ best, pct, toneBg }: { best: BestComparison; pct: number; to
         {bars}
         <p className="inline-flex items-center gap-2 self-start rounded-lg px-3 py-1 text-sm font-semibold text-gold-bright bg-gold/10 border border-gold/30" data-testid="summary-best" data-best="new">
           <Trophy size={15} aria-hidden />
-          {t('training.summary.best.new', { gain: best.gain, previous: pc(best.previous) })}
+          {t('training.summary.best.new', { gain: best.gain, count: best.gain, previous: pc(best.previous) })}
         </p>
       </div>
     )

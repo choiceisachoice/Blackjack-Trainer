@@ -619,6 +619,7 @@
       "rampHint": "Al apostar, la tabla se completa y marca el escalón correcto.",
       "keysHint": "Teclas: 1–5 fichas · Retroceso retira una · Intro apuesta",
       "historySpot": "TC {{tc}} · mesa de {{min}}",
+      "spotRc_one": "RC {{rc}} · {{decks}} mazo",
       "spotRc": "RC {{rc}} · {{decks}} mazos",
       "tcRight": "True count {{tc}} — correcto",
       "oneUnit": "1 unidad",
@@ -627,6 +628,7 @@
       "reasonPlain_one": "{{tc}}: {{count}} unidad × {{min}} = <h>{{bet}}</h>",
       "reason_other": "{{tc}} → {{step}}: {{count}} unidades × {{min}} = <h>{{bet}}</h>",
       "reasonPlain_other": "{{tc}}: {{count}} unidades × {{min}} = <h>{{bet}}</h>",
+      "tcWorked_one": "Dijiste {{said}} · RC {{rc}} ÷ {{decks}} mazo = <h>{{right}}</h>",
       "tcWorked": "Dijiste {{said}} · RC {{rc}} ÷ {{decks}} mazos = <h>{{right}}</h>"
     },
     "deck": {
@@ -641,6 +643,7 @@
       "normal": "Normal",
       "quickFire": "Contrarreloj",
       "quickFireHint": "{{rounds}} rondas de {{secs}} s",
+      "avgErrorValue_one": "±{{v}} baraja",
       "avgErrorValue": "±{{v}} barajas",
       "avgErrorInline": "Error medio: ±{{v}} barajas",
       "round": "Ronda {{n}}/{{total}}",
@@ -648,8 +651,10 @@
       "howMany": "¿Cuántas barajas quedan?",
       "closeEnough": "¡Bastante cerca!",
       "timesUp": "¡Se acabó el tiempo!",
+      "remaining_one": "~{{n}} baraja restante",
       "remaining": "~{{n}} barajas restantes",
       "youSaid": " (dijiste {{v}})",
+      "offBy_one": "Te has desviado {{v}} baraja",
       "offBy": "Te has desviado {{v}} barajas",
       "numRoundsAria": "Número de rondas",
       "markTrue": "Quedan {{v}}",
@@ -721,10 +726,11 @@
       },
       "rightOf": "{{n}} de {{total}} correctas",
       "best": {
-        "new": "Nuevo récord — {{gain}} puntos sobre tu {{previous}}",
+        "new_one": "Nuevo récord — {{gain}} punto porcentual sobre tu {{previous}}",
+        "new_other": "Nuevo récord — {{gain}} puntos porcentuales sobre tu {{previous}}",
         "equal": "Igual a tu récord",
-        "below_one": "A {{count}} punto de tu récord",
-        "below_other": "A {{count}} puntos de tu récord",
+        "below_one": "A {{count}} punto porcentual de tu récord",
+        "below_other": "A {{count}} puntos porcentuales de tu récord",
         "first": "Tu primera ronda puntuada. Esta es la marca a batir.",
         "short": "Muy pocas respuestas para compararlas con tu récord de {{previous}}",
         "shortNone": "Muy pocas respuestas para puntuar"
@@ -757,8 +763,8 @@
       "moreMisses_other": "y {{count}} más",
       "again": "Otra vez",
       "back": "Cambiar ajustes",
-      "drillMisses_one": "Practicar esta mano",
-      "drillMisses_other": "Practicar estas {{count}} manos",
+      "drillMisses_one": "Practicar esta desviación",
+      "drillMisses_other": "Practicar estas {{count}} desviaciones",
       "thisRound": "Esta ronda",
       "yourBest": "Tu récord",
       "unlocked_one": "{{count}} logro desbloqueado",
@@ -1016,6 +1022,7 @@
     "roi": "ROI:",
     "gradeScore": "Nota: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
+    "deckMin_one": "{{decks}} baraja, mín. {{min}}",
     "deckMin": "{{decks}} barajas, mín. {{min}}",
     "playPct": "Juego: {{pct}}%",
     "betPct": "Apuesta: {{pct}}%",
@@ -1617,7 +1624,7 @@
     },
     "thousand_hands": {
       "name": "Mil manos",
-      "desc": "Responde a 1.000 preguntas de tarjetas"
+      "desc": "Responde a 1000 preguntas de tarjetas"
     },
     "marathon_mind": {
       "name": "Mente maratoniana",
@@ -1697,7 +1704,7 @@
     },
     "counting_grinder": {
       "name": "Currante de tarjetas",
-      "desc": "Responde a 5.000 preguntas de tarjetas"
+      "desc": "Responde a 5000 preguntas de tarjetas"
     },
     "deviation_virtuoso": {
       "name": "Virtuoso de las desviaciones",
@@ -1781,7 +1788,7 @@
     },
     "five_thousand_hands": {
       "name": "Cinco mil",
-      "desc": "Responde a 5.000 preguntas en total en todos los modos"
+      "desc": "Responde a 5000 preguntas en total en todos los modos"
     },
     "ten_thousand_hands": {
       "name": "Diez mil",
@@ -1869,11 +1876,11 @@
     },
     "casino_high_roller": {
       "name": "Gran apostador",
-      "desc": "Gana más de 1.000 $ en una sola sesión de casino"
+      "desc": "Gana más de 1000 $ en una sola sesión de casino"
     },
     "casino_whale": {
       "name": "Ballena",
-      "desc": "Gana más de 5.000 $ en una sola sesión de casino"
+      "desc": "Gana más de 5000 $ en una sola sesión de casino"
     },
     "casino_natural": {
       "name": "Natural",
@@ -1929,7 +1936,7 @@
     },
     "tracker_profit_1000": {
       "name": "Primer millar",
-      "desc": "Alcanza 1.000 $ de beneficio total"
+      "desc": "Alcanza 1000 $ de beneficio total"
     },
     "tracker_25_hours": {
       "name": "Inversor de tiempo",
@@ -1949,7 +1956,7 @@
     },
     "tracker_profit_5000": {
       "name": "Club de los cinco mil",
-      "desc": "Alcanza 5.000 $ de beneficio total"
+      "desc": "Alcanza 5000 $ de beneficio total"
     },
     "tracker_100_hours": {
       "name": "Centurión de la mesa",
@@ -2235,7 +2242,7 @@
     },
     "high_roller": {
       "title": "Gran apostador",
-      "desc": "Gana más de 1.000 $ en una sesión de casino"
+      "desc": "Gana más de 1000 $ en una sesión de casino"
     },
     "daily": "Reto diario",
     "weekly": "Reto semanal",
@@ -2247,8 +2254,8 @@
     "xpEarned": "¡+{{xp}} XP ganados!",
     "msTarget": "{{done}} / objetivo {{target}} ms",
     "complete": "Completado",
-    "toGo_one": "falta {{count}}",
-    "toGo_other": "faltan {{count}}"
+    "toGo_one": "falta {{v}}",
+    "toGo_other": "faltan {{v}}"
   },
   "wchal": {
     "weekly_grinder": {
@@ -2285,7 +2292,7 @@
     },
     "profit_hunter": {
       "title": "Cazador de beneficios",
-      "desc": "Gana 2.000 $ de beneficio total en sesiones de casino"
+      "desc": "Gana 2000 $ de beneficio total en sesiones de casino"
     },
     "daily_warrior": {
       "title": "Guerrero diario",
@@ -2297,7 +2304,7 @@
     },
     "ultimate_grinder": {
       "title": "Currante supremo",
-      "desc": "Juega 1.000 manos esta semana"
+      "desc": "Juega 1000 manos esta semana"
     },
     "training_addict": {
       "title": "Adicto al entrenamiento",
@@ -2309,7 +2316,7 @@
     },
     "high_roller_week": {
       "title": "Semana de gran apostador",
-      "desc": "Gana 5.000 $ de beneficio total en sesiones de casino"
+      "desc": "Gana 5000 $ de beneficio total en sesiones de casino"
     },
     "streak_master": {
       "title": "Maestro de las rachas",
@@ -2395,6 +2402,8 @@
     "axisBetting": "Apuesta",
     "axisEstimation": "Estimación",
     "axisTablePlay": "Juego en mesa",
+    "axisNotPractised": "aún sin practicar",
+    "deltaPoints": "{{v}} p. p.",
     "streakUnit_one": "día",
     "streakUnit_other": "días",
     "bestStreak": "Récord {{n}}",
@@ -2909,6 +2918,7 @@
       "exact": "Dijiste {{answer}} — exacto.",
       "youSaid": "Dijiste {{answer}}.",
       "skipped": "Sin respuesta — así se cuenta.",
+      "trueCount_one": "True count: {{rc}} ÷ {{decks}} baraja restante ≈ {{tc}}",
       "trueCount": "True count: {{rc}} ÷ {{decks}} barajas restantes ≈ {{tc}}",
       "edge": {
         "house": "Con {{tc}} las cartas restantes favorecen a la casa: un contador apuesta el mínimo.",
@@ -3029,6 +3039,7 @@
       "decksHint": "Estímalos por la bandeja de descartes, al medio mazo.",
       "decksInShoe": "Mazos en el zapato",
       "cardsSeen": "Cartas repartidas desde que se barajó",
+      "decksLeft_one": "Queda {{decks}} mazo.",
       "decksLeft": "Quedan {{decks}} mazos.",
       "decrease": "Menos",
       "increase": "Más",

@@ -205,8 +205,14 @@ export interface Kpi {
   unit?: { key: string; count: number }
   /** Delta vs. previous window; null when not comparable (e.g. `all`). */
   delta: number | null
-  /** Pre-formatted delta label (e.g. "3.1%", "8", "3h 20m"). */
+  /** Pre-formatted delta label (e.g. "+3.1", "8", "3h 20m"). */
   deltaDisplay: string
+  /**
+   * Message key that wraps `deltaDisplay` with its unit ({{v}}). Accuracy
+   * moves in percentage points, not per cent: 70 % → 80 % is +10 points, and
+   * "+10 %" read as a tenth more (Darius, 9 Dec 2026).
+   */
+  deltaKey?: string
   /** Sparkline values (one per active day in range, chronological). */
   spark: number[]
 }
@@ -270,7 +276,8 @@ export function buildKpis(
       labelKey: 'analytics.kpi.accuracy',
       display: curSessions > 0 ? percentMarked(curAcc) : '—',
       delta: accDelta,
-      deltaDisplay: accDelta === null ? '' : `${accDelta >= 0 ? '+' : '−'}${formatPercent(Math.abs(accDelta) / 100)}`,
+      deltaDisplay: accDelta === null ? '' : `${accDelta >= 0 ? '+' : '−'}${Math.abs(accDelta).toLocaleString(activeLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`,
+      deltaKey: 'analytics.deltaPoints',
       spark: dailySeries(cur, d => Math.round(accuracyOf(d) * 100)),
     },
     {
@@ -447,13 +454,15 @@ export function buildModeAccuracy(
 export interface RadarAxis {
   axis: string
   mode: TrainingMode
-  value: number
+  /** Accuracy 0–100, or null when the area has no session in the range. */
+  value: number | null
 }
 
 /**
  * Skill radar mapping each training area to the accuracy (0–100) of the mode
- * that trains it, over the selected range. Untrained areas read 0 — honest,
- * not hidden.
+ * that trains it, over the selected range. An area with no session reads
+ * null, not 0: a 0 drew the pentagon into the centre and read as a bad score
+ * for something never tried (Darius, 9 Dec 2026).
  */
 export function buildSkillRadar(
   sessions: TrainingSessionResult[],
@@ -461,9 +470,9 @@ export function buildSkillRadar(
   now: Date,
 ): RadarAxis[] {
   const cur = filterByRange(sessions, range, now)
-  const accFor = (modes: TrainingMode[]): number => {
+  const accFor = (modes: TrainingMode[]): number | null => {
     const list = cur.filter(s => modes.includes(s.mode))
-    return Math.round(accuracyOf(list) * 100)
+    return list.length === 0 ? null : Math.round(accuracyOf(list) * 100)
   }
   return [
     // Keys, not words. The radar's five axes were the last English left in the
@@ -543,8 +552,11 @@ export function buildWeakestHands(
 }
 
 /** A derived, human-readable "insight" hook for the top strip. */
+/** Which drawn icon the insight strip shows (no emoji: they differ per device). */
+export type InsightIcon = 'target' | 'trendUp' | 'trendDown' | 'flame' | 'sparkles'
+
 export interface Insight {
-  icon: string
+  icon: InsightIcon
   textKey: string
   /** Values interpolated into the message. */
   values?: Record<string, string | number>
@@ -566,7 +578,7 @@ export function deriveInsight(
   const cur = filterByRange(sessions, range, now)
   if (cur.length === 0) {
     return {
-      icon: '🎯',
+      icon: 'target',
       textKey: 'analytics.insightEmpty',
       highlights: [],
     }
@@ -576,7 +588,7 @@ export function deriveInsight(
   if (weak && weak.accuracy < 0.6 && weak.attempts >= 3) {
     const miss = Math.round((1 - weak.accuracy) * 100)
     return {
-      icon: '🎯',
+      icon: 'target',
       textKey: 'analytics.insightMsg.weak',
       values: { name: weak.name, miss },
       // Every way a language writes the figure: "80%", "80 %" (with the
@@ -591,7 +603,7 @@ export function deriveInsight(
     const delta = (accuracyOf(cur) - accuracyOf(prev)) * 100
     if (delta >= 3) {
       return {
-        icon: '📈',
+        icon: 'trendUp',
         textKey: 'analytics.insightMsg.up',
         values: { delta: `+${formatPercent(delta / 100)}` },
         highlights: [`+${formatPercent(delta / 100)}`],
@@ -599,7 +611,7 @@ export function deriveInsight(
     }
     if (delta <= -3) {
       return {
-        icon: '📉',
+        icon: 'trendDown',
         textKey: 'analytics.insightMsg.down',
         // No sign on the way down: the sentence already says "fell by", and
         // "fell by -3.2%" says it twice.
@@ -611,7 +623,7 @@ export function deriveInsight(
 
   if (streak >= 3) {
     return {
-      icon: '🔥',
+      icon: 'flame',
       textKey: 'analytics.insightMsg.streak',
       values: { streak },
       highlights: [],
@@ -620,7 +632,7 @@ export function deriveInsight(
 
   const acc = Math.round(accuracyOf(cur) * 100)
   return {
-    icon: '✨',
+    icon: 'sparkles',
     textKey: 'analytics.insightMsg.steady',
     values: { acc: formatPercent(acc / 100, 0), n: cur.length },
     highlights: [formatPercent(acc / 100, 0)],

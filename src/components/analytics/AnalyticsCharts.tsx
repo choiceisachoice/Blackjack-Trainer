@@ -251,7 +251,10 @@ export function SkillRadar({ axes }: { axes: RadarAxis[] }) {
   const pt = (i: number, r: number): [number, number] => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r]
 
   const ringPoly = (f: number) => axes.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(',')).join(' ')
-  const dataPoly = axes.map((a, i) => pt(i, (R * a.value) / 100).map(v => v.toFixed(1)).join(',')).join(' ')
+  // Only practised areas are drawn: an untrained one has no value, and a
+  // vertex at the centre would read as a score of 0.
+  const trained = axes.flatMap((a, i) => (a.value === null ? [] : [{ i, value: a.value }]))
+  const dataPoly = trained.map(({ i, value }) => pt(i, (R * value) / 100).map(v => v.toFixed(1)).join(',')).join(' ')
 
   return (
     // The view box is wider than the pentagon by the length of a label on
@@ -277,14 +280,16 @@ export function SkillRadar({ axes }: { axes: RadarAxis[] }) {
         return (
           <g key={a.axis}>
             <line x1={cx} y1={cy} x2={ex.toFixed(1)} y2={ey.toFixed(1)} stroke={GRID} strokeWidth={1} />
-            <text x={lx.toFixed(1)} y={(ly + 3).toFixed(1)} textAnchor={anchor} fontSize={labelSize} fontWeight={600} fill={FAINT}>{t(a.axis)}</text>
+            <text x={lx.toFixed(1)} y={(ly + 3).toFixed(1)} textAnchor={anchor} fontSize={labelSize} fontWeight={600} fill={FAINT} fillOpacity={a.value === null ? 0.5 : 1}>{t(a.axis)}</text>
           </g>
         )
       })}
-      <polygon points={dataPoly} fill="url(#radarFill)" stroke={GOLD_BRIGHT} strokeWidth={2} strokeLinejoin="round" />
-      {axes.map((a, i) => {
-        const [px, py] = pt(i, (R * a.value) / 100)
-        return <circle key={a.axis} cx={px.toFixed(1)} cy={py.toFixed(1)} r={2.6} fill={GOLD_BRIGHT} />
+      {trained.length >= 2 && (
+        <polygon points={dataPoly} fill="url(#radarFill)" stroke={GOLD_BRIGHT} strokeWidth={2} strokeLinejoin="round" data-testid="radar-shape" />
+      )}
+      {trained.map(({ i, value }) => {
+        const [px, py] = pt(i, (R * value) / 100)
+        return <circle key={axes[i].axis} cx={px.toFixed(1)} cy={py.toFixed(1)} r={2.6} fill={GOLD_BRIGHT} />
       })}
     </svg>
   )

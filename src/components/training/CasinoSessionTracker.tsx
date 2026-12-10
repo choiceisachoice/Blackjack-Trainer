@@ -571,7 +571,7 @@ function SessionRow({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <span className="text-xs text-content/50 shrink-0">{fmtDate(session.date)}</span>
-          <span className="text-xs text-content/40 shrink-0">{t('tracker.deckMin', { decks: session.config.numDecks, min: `$${session.config.minBet}` })}</span>
+          <span className="text-xs text-content/40 shrink-0">{t('tracker.deckMin', { decks: session.config.numDecks, count: session.config.numDecks, min: `$${session.config.minBet}` })}</span>
           <span className={`text-sm font-bold shrink-0 ${session.profit >= 0 ? 'text-green-400' : 'text-red-400'}`}>
             {fmtDollar(session.profit, true)}
           </span>

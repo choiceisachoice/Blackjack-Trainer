@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { activeLocale } from '../../i18n'
 import { ResultTrail } from './FlashPanel'
 import { formatPercent } from './deviation-utils'
+import { pluralCount } from '../../services/plural-count'
 import { formatDecks, signedError, tcSkew } from './deck-estimation-model'
 
 /**
@@ -130,7 +131,7 @@ export function DeckStats({ results, avgError, bestStreak, className = '' }: {
         <dt className="text-xs text-content/50 truncate">{t('training.deck.avgErrorTitle')}</dt>
         <dd
           className="text-lg [@media(max-height:820px)]:lg:text-base font-bold tabular-nums text-content whitespace-nowrap"
-          title={avgError === null ? undefined : t('training.deck.avgErrorValue', { v: formatDecks(avgError, locale, true) })}
+          title={avgError === null ? undefined : t('training.deck.avgErrorValue', { v: formatDecks(avgError, locale, true), count: pluralCount(avgError, 1, 1) })}
           data-testid="panel-avg-error"
         >
           {avgError === null ? '–' : `±${formatDecks(avgError, locale, true)}`}
@@ -236,14 +237,14 @@ export function DeckVerdict({ actual, guess, correct, className = '' }: DeckVerd
         <h3 className={`text-xl lg:text-2xl short:text-lg font-extrabold ${tone}`} data-testid="feedback-result">{title}</h3>
       </div>
       <p className="mt-2 short:mt-1 text-sm text-content/85 tabular-nums" data-testid="feedback-explanation">
-        <b className="font-semibold text-content">{t('training.deck.remaining', { n: formatDecks(actual, locale, true) })}</b>
+        <b className="font-semibold text-content">{t('training.deck.remaining', { n: formatDecks(actual, locale, true), count: pluralCount(actual, 1, 1) })}</b>
         {guess !== null && <span className="text-content/70 whitespace-nowrap">{t('training.deck.youSaid', { v: formatDecks(guess, locale) })}</span>}
       </p>
       {skew && (
         <p className="mt-1.5 short:mt-1 text-sm short:text-xs text-content/70 leading-snug" data-testid="tc-line">
           {error > 0.01 && (
             <span className={`font-semibold whitespace-nowrap ${correct ? 'text-success/90' : 'text-error/90'}`}>
-              {t('training.deck.offBy', { v: formatDecks(error, locale, true) })}{' → '}
+              {t('training.deck.offBy', { v: formatDecks(error, locale, true), count: pluralCount(error, 1, 1) })}{' → '}
             </span>
           )}
           {skew.kind === 'exact'

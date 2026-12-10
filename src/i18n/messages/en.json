@@ -619,6 +619,7 @@
       "rampHint": "Once you bet, the ramp fills in and lights the right step.",
       "keysHint": "Keys: 1–5 chips · Backspace takes one back · Enter bets",
       "historySpot": "TC {{tc}} · {{min}} table",
+      "spotRc_one": "RC {{rc}} · {{decks}} deck",
       "spotRc": "RC {{rc}} · {{decks}} decks",
       "tcRight": "True count {{tc}} — right",
       "oneUnit": "1 unit",
@@ -627,6 +628,7 @@
       "reasonPlain_one": "{{tc}}: {{count}} unit × {{min}} = <h>{{bet}}</h>",
       "reason_other": "{{tc}} → {{step}}: {{count}} units × {{min}} = <h>{{bet}}</h>",
       "reasonPlain_other": "{{tc}}: {{count}} units × {{min}} = <h>{{bet}}</h>",
+      "tcWorked_one": "You said {{said}} · RC {{rc}} ÷ {{decks}} deck = <h>{{right}}</h>",
       "tcWorked": "You said {{said}} · RC {{rc}} ÷ {{decks}} decks = <h>{{right}}</h>"
     },
     "deck": {
@@ -641,6 +643,7 @@
       "normal": "Normal",
       "quickFire": "Quick Fire",
       "quickFireHint": "{{rounds}} rounds, {{secs}}s each",
+      "avgErrorValue_one": "±{{v}} deck",
       "avgErrorValue": "±{{v}} decks",
       "avgErrorInline": "Avg Error: ±{{v}} decks",
       "round": "Round {{n}}/{{total}}",
@@ -648,8 +651,10 @@
       "howMany": "How many decks remain?",
       "closeEnough": "Close enough!",
       "timesUp": "Time’s up!",
+      "remaining_one": "~{{n}} deck remaining",
       "remaining": "~{{n}} decks remaining",
       "youSaid": " (you said {{v}})",
+      "offBy_one": "Off by {{v}} deck",
       "offBy": "Off by {{v}} decks",
       "numRoundsAria": "Number of rounds",
       "markTrue": "Actual {{v}}",
@@ -721,10 +726,11 @@
       },
       "rightOf": "{{n}} of {{total}} right",
       "best": {
-        "new": "New personal best — up {{gain}} points from {{previous}}",
+        "new_one": "New personal best — up {{gain}} percentage point from {{previous}}",
+        "new_other": "New personal best — up {{gain}} percentage points from {{previous}}",
         "equal": "Level with your best",
-        "below_one": "{{count}} point short of your best",
-        "below_other": "{{count}} points short of your best",
+        "below_one": "{{count}} percentage point short of your best",
+        "below_other": "{{count}} percentage points short of your best",
         "first": "Your first scored round. This is the mark to beat.",
         "short": "Too few answers to set against your best of {{previous}}",
         "shortNone": "Too few answers to count as a score"
@@ -757,8 +763,8 @@
       "moreMisses_other": "and {{count}} more",
       "again": "Again",
       "back": "Change settings",
-      "drillMisses_one": "Drill this hand",
-      "drillMisses_other": "Drill these {{count}} hands",
+      "drillMisses_one": "Drill this deviation",
+      "drillMisses_other": "Drill these {{count}} deviations",
       "thisRound": "This round",
       "yourBest": "Your best",
       "unlocked_one": "{{count}} award unlocked",
@@ -1016,6 +1022,7 @@
     "roi": "ROI:",
     "gradeScore": "Grade: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
+    "deckMin_one": "{{decks}}D, {{min}} min",
     "deckMin": "{{decks}}D, {{min}} min",
     "playPct": "Play: {{pct}}%",
     "betPct": "Bet: {{pct}}%",
@@ -2235,7 +2242,7 @@
     },
     "high_roller": {
       "title": "High Roller",
-      "desc": "Earn $1000+ profit in a Casino Session"
+      "desc": "Earn $1,000+ profit in a Casino Session"
     },
     "daily": "Daily Challenge",
     "weekly": "Weekly Challenge",
@@ -2247,8 +2254,8 @@
     "xpEarned": "+{{xp}} XP earned!",
     "msTarget": "{{done}} / {{target}}ms target",
     "complete": "Complete",
-    "toGo_one": "{{count}} to go",
-    "toGo_other": "{{count}} to go"
+    "toGo_one": "{{v}} to go",
+    "toGo_other": "{{v}} to go"
   },
   "wchal": {
     "weekly_grinder": {
@@ -2395,6 +2402,8 @@
     "axisBetting": "Betting",
     "axisEstimation": "Estimation",
     "axisTablePlay": "Table play",
+    "axisNotPractised": "not practised yet",
+    "deltaPoints": "{{v}} pts",
     "streakUnit_one": "day",
     "streakUnit_other": "days",
     "bestStreak": "Best {{n}}",
@@ -2909,6 +2918,7 @@
       "exact": "You said {{answer}} — spot on.",
       "youSaid": "You said {{answer}}.",
       "skipped": "No answer — now you know how it’s done.",
+      "trueCount_one": "True count: {{rc}} ÷ {{decks}} deck left ≈ {{tc}}",
       "trueCount": "True count: {{rc}} ÷ {{decks}} decks left ≈ {{tc}}",
       "edge": {
         "house": "At {{tc}} the cards left favour the house: a counter bets the minimum.",
@@ -3029,6 +3039,7 @@
       "decksHint": "Estimate from the discard tray, to the nearest half deck.",
       "decksInShoe": "Decks in the shoe",
       "cardsSeen": "Cards dealt since the shuffle",
+      "decksLeft_one": "That leaves {{decks}} deck.",
       "decksLeft": "That leaves {{decks}} decks.",
       "decrease": "Less",
       "increase": "More",

@@ -46,9 +46,12 @@ describe('FlashActionPad', () => {
     for (const b of screen.getAllByRole('button')) expect(b).toBeDisabled()
     fireEvent.click(screen.getByTestId('action-stand'))
     expect(onAnswer).not.toHaveBeenCalled()
-    expect(screen.getByTestId('action-stand').className).toContain('ring-success')
-    expect(screen.getByTestId('action-hit').className).toContain('ring-error')
-    expect(screen.getByTestId('action-double').className).not.toMatch(/ring-(success|error)/)
+    expect(screen.getByTestId('action-stand').className).toContain('border-success')
+    expect(screen.getByTestId('action-hit').className).toContain('border-error')
+    expect(screen.getByTestId('action-double').className).not.toMatch(/border-(success|error)/)
+    // The verdict replaces the play's colour: a wrong Hit is not chip-green, a right Stand not chip-red.
+    expect(screen.getByTestId('action-hit').className).not.toContain('bg-chip-green')
+    expect(screen.getByTestId('action-stand').className).not.toContain('bg-chip-red')
   })
 })
 

@@ -130,7 +130,8 @@ describe('buildKpis', () => {
     // key and a count, not as English inside the display string.
     expect(byKey.streak.display).toBe('4')
     expect(byKey.streak.unit).toEqual({ key: 'analytics.streakUnit', count: 4 })
-    expect(byKey.accuracy.deltaDisplay).toBe('+20.0%')
+    expect(byKey.accuracy.deltaDisplay).toBe('+20.0')
+    expect(byKey.accuracy.deltaKey).toBe('analytics.deltaPoints')
     expect(byKey.time.delta).toBe(600 - 120)
   })
 
@@ -185,7 +186,7 @@ describe('buildModeAccuracy', () => {
 })
 
 describe('buildSkillRadar', () => {
-  it('maps each area to its mode accuracy (0 when untrained)', () => {
+  it('maps each area to its mode accuracy (null when untrained, not 0)', () => {
     const sessions = [makeSession({ mode: 'speedDrill', totalQuestions: 10, correctAnswers: 9 })]
     const radar = buildSkillRadar(sessions, 'all', NOW)
     // Keys now, not words: the five axes were the last English in the Pro
@@ -194,7 +195,7 @@ describe('buildSkillRadar', () => {
     const counting = radar.find(a => a.axis === 'analytics.axisCounting')!
     const betting = radar.find(a => a.axis === 'analytics.axisBetting')!
     expect(counting.value).toBe(90)
-    expect(betting.value).toBe(0)
+    expect(betting.value).toBeNull()
     expect(radar).toHaveLength(5)
   })
 })

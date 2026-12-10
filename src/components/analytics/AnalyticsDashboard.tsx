@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { AwardMedal } from '../achievements/AwardMedal'
 import { useTranslation } from 'react-i18next'
 import { useStatsStore } from '../../store/stats-store'
 import { useAchievementStore } from '../../store/achievement-store'
 import { useAppStore } from '../../store/app-store'
 import { useIsPro } from '../../store/entitlement-store'
-import { Route, ChevronRight, BarChart3, TrendingUp, Wallet, CalendarOff, Target, Trophy } from 'lucide-react'
+import { Route, ChevronRight, BarChart3, TrendingUp, TrendingDown, Wallet, CalendarOff, Target, Trophy, Flame, Sparkles } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { ProTeaser } from '../pro/ProTeaser'
 import { logFailure } from '../../services/failure-log'
 import {
@@ -38,6 +39,7 @@ import {
   type TimeRange,
   type Kpi,
 } from './analytics-derive'
+import type { InsightIcon } from './analytics-derive'
 import {
   Sparkline,
   TrendChart,
@@ -133,7 +135,7 @@ function KpiTile({ kpi, hero, footNote }: { kpi: Kpi; hero?: boolean; footNote?:
             style={{ color: pillColor, background: `color-mix(in srgb, ${pillColor} 14%, transparent)` }}
           >
             {kpi.deltaDisplay
-              ? `${dir === 'up' ? '▲' : dir === 'down' ? '▼' : ''} ${kpi.deltaDisplay}`.trim()
+              ? `${dir === 'up' ? '▲' : dir === 'down' ? '▼' : ''} ${kpi.deltaKey ? t(kpi.deltaKey, { v: kpi.deltaDisplay }) : kpi.deltaDisplay}`.trim()
               : footNote}
           </span>
         ) : (
@@ -327,7 +329,7 @@ export function AnalyticsDashboard() {
 
   const hasData = (lifetimeStats?.totalSessions ?? 0) > 0
   const bestStreak = lifetimeStats?.bestStreak ?? 0
-  const radarSorted = [...derived.radar].sort((a, b) => b.value - a.value)
+  const radarSorted = [...derived.radar].sort((a, b) => (b.value ?? -1) - (a.value ?? -1))
   const radarColor = (v: number) =>
     v >= 85 ? 'var(--color-success)' : v >= 75 ? 'var(--color-gold)' : 'var(--color-warning)'
 
@@ -395,7 +397,7 @@ export function AnalyticsDashboard() {
                   border: '1px solid color-mix(in srgb, var(--color-gold) 30%, transparent)',
                 }}
               >
-                {derived.insight.icon}
+                {createElement(INSIGHT_ICON[derived.insight.icon], { size: 18, className: 'text-gold-bright', 'aria-hidden': true })}
               </div>
               <div className="text-[13.5px] leading-snug text-content/90">
                 <span className="block text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-content/50">{t('analytics.insight')}</span>
@@ -452,7 +454,7 @@ export function AnalyticsDashboard() {
                 <Heatmap columns={derived.heatmap.cells} />
                 <div className="flex items-center justify-between mt-3.5 text-xs text-content/50">
                   <span className="inline-flex items-center gap-1.5 font-bold text-gold-bright">
-                    {streak > 0 ? `🔥 ${t('analytics.streakDaysShort', { n: streak })}` : t('analytics.noStreak')}
+                    {streak > 0 ? <><Flame size={14} aria-hidden />{t('analytics.streakDaysShort', { n: streak })}</> : t('analytics.noStreak')}
                   </span>
                   <HeatLegend />
                 </div>
@@ -468,7 +470,9 @@ export function AnalyticsDashboard() {
                     {radarSorted.map(a => (
                       <div key={a.axis} className="flex items-center justify-between gap-3">
                         <span className="text-content/50">{t(a.axis)}</span>
-                        <b className="font-bold" style={{ color: radarColor(a.value) }}>{a.value}</b>
+                        {a.value === null
+                          ? <span className="text-content/40 text-right">{t('analytics.axisNotPractised')}</span>
+                          : <b className="font-bold" style={{ color: radarColor(a.value) }}>{a.value}</b>}
                       </div>
                     ))}
                   </div>
@@ -641,11 +645,13 @@ export function AnalyticsDashboard() {
   )
 }
 
-const TIER_BADGE: Record<string, string> = {
-  bronze: '🥉',
-  silver: '🥈',
-  gold: '🥇',
-  diamond: '💎',
+/** The insight strip's icon, drawn (an emoji looks different on every device). */
+const INSIGHT_ICON: Record<InsightIcon, LucideIcon> = {
+  target: Target,
+  trendUp: TrendingUp,
+  trendDown: TrendingDown,
+  flame: Flame,
+  sparkles: Sparkles,
 }
 
 /** Recent achievements strip with a link to the full gallery. */
@@ -683,7 +689,6 @@ function RecentAchievements() {
                   {new Date(unlockedAt).toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' })}
                 </p>
               </div>
-              <span className="text-lg">{TIER_BADGE[achievement!.tier]}</span>
             </div>
           ))}
         </div>

@@ -74,7 +74,7 @@ describe('RoundSummary', () => {
     expect(screen.getByTestId('summary-score')).toHaveTextContent('70%')
     expect(screen.getByTestId('summary-verdict')).toHaveTextContent('Solid')
     expect(screen.getByTestId('summary-best')).toHaveAttribute('data-best', 'below')
-    expect(screen.getByTestId('summary-best')).toHaveTextContent('20 points short of your best')
+    expect(screen.getByTestId('summary-best')).toHaveTextContent('20 percentage points short of your best')
     expect(screen.getByTestId('summary-best-bars')).toHaveTextContent('90%')
   })
 

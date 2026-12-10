@@ -23,7 +23,8 @@ function formatTimeRemaining(remaining: { days: number; hours: number; minutes: 
  * pair rather than as two different widgets.
  */
 export function WeeklyChallengeCard() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const n = (v: number) => v.toLocaleString(i18n.language)
   const challenge = useWeeklyChallengeStore(s => s.challenge)
   const state = useWeeklyChallengeStore(s => s.state)
   const streak = useWeeklyChallengeStore(s => s.streak)
@@ -85,9 +86,9 @@ export function WeeklyChallengeCard() {
     </span>
   ) : (
     <>
-      <span className="text-content/80 font-semibold">{Math.min(state.progress, challenge.target)}</span> / {challenge.target}
+      <span className="text-content/80 font-semibold">{n(Math.min(state.progress, challenge.target))}</span> / {n(challenge.target)}
       {meter.remaining != null && meter.remaining > 0 && state.progress > 0 && (
-        <span className="text-content/40"> · {t('chal.toGo', { count: meter.remaining })}</span>
+        <span className="text-content/40"> · {t('chal.toGo', { count: meter.remaining, v: n(meter.remaining) })}</span>
       )}
     </>
   )

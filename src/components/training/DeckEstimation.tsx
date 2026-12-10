@@ -13,6 +13,7 @@ import { DeckChoices } from './DeckChoices'
 import { DeckAsk, DeckHistory, DeckProgress, DeckStats, DeckVerdict, type DeckAnswer } from './DeckPanel'
 import { RoundSummary, type SummaryMiss } from './RoundSummary'
 import { captureRound, type RoundCapture } from './round-capture'
+import { pluralCount } from '../../services/plural-count'
 import { DECK_TOLERANCE, deckOptions as getDeckOptions, formatDecks, generateRemainingCards } from './deck-estimation-model'
 
 type DeckCount = 6 | 8
@@ -322,7 +323,7 @@ export function DeckEstimation() {
     // the clock ran out, where nothing was said.
     const misses: SummaryMiss[] = answers.flatMap((a, i) => a.correct ? [] : [{
       id: String(i),
-      spot: t('training.deck.remaining', { n: decks(a.actual, true) }),
+      spot: t('training.deck.remaining', { n: decks(a.actual, true), count: pluralCount(a.actual, 1, 1) }),
       chosen: a.estimated === null ? t('training.deck.timesUp') : decks(a.estimated),
       right: decks(a.actual, true),
     }])

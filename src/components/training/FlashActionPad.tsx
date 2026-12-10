@@ -52,10 +52,13 @@ export function FlashActionPad({ enabled, onAnswer, answered }: FlashActionPadPr
             ? 'bg-transparent border border-dashed border-contrast/12 text-content/25 cursor-not-allowed'
             : answered === null
               ? `${FILL[action]} cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.35)] hover:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] active:scale-[0.97]`
+              // Answered, the two that matter drop the play's colour and take
+              // the verdict's: a wrong pick of Hit stayed chip-green and the
+              // right Stand chip-red, the opposite of what they meant (9 Dec 2026).
               : isRight
-                ? `${FILL[action]} ring-2 ring-success ring-offset-2 ring-offset-casino-bg`
+                ? 'bg-success/15 border-2 border-success text-content'
                 : isWrongPick
-                  ? `${FILL[action]} opacity-70 ring-2 ring-error ring-offset-2 ring-offset-casino-bg`
+                  ? 'bg-error/15 border-2 border-error text-content'
                   : `${FILL[action]} opacity-25`
           return (
             <button
@@ -69,8 +72,8 @@ export function FlashActionPad({ enabled, onAnswer, answered }: FlashActionPadPr
                 inline-flex items-center justify-center gap-2 select-none
                 transition-[background-color,box-shadow,opacity,transform] duration-150 ease-out disabled:cursor-default ${state}`}
             >
-              {isRight && <Check size={18} strokeWidth={3} aria-hidden className="shrink-0" />}
-              {isWrongPick && <X size={18} strokeWidth={3} aria-hidden className="shrink-0" />}
+              {isRight && <Check size={18} strokeWidth={3} aria-hidden className="shrink-0 text-success" />}
+              {isWrongPick && <X size={18} strokeWidth={3} aria-hidden className="shrink-0 text-error" />}
               <span className="truncate">{t(ACTION_KEY[action])}</span>
               {on && answered === null && (
                 // In the corner, not beside the label: in a row of six at

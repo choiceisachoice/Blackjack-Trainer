@@ -6,6 +6,7 @@ import { Chip, ChipStack } from '../casino-session/Chip'
 import { DiscardTray, ShoeHousing } from '../table/ShoeProgress'
 import { SpeedFelt } from './SpeedFelt'
 import { FlashNext } from './FlashPanel'
+import { pluralCount } from '../../services/plural-count'
 import { BET_CHIPS, BET_CAP, betReason, money, num, signed, type BetAnswer, type BetQuestion } from './bet-model'
 
 /**
@@ -101,7 +102,7 @@ function TcEntry({ value, onChange }: { value: number; onChange: (n: number) => 
     bg-black/35 border border-white/15 text-content hover:bg-black/50 hover:border-gold/50 transition-colors duration-150 cursor-pointer`
   return (
     <div className="flex flex-col items-center gap-1.5 short:gap-1" data-testid="tc-entry">
-      <p className="text-sm sm:text-base short:text-xs font-semibold text-content/90 text-center">{t('training.bet.whatIsTc')}</p>
+      <p className="text-sm sm:text-base short:text-xs font-semibold text-content/90 text-center text-balance">{t('training.bet.whatIsTc')}</p>
       <div className="flex items-center gap-2.5">
         <button type="button" onClick={() => onChange(value - 0.5)} aria-label={t('training.bet.decreaseTc')} className={step}>
           <Minus size={18} aria-hidden />
@@ -238,7 +239,7 @@ function TcResult({ answer }: { answer: BetAnswer }) {
       ) : (
         <Trans
           i18nKey="training.bet.tcWorked"
-          values={{ said: signed(answer.tcAnswer ?? 0), right: signed(q.tc), rc: signed(q.rc), decks: num(q.remainingDecks) }}
+          values={{ said: signed(answer.tcAnswer ?? 0), right: signed(q.tc), rc: signed(q.rc), decks: num(q.remainingDecks), count: pluralCount(q.remainingDecks, 2) }}
           components={{ h: <span className="text-gold-bright font-bold" /> }}
         />
       )}
@@ -266,8 +267,8 @@ export function BetFelt(props: BetFeltProps) {
           [grid-template-areas:'discard_._shoe'_'count_count_count'_'entry_entry_entry'_'bet_bet_bet'_'rack_rack_rack']
           sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:grid-rows-[auto_auto_minmax(0,1fr)_auto]
           sm:[grid-template-areas:'discard_count_shoe'_'entry_entry_entry'_'bet_bet_bet'_'rack_rack_rack']
-          lg:grid-cols-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto]
-          lg:[grid-template-areas:'discard_count_entry_shoe'_'bet_bet_bet_bet'_'rack_rack_rack_rack']
+          2xl:grid-cols-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] 2xl:grid-rows-[auto_minmax(0,1fr)_auto]
+          2xl:[grid-template-areas:'discard_count_entry_shoe'_'bet_bet_bet_bet'_'rack_rack_rack_rack']
           max-lg:short:gap-y-1.5 max-lg:short:gap-x-4 max-lg:short:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] max-lg:short:grid-rows-[auto_minmax(0,1fr)_auto]
           max-lg:short:[grid-template-areas:'count_bet'_'entry_bet'_'rack_bet']"
         data-question-type={q.type}
@@ -296,7 +297,7 @@ export function BetFelt(props: BetFeltProps) {
 
         {/* The type-C count, asked on the felt; answered, what became of it. */}
         {q.type === 'C' && (
-          <div className="[grid-area:entry] self-center lg:self-start justify-self-center min-w-0 lg:max-w-[19rem]">
+          <div className="[grid-area:entry] self-center 2xl:self-start justify-self-center min-w-0 2xl:max-w-[13rem]">
             {answered ? <TcResult answer={answer} /> : <TcEntry value={tcAnswer} onChange={onTcAnswer} />}
           </div>
         )}
