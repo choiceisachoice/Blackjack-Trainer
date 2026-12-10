@@ -10,3 +10,7 @@ The 52 card images (rank + suit letter, e.g. KD.webp) are rendered from the
 
 Rendered to 360 x 504 WebP on 16 Nov 2026. No changes to the artwork other
 than the size and a 3.6 % change of proportion to the product's 5:7 card.
+
+10 Dec 2026: on the number cards 2-10 the group of centre pips was scaled to
+80 % about the card's centre, so it no longer touches the corner index. The
+indices, border and the drawing of each pip are unchanged.

@@ -31,13 +31,23 @@ export function isCourt(rank: string): boolean {
  * rendered to 360 × 504 WebP (see `public/cards/LICENSE.txt`), one file per
  * card, fetched only when that card is shown.
  *
+ * The number cards' pips were drawn up to the corner index, touching the
+ * "10"; on 10 Dec 2026 the pip group of 2–10 was scaled to 80 % about the
+ * card's centre so it clears the index (Darius chose it from a preview).
+ *
  * @param rank - 'A', '2' … '10', 'J', 'Q', 'K'
  * @param suit - The suit's name
  * @returns The image's URL from the site root
  */
 export function cardImageUrl(rank: string, suit: string): string {
-  return `/cards/${rank}${suit.charAt(0).toUpperCase()}.webp`
+  return `/cards/${rank}${suit.charAt(0).toUpperCase()}.webp?v=${CARD_ART_VERSION}`
 }
+
+/**
+ * Bumped whenever the card files change. `/cards/*` is cached for a week, so
+ * without it a returning visitor would see old and new faces mixed at one table.
+ */
+export const CARD_ART_VERSION = 2
 
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const
 const SUITS: CardSuitName[] = ['Hearts', 'Diamonds', 'Clubs', 'Spades']

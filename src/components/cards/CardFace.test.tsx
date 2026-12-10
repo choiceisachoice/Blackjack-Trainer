@@ -28,12 +28,12 @@ describe('CardFace', () => {
    * shows the figure where a number card shows its suit.
    */
   it.each([
-    ['2', 'Spades', '/cards/2S.webp'],
-    ['10', 'Hearts', '/cards/10H.webp'],
-    ['A', 'Spades', '/cards/AS.webp'],
-    ['J', 'Clubs', '/cards/JC.webp'],
-    ['Q', 'Hearts', '/cards/QH.webp'],
-    ['K', 'Diamonds', '/cards/KD.webp'],
+    ['2', 'Spades', '/cards/2S.webp?v=2'],
+    ['10', 'Hearts', '/cards/10H.webp?v=2'],
+    ['A', 'Spades', '/cards/AS.webp?v=2'],
+    ['J', 'Clubs', '/cards/JC.webp?v=2'],
+    ['Q', 'Hearts', '/cards/QH.webp?v=2'],
+    ['K', 'Diamonds', '/cards/KD.webp?v=2'],
   ])('full: the %s of %s is the standard deck’s card', (rank, suit, url) => {
     const { container } = render(<CardFace rank={rank} suit={suit} variant="full" />)
     expect(container.querySelector('image')?.getAttribute('href')).toBe(url)
@@ -44,7 +44,7 @@ describe('CardFace', () => {
 
   it.each(['J', 'Q', 'K'])('compact: a %s shows its picture, not a suit the size of the card', rank => {
     const { container } = render(<CardFace rank={rank} suit="Hearts" />)
-    expect(container.querySelector('image')?.getAttribute('href')).toBe(`/cards/${rank}H.webp`)
+    expect(container.querySelector('image')?.getAttribute('href')).toBe(`/cards/${rank}H.webp?v=2`)
     // The index stays: the rank and its small suit are what is read first.
     expect([...container.querySelectorAll('text')].map(t => t.textContent)).toEqual([rank])
     expect(container.querySelectorAll('path')).toHaveLength(1)
