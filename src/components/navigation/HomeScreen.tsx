@@ -15,6 +15,8 @@ import { useAchievementStore } from '../../store/achievement-store'
 import { useStatsStore } from '../../store/stats-store'
 import { ALL_ACHIEVEMENTS } from '../../services/achievements/achievement-list'
 import { TrainingPlan } from '../plan/TrainingPlan'
+import { PlanGate } from '../plan/PlanGate'
+import { useScrollParentToTop } from '../../hooks/use-scroll-parent-to-top'
 import { GuidedTour } from '../onboarding/GuidedTour'
 import { DailyChallengeCard } from './DailyChallengeCard'
 import { WeeklyChallengeCard } from './WeeklyChallengeCard'
@@ -86,9 +88,10 @@ export function HomeScreen() {
 
   // No `min-h-full` here: that asked for a second full viewport on top of the
   // 62px header and produced a scrollbar on every visit (see TrainerApp). The
-  // shell now hands down the remaining height; this only has to fill it.
+  // shell now hands down the remaining height; this only has to fill it —
+  // `flex-1`, so the welcome screen inside has a height to centre in.
   return (
-    <div className="relative w-full flex flex-col items-center px-4 pb-4">
+    <div className="relative w-full flex-1 flex flex-col items-center px-4 pb-4">
 
       {touring && <GuidedTour onClose={() => setTouring(false)} />}
 
@@ -107,6 +110,8 @@ export function HomeScreen() {
         a clean screen, with no mode grid underneath to shrug at. That decision
         lives inside TrainingPlan because that is where the state lives.
       */}
+      {/* Not before the history is known: see `PlanGate`. */}
+      <PlanGate rail>
       <TrainingPlan
         embedded
         onTour={() => setTouring(true)}
@@ -129,6 +134,7 @@ export function HomeScreen() {
         )}
         after={<HomeSections />}
       />
+      </PlanGate>
     </div>
   )
 }
@@ -141,8 +147,13 @@ export function HomeScreen() {
 function Greeting() {
   const { t } = useTranslation()
   const played = useStatsStore(s => (s.lifetimeStats?.totalSessions ?? 0) > 0 || s.sessions.length > 0)
+  // Mounts when the plan first shows, at the end of the first-run questions:
+  // the home screen opens at its greeting, not where the last question was
+  // scrolled to. Only then: on a return to home the shell places the scroll
+  // (top on a tap, the old position on Back), and this must not undo it.
+  const ref = useScrollParentToTop<HTMLHeadingElement>('after-step')
   return (
-    <h1 className="text-2xl md:text-[1.75rem] font-bold tracking-tight leading-tight">
+    <h1 ref={ref} className="text-2xl md:text-[1.75rem] font-bold tracking-tight leading-tight">
       {played ? t('common.welcomeBack') : t('common.welcome')}
     </h1>
   )
@@ -199,11 +210,15 @@ function HomeSections() {
                 <h3 className="text-[0.9375rem] font-semibold text-content leading-snug">{t(titleKey)}</h3>
                 <p className="mt-1 text-[0.8125rem] text-content/50 leading-snug">{t(descKey)}</p>
               </div>
-              <ArrowRight
-                size={16}
-                className="absolute top-4 right-4 text-content/20 -translate-x-1 opacity-0
-                  transition-[opacity,transform,color] duration-150 ease-out group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-gold"
-              />
+              {/* Not on a locked card: the corner is the PRO badge's, and the
+                  arrow faded in on top of it. The badge says where a click leads. */}
+              {!(!isPro && isProMode(mode)) && (
+                <ArrowRight
+                  size={16}
+                  className="absolute top-4 right-4 text-content/20 -translate-x-1 opacity-0
+                    transition-[opacity,transform,color] duration-150 ease-out group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-gold"
+                />
+              )}
             </button>
           ))}
         </div>
@@ -315,14 +330,20 @@ function SmallCard({ card, testId, onOpen, locked = false, suffix }: {
         <Icon size={19} />
       </span>
       <div className="min-w-0">
-        <h3 className="text-sm font-semibold text-content">
+        {/* A real space before the figure and the badge, and each of them
+            unbreakable: the gap used to be a margin, so "Auszeichnungen(18/99)"
+            was one word, wider than its column, and the count was drawn over
+            the card's edge. Now the name may break (`break-words`) and the
+            figure moves to the next line whole. */}
+        <h3 className="text-sm font-semibold text-content break-words hyphens-auto">
           {t(titleKey)}
-          {suffix && <span className="ml-1.5 text-xs font-normal text-content/45">{suffix}</span>}
+          {suffix && <>{' '}<span className="inline-block whitespace-nowrap text-xs font-normal text-content/45">{suffix}</span></>}
           {/* Inline after the name: a corner badge took a column of the
               card's width and broke its name in two. */}
+          {locked && ' '}
           {locked && (
             <span
-              className="ml-2 inline-flex items-center gap-1 align-[1px] text-[0.625rem]
+              className="inline-flex items-center gap-1 whitespace-nowrap align-[1px] text-[0.625rem]
                 font-bold tracking-[0.12em] uppercase text-gold/80"
               aria-label={t('nav.proFeature')}
             >

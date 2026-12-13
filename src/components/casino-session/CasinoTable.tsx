@@ -8,7 +8,9 @@ import { HumanSeat, BotSeat, EmptySeat } from './SeatView'
 import { TableLegend } from './TableLegend'
 import { FeltPrint } from './FeltPrint'
 import { ShoeHousing, DiscardTray } from '../table/ShoeProgress'
-import { fitTable, fitStackedTable, isStackedBox, tableMinWidth, visibleForBox, stackedBotZoom, STACKED_RAIL_ZOOM, TABLE_DESIGN, TABLE_MAX_SCALE, type TableFit, type BotStatus, type GameStep, type HandInfo } from './helpers'
+import { DealFrom } from './CardComponents'
+import { dealOrigin, dealerRest, dealerRoom, seatRest, shoeMouth } from './deal-origin'
+import { fitTable, fitStackedTable, isStackedBox, tableMinWidth, visibleForBox, stackedBotZoom, labelZoomFor, LABEL_ZOOM_MAX, STACKED_RAIL_ZOOM, TABLE_DESIGN, TABLE_MAX_SCALE, type TableFit, type BotStatus, type GameStep, type HandInfo } from './helpers'
 
 /** Seats at the table: six, always all on the felt. */
 const TABLE_SEATS = 6
@@ -32,8 +34,9 @@ const TABLE_GUTTER = 8
  * @param seats - Seats at the table; more seats need a wider scene
  * @param initial - The fit to draw before the box has been measured (see
  *   `CasinoTableProps.initialFit`)
+ * @param arcOnly - Never the stacked layout (see `CasinoTableProps.layout`)
  */
-function useTableFit(seats: number, bots: number, boxes: number, initial?: InitialTableFit): { ref: React.RefObject<HTMLDivElement | null>; fit: TableFit; stacked: boolean } {
+function useTableFit(seats: number, bots: number, boxes: number, initial?: InitialTableFit, arcOnly = false): { ref: React.RefObject<HTMLDivElement | null>; fit: TableFit; stacked: boolean } {
   const ref = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState<TableFit>(() => initial
     ? { scale: initial.scale, sceneWidth: initial.sceneWidth, sceneHeight: initial.sceneHeight }
@@ -51,7 +54,7 @@ function useTableFit(seats: number, bots: number, boxes: number, initial?: Initi
       // be padding on the box, which the measurement included — so the felt was
       // fitted to the padded size and the padding did nothing.
       const box = { width: r.width - TABLE_GUTTER * 2, height: r.height - TABLE_GUTTER * 2 }
-      const upright = isStackedBox(box, typeof window === 'undefined' ? undefined : { width: window.innerWidth, height: window.innerHeight })
+      const upright = !arcOnly && isStackedBox(box, typeof window === 'undefined' ? undefined : { width: window.innerWidth, height: window.innerHeight })
       setStacked(upright)
       const next = upright
         ? fitStackedTable(box, bots, boxes)
@@ -77,7 +80,7 @@ function useTableFit(seats: number, bots: number, boxes: number, initial?: Initi
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [seats, bots, boxes])
+  }, [seats, bots, boxes, arcOnly])
 
   return { ref, fit, stacked }
 }
@@ -104,6 +107,14 @@ interface CasinoTableProps {
    * a small fit that holds on any screen.
    */
   initialFit?: InitialTableFit
+  /**
+   * `'arc'` keeps the one-arc layout whatever the screen. For a picture of
+   * the table in a landscape box (the landing's feature tile): on an upright
+   * phone `isStackedBox` goes by the screen, not the box, and the two-row
+   * phone layout — made for a tall box — was squeezed into a short wide one.
+   * The table one plays at never sets this.
+   */
+  layout?: 'auto' | 'arc'
   /** What the dealer's empty place says before a deal (see `DealerView`). */
   dealerPrompt?: string | null
   dealerCards: Card[]
@@ -120,6 +131,16 @@ interface CasinoTableProps {
   surrenderedHands?: Set<number>
   /** One settlement per box, once the round is settled. */
   humanBoxSettlements?: { result: HandOutcome; profit: number }[]
+  /** One result per hand of `humanHands`, once the round is settled (see `VisibleState`). */
+  humanHandSettlements?: { result: HandOutcome; profit: number }[]
+  /**
+   * The caller says the status line ("Bots playing…") under the felt when the
+   * table is the upright phone's (see `STACKED_STATUS_MEDIA`), so the felt
+   * does not carry it there. On that table the band between the dealer and
+   * the other players is as tall as the legend and no taller: the line lay on
+   * the top edge of their cards, and a third card covered part of it.
+   */
+  statusUnderFelt?: boolean
   humanVisibleCards: number
   activeHandIndex: number
   currentBet: number
@@ -165,6 +186,7 @@ interface CasinoTableProps {
  */
 export function CasinoTable({
   initialFit,
+  layout = 'auto',
   dealerPrompt,
   dealerCards,
   dealerHoleRevealed,
@@ -176,6 +198,8 @@ export function CasinoTable({
   boxes = 1,
   surrenderedHands,
   humanBoxSettlements,
+  humanHandSettlements,
+  statusUnderFelt = false,
   humanVisibleCards,
   activeHandIndex,
   currentBet,
@@ -231,7 +255,13 @@ export function CasinoTable({
   // The table has six seats and shows all six, taken or not.
   const slots = TABLE_SEATS
   const botCount = seatLayout.length - 1
-  const { ref: fitRef, fit, stacked } = useTableFit(slots, botCount, boxCount, initialFit)
+  const { ref: fitRef, fit, stacked } = useTableFit(slots, botCount, boxCount, initialFit, layout === 'arc')
+  // Where the cards come from: the shoe's mouth, on this scene.
+  const scene = { width: fit.sceneWidth, height: fit.sceneHeight }
+  const mouth = shoeMouth(fit.sceneWidth, stacked ? STACKED_RAIL_ZOOM : 1)
+  // With several boxes one of them carries the player's name: the middle one
+  // of three, the first of two.
+  const plateBox = Math.floor((boxCount - 1) / 2)
 
   // Nothing here scrolls, and nothing needs to: `fitTable` never returns a
   // scene larger than the box. The wrapper used to keep `overflow-y-auto` for
@@ -310,7 +340,9 @@ export function CasinoTable({
           <div className="justify-self-start" style={stacked ? { zoom: STACKED_RAIL_ZOOM } : undefined}>
             <DiscardTray cardCount={discardCount} totalCards={totalCards} pxPerCard={0.42} width={108} />
           </div>
-          <DealerView dealerCards={dealerCards} dealerHoleRevealed={dealerHoleRevealed} emptyLabel={dealerPrompt} />
+          <DealFrom origin={dealOrigin(mouth, dealerRest(fit.sceneWidth))}>
+            <DealerView dealerCards={dealerCards} dealerHoleRevealed={dealerHoleRevealed} emptyLabel={dealerPrompt} room={dealerRoom(fit.sceneWidth, mouth)} />
+          </DealFrom>
           <div className="justify-self-end" style={stacked ? { zoom: STACKED_RAIL_ZOOM } : undefined}>
             <ShoeHousing cardCount={cardsRemaining} totalCards={totalCards} penetration={penetration} />
           </div>
@@ -327,6 +359,12 @@ export function CasinoTable({
           Two texts on top of each other. The line is in normal flow now, under
           the legend, with its height reserved so the legend does not jump when
           the message comes and goes.
+
+          Reserved for real since 12 Dec 2026: the row was `h-5` in a column
+          that shrinks, so empty it was squeezed to 7px and with text it could
+          not go under the text's 25 — the legend, printed on the cloth, moved
+          9px up and back several times a hand. The row does not shrink now and
+          is as tall as its line.
         */}
         <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5">
           <div
@@ -337,8 +375,8 @@ export function CasinoTable({
           >
             <TableLegend blackjackPays={blackjackPays} dealerHitsSoft17={dealerHitsSoft17} />
           </div>
-          <div className="h-5 flex items-center justify-center pointer-events-none" aria-live="polite">
-            {centerMessage && (
+          <div className="h-6 shrink-0 flex items-center justify-center pointer-events-none" aria-live="polite" data-testid="table-status">
+            {centerMessage && !(stacked && statusUnderFelt) && (
               <span className={`text-sm italic ${gameStep === 'insurance' ? 'text-gold font-semibold' : 'text-white/50'}`}>
                 {centerMessage}
               </span>
@@ -382,7 +420,14 @@ export function CasinoTable({
 
           // 60 = the felt's border and padding on both sides.
           const inner = fit.sceneWidth - 60
-          const renderSeat = (entry: Entry, slotWidth: number, lift: number) => {
+          const renderSeat = (
+            entry: Entry, slotWidth: number, lift: number,
+            // Where the seat stands, for the flight of its cards from the shoe.
+            place: { index: number; count: number; row: 'arc' | 'player' | 'bots'; zoom?: number },
+            // What only a seat with nobody beside it, or with room for words, gets.
+            room: { splitWidth?: number; fullWords: boolean },
+          ) => {
+            const from = dealOrigin(mouth, seatRest(scene, { ...place, slot: slotWidth, lift }), place.zoom)
             if (entry.kind === 'empty') {
               return (
                 <div key={`seat-${entry.seat}`} style={{ transform: `translateY(${-lift}px)` }}>
@@ -407,6 +452,7 @@ export function CasinoTable({
 
             return (
               <div key={isHuman ? `human-seat-wrap-${entry.seat}` : entry.bot.id} style={{ transform: `translateY(${-lift}px)` }}>
+                <DealFrom origin={from}>
                 {isHuman ? (
                   <HumanSeat
                     humanHands={boxHands}
@@ -429,6 +475,11 @@ export function CasinoTable({
                     isDimmed={isDimmed}
                     isDealPhase={isDealPhase}
                     slotWidth={slotWidth}
+                    handResults={humanHandSettlements && humanHandSettlements.length > 0 ? own.map(k => humanHandSettlements[k]) : undefined}
+                    splitWidth={room.splitWidth}
+                    handNumber={boxCount > 1 ? box + 1 : undefined}
+                    plate={boxCount === 1 || box === plateBox}
+                    fullWords={room.fullWords}
                   />
                 ) : (
                   <BotSeat
@@ -442,17 +493,27 @@ export function CasinoTable({
                     activeSplitHand={botActiveSplitHands[entry.bot.id] ?? -1}
                     splitHands={botSplitHands[entry.bot.id]}
                     slotWidth={slotWidth}
+                    fullWords={room.fullWords}
                   />
                 )}
+                </DealFrom>
               </div>
             )
           }
 
           if (!stacked) {
             const slotWidth = Math.min(232, Math.floor(inner / TABLE_SEATS))
+            // A table drawn small (an upright tablet) gets its labels drawn
+            // back up, like the phone's row of other players.
+            const zoom = labelZoomFor(fit.scale)
             return (
-              <div className="shrink-0 flex items-end justify-center" data-testid="seat-row">
-                {entries.map(e => renderSeat(e, slotWidth, SEAT_ARC[e.seat]))}
+              <div
+                className="shrink-0 flex items-end justify-center"
+                data-testid="seat-row"
+                style={zoom > 1 ? { ['--label-zoom' as string]: zoom } : undefined}
+              >
+                {entries.map((e, i) => renderSeat(e, slotWidth, SEAT_ARC[e.seat],
+                  { index: i, count: entries.length, row: 'arc' }, { fullWords: zoom === 1 }))}
               </div>
             )
           }
@@ -466,6 +527,12 @@ export function CasinoTable({
           const botZoom = stackedBotZoom(others.length)
           const botSlot = Math.min(220, Math.floor(inner / botZoom / Math.max(1, others.length)))
           const mySlot = Math.min(260, Math.floor(inner / (mine.length + (nextFree ? 1 : 0))))
+          const myCount = mine.length + (nextFree ? 1 : 0)
+          // The player's own labels on a phone: the name measured 8px and the
+          // totals of a split under 6. One box has the row to itself and takes
+          // the full zoom; several boxes stand close, and a result line must
+          // not reach into the next one.
+          const myZoom = Math.min(mine.length > 1 ? 1.15 : LABEL_ZOOM_MAX, labelZoomFor(fit.scale))
           return (
             <>
               {others.length > 0 && (
@@ -477,12 +544,20 @@ export function CasinoTable({
                   // nobody can read. The bankroll gives its line to the name.
                   style={{ zoom: botZoom, ['--label-zoom' as string]: Math.min(1.7, 1 / botZoom) }}
                 >
-                  {others.map(e => renderSeat(e, botSlot, 0))}
+                  {others.map((e, i) => renderSeat(e, botSlot, 0,
+                    { index: i, count: others.length, row: 'bots', zoom: botZoom }, { fullWords: false }))}
                 </div>
               )}
-              <div className="shrink-0 flex items-end justify-center" data-testid="player-row">
-                {mine.map(e => renderSeat(e, mySlot, 0))}
-                {nextFree && renderSeat(nextFree, mySlot, 0)}
+              <div
+                className="shrink-0 flex items-end justify-center"
+                data-testid="player-row"
+                style={myZoom > 1 ? { ['--label-zoom' as string]: myZoom } : undefined}
+              >
+                {mine.map((e, i) => renderSeat(e, mySlot, 0,
+                  { index: i, count: myCount, row: 'player' },
+                  // Alone in the row, split hands may use all of it.
+                  { splitWidth: mine.length === 1 && !nextFree ? inner : undefined, fullWords: mine.length === 1 }))}
+                {nextFree && renderSeat(nextFree, mySlot, 0, { index: mine.length, count: myCount, row: 'player' }, { fullWords: true })}
               </div>
             </>
           )

@@ -1,7 +1,10 @@
 import { Action } from '../rules/types'
-import type { StrategyAction, StrategyTable } from './types'
+import type { StrategyTable } from './types'
 import { S17_STRATEGY, H17_STRATEGY } from './basic-strategy-tables'
-import { ILLUSTRIOUS_18, FAB_4 } from '../counting/deviations'
+import type { Deviation } from '../counting/types'
+import { ALL_DEVIATIONS, deviationHoldsOn, deviationsFor, handKindOf, isNoSurrenderIndex, lookupBasicAction } from './table-deviations'
+
+export { deviationHoldsOn, handKindOf, lookupBasicAction, resolveStrategyAction } from './table-deviations'
 
 /**
  * Flashcard training levels.
@@ -10,6 +13,19 @@ import { ILLUSTRIOUS_18, FAB_4 } from '../counting/deviations'
  * - `mixed`      — A blend of both.
  */
 export type FlashLevel = 'basic' | 'deviations' | 'mixed'
+
+/**
+ * The answer that declines the insurance side bet.
+ *
+ * It exists only on a flashcard: at the table, declining insurance is not a
+ * play (the game engine's `Action` has no member for it, and gets none). The
+ * insurance flashcard asks one yes/no question — take the side bet or not —
+ * and this is its "no".
+ */
+export const NO_INSURANCE = 'NoInsurance' as const
+
+/** What a flashcard can be answered with: a play, or declining insurance. */
+export type FlashAnswer = Action | typeof NO_INSURANCE
 
 /** A single flashcard question. */
 export interface FlashQuestion {
@@ -21,10 +37,10 @@ export interface FlashQuestion {
   dealer: string
   /** True Count for deviation questions; `null` for basic-strategy questions. */
   trueCount: number | null
-  /** The correct action to take. */
-  correctAction: Action
-  /** The plain Basic-Strategy action (what you'd do without counting). */
-  basicAction: Action
+  /** The correct answer: a play, or — on the insurance card — taking or declining the side bet. */
+  correctAction: FlashAnswer
+  /** The plain Basic-Strategy answer (what you'd do without counting). */
+  basicAction: FlashAnswer
   /** True when this is a count-based deviation question. */
   isDeviation: boolean
   /**
@@ -47,53 +63,39 @@ const HARD_HANDS = ['9', '10', '11', '12', '13', '14', '15', '16', '17']
 const SOFT_HANDS = ['A,2', 'A,3', 'A,4', 'A,5', 'A,6', 'A,7', 'A,8', 'A,9']
 const PAIR_HANDS = ['2,2', '3,3', '4,4', '5,5', '6,6', '7,7', '8,8', '9,9', '10,10', 'A,A']
 
-const ALL_DEVIATIONS = [...ILLUSTRIOUS_18, ...FAB_4]
-
 function rand(): number { return Math.random() }
 function pick<T>(arr: readonly T[]): T { return arr[Math.floor(rand() * arr.length)] }
 
-/** Resolves a conditional strategy code to the primary flashcard action. */
-export function resolveStrategyAction(a: StrategyAction): Action {
-  switch (a) {
-    case 'H': return Action.Hit
-    case 'S': return Action.Stand
-    case 'D':
-    case 'Ds': return Action.Double
-    case 'P': return Action.Split
-    case 'Rh':
-    case 'Rs':
-    case 'Rp': return Action.Surrender
-  }
-}
-
-/** Classifies a hand string as hard total, soft total, or pair. */
-export function handKindOf(hand: string): 'hard' | 'soft' | 'pair' {
-  if (hand.includes(',')) {
-    const [a, b] = hand.split(',')
-    return a === b ? 'pair' : 'soft'
-  }
-  return 'hard'
+/**
+ * Whether a question is the insurance card: any hand against an ace, where
+ * the only decision is whether to take the side bet.
+ */
+export function isInsuranceQuestion(q: Pick<FlashQuestion, 'hand'>): boolean {
+  return q.hand === '*'
 }
 
 /**
- * Looks up the Basic-Strategy action for a hand vs a dealer upcard.
+ * Which answers are offered as buttons for a given question.
  *
- * @param surrender - Whether the table offers late surrender; without it a
- *   surrender cell falls back to its second choice (Rh → Hit, Rs → Stand)
+ * The insurance card offers its two answers and nothing else: no play can be
+ * right or wrong for two cards nobody has seen. A count question about a
+ * *play* against an ace does not offer insurance: at +3 and above taking it
+ * is right as well, and a button that is graded wrong there would teach the
+ * opposite. A basic-strategy hand against an ace keeps it, as the one thing
+ * basic strategy never does.
  */
-export function lookupBasicAction(hand: string, dealer: string, table: StrategyTable, surrender = true): Action {
-  const kind = handKindOf(hand)
-  const sub = kind === 'pair' ? table.pairs : kind === 'soft' ? table.softTotals : table.hardTotals
-  const raw = sub[hand]?.[dealer]
-  if (!raw) return Action.Hit
-  if (!surrender && raw === 'Rh') return Action.Hit
-  if (!surrender && raw === 'Rs') return Action.Stand
-  if (!surrender && raw === 'Rp') return Action.Split
-  return resolveStrategyAction(raw)
-}
-
-/** Which actions are offered as buttons for a given question. */
-export function enabledActions(q: FlashQuestion): Record<Action, boolean> {
+export function enabledActions(q: FlashQuestion): Record<FlashAnswer, boolean> {
+  if (isInsuranceQuestion(q)) {
+    return {
+      [Action.Hit]: false,
+      [Action.Stand]: false,
+      [Action.Double]: false,
+      [Action.Split]: false,
+      [Action.Surrender]: false,
+      [Action.Insurance]: true,
+      [NO_INSURANCE]: true,
+    }
+  }
   const isPair = q.handKind === 'pair'
   const dealerAce = q.dealer === 'A'
   return {
@@ -102,7 +104,8 @@ export function enabledActions(q: FlashQuestion): Record<Action, boolean> {
     [Action.Double]: true,
     [Action.Split]: isPair,
     [Action.Surrender]: !q.noSurrender,
-    [Action.Insurance]: dealerAce,
+    [Action.Insurance]: dealerAce && q.trueCount === null,
+    [NO_INSURANCE]: false,
   }
 }
 
@@ -133,20 +136,29 @@ export function drillableDeviationNames(names: readonly string[]): string[] {
   return Array.from(new Set(names.filter(n => deviationByName(n) !== undefined)))
 }
 
-function makeDeviationQuestion(table: StrategyTable, dev = pick(ALL_DEVIATIONS)): FlashQuestion {
+/**
+ * One deviation as a question, at a true count on either side of its index.
+ *
+ * The insurance card is a question about the side bet alone: its two answers
+ * are taking it (from the index on) and declining it (below). It used to be
+ * graded as a play — "Hit" was the only right answer below +3, for a hand of
+ * two face-down cards.
+ *
+ * @param table - The strategy table the round is set on
+ * @param dev - The deviation; a random one of the table's by default
+ */
+export function makeDeviationQuestion(table: StrategyTable, dev: Deviation = pick(deviationsFor(table))): FlashQuestion {
   const above = rand() < 0.5
   const tc = above
     ? dev.trueCountThreshold + Math.floor(rand() * 5)
     : dev.trueCountThreshold - 1 - Math.floor(rand() * 4)
-  const correct = tc >= dev.trueCountThreshold ? dev.actionAbove : dev.actionBelow
 
   const isInsurance = dev.playerHand === '*'
   const hand = dev.playerHand
-  // A play index on a hand that basic strategy surrenders is a no-surrender
-  // index (see `FlashQuestion.noSurrender`), so the question is set there.
-  const noSurrender = !isInsurance && dev.isIllustrious18
-    && lookupBasicAction(hand, dev.dealerUpcard, table) === Action.Surrender
-  const basic = isInsurance ? Action.Hit : lookupBasicAction(hand, dev.dealerUpcard, table, !noSurrender)
+  const play = tc >= dev.trueCountThreshold ? dev.actionAbove : dev.actionBelow
+  const correct: FlashAnswer = isInsurance ? (tc >= dev.trueCountThreshold ? Action.Insurance : NO_INSURANCE) : play
+  const noSurrender = isNoSurrenderIndex(dev, table)
+  const basic: FlashAnswer = isInsurance ? NO_INSURANCE : lookupBasicAction(hand, dev.dealerUpcard, table, !noSurrender)
 
   return {
     handKind: isInsurance ? 'hard' : handKindOf(hand),
@@ -203,7 +215,8 @@ export function buildFlashSession(level: FlashLevel, count: number, dealerHitsSo
  * a shuffled cycle so a session of 20 over 5 hands asks each of them 4 times
  * rather than leaving one to chance.
  *
- * Names that are not drillable are ignored (see `drillableDeviationNames`). If
+ * Names that are not drillable are ignored (see `drillableDeviationNames`), and
+ * so is an index that does not hold on the table (see `deviationHoldsOn`). If
  * none remain, the session is empty and the caller should fall back to the
  * ordinary drill rather than start a session with nothing in it.
  *
@@ -213,7 +226,7 @@ export function buildFlashSession(level: FlashLevel, count: number, dealerHitsSo
  */
 export function buildFocusFlashSession(names: readonly string[], count: number, dealerHitsSoft17 = false): FlashQuestion[] {
   const table = dealerHitsSoft17 ? H17_STRATEGY : S17_STRATEGY
-  const devs = drillableDeviationNames(names).map(n => deviationByName(n)!)
+  const devs = drillableDeviationNames(names).map(n => deviationByName(n)!).filter(d => deviationHoldsOn(d, table))
   if (devs.length === 0) return []
 
   const questions: FlashQuestion[] = []

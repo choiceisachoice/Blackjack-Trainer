@@ -54,10 +54,12 @@ export function IconTile({ icon: Icon, size = 44 }: { icon: LucideIcon; size?: n
 }
 
 /** Elevated surface panel with an optional icon + title header. */
-export function Panel({ icon, title, subtitle, className = '', children }: {
+export function Panel({ icon, title, subtitle, heading: Heading = 'h3', className = '', children }: {
   icon?: LucideIcon
   title?: string
   subtitle?: string
+  /** The element for the title: `h2` where the panel is the screen (a drill's setup). Looks the same. */
+  heading?: 'h2' | 'h3'
   className?: string
   children: ReactNode
 }) {
@@ -67,7 +69,7 @@ export function Panel({ icon, title, subtitle, className = '', children }: {
         <div className="flex items-center gap-3 mb-4">
           {icon && <IconTile icon={icon} size={40} />}
           <div>
-            {title && <h3 className="text-sm font-semibold tracking-wide text-content">{title}</h3>}
+            {title && <Heading className="text-sm font-semibold tracking-wide text-content">{title}</Heading>}
             {subtitle && <p className="text-sm text-content/50">{subtitle}</p>}
           </div>
         </div>
@@ -95,16 +97,25 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 interface SegOption<T> { label: string; value: T }
-/** Segmented control — replaces native selects / radios for small option sets. */
-export function Segmented<T extends string | number>({ options, value, onChange, ariaLabel, fluid = false }: {
+/**
+ * Segmented control — replaces native selects / radios for small option sets.
+ *
+ * `size="lg"` is for a form on a public page, beside 48px fields: the control
+ * is 48px tall (`h-12`, a field's height) and each option a 44px touch target.
+ * The default stays the compact one the app's own screens are laid out around;
+ * an invisible area above and below makes its 32px options 40px to a finger.
+ */
+export function Segmented<T extends string | number>({ options, value, onChange, ariaLabel, fluid = false, size = 'md' }: {
   options: SegOption<T>[]
   value: T
   onChange: (v: T) => void
   ariaLabel: string
   fluid?: boolean
+  size?: 'md' | 'lg'
 }) {
+  const lg = size === 'lg'
   return (
-    <div role="group" aria-label={ariaLabel} className={`inline-flex p-0.5 rounded-lg bg-contrast/5 border border-contrast/10 ${fluid ? 'w-full' : ''}`}>
+    <div role="group" aria-label={ariaLabel} className={`inline-flex ${lg ? 'p-px' : 'p-0.5'} rounded-lg bg-contrast/5 border border-contrast/10 ${fluid ? 'w-full' : ''}`}>
       {options.map(opt => {
         const active = opt.value === value
         return (
@@ -113,7 +124,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
             type="button"
             aria-pressed={active}
             onClick={() => onChange(opt.value)}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-150 cursor-pointer ${fluid ? 'flex-1' : ''}
+            className={`${fluid ? 'px-1 sm:px-3' : 'px-3'} ${lg ? 'min-h-11 py-1' : 'py-1.5 relative after:absolute after:inset-x-0 after:-inset-y-1'} rounded-md text-sm font-medium transition-all duration-150 cursor-pointer ${fluid ? 'flex-1' : ''}
               ${active ? 'bg-gold text-on-gold shadow-[0_2px_10px_-4px_var(--color-gold)]' : 'text-content/60 hover:text-content'}`}
           >
             {opt.label}

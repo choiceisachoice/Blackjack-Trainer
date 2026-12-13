@@ -18,6 +18,18 @@
     "dismiss": "Dismiss",
     "example": "Example"
   },
+  "units": {
+    "day": "{{n}}d",
+    "hour": "{{n}}h",
+    "minute": "{{n}}m"
+  },
+  "cards": {
+    "Hearts": "{{rank}} Hearts",
+    "Diamonds": "{{rank}} Diamonds",
+    "Clubs": "{{rank}} Clubs",
+    "Spades": "{{rank}} Spades",
+    "faceDown": "Face-down card"
+  },
   "nav": {
     "home": "Home",
     "backToApp": "Back to app",
@@ -213,6 +225,8 @@
       "signIn": "Sign in",
       "openApp": "Open app →",
       "startFree": "Start free",
+      "openShort": "App →",
+      "startShort": "Start free",
       "learn": "Learn",
       "menu": "Menu"
     },
@@ -374,6 +388,7 @@
     "resetSent": "If that address has an account, a reset link is on its way.",
     "accountCreated": "Account created. Check your email for the confirmation link, then sign in.",
     "checkInbox": "check your inbox",
+    "resetMetaTitle": "New password — Blackjack Card Counting Trainer",
     "newPasswordTitle": "Choose a new password",
     "saving": "Saving…",
     "saveAndContinue": "Save and continue",
@@ -447,7 +462,8 @@
     "double": "Double",
     "split": "Split",
     "surrender": "Surrender",
-    "insurance": "Insurance"
+    "insurance": "Insurance",
+    "noInsurance": "No insurance"
   },
   "training": {
     "common": {
@@ -521,7 +537,11 @@
       "sitting": "This session",
       "slower": "Slower",
       "stop": "Stop",
-      "sittingEmpty": "Your rounds appear here."
+      "sittingEmpty": "Your rounds appear here.",
+      "flipSign": "Change the sign",
+      "pausedTitle": "Round paused",
+      "pausedBody": "You left the page while the cards were running, so this round does not count. It starts again with new cards.",
+      "pausedRestart": "Start the round again"
     },
     "primer": {
       "title": "The Hi-Lo values",
@@ -546,6 +566,11 @@
       "trueCount": "True Count",
       "noSurrender": "No surrender at this table",
       "whatDoYouDo": "What do you do?",
+      "insurancePrompt": "Take insurance?",
+      "insuranceYes": "At TC {{tc}}, <h>take insurance</h> — from {{index}} on, enough tens are left for the side bet to pay.",
+      "insuranceNo": "At TC {{tc}}, <h>no insurance</h> — the side bet only pays from {{index}} on.",
+      "noSurrenderShort": "no surrender",
+      "chartNoSurrender": "Row shown without late surrender",
       "youChose": "You chose <w>{{chosen}}</w>, correct was <r>{{right}}</r>.",
       "basicIs": "Basic Strategy: <h>{{action}}</h>.",
       "deviation": "At TC {{tc}}, <h>{{action}}</h> — a deviation from the basic play ({{basic}}).",
@@ -605,6 +630,8 @@
       "whatIsTc": "What is the True Count?",
       "decreaseTc": "Decrease true count",
       "increaseTc": "Increase true count",
+      "flipSign": "Change sign",
+      "tcHalves": "To the nearest half, e.g. +2.5",
       "whatIsBet": "What is your optimal bet?",
       "tcYouSaid": "TC: You said {{said}}, correct was <h>{{right}}</h> (RC {{rc}} / {{decks}} decks)",
       "betExplain": "TC {{tc}} → {{mult}}× × ${{min}} min = <h>${{bet}}</h>",
@@ -657,6 +684,8 @@
       "offBy_one": "Off by {{v}} deck",
       "offBy": "Off by {{v}} decks",
       "numRoundsAria": "Number of rounds",
+      "numRounds": "Rounds",
+      "keysHint": "← → to choose, or type the number. Enter answers.",
       "markTrue": "Actual {{v}}",
       "markYou": "You {{v}}",
       "rulerCaption": "Decks left",
@@ -694,7 +723,7 @@
       "deckEstimation": {
         "s1": "Watch the thickness of the discard tray.",
         "s2": "Estimate the decks remaining.",
-        "s3": "The closer you are, the higher your score.",
+        "s3": "Within half a deck counts as right.",
         "tip": "Count in decks, not cards — a full deck is ~19 mm in the discard tray."
       },
       "casinoSession": {
@@ -850,7 +879,9 @@
       "addHand": "Add a hand",
       "removeHand": "Remove hand {{n}}",
       "decisionClock": "Time to decide",
-      "resultInsured": "Insured"
+      "resultInsured": "Insured",
+      "resultSurrenderFull": "Surrender",
+      "resultEvenMoney": "Even money"
     },
     "act": {
       "hit": "Hit (H)",
@@ -882,7 +913,8 @@
       "timeUp_other": "{{count}} minutes played — finish this hand",
       "speedFast": "Fast",
       "insuranceAskHand": "Insure hand {{n}}? (Dealer shows Ace)",
-      "continue": "Continue (Enter)"
+      "continue": "Continue (Enter)",
+      "yesStake": "Yes — {{amount}} (Y)"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -1017,8 +1049,10 @@
     "mostHands": "Most Hands",
     "bestGrade": "Best Grade",
     "personalRecords": "Personal Records",
-    "nSessions": "{{n}} sessions",
-    "nHands": "{{n}} hands",
+    "nSessions_one": "{{n}} session",
+    "nSessions_other": "{{n}} sessions",
+    "nHands_one": "{{n}} hand",
+    "nHands_other": "{{n}} hands",
     "roi": "ROI:",
     "gradeScore": "Grade: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
@@ -1294,7 +1328,7 @@
     "aheadMany": "The first {{n}} stages are already behind you."
   },
   "rhythm": {
-    "returning": "Welcome back — it has been {{days}} days. Picking up where you left off.",
+    "returning": "{{days}} days since your last session — pick up where you left off.",
     "rustyWithRefresh": "It has been {{days}} days. Counting is a speed skill, so it will feel slower than you left it — one warm-up run is usually enough to get it back.",
     "rustyPlain": "It has been {{days}} days. Nothing is lost; start wherever suits you."
   },
@@ -1342,7 +1376,8 @@
     },
     "part2": {
       "title": "Part 2 — Counting cards",
-      "sub": "The edge itself. Tap any topic to open it."
+      "sub": "The edge itself. Tap any topic to open it.",
+      "subHub": "The edge itself, one chapter each."
     },
     "sections": {
       "basics": "The Basics",
@@ -1396,7 +1431,7 @@
         "more": {
           "p1": "Basic strategy assumes a neutral shoe. When the count says the shoe is rich in tens, some of its plays are no longer best: you stand more often, because the dealer busts more often; you double more often, because your one card is more likely a ten; and you take insurance, because the dealer's hole card is more likely a ten. When the count is low, the reverse — you hit hands you would normally stand on.",
           "p2": "The classic example is hard <g>16 against a 10</g>. Basic strategy hits it, and loses either way most of the time. At a true count of <g>0 or higher</g> you stand instead, because the ten that would bust you is now the likeliest card. The most valuable deviation of all is insurance at a true count of <g>+3</g>: insurance is a side bet that the dealer holds a blackjack, and it pays when more than a third of the remaining cards are tens.",
-          "p3": "Every deviation has an <c>index</c>: the true count at which the better play flips. At or above the index you make the deviation; below it you play basic strategy. Some indices are negative — those are plays you change when the count is low, such as hitting a 13 against a 2 at a true count of −1 or worse.",
+          "p3": "Every deviation has an <c>index</c>: the true count at which the better play flips. At or above the index you make the higher-count play; below it, the other one. Some indices are negative: you stand on a 13 against a 2 down to a true count of −1 and hit only below it.",
           "p4": "Deviations add roughly <g>10–20%</g> to a counter's expected profit; the bet spread produces the rest. So learn them last, after the count and basic strategy are automatic, and learn the valuable ones first — the next chapter is that list."
         }
       },
@@ -1425,7 +1460,7 @@
         "body": "To turn the Running Count into a True Count you must judge how many decks are left — by eye, from the thickness of the discard tray, just like at a real table. It sounds hard but becomes fast with practice. That’s exactly what the <c>Deck Estimation</c> mode trains.",
         "more": {
           "p1": "The true count needs one number the table does not show you: how many decks are still to be dealt. You read it from the discard tray. A deck of 52 cards is about <g>1.5 cm</g> (0.6 in) tall, so a six-deck shoe stands about 9 cm, and a tray holding 3 cm of cards means two decks have gone and four remain.",
-          "p2": "Judge in half-decks, not cards. Look at the tray, estimate the discards, subtract from the shoe. In a six-deck shoe with about <g>2.5 decks</g> in the tray, <g>3.5</g> remain. Remember that the cut card usually sits at around 75% penetration, so the last deck and a half is never dealt — what matters is the count against what will actually be played.",
+          "p2": "Judge in half-decks, not cards. Look at the tray, estimate the discards, subtract from the shoe. In a six-deck shoe with about <g>2.5 decks</g> in the tray, <g>3.5</g> remain. Remember that the cut card usually sits at around 75% penetration, so the last deck and a half is never dealt — but those cards are still unseen, so they stay in the number you divide by.",
           "p3": "Half-deck precision is enough, and less is not. A running count of +6 with three decks left is a true count of <g>+2</g>; misjudge the tray by one deck and you call it <g>+3</g>, bet the wrong amount, and make a deviation you should not have. Most counting errors at real tables are estimation errors, not addition errors.",
           "p4": "It becomes fast with repetition, like judging a glass as half full. The <c>Deck Estimation</c> mode shows you discard piles of random sizes and scores your guess; aim to be within half a deck every time, and then do it with the count running at the same time."
         }
@@ -1453,6 +1488,7 @@
       "otherwise": "Below that",
       "any": "Any hand",
       "insurance": "Take insurance",
+      "noInsurance": "No insurance",
       "note": "Generated from the trainer's own engine — the same numbers the casino table grades you against. Six decks, dealer stands on soft 17, late surrender for the Fab 4."
     },
     "faq": {
@@ -1478,7 +1514,13 @@
     "chapterOf": "Chapter {{n}} of {{total}}",
     "hand": {
       "soft": "soft {{n}}",
-      "bust": "{{n}} — bust"
+      "bust": "{{n}} — bust",
+      "card": "{{rank}} of {{suit}}",
+      "faceDown": "face-down card",
+      "hearts": "hearts",
+      "diamonds": "diamonds",
+      "clubs": "clubs",
+      "spades": "spades"
     },
     "hub": {
       "sub": "Nine chapters, from the rules of the game to the bet spread. Read one, then practice it.",
@@ -2029,7 +2071,7 @@
     "bankrollTracker": "Real casino log",
     "learn": "Learn",
     "analytics": "Analytics",
-    "strategyChart": "Basic Strategy Chart",
+    "strategyChart": "Strategy Chart",
     "achievements": "Achievements",
     "deviationTraining": "Deviation Training",
     "casinoSessionTracker": "Table history"
@@ -2054,7 +2096,8 @@
     "nothingTracked": "Nothing tracked yet. Play a session or run a drill — from there this shows your streak, accuracy and where your edge is leaking.",
     "tagline": "Hi-Lo, drilled until the count comes without thinking.",
     "stat": {
-      "streak": "{{count}}-day streak",
+      "streak_one": "{{count}}-day streak",
+      "streak_other": "{{count}}-day streak",
       "accuracy": "{{pct}}% accuracy",
       "timeLabel": "trained"
     },
@@ -2238,7 +2281,7 @@
     },
     "lightning_speed": {
       "title": "Lightning Speed",
-      "desc": "Complete a Speed Drill under 500ms average"
+      "desc": "Finish a Speed Drill at 0.5 s per card with every count right (3 rounds or more)"
     },
     "high_roller": {
       "title": "High Roller",
@@ -2249,10 +2292,13 @@
     "comeBack": "Come back tomorrow",
     "nextMonday": "New challenge next Monday",
     "remaining": "{{time}} remaining",
-    "dayStreak": "{{n}} day streak",
-    "weekStreak": "{{n}} week streak",
+    "dayStreak_one": "{{n}} day streak",
+    "dayStreak_other": "{{n}} day streak",
+    "weekStreak_one": "{{n}} week streak",
+    "weekStreak_other": "{{n}} week streak",
     "xpEarned": "+{{xp}} XP earned!",
-    "msTarget": "{{done}} / {{target}}ms target",
+    "msTarget": "{{done}} / target {{target}} ms",
+    "ms": "{{v}} ms",
     "complete": "Complete",
     "toGo_one": "{{v}} to go",
     "toGo_other": "{{v}} to go"
@@ -2312,7 +2358,7 @@
     },
     "all_rounder": {
       "title": "All-Rounder",
-      "desc": "Play all 6 training modes + Casino Session"
+      "desc": "Play all 4 training modes and a Casino Session"
     },
     "high_roller_week": {
       "title": "High Roller Week",
@@ -2375,11 +2421,14 @@
       "up": "Your accuracy climbed {{delta}} versus the previous period — momentum is on your side.",
       "down": "Accuracy slipped {{delta}} this period — a focused session or two will steady it.",
       "streak": "You’re on a {{streak}} — consistency is the counter’s real edge. Keep it alive.",
-      "steady": "You’re holding {{acc}} accuracy across {{n}} sessions — steady work. Push a weak mode next."
+      "steady_one": "You’re holding {{acc}} accuracy across {{n}} session — steady work. Push a weak mode next.",
+      "steady_other": "You’re holding {{acc}} accuracy across {{n}} sessions — steady work. Push a weak mode next."
     },
-    "streakDays": "{{n}}-day streak",
+    "streakDays_one": "{{n}}-day streak",
+    "streakDays_other": "{{n}}-day streak",
     "loading": "Loading stats…",
-    "streakDaysShort": "{{n}}-day streak",
+    "streakDaysShort_one": "{{n}}-day streak",
+    "streakDaysShort_other": "{{n}}-day streak",
     "noStreak": "No active streak",
     "col": {
       "when": "When",
@@ -2388,7 +2437,10 @@
       "hands": "Hands"
     },
     "planStrip": "Training plan · {{done}} of {{total}} stages",
-    "edgeStats": "{{sessions}} sessions · {{hands}} hands",
+    "edgeSessions_one": "{{n}} session",
+    "edgeSessions_other": "{{n}} sessions",
+    "edgeHands_one": "{{n}} hand",
+    "edgeHands_other": "{{n}} hands",
     "noAchievements": "No achievements unlocked yet. Keep training!",
     "heatLess": "less",
     "heatMore": "more",
@@ -2406,7 +2458,18 @@
     "deltaPoints": "{{v}} pts",
     "streakUnit_one": "day",
     "streakUnit_other": "days",
-    "bestStreak": "Best {{n}}",
+    "recordDays_one": "Best {{count}} day",
+    "recordDays_other": "Best {{count}} days",
+    "weakNone": "No weak hands in this period — you played the ones you practised well.",
+    "heatCell": "{{date}} · {{minutes}} min",
+    "heatCellNone": "{{date}} · no practice",
+    "resetDialog": {
+      "title": "Delete your training history?",
+      "body": "Your sessions and the analytics built from them go for good. Your level, XP and achievements stay.",
+      "confirm": "Delete history",
+      "keep": "Keep it",
+      "done": "Training history deleted."
+    },
     "tagStrong": "Strong",
     "tagFocus": "Focus",
     "recentAchievements": "Recent achievements",
@@ -2457,7 +2520,12 @@
     "winPlus": "Win +",
     "hoursShort": "{{n}}h",
     "emptySessions": "No sessions yet. Add your first casino visit!",
-    "nSessions": "{{n}} sessions",
+    "nSessions_one": "{{n}} session",
+    "nSessions_other": "{{n}} sessions",
+    "perHourSuffix": "{{v}}/hr",
+    "casinoPlaceholder": "e.g. Bellagio",
+    "lossStreak": "Loss Streak",
+    "deleteSession": "Delete session",
     "intro": {
       "title": "Your real-money sessions, and where your bankroll stands",
       "body": "After a night at a real casino, add one line: where, how long, won or lost. The log does the rest.",
@@ -2471,7 +2539,7 @@
     }
   },
   "chart": {
-    "title": "Basic Strategy Chart",
+    "title": "Strategy Chart",
     "sub": "The complete basic strategy — select any cell for details.",
     "dealerRule": "Dealer rule",
     "proHeadline": "Deviations are a Pro feature — see exactly when to break basic strategy by the count.",
@@ -2482,7 +2550,6 @@
     "countDeviation": "Count Deviation",
     "atTrueCount": "At True Count",
     "deviationsToggle": "Deviations (Illustrious 18)",
-    "rulesLine": "{{rules}} · 6 Deck · DAS · Late Surrender · Select any cell for details",
     "handHeader": "Hand",
     "yourHand": "Your Hand:",
     "vsDealer": "vs Dealer:",
@@ -2546,27 +2613,27 @@
         "description": "Hi-Lo card counting explained for beginners: running count, true count, basic strategy, the Illustrious 18 and Fab 4, bet spread and deck estimation."
       },
       "login": {
-        "title": "Sign in — Blackjack Card Counting Trainer",
+        "title": "Sign in — Blackjack Trainer for card counting",
         "description": "Sign in or create a free account to train Hi-Lo card counting and keep your progress in sync across devices."
       },
       "app": {
-        "title": "Training — Blackjack Card Counting Trainer",
+        "title": "Training — Blackjack Trainer",
         "description": "Your training plan, drills, flashcards, bet spread, deck estimation and the casino table."
       },
       "account": {
-        "title": "Account — Blackjack Card Counting Trainer",
+        "title": "Account — Blackjack Trainer",
         "description": "Your plan, profile picture, preferences and data."
       },
       "terms": {
-        "title": "Terms of Use — Blackjack Card Counting Trainer",
-        "description": "The terms under which the Blackjack Card Counting Trainer is offered: what the service is, what it is not, subscriptions, cancellation and liability."
+        "title": "Terms of Use — Blackjack Trainer for card counting",
+        "description": "The terms under which the Blackjack Trainer for card counting is offered: what the service is, what it is not, subscriptions, cancellation and liability."
       },
       "privacy": {
-        "title": "Privacy Policy — Blackjack Card Counting Trainer",
+        "title": "Privacy Policy — Blackjack Trainer for card counting",
         "description": "What data the Blackjack Card Counting Trainer stores, where it is processed, for how long, and your rights under Swiss and EU data protection law."
       },
       "contact": {
-        "title": "Contact & Imprint — Blackjack Card Counting Trainer",
+        "title": "Contact & Imprint — Blackjack Trainer for card counting",
         "description": "Who operates the Blackjack Card Counting Trainer and how to reach us for support, billing and data requests."
       },
       "learn-card-counting": {
@@ -2606,7 +2673,7 @@
         "description": "Free blackjack basic strategy chart for 6 decks, S17 and H17: hard totals, soft hands and pairs against every dealer card. Use it online or print it."
       },
       "admin-analytics": {
-        "title": "Website analytics — Blackjack Card Counting Trainer",
+        "title": "Website analytics — Blackjack Trainer",
         "description": "Visitors, page views, session length, registrations and paying customers."
       },
       "try": {
@@ -2699,7 +2766,8 @@
       "payingNow": "as of now, not per range"
     },
     "sessions": "Sessions",
-    "sessionsCount": "{{count}} sessions",
+    "sessionsCount_one": "{{count}} session",
+    "sessionsCount_other": "{{count}} sessions",
     "perDay": "Per day",
     "topPages": "Top pages",
     "referrers": "Referrers",
@@ -2984,7 +3052,12 @@
       "i4": "Hard 12 to 16: stand against 2 to 6 (12 only against 4 to 6), hit against 7 to ace.",
       "i5": "Surrender 16 against 9, 10 and ace, and 15 against 10.",
       "i6": "Soft 17 or less: hit, or double against the small cards the chart shows.",
-      "i7": "Hard 17 or more and soft 19 or more: stand."
+      "i7": "Hard 17 or more and soft 19 or more: stand.",
+      "titleH17": "The chart in seven lines (H17)",
+      "i1H17": "Always split aces. Split eights too, except against an ace: surrender there.",
+      "i3H17": "Double 11 against every card, and 10 against 2 to 9.",
+      "i5H17": "Surrender 16 against 9, 10 and ace, 15 against 10 and ace, and 17 and 8,8 against an ace.",
+      "i7H17": "Hard 17 or more and soft 19 or more: stand. Only soft 19 against a 6 doubles."
     },
     "faq": {
       "title": "Questions about the strategy chart",
@@ -3050,6 +3123,7 @@
       "edge": "Player edge about {{edge}} %",
       "meaning": {
         "low": "The house still has the edge: bet the table minimum.",
+        "even": "About even: not worth raising yet, bet the table minimum.",
         "up": "The edge is yours now: bet {{units}} units.",
         "top": "The top of the spread: {{units}} units, however high the count goes."
       },
@@ -3058,7 +3132,7 @@
       "prompt": "Enter a running count to see the true count.",
       "errors": {
         "runningCount": "Enter the running count: a number between −200 and +200.",
-        "decksRemaining": "Decks remaining: more than 0 and at most 8, for example 2.5.",
+        "decksRemaining": "Decks remaining: at least 0.25 and at most 8, for example 2.5.",
         "decksInShoe": "Decks in the shoe: a whole number from 1 to 8.",
         "cardsSeen": "Cards dealt: a whole number from 0 to {{max}}."
       },
@@ -3078,12 +3152,12 @@
     "close": "Close"
   },
   "notFound": {
-    "metaTitle": "Page not found — Blackjack Card Counting Trainer",
+    "metaTitle": "Page not found — Blackjack Trainer",
     "title": "This page does not exist",
     "body": "The link may be old or mistyped. These are the places most people are looking for:",
     "home": "Home page",
     "learn": "Learn card counting",
-    "chart": "Basic strategy chart",
+    "chart": "Strategy chart",
     "app": "Open the trainer"
   }
 }

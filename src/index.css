@@ -374,6 +374,9 @@ body {
   animation: tw-blink 1.15s ease-in-out infinite;
 }
 .tw-caret--solid { animation: none; opacity: 1; }
+/* After wrapping text: no width of its own in the line (its 0.06em and the
+   0.04em before it are taken back), so the caret never wraps alone. */
+.tw-caret--inline { margin-right: -0.1em; }
 @keyframes tw-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
 /* Thin sheen line used under nav / above sections */
@@ -423,6 +426,17 @@ body {
   animation: drop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* And the way back up, for both toasts of that layer: the XP toast used to
+   vanish in one frame while the award toast beside it faded for 300 ms.
+   Shorter than the entrance, as an exit should be (`TOAST_EXIT_MS`). */
+@keyframes drop-out {
+  to { transform: translateY(-10px); opacity: 0; }
+}
+
+.drop-out {
+  animation: drop-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
 /*
  * Handover from the loading screen.
  *
@@ -444,11 +458,104 @@ body {
   animation: settle-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/*
+ * How a modal and a menu arrive (12 Dec 2026). Everything on `ModalBackdrop`
+ * and the two header menus used to appear in one frame, while the level-up
+ * popup — the same kind of surface — faded and rose. One entrance for all of
+ * them, shorter than the popup's because these open on a click, not as a
+ * reward.
+ *
+ * Same rule as `.settle-in`: opacity never starts at 0, so an animation that
+ * does not run (a hidden tab) leaves a dialog that is dimmed, not missing.
+ * The backdrop's fade is short because it sits on a blurred layer.
+ */
+@keyframes modal-fade {
+  from { opacity: 0.4; }
+  to   { opacity: 1; }
+}
+@keyframes modal-rise {
+  from { opacity: 0.6; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes popover-in {
+  from { opacity: 0.5; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+.modal-in { animation: modal-fade 0.2s ease-out both; }
+.modal-in > * { animation: modal-rise 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/*
+ * The way out, in `MODAL_EXIT_MS` (`ModalPresence`): shorter than the way in,
+ * and it only fades — the dialog has been answered, nothing on it is read any
+ * more. `both` holds the last frame until the timer takes the node away.
+ */
+@keyframes modal-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes modal-drop {
+  from { transform: none; }
+  to   { transform: translateY(6px) scale(0.99); }
+}
+.modal-out { animation: modal-fade-out 0.16s ease-in both; pointer-events: none; }
+.modal-out > * { animation: modal-drop 0.16s ease-in both; }
+/* A menu or list that drops from its trigger. */
+.popover-in { animation: popover-in 0.14s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/*
+ * The end of the trial round (`TrialCount`, `TrialSummary`): the question,
+ * the count and the result used to replace each other in one frame, the one
+ * hard cut in a funnel whose cards and chips all move. What is inside the
+ * frame arrives; the frame itself stays put, so it does not blink between
+ * the phases.
+ *
+ * `.stage-in` is the content as a whole and has no delay; like `.settle-in`
+ * it never starts at opacity 0. `.stage-step` is for the parts of the reveal
+ * that follow (set `animation-delay` inline) and `.stage-pop` for the big
+ * count: both move only, as `.rise-in` does, so a part waiting out its delay
+ * is already readable and clickable.
+ */
+@keyframes stage-in {
+  from { opacity: 0.4; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes stage-step {
+  from { transform: translateY(8px); }
+  to   { transform: none; }
+}
+@keyframes stage-pop {
+  from { transform: scale(0.94); }
+  to   { transform: none; }
+}
+.stage-in { animation: stage-in 0.22s ease-out both; }
+.stage-step { animation: stage-step 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-pop { animation: stage-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* The landing's FAQ: the answer opens with the turning plus instead of in one
+   frame. Where the browser cannot animate to `auto` it opens as before. */
+@supports (interpolate-size: allow-keywords) {
+  .faq-item { interpolate-size: allow-keywords; }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.2s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.2s allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; }
+}
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   .rise-in,
   .drop-in,
-  .settle-in { animation: none; }
+  .drop-out,
+  .settle-in,
+  .modal-in,
+  .modal-in > *,
+  .modal-out,
+  .modal-out > *,
+  .popover-in,
+  .stage-in,
+  .stage-step,
+  .stage-pop { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

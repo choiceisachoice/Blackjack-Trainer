@@ -1,6 +1,7 @@
 import { ILLUSTRIOUS_18, FAB_4 } from '../../engine/counting/deviations'
 import { Action } from '../../engine/rules/types'
 import type { Deviation } from '../../engine/counting/types'
+import { NO_INSURANCE, type FlashAnswer } from '../../engine/strategy/flashcards'
 
 export type DeviationSet = 'i18' | 'fab4' | 'all'
 
@@ -18,6 +19,8 @@ export const ACTION_KEY: Record<string, string> = {
   [Action.Split]: 'actions.split',
   [Action.Surrender]: 'actions.surrender',
   [Action.Insurance]: 'actions.insurance',
+  // The insurance flashcard's "no" (not a play at the table, see `NO_INSURANCE`).
+  [NO_INSURANCE]: 'actions.noInsurance',
 }
 
 /** Returns the deviation set based on user selection. */
@@ -67,29 +70,33 @@ export function getDeviationAction(deviation: Deviation): Action {
   return isReversedDeviation(deviation) ? deviation.actionBelow : deviation.actionAbove
 }
 
-/** Format TC as "+N" or "N". */
-export function formatTC(n: number): string {
-  return n >= 0 ? `+${n}` : `${n}`
-}
+/**
+ * The two answers of the insurance flashcard, in the order they are shown:
+ * take the side bet, or decline it.
+ */
+export const INSURANCE_ANSWERS: FlashAnswer[] = [Action.Insurance, NO_INSURANCE]
 
 /** The key that answers with each play. Upper case; matched case-insensitively. */
-export const ACTION_SHORTCUT: Record<Action, string> = {
+export const ACTION_SHORTCUT: Record<FlashAnswer, string> = {
   [Action.Hit]: 'H',
   [Action.Stand]: 'S',
   [Action.Double]: 'D',
   [Action.Split]: 'P',
   [Action.Surrender]: 'R',
   [Action.Insurance]: 'I',
+  [NO_INSURANCE]: 'N',
 }
 
 /**
- * The play a key press answers with, or null.
+ * The answer a key press gives, or null: the table's keys for the plays, I
+ * for insurance and N for declining it.
  *
  * @param key - `KeyboardEvent.key`
  */
-export function actionForKey(key: string): Action | null {
+export function actionForKey(key: string): FlashAnswer | null {
   const k = key.toUpperCase()
-  return ALL_ACTIONS.find(a => ACTION_SHORTCUT[a] === k) ?? null
+  const all: FlashAnswer[] = [...ALL_ACTIONS, NO_INSURANCE]
+  return all.find(a => ACTION_SHORTCUT[a] === k) ?? null
 }
 
 /** Percent in the reader's language: "80 %", "%80", "80%". */

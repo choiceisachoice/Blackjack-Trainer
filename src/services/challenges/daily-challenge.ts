@@ -1,3 +1,4 @@
+import { countSessions, provesAccuracy } from '../accuracy-sample'
 import type { TrainingSessionResult } from '../stats-types'
 import type {
   ChallengeDefinition,
@@ -6,7 +7,8 @@ import type {
 } from './challenge-types'
 import { CHALLENGE_XP } from './challenge-types'
 import { CHALLENGE_POOL } from './challenge-pool'
-import { selectChallenge, hashToIndex, isReachable, type LearnerContext } from './challenge-selection'
+import { selectChallenge, hashToIndex, isReachable, isPaceable, type LearnerContext } from './challenge-selection'
+import { cleanSpeedMs, correctDeviations, sessionStreak } from './session-metrics'
 import { todayKey, dayKeyOffset, shiftDayKey } from '../date-utils'
 
 const STORAGE_KEY = 'bjt_daily_challenge'
@@ -53,9 +55,12 @@ export class DailyChallengeEngine {
     // The engine is constructed before the store knows who the learner is, so
     // a fresh day can be picked with the default context. Re-pick when the
     // stored challenge turns out to be out of reach — but only while progress
-    // is still zero, so nobody ever loses work to a re-selection.
+    // is still zero, so nobody ever loses work to a re-selection. The same for
+    // one that does not fit the learner's stated pace: the pace answer also
+    // arrives after the first pick.
     const current = this.getTodayChallenge()
-    if (this.storage.current.progress === 0 && !isReachable(current, context)) {
+    const fits = isReachable(current, context) && isPaceable(current, context, 'day')
+    if (this.storage.current.progress === 0 && !this.storage.current.completed && !fits) {
       const replacement = selectChallenge(CHALLENGE_POOL, todayKey(), context)
       if (replacement.id !== current.id) {
         this.storage.current = { ...this.storage.current, challengeId: replacement.id }
@@ -209,7 +214,7 @@ export class DailyChallengeEngine {
 
     switch (challenge.type) {
       case 'play_sessions':
-        this.storage.current.progress = filtered.length
+        this.storage.current.progress = countSessions(filtered)
         break
       case 'play_hands':
         this.storage.current.progress = filtered.reduce((sum, s) => sum + s.totalQuestions, 0)
@@ -220,18 +225,11 @@ export class DailyChallengeEngine {
         )
         break
       case 'practice_mode':
-        this.storage.current.progress = filtered.length
+        this.storage.current.progress = countSessions(filtered)
         break
-      case 'deviation_correct': {
-        // Sum correctAnswers from deviation sessions only
-        const devSessions = allTodaySessions.filter(
-          s => s.mode === 'deviationFlashCards' || s.mode === 'deviationAtTable'
-        )
-        this.storage.current.progress = devSessions.reduce(
-          (sum, s) => sum + s.correctAnswers, 0
-        )
+      case 'deviation_correct':
+        this.storage.current.progress = allTodaySessions.reduce((sum, s) => sum + correctDeviations(s), 0)
         break
-      }
       default:
         break
     }
@@ -248,10 +246,12 @@ export class DailyChallengeEngine {
 
     switch (challenge.type) {
       case 'achieve_accuracy':
-        value = Math.round(session.accuracy * 100)
+        // A handful of answers proves nothing (`accuracy-sample`): one round of
+        // ten cards completed the hardest accuracy challenge.
+        value = provesAccuracy(session) ? Math.round(session.accuracy * 100) : 0
         break
       case 'win_streak':
-        value = session.bestStreak
+        value = sessionStreak(session)
         break
       case 'earn_profit': {
         if (session.details.type === 'casinoSession') {
@@ -266,9 +266,10 @@ export class DailyChallengeEngine {
         break
       }
       case 'speed_time': {
-        if (session.totalQuestions > 0) {
-          value = Math.round((session.durationSeconds / session.totalQuestions) * 1000)
-        }
+        // The speed of a clean sitting (ms per card), not the length of the
+        // sitting divided by its rounds: that figure was 14 000 "ms" for a
+        // perfect drill at the fastest speed and could never reach 500.
+        value = cleanSpeedMs(session) ?? 0
         break
       }
       default:
@@ -276,7 +277,8 @@ export class DailyChallengeEngine {
     }
 
     if (challenge.type === 'speed_time') {
-      // For speed: keep the lowest (best) non-zero value
+      // For speed: keep the lowest (best) non-zero value. A value left by the
+      // old rule is always higher than any card speed, so it gives way too.
       if (value > 0 && (this.storage.current.progress === 0 || value < this.storage.current.progress)) {
         this.storage.current.progress = value
       }

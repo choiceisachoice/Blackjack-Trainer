@@ -14,6 +14,23 @@ describe('DeckChoices', () => {
     expect(onAnswer).toHaveBeenCalledWith(3.5)
   })
 
+  it('shows where the keyboard is while the question is open, and not once answered', () => {
+    const { rerender } = render(<DeckChoices options={OPTIONS} onAnswer={() => {}} answered={null} highlighted={3.5} />)
+    expect(screen.getByTestId('deck-3.5')).toHaveAttribute('data-highlighted', 'true')
+    expect(screen.getByTestId('deck-3')).not.toHaveAttribute('data-highlighted')
+    rerender(<DeckChoices options={OPTIONS} onAnswer={() => {}} answered={{ guess: 3.5, actual: 3.4 }} highlighted={3.5} />)
+    expect(screen.getByTestId('deck-3.5')).not.toHaveAttribute('data-highlighted')
+  })
+
+  it('gives sixteen answers a row of eight between six to a row and one row', () => {
+    const sixteen = Array.from({ length: 16 }, (_, i) => (i + 1) / 2)
+    const { rerender } = render(<DeckChoices options={sixteen} onAnswer={() => {}} answered={null} />)
+    expect(screen.getByTestId('deck-choices').className).toContain('@lg:grid-cols-8')
+    expect(screen.getByTestId('deck-choices').className).toContain('@[46rem]:grid-cols-[repeat(var(--n),minmax(0,1fr))]')
+    rerender(<DeckChoices options={OPTIONS} onAnswer={() => {}} answered={null} />)
+    expect(screen.getByTestId('deck-choices').className).not.toContain('grid-cols-8')
+  })
+
   it('takes no more answers once answered', () => {
     const onAnswer = vi.fn()
     render(<DeckChoices options={OPTIONS} onAnswer={onAnswer} answered={{ guess: 2.5, actual: 3.6 }} />)

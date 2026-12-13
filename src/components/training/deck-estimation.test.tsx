@@ -247,8 +247,64 @@ describe('DeckEstimation', () => {
 
     const rows = screen.getAllByTestId('summary-miss')
     expect(rows).toHaveLength(1)
-    expect(within(rows[0]).getByText('Time’s up!').tagName).toBe('S')
+    // Said beside the spot, not struck through as if it had been an answer.
+    expect(within(rows[0]).getByText('Time’s up!').tagName).not.toBe('S')
+    expect(rows[0].querySelector('s')).toBeNull()
     expect(rows[0]).toHaveTextContent('3.3')
+    // The mean error is over the nine answered rounds (0.31 each): the
+    // timeout used to be booked as 3.31 decks off, which made it ±0.6.
+    expect(screen.getByTestId('avg-error')).toHaveTextContent('±0.3 decks')
+  })
+
+  it('shows no mean error while only timeouts were played', () => {
+    vi.useFakeTimers()
+    setMockRandom(Array.from({ length: 60 }, () => 0.5))
+    render(<DeckEstimation />)
+    fireEvent.click(screen.getByTestId('quick-fire-toggle'))
+    fireEvent.click(screen.getByTestId('start-training'))
+    act(() => { vi.advanceTimersByTime(3000) })
+    expect(screen.getByTestId('feedback-result')).toHaveTextContent('Time’s up!')
+    expect(screen.getByTestId('panel-avg-error')).toHaveTextContent('–')
+    fireEvent.click(screen.getByTestId('next-question'))
+    fireEvent.click(screen.getByTestId('deck-3'))
+    expect(screen.getByTestId('panel-avg-error')).toHaveTextContent('±0.3')
+  })
+
+  it('answers from the keyboard: a digit, the half, arrows, Enter', () => {
+    setMockRandom(Array.from({ length: 60 }, () => 0.5))
+    render(<DeckEstimation />)
+    fireEvent.click(screen.getByTestId('start-training'))
+    // Enter with nothing chosen does nothing.
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.queryByTestId('feedback-result')).toBeNull()
+    fireEvent.keyDown(window, { key: '3' })
+    expect(screen.getByTestId('deck-3')).toHaveAttribute('data-highlighted', 'true')
+    fireEvent.keyDown(window, { key: ',' })
+    expect(screen.getByTestId('deck-3.5')).toHaveAttribute('data-highlighted', 'true')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(screen.getByTestId('deck-3.5')).toHaveAttribute('data-highlighted', 'true')
+    fireEvent.keyDown(window, { key: 'Enter' })
+    // 3.31 decks left: 3.5 is the nearest value on offer.
+    expect(screen.getByTestId('feedback-result')).toHaveTextContent('Correct!')
+    expect(screen.getByTestId('deck-3.5')).toHaveAttribute('aria-pressed', 'true')
+    // The next round starts with nothing chosen.
+    fireEvent.click(screen.getByTestId('next-question'))
+    expect(document.querySelector('[data-highlighted]')).toBeNull()
+  })
+
+  it('labels the round count "Rounds", as its hint and the drill do', () => {
+    render(<DeckEstimation />)
+    expect(screen.getByText('Rounds')).toBeInTheDocument()
+    expect(screen.queryByText('Questions')).toBeNull()
+  })
+
+  it('lets a setup taller than the screen scroll instead of cutting it', () => {
+    render(<DeckEstimation />)
+    const setup = screen.getByTestId('deck-setup')
+    expect(setup.className).toContain('overflow-y-auto')
+    expect(setup.className).toContain('justify-center-safe')
+    expect(setup.className).not.toContain('overflow-hidden')
   })
 
   it('goes back to the settings from the summary', () => {

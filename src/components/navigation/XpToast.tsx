@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Zap } from 'lucide-react'
 import { useLevelStore, awardLines } from '../../store/level-store'
@@ -7,6 +7,13 @@ import { useLevelStore, awardLines } from '../../store/level-store'
 const DISMISS_DELAY = 2800
 /** A list is more to read than a line. */
 const DISMISS_DELAY_LIST = 4200
+/**
+ * How long a toast takes to leave (`.drop-out` in `index.css`).
+ *
+ * Shared with the achievement toast: the two hang in one layer and now arrive
+ * (`.drop-in`) and leave the same way.
+ */
+export const TOAST_EXIT_MS = 200
 
 /**
  * Announces an XP payout the moment it lands.
@@ -57,17 +64,28 @@ export function XpToast() {
   // One line when one line says everything; otherwise the total and its parts.
   const single = !award || award.labelKey != null
 
+  // Which award is on its way out. Keyed on the id, so an award that lands
+  // during another's exit is not born leaving. Only the timed dismissal has
+  // an exit: when the level-up popup or a summary takes the award over, the
+  // toast simply is not drawn.
+  const [leavingId, setLeavingId] = useState<number | null>(null)
+
   useEffect(() => {
     if (id == null || levelUpOpen || inPlace) return
-    const timer = setTimeout(dismiss, single ? DISMISS_DELAY : DISMISS_DELAY_LIST)
-    return () => clearTimeout(timer)
+    const stay = single ? DISMISS_DELAY : DISMISS_DELAY_LIST
+    const leave = setTimeout(() => setLeavingId(id), stay - TOAST_EXIT_MS)
+    const timer = setTimeout(dismiss, stay)
+    return () => {
+      clearTimeout(leave)
+      clearTimeout(timer)
+    }
   }, [id, levelUpOpen, inPlace, dismiss, single])
 
   if (!award || levelUpOpen || inPlace) return null
 
   // `drop-in`, not `rise-in`: the layer hangs from the top of the screen now
-  // (`ToastLayer`), so the toast arrives from above.
-  const shell = `drop-in pointer-events-none
+  // (`ToastLayer`), so the toast arrives from above — and leaves that way.
+  const shell = `${leavingId === award.id ? 'drop-out' : 'drop-in'} pointer-events-none
     flex gap-2.5 pl-3 pr-4 py-2.5 rounded-xl
     border border-gold/35 bg-surface/95 backdrop-blur-sm
     shadow-[0_14px_40px_-16px_var(--color-gold)]`

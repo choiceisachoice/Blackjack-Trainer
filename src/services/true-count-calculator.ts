@@ -11,8 +11,8 @@ import { BET_RAMP, rampStepIndex } from '../engine/betting/bet-ramp'
  * the one bet ramp the chapter, the drill and the table share
  * (`engine/betting/bet-ramp.ts`), which floors the true count first. What
  * this module adds is what a form needs: reading what was typed, refusing
- * what cannot be a shoe (no decks, negative decks, more cards seen than the
- * shoe holds), and turning cards seen into decks left.
+ * what cannot be a shoe (less than a quarter of a deck left, more cards seen
+ * than that leaves), and turning cards seen into decks left.
  */
 
 /** The most decks a shoe in the calculator may hold: eight is the largest shoe dealt. */
@@ -20,6 +20,40 @@ export const MAX_DECKS = 8
 
 /** The largest running count accepted, either sign; past this the input is a typo. */
 export const MAX_RUNNING_COUNT = 200
+
+/**
+ * The fewest decks left the calculator divides by: a quarter of a deck, 13
+ * cards. Below it the engine's own true count is zero
+ * (`CasinoSessionEngine.getTrueCount`, `tableTrueCount`) because the quotient
+ * stops meaning anything — with one card left a running count of +6 came out
+ * as a true count of +312 and an "edge" of +155 %. No casino deals that deep.
+ */
+export const MIN_DECKS_LEFT = 0.25
+
+/**
+ * The true count, either sign, up to which the edge is stated. Half a percent
+ * a point is a rule of thumb for the counts a shoe really reaches; past this
+ * it would print edges nobody has.
+ */
+export const MAX_EDGE_TRUE_COUNT = 10
+
+/**
+ * The most cards that can have been dealt from a shoe and still leave
+ * {@link MIN_DECKS_LEFT} to divide by.
+ *
+ * @param decksInShoe - Decks the shoe started with
+ */
+export function maxCardsSeen(decksInShoe: number): number {
+  return Math.floor((decksInShoe - MIN_DECKS_LEFT) * 52)
+}
+
+/**
+ * Whose game it is at the count, read off the edge the page prints — so the
+ * sentence and the number under it cannot disagree: the house's below zero,
+ * the player's once the ramp raises the bet, and about even in between (a
+ * true count of +1 to +1.5: no longer the house's, not yet worth a raise).
+ */
+export type TrueCountLean = 'house' | 'even' | 'player'
 
 /** The house edge off the top at a true count of 0, in percent, for the ramp's rules. */
 const BASE_EDGE = -0.5
@@ -51,8 +85,13 @@ export type TrueCountResult =
     rampStep: number
     /** Units of the table minimum the ramp bets. */
     units: number
-    /** The player's approximate edge in percent: −0.5 % plus 0.5 % per point of true count. */
-    edgePercent: number
+    /**
+     * The player's approximate edge in percent: −0.5 % plus 0.5 % per point of
+     * true count. Null past ±{@link MAX_EDGE_TRUE_COUNT}, where the rule does not hold.
+     */
+    edgePercent: number | null
+    /** Whose game it is, by the sign of that edge and the ramp. */
+    lean: TrueCountLean
   }
   | { ok: false; field: TrueCountField; problem: TrueCountProblem }
 
@@ -84,10 +123,10 @@ export function decksLeft(decksInShoe: number, cardsSeen: number): number {
  * The true count for a running count and a shoe, with what it means for the bet.
  *
  * Refuses, naming the field: a missing number; a running count past
- * ±{@link MAX_RUNNING_COUNT}; no decks or negative decks left; more than
- * {@link MAX_DECKS} decks; a fractional deck count or card count where a
- * whole number is meant; as many cards seen as the shoe holds or more (there
- * is nothing left to divide by).
+ * ±{@link MAX_RUNNING_COUNT}; less than {@link MIN_DECKS_LEFT} decks left;
+ * more than {@link MAX_DECKS} decks; a fractional deck count or card count
+ * where a whole number is meant; more cards seen than leave that quarter deck
+ * ({@link maxCardsSeen}).
  *
  * @param input - Running count and decks remaining, or running count, decks in the shoe and cards seen
  */
@@ -100,7 +139,7 @@ export function computeTrueCount(input: TrueCountInput): TrueCountResult {
   if (input.mode === 'decks') {
     const d = input.decksRemaining
     if (d === null || !Number.isFinite(d)) return { ok: false, field: 'decksRemaining', problem: 'missing' }
-    if (d <= 0) return { ok: false, field: 'decksRemaining', problem: 'tooSmall' }
+    if (d < MIN_DECKS_LEFT) return { ok: false, field: 'decksRemaining', problem: 'tooSmall' }
     if (d > MAX_DECKS) return { ok: false, field: 'decksRemaining', problem: 'tooLarge' }
     decks = d
   } else {
@@ -113,13 +152,16 @@ export function computeTrueCount(input: TrueCountInput): TrueCountResult {
     if (seen === null || !Number.isFinite(seen)) return { ok: false, field: 'cardsSeen', problem: 'missing' }
     if (!Number.isInteger(seen)) return { ok: false, field: 'cardsSeen', problem: 'notWhole' }
     if (seen < 0) return { ok: false, field: 'cardsSeen', problem: 'tooSmall' }
-    if (seen >= shoe * 52) return { ok: false, field: 'cardsSeen', problem: 'tooLarge' }
+    if (seen > maxCardsSeen(shoe)) return { ok: false, field: 'cardsSeen', problem: 'tooLarge' }
     decks = decksLeft(shoe, seen)
   }
 
   const exact = rc / decks
   const trueCount = calculateTrueCount(rc, decks)
   const rampStep = rampStepIndex(trueCount)
+  // `+ 0`: a rounded −0 is 0, so "about even" is not read as the house's.
+  const edge = Math.round((BASE_EDGE + EDGE_PER_POINT * exact) * 10) / 10 + 0
+  const lean: TrueCountLean = rampStep > 0 ? 'player' : edge >= 0 ? 'even' : 'house'
   return {
     ok: true,
     trueCount,
@@ -127,7 +169,8 @@ export function computeTrueCount(input: TrueCountInput): TrueCountResult {
     decksRemaining: decks,
     rampStep,
     units: BET_RAMP[rampStep].units,
-    edgePercent: Math.round((BASE_EDGE + EDGE_PER_POINT * exact) * 10) / 10,
+    edgePercent: Math.abs(exact) > MAX_EDGE_TRUE_COUNT ? null : edge,
+    lean,
   }
 }
 

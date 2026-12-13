@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { calculateTrueCount } from '../engine/counting/counting-engine'
-import { BET_RAMP, computeTrueCount, decksLeft, formatDecimal, parseDecimal, MAX_DECKS } from './true-count-calculator'
+import {
+  BET_RAMP, computeTrueCount, decksLeft, formatDecimal, maxCardsSeen, parseDecimal, MAX_DECKS, MIN_DECKS_LEFT,
+} from './true-count-calculator'
+import { tableTrueCount } from './trial-count'
 
 const decks = (runningCount: number | null, decksRemaining: number | null) =>
   computeTrueCount({ mode: 'decks', runningCount, decksRemaining })
@@ -40,6 +43,45 @@ describe('computeTrueCount — running count ÷ decks remaining', () => {
     expect(decks(6, 2)).toMatchObject({ ok: true, edgePercent: 1 })
   })
 
+  it('says whose game it is by the sign of the edge it states, never against it', () => {
+    // +1.5 on the ramp's bottom step: the edge is about +0.3 %, so not "the house still has the edge".
+    expect(decks(3, 2)).toMatchObject({ ok: true, trueCount: 1.5, units: 1, edgePercent: 0.3, lean: 'even' })
+    // Exactly +1: about 0 %.
+    expect(decks(6, 6)).toMatchObject({ ok: true, trueCount: 1, units: 1, edgePercent: 0, lean: 'even' })
+    expect(decks(5, 6)).toMatchObject({ ok: true, trueCount: 1, edgePercent: -0.1, lean: 'house' })
+    expect(decks(0, 6)).toMatchObject({ ok: true, lean: 'house' })
+    expect(decks(-9, 2)).toMatchObject({ ok: true, lean: 'house' })
+    expect(decks(6, 3)).toMatchObject({ ok: true, units: 2, lean: 'player' })
+    expect(decks(30, 2)).toMatchObject({ ok: true, lean: 'player' })
+    // No count may read "house" above a non-negative edge, or "even"/"player" above a negative one.
+    for (let rc = -30; rc <= 30; rc++) {
+      for (let d = 0.5; d <= 8; d += 0.5) {
+        const r = decks(rc, d)
+        if (!r.ok || r.edgePercent === null) continue
+        expect(r.lean === 'house', `${rc} / ${d}`).toBe(r.edgePercent < 0)
+        expect(Object.is(r.edgePercent, -0), `${rc} / ${d}`).toBe(false)
+      }
+    }
+  })
+
+  it('states no edge past a true count of ±10, where the rule of thumb ends', () => {
+    expect(decks(20, 2)).toMatchObject({ ok: true, trueCount: 10, edgePercent: 4.5 })
+    expect(decks(21, 2)).toMatchObject({ ok: true, trueCount: 10.5, edgePercent: null, lean: 'player' })
+    expect(decks(-50, 1)).toMatchObject({ ok: true, edgePercent: null, lean: 'house' })
+  })
+
+  it('refuses less than a quarter deck, where the table’s own true count is zero', () => {
+    expect(MIN_DECKS_LEFT).toBe(0.25)
+    expect(decks(7, 0.001)).toEqual({ ok: false, field: 'decksRemaining', problem: 'tooSmall' })
+    expect(decks(-200, 0.01)).toEqual({ ok: false, field: 'decksRemaining', problem: 'tooSmall' })
+    expect(decks(7, 0.24)).toEqual({ ok: false, field: 'decksRemaining', problem: 'tooSmall' })
+    expect(decks(7, 0.25)).toMatchObject({ ok: true, trueCount: 28 })
+    // The trial's reveal goes to zero at a quarter deck or less; just above it the two agree.
+    expect(tableTrueCount(7, 0.2)).toBe(0)
+    const r = decks(7, 0.5)
+    expect(r.ok && r.trueCount).toBe(tableTrueCount(7, 0.5))
+  })
+
   it('refuses what is not a shoe — never a division by zero', () => {
     expect(decks(null, 4)).toEqual({ ok: false, field: 'runningCount', problem: 'missing' })
     expect(decks(Number.NaN, 4)).toEqual({ ok: false, field: 'runningCount', problem: 'missing' })
@@ -73,7 +115,18 @@ describe('computeTrueCount — cards seen in a shoe of N decks', () => {
     expect(cards(4, 6, 2.5)).toEqual({ ok: false, field: 'cardsSeen', problem: 'notWhole' })
     // Every card seen: nothing left to divide by.
     expect(cards(4, 6, 312)).toEqual({ ok: false, field: 'cardsSeen', problem: 'tooLarge' })
-    expect(cards(4, 6, 311)).toMatchObject({ ok: true })
+    // One card left made +6 a true count of +312; a quarter deck is the least it divides by.
+    expect(cards(6, 6, 311)).toEqual({ ok: false, field: 'cardsSeen', problem: 'tooLarge' })
+    expect(cards(4, 6, 300)).toEqual({ ok: false, field: 'cardsSeen', problem: 'tooLarge' })
+    expect(cards(4, 6, 299)).toMatchObject({ ok: true, decksRemaining: 0.25, trueCount: 16 })
+  })
+
+  it('names the most cards each shoe can have dealt: all but a quarter deck', () => {
+    expect([1, 2, 4, 6, 8].map(maxCardsSeen)).toEqual([39, 91, 195, 299, 403])
+    for (const shoe of [1, 2, 4, 6, 8]) {
+      expect(cards(1, shoe, maxCardsSeen(shoe))).toMatchObject({ ok: true })
+      expect(cards(1, shoe, maxCardsSeen(shoe) + 1)).toMatchObject({ ok: false, problem: 'tooLarge' })
+    }
   })
 })
 

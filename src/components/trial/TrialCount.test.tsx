@@ -82,3 +82,56 @@ describe('TrialCount — the answer', () => {
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('TrialCount — what the field takes', () => {
+  it('keeps a sign and three digits, so nothing unreadable can sit in it', () => {
+    show(HIGH_COUNT)
+    const input = screen.getByTestId('try-count-input')
+    fireEvent.change(input, { target: { value: 'abc' } })
+    expect(input).toHaveValue('')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    fireEvent.change(input, { target: { value: '1.5' } })
+    expect(input).toHaveValue('1')
+    fireEvent.change(input, { target: { value: '1234' } })
+    expect(input).toHaveValue('123')
+    fireEvent.change(input, { target: { value: '-4' } })
+    expect(input).toHaveValue('−4')
+    expect(input).toHaveAttribute('aria-invalid', 'false')
+    expect(screen.getByTestId('try-count-submit')).toBeEnabled()
+  })
+})
+
+describe('TrialCount — with the keyboard alone', () => {
+  const pointer = (fine: boolean) => vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: fine, media: query, addEventListener: () => {}, removeEventListener: () => {},
+  }))
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('puts the focus in the field with a mouse and keyboard, and on the way on after the answer', () => {
+    pointer(true)
+    show(HIGH_COUNT)
+    expect(screen.getByTestId('try-count-input')).toHaveFocus()
+    fireEvent.change(screen.getByTestId('try-count-input'), { target: { value: '12' } })
+    fireEvent.submit(screen.getByTestId('try-count-ask'))
+    expect(screen.getByTestId('try-count-done')).toHaveFocus()
+  })
+
+  it('opens no on-screen keyboard on a touch screen', () => {
+    pointer(false)
+    show(HIGH_COUNT)
+    expect(screen.getByTestId('try-count-input')).not.toHaveFocus()
+    fireEvent.click(screen.getByTestId('try-count-skip'))
+    expect(screen.getByTestId('try-count-done')).toHaveFocus()
+  })
+
+  it('does not let a held Enter answer the question or skip the count', () => {
+    pointer(true)
+    show(HIGH_COUNT)
+    // fireEvent returns false when the default (submit, click) was prevented.
+    expect(fireEvent.keyDown(screen.getByTestId('try-count-input'), { key: 'Enter', repeat: true })).toBe(false)
+    expect(fireEvent.keyDown(screen.getByTestId('try-count-input'), { key: 'Enter' })).toBe(true)
+    fireEvent.submit(screen.getByTestId('try-count-ask'))
+    expect(fireEvent.keyDown(screen.getByTestId('try-count-done'), { key: 'Enter', repeat: true })).toBe(false)
+    expect(fireEvent.keyDown(screen.getByTestId('try-count-done'), { key: 'Enter' })).toBe(true)
+  })
+})

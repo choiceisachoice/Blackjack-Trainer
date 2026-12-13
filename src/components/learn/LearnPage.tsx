@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ChevronDown, BookOpen, Sigma, Grid3x3, Coins, Spade, ArrowRight } from 'lucide-react'
+import { ChevronDown, BookOpen, Sigma, Layers, Grid3x3, Coins, Spade, ArrowRight } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { BlackjackBasics } from './BlackjackBasics'
 import { TopicChapter } from './TopicChapter'
@@ -36,7 +36,9 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     titleKey: 'learn.sections.basics',
-    icon: Sigma,
+    // Not the sigma: "Part 2 — Counting cards" directly above carries it, and
+    // two headings with one icon in one style read as the same heading twice.
+    icon: Layers,
     topics: [{ id: 'what-is-counting' }, { id: 'hi-lo' }, { id: 'true-count' }],
   },
   {
@@ -67,6 +69,11 @@ const ALL_TOPICS = SECTIONS.flatMap(s => s.topics.map(t => t.id))
  *   `linked` shows the summary and a link to the chapter's own page
  *   (the public hub): the same text on two URLs would have each competing
  *   with the other, so the public site carries every chapter exactly once.
+ *   There a topic is a card, not an accordion: everything is open for the
+ *   crawler anyway, so "tap to open" was untrue, a tap on the title closed
+ *   the summary and took the chapter link with it, and the title — the
+ *   obvious thing to click — led nowhere. The title is the link now and the
+ *   whole card follows it.
  */
 export function LearnPage({ openAll = false, chapters = 'inline' }: { openAll?: boolean; chapters?: 'inline' | 'linked' } = {}) {
   const { t } = useTranslation()
@@ -81,8 +88,12 @@ export function LearnPage({ openAll = false, chapters = 'inline' }: { openAll?: 
     })
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-6" data-testid="learn-page">
-      <div className="max-w-2xl mx-auto">
+    // The side padding is inside the 42rem, as on the chapter pages and the
+    // closing card of the public shell, so the three share their edges. It
+    // used to sit outside, which made this column 26px wider on each side
+    // than the card under it.
+    <div className="flex-1 overflow-y-auto py-4 md:py-6" data-testid="learn-page">
+      <div className="max-w-2xl mx-auto px-4 md:px-6">
         {/* Header */}
         <div className="text-center mb-8">
           <span className="grid place-items-center w-14 h-14 mx-auto mb-4 rounded-2xl text-gold bg-gold/10 border border-gold/20">
@@ -113,7 +124,7 @@ export function LearnPage({ openAll = false, chapters = 'inline' }: { openAll?: 
           {t('learn.part2.title')}
         </h2>
         <p className="text-sm text-content/50 mb-4 max-w-[52ch]">
-          {t('learn.part2.sub')}
+          {t(chapters === 'linked' ? 'learn.part2.subHub' : 'learn.part2.sub')}
         </p>
         <div className="space-y-8">
           {SECTIONS.map(section => (
@@ -125,6 +136,33 @@ export function LearnPage({ openAll = false, chapters = 'inline' }: { openAll?: 
               <div className="space-y-2">
                 {section.topics.map(topic => {
                   const isOpen = open.has(topic.id)
+                  if (chapters === 'linked') {
+                    return (
+                      <div
+                        key={topic.id}
+                        id={topic.id}
+                        data-testid={`topic-${topic.id}`}
+                        className="surface relative p-4 scroll-mt-24 transition-colors hover:border-gold/40 focus-within:border-gold/40"
+                      >
+                        <h3 className="font-semibold text-content">
+                          {/* The link is the title; its ::after covers the card. */}
+                          <Link
+                            to={learnTopicPath(learnTopicById(topic.id)!)}
+                            data-testid={`read-${topic.id}`}
+                            className="after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
+                          >
+                            {t(`learn.topics.${topic.id}.title`)}
+                          </Link>
+                        </h3>
+                        <p className="mt-2 text-sm text-content/75 leading-relaxed">
+                          <Trans i18nKey={`learn.topics.${topic.id}.body`} components={BODY_TAGS} />
+                        </p>
+                        <span aria-hidden className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
+                          {t('learn.readChapter')} <ArrowRight size={15} />
+                        </span>
+                      </div>
+                    )
+                  }
                   return (
                     // `id` so `/learn#hi-lo` lands on the topic, and so the
                     // chapters can be linked from outside.
@@ -146,17 +184,7 @@ export function LearnPage({ openAll = false, chapters = 'inline' }: { openAll?: 
                           <p className="text-content/75">
                             <Trans i18nKey={`learn.topics.${topic.id}.body`} components={BODY_TAGS} />
                           </p>
-                          {chapters === 'inline' ? (
-                            <TopicChapter id={topic.id} />
-                          ) : (
-                            <Link
-                              to={learnTopicPath(learnTopicById(topic.id)!)}
-                              data-testid={`read-${topic.id}`}
-                              className="inline-flex items-center gap-1.5 min-h-10 font-semibold text-gold hover:text-gold-bright"
-                            >
-                              {t('learn.readChapter')} <ArrowRight size={15} />
-                            </Link>
-                          )}
+                          <TopicChapter id={topic.id} />
                         </div>
                       )}
                     </div>

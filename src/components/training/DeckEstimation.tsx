@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef, type CSSProperties } from 're
 import { useTranslation } from 'react-i18next'
 import { Layers } from 'lucide-react'
 import { Panel, Segmented, Button } from '../common/ui'
+import { modalOpen } from '../common/modal-open'
 import { useSessionSave } from '../../hooks/useSessionSave'
 import { soundEngine } from '../../services/sound-engine'
 import type { DeckEstimationDetails } from '../../services/stats-types'
@@ -40,12 +41,27 @@ function decks(n: number, fixed = false): string {
 interface Stats {
   correct: number
   total: number
+  /** Rounds with an estimate: a round the clock ended has none. */
+  answered: number
+  /** The sum of the errors of the answered rounds, in decks. */
   totalError: number
   streak: number
   bestStreak: number
 }
 
-const INITIAL_STATS: Stats = { correct: 0, total: 0, totalError: 0, streak: 0, bestStreak: 0 }
+const INITIAL_STATS: Stats = { correct: 0, total: 0, answered: 0, totalError: 0, streak: 0, bestStreak: 0 }
+
+/**
+ * The mean error of a session, in decks: over the rounds that were answered.
+ *
+ * A round the Quick Fire clock ended is a miss, but it has no estimate, so
+ * it has no error either. It used to be booked as an error of everything
+ * left in the shoe — one timeout at 6.6 decks among answers half a deck off
+ * showed "±1.5", in the one figure that says how far off the eye is.
+ */
+function meanError(stats: Stats): number | null {
+  return stats.answered > 0 ? stats.totalError / stats.answered : null
+}
 
 /**
  * Deck Estimation training mode.
@@ -68,6 +84,8 @@ export function DeckEstimation() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
   const [correctDecks, setCorrectDecks] = useState(0)
   const [isCorrect, setIsCorrect] = useState(false)
+  /** The answer the keyboard is on (arrow keys, digits); Enter gives it. */
+  const [cursor, setCursor] = useState<number | null>(null)
 
   // Stats
   const [stats, setStats] = useState<Stats>(INITIAL_STATS)
@@ -114,6 +132,7 @@ export function DeckEstimation() {
     setCorrectDecks(remaining / 52)
     setSelectedAnswer(null)
     setIsCorrect(false)
+    setCursor(null)
     setPhase('question')
 
     if (quickFire) {
@@ -136,7 +155,9 @@ export function DeckEstimation() {
     setSelectedAnswer(answer)
     setIsCorrect(correct)
 
-    // Track estimation for session save
+    // Track estimation for session save. A timeout keeps the record's shape
+    // (`estimated: null`, the error as the decks left); only the mean on
+    // screen leaves it out.
     estimationsRef.current.push({ actual, estimated: answer, error })
     setAnswers(prev => [...prev, { actual, estimated: answer, correct }])
 
@@ -145,7 +166,8 @@ export function DeckEstimation() {
       const newStats = {
         correct: prev.correct + (correct ? 1 : 0),
         total: prev.total + 1,
-        totalError: prev.totalError + error,
+        answered: prev.answered + (answer !== null ? 1 : 0),
+        totalError: prev.totalError + (answer !== null ? error : 0),
         streak: newStreak,
         bestStreak: Math.max(prev.bestStreak, newStreak),
       }
@@ -224,6 +246,7 @@ export function DeckEstimation() {
   useEffect(() => {
     if (phase !== 'feedback') return
     const handler = (e: KeyboardEvent) => {
+      if (modalOpen()) return
       if (e.key !== 'Enter' || e.repeat) return
       if (e.target instanceof Element && e.target.closest('button:not(:disabled)')) return
       handleNext()
@@ -232,16 +255,56 @@ export function DeckEstimation() {
     return () => window.removeEventListener('keydown', handler)
   }, [phase, handleNext])
 
-  const avgError = decks(stats.total > 0 ? stats.totalError / stats.total : 0, true)
+  const avgError = meanError(stats)
   const deckOptions = getDeckOptions(deckCount, accuracyMode)
+
+  // Keyboard, while the question is open: ← → (or ↓ ↑) move along the
+  // answers, a digit goes to that whole deck, "," or "." to its half, Enter
+  // or Space answers. Tabbing through sixteen buttons was the only way, which
+  // Quick Fire's three seconds do not allow.
+  useEffect(() => {
+    if (phase !== 'question') return
+    const options = getDeckOptions(deckCount, accuracyMode)
+    const handler = (e: KeyboardEvent) => {
+      if (modalOpen()) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const i = cursor === null ? -1 : options.indexOf(cursor)
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault()
+        const forward = e.key === 'ArrowRight' || e.key === 'ArrowUp'
+        // The first press lands on the middle of the row, either way.
+        const next = i < 0 ? Math.floor((options.length - 1) / 2) : Math.min(options.length - 1, Math.max(0, i + (forward ? 1 : -1)))
+        setCursor(options[next])
+      } else if (/^[1-9]$/.test(e.key)) {
+        const whole = Number(e.key)
+        if (options.includes(whole)) setCursor(whole)
+      } else if (e.key === ',' || e.key === '.') {
+        // "3" then "," is 3.5 — where the round offers halves.
+        const base = cursor === null ? 0 : Math.floor(cursor)
+        if (options.includes(base + 0.5)) setCursor(base + 0.5)
+      } else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && cursor !== null) {
+        // A focused button presses itself — except a chip that kept the focus
+        // from an earlier click: the answer is where the keyboard is now.
+        if (e.target instanceof Element && e.target.closest('button, a, input') && !e.target.closest('[data-testid="deck-choices"]')) return
+        e.preventDefault()
+        processAnswer(cursor)
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [phase, deckCount, accuracyMode, cursor, processAnswer])
   const results = answers.map(a => a.correct)
 
   // ── Settings Phase ──
   if (phase === 'settings') {
     return (
-      <div className="relative isolate overflow-hidden flex-1 flex flex-col items-center justify-center px-4">
+      // Centred while it fits, scrolled from the top when it does not (a phone
+      // held sideways, a short phone with Quick Fire's hint line): `safe`
+      // centring never pushes the title under the back bar, and the Start
+      // button can always be reached. As the Speed Drill's setup.
+      <div className="relative isolate overflow-x-hidden overflow-y-auto flex-1 min-h-0 flex flex-col items-center justify-center-safe px-4 py-4" data-testid="deck-setup">
         <TrainingBackdrop mode="deckEstimation" showRails />
-        <Panel icon={Layers} title={t('training.deck.title')} subtitle={t('training.deck.sub')} className="w-full max-w-xl">
+        <Panel icon={Layers} heading="h2" title={t('training.deck.title')} subtitle={t('training.deck.sub')} className="w-full max-w-xl">
           {/* Deck Count */}
           <div>
             <span className="block text-xs font-semibold tracking-widest uppercase text-content/40 mb-2">{t('training.deck.decksInShoe')}</span>
@@ -276,7 +339,7 @@ export function DeckEstimation() {
               <button
                 onClick={() => setQuickFire(false)}
                 aria-pressed={!quickFire}
-                className={`flex-1 px-3 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer
+                className={`relative after:absolute after:inset-x-0 after:-inset-y-1 flex-1 px-3 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer
                   ${!quickFire ? 'bg-gold text-on-gold shadow-[0_2px_10px_-4px_var(--color-gold)]' : 'text-content/60 hover:text-content'}`}
               >
                 {t('training.deck.normal')}
@@ -285,7 +348,7 @@ export function DeckEstimation() {
                 onClick={() => setQuickFire(true)}
                 data-testid="quick-fire-toggle"
                 aria-pressed={quickFire}
-                className={`flex-1 px-3 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer
+                className={`relative after:absolute after:inset-x-0 after:-inset-y-1 flex-1 px-3 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer
                   ${quickFire ? 'bg-gold text-on-gold shadow-[0_2px_10px_-4px_var(--color-gold)]' : 'text-content/60 hover:text-content'}`}
               >
                 {t('training.deck.quickFire')}
@@ -299,7 +362,7 @@ export function DeckEstimation() {
           </div>
 
           <div>
-            <span className="block text-xs font-semibold tracking-widest uppercase text-content/40 mb-2">{t('training.common.questions')}</span>
+            <span className="block text-xs font-semibold tracking-widest uppercase text-content/40 mb-2">{t('training.deck.numRounds')}</span>
             <Segmented
               fluid
               ariaLabel={t('training.deck.numRoundsAria')}
@@ -321,10 +384,12 @@ export function DeckEstimation() {
   if (phase === 'summary') {
     // Worded as the verdict words it: what was left, what was said — or that
     // the clock ran out, where nothing was said.
+    // A timeout has no estimate to strike through: "Time's up!" rides beside
+    // the spot as its tag instead of being crossed out as if it were an answer.
     const misses: SummaryMiss[] = answers.flatMap((a, i) => a.correct ? [] : [{
       id: String(i),
       spot: t('training.deck.remaining', { n: decks(a.actual, true), count: pluralCount(a.actual, 1, 1) }),
-      chosen: a.estimated === null ? t('training.deck.timesUp') : decks(a.estimated),
+      ...(a.estimated === null ? { tag: t('training.deck.timesUp') } : { chosen: decks(a.estimated) }),
       right: decks(a.actual, true),
     }])
     return (
@@ -335,7 +400,11 @@ export function DeckEstimation() {
         trail={results}
         figures={[
           { label: t('training.common.bestStreak'), value: stats.bestStreak },
-          { label: t('training.deck.avgErrorTitle'), value: <span data-testid="avg-error">{t('training.deck.avgErrorValue', { v: avgError })}</span> },
+          {
+            label: t('training.deck.avgErrorTitle'),
+            // No round answered (every one timed out): there is no error to average.
+            value: <span data-testid="avg-error">{avgError === null ? '–' : t('training.deck.avgErrorValue', { v: decks(avgError, true), count: pluralCount(avgError, 1, 1) })}</span>,
+          },
         ]}
         misses={misses}
         onAgain={startTraining}
@@ -397,6 +466,7 @@ export function DeckEstimation() {
           options={deckOptions}
           onAnswer={handleAnswer}
           answered={answered ? { guess: selectedAnswer, actual: correctDecks } : null}
+          highlighted={cursor}
           className={`[grid-area:acts] min-w-0 self-end ${answered ? 'max-lg:hidden' : ''}`}
         />
 
@@ -406,12 +476,12 @@ export function DeckEstimation() {
             total={numRounds}
             results={results}
             streak={stats.streak}
-            avgError={stats.total > 0 ? stats.totalError / stats.total : null}
+            avgError={avgError}
             className="[grid-area:prog] shrink-0 max-lg:px-1"
           />
           <DeckStats
             results={results}
-            avgError={stats.total > 0 ? stats.totalError / stats.total : null}
+            avgError={avgError}
             bestStreak={stats.bestStreak}
             className="shrink-0 hidden lg:grid"
           />
@@ -425,6 +495,7 @@ export function DeckEstimation() {
                 actual={correctDecks}
                 guess={selectedAnswer}
                 correct={isCorrect}
+                step={accuracyMode === 'half' ? 0.5 : 1}
                 className="[grid-area:verdict] shrink-0 lg:mt-auto max-lg:px-1 max-lg:min-h-[132px] max-lg:short:min-h-0"
               />
               <FlashNext onNext={handleNext} last={round >= numRounds} className="[grid-area:next] shrink-0 max-lg:short:self-end" />

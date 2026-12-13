@@ -1,8 +1,61 @@
 import { describe, it, expect } from 'vitest'
 import {
   DECK_TOLERANCE, deckOptions, formatDecks, generateRemainingCards, isAcceptable,
-  levelY, separateLabels, signedError, tcSkew,
+  levelY, separateLabels, shownDecks, signedError, tcSkew, trayGeometry, trayShift, verdictFigures,
 } from './deck-estimation-model'
+
+describe('the verdict’s figures', () => {
+  it('calls the nearest value on offer the best answer, and its neighbour not', () => {
+    // 1.482 decks left: 1.5 is the nearest chip, 1 and 2 are let through by the tolerance.
+    expect(verdictFigures(1.5, 1.482, 0.5).nearest).toBe(true)
+    expect(verdictFigures(1, 1.482, 0.5).nearest).toBe(false)
+    expect(verdictFigures(2, 1.482, 0.5).nearest).toBe(false)
+    // Whole decks: 3 is nearest to 3.31, 4 is not (and is not right either).
+    expect(verdictFigures(3, 3.31, 1).nearest).toBe(true)
+    expect(verdictFigures(4, 3.31, 1).nearest).toBe(false)
+    // Below the lowest answer the lowest answer is the nearest.
+    expect(verdictFigures(0.5, 0.1, 0.5).nearest).toBe(true)
+    expect(verdictFigures(1, 0.3, 1).nearest).toBe(true)
+  })
+
+  it('never prints an error of 0.0 with a penalty: a printed match is exact', () => {
+    const f = verdictFigures(1.5, 1.482, 0.5)
+    expect(f.shownActual).toBe(1.5)
+    expect(f.shownError).toBe(0)
+    expect(f.skew).toEqual({ kind: 'exact', fraction: 0 })
+  })
+
+  it('takes the error from the decks as printed: 5.3 left, said 6, off by 0.7', () => {
+    const f = verdictFigures(6, 5.25, 0.5)
+    expect(f.shownActual).toBe(5.3)
+    expect(f.shownError).toBe(0.7)
+    expect(f.skew?.kind).toBe('low')
+    expect(f.skew?.fraction).toBeCloseTo(1 - 5.3 / 6, 6)
+  })
+
+  it('has no error and no skew when the clock ran out', () => {
+    expect(verdictFigures(null, 3.31, 0.5)).toEqual({ shownActual: 3.3, shownError: null, nearest: false, skew: null })
+  })
+
+  it('rounds a measured count to the one decimal the screen prints', () => {
+    expect(shownDecks(3.3077)).toBe(3.3)
+    expect(shownDecks(5.25)).toBe(5.3)
+  })
+})
+
+describe('centring the tray', () => {
+  it('moves the block left by half of what the label gutter is wider than the ruler', () => {
+    const { width, labelW } = trayGeometry(960, 600)
+    expect(trayShift(960, width, labelW)).toBe(30)
+  })
+
+  it('moves only as far as the zone has room on the left', () => {
+    const { width, labelW } = trayGeometry(340, 600)
+    const total = labelW + 10 + width + 10 + 40
+    expect(trayShift(340, width, labelW)).toBe(Math.round(Math.min(17, (340 - total) / 2)))
+    expect(trayShift(198, 64, 74)).toBe(0)
+  })
+})
 
 describe('the answer options', () => {
   it('runs in half decks from 0.5 to the shoe', () => {

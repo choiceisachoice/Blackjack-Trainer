@@ -208,6 +208,23 @@ describe('DailyChallengeEngine', () => {
       expect(completed).toBe(true)
     })
 
+    it('deviation_correct does not count the basic-strategy hands of a flashcard round', () => {
+      vi.setSystemTime(findDateForChallenge('deviation_student'))
+      engine = new DailyChallengeEngine(ALL_ACCESS)
+      // A "Mixed" round: 18 of 20 right, two of them deviations. And a round of plain basic strategy.
+      const mixed = makeSession({
+        mode: 'deviationFlashCards', correctAnswers: 18, totalQuestions: 20, timestamp: new Date().toISOString(),
+        details: { type: 'deviationFlashCards', deviationSet: 'all', perDeviation: { '16 vs 10': { correct: 2, incorrect: 1 } } },
+      })
+      const basic = makeSession({
+        mode: 'deviationFlashCards', correctAnswers: 20, totalQuestions: 20, timestamp: new Date().toISOString(),
+        details: { type: 'deviationFlashCards', deviationSet: 'all', perDeviation: {} },
+      })
+      engine.updateProgress(basic, [mixed, basic])
+      expect(engine.getState().progress).toBe(2)
+      expect(engine.getState().completed).toBe(false)
+    })
+
     it('tracks deviation_correct by summing correct answers from deviation sessions', () => {
       vi.setSystemTime(findDateForChallenge('deviation_student'))
       engine = new DailyChallengeEngine(ALL_ACCESS)
@@ -273,6 +290,14 @@ describe('DailyChallengeEngine', () => {
       const completed = engine.updateProgress(s2, [s1, s2])
       expect(engine.getState().progress).toBe(85) // 85% > 70% → updated
       expect(completed).toBe(true) // target is 80
+    })
+
+    it('takes no accuracy from a single Speed Drill round', () => {
+      vi.setSystemTime(findDateForChallenge('sharp_eye'))
+      engine = new DailyChallengeEngine(ALL_ACCESS)
+      const round = makeSession({ accuracy: 1, totalQuestions: 1 })
+      expect(engine.updateProgress(round, [round])).toBe(false)
+      expect(engine.getState().progress).toBe(0)
     })
 
     it('tracks win_streak from bestStreak (keeps max)', () => {
@@ -341,37 +366,72 @@ describe('DailyChallengeEngine', () => {
       expect(completed).toBe(true) // target is 90
     })
 
-    it('tracks speed_time from speedDrill average time', () => {
+    it('tracks speed_time as the card speed of a clean sitting, shaped like a real one', () => {
       vi.setSystemTime(findDateForChallenge('lightning_speed'))
       engine = new DailyChallengeEngine(ALL_ACCESS)
       expect(engine.getTodayChallenge().id).toBe('lightning_speed')
 
-      // Speed drill: durationSeconds / totalQuestions * 1000 = avg ms per question
-      const s1 = makeSession({
+      // What SpeedDrill.tsx records: one question per ROUND, and the length of
+      // the whole sitting. Three rounds of 20 cards at 1 s take about a minute.
+      const drill = (speedMs: number, right: number, rounds = 3) => makeSession({
         mode: 'speedDrill',
-        durationSeconds: 12,
-        totalQuestions: 20,
-        details: { type: 'speedDrill', cardsPerRound: 10, speedMs: 400, rcErrors: [] },
+        durationSeconds: Math.round(rounds * (20 * speedMs / 1000 + 4)),
+        totalQuestions: rounds,
+        correctAnswers: right,
+        accuracy: right / rounds,
+        bestStreak: right,
+        details: { type: 'speedDrill', cardsPerRound: 20, speedMs, rcErrors: Array.from({ length: rounds }, (_, i) => (i < right ? 0 : 1)) },
       })
-      engine.updateProgress(s1, [s1])
-      // Avg = 12/20 * 1000 = 600ms. For speed_time, lower is better.
-      // Progress = target - avg = 500 - 600 = -100 → clamped to 0? No:
-      // For speed_time, progress = speedMs from details (display speed)
-      // Actually: progress represents the best (lowest) avg time achieved.
-      // We store the value and check if it's <= target.
-      expect(engine.getState().progress).toBe(600)
-      expect(engine.getState().completed).toBe(false) // 600 > 500 target
 
-      const s2 = makeSession({
-        mode: 'speedDrill',
-        durationSeconds: 8,
-        totalQuestions: 20,
-        details: { type: 'speedDrill', cardsPerRound: 10, speedMs: 300, rcErrors: [] },
+      // Clean, but at the normal speed: the best so far, not yet the target.
+      const s1 = drill(1000, 3)
+      expect(engine.updateProgress(s1, [s1])).toBe(false)
+      expect(engine.getState().progress).toBe(1000)
+
+      // At the fast speed with one count wrong: not clean, nothing changes.
+      const s2 = drill(500, 2)
+      expect(engine.updateProgress(s2, [s1, s2])).toBe(false)
+      expect(engine.getState().progress).toBe(1000)
+
+      // At the fast speed, every count right: done. The old rule made this
+      // 14 000 "ms" (42 s / 3 rounds) and the challenge could never be won.
+      const s3 = drill(500, 3)
+      expect(engine.updateProgress(s3, [s1, s2, s3])).toBe(true)
+      expect(engine.getState().progress).toBe(500)
+      expect(engine.getState().completed).toBe(true)
+    })
+
+    it('a figure left by the old speed rule does not block the day', () => {
+      vi.setSystemTime(findDateForChallenge('lightning_speed'))
+      engine = new DailyChallengeEngine(ALL_ACCESS)
+      localStorage.setItem('bjt_daily_challenge', JSON.stringify({
+        current: { ...engine.getState(), progress: 14000 },
+        completedDates: [], totalCompleted: 0, totalXP: 0,
+      }))
+      engine.reloadFromStorage()
+      expect(engine.getState().progress).toBe(14000)
+
+      const clean = makeSession({
+        mode: 'speedDrill', durationSeconds: 42, totalQuestions: 3, correctAnswers: 3, accuracy: 1, bestStreak: 3,
+        details: { type: 'speedDrill', cardsPerRound: 20, speedMs: 500, rcErrors: [0, 0, 0] },
       })
-      const completed = engine.updateProgress(s2, [s1, s2])
-      // Avg = 8/20 * 1000 = 400ms, which is <= 500
-      expect(engine.getState().progress).toBe(400)
-      expect(completed).toBe(true)
+      expect(engine.updateProgress(clean, [clean])).toBe(true)
+    })
+
+    it('counts a casino win streak, which the table keeps in its details', () => {
+      vi.setSystemTime(findDateForChallenge('winning_streak'))
+      engine = new DailyChallengeEngine(ALL_ACCESS)
+      expect(engine.getTodayChallenge().id).toBe('winning_streak')
+      const table = makeSession({
+        mode: 'casinoSession', bestStreak: 0,
+        details: {
+          type: 'casinoSession', handsPlayed: 40, netProfit: 0, overallScore: 80,
+          grade: 'B', betAccuracy: 80, playAccuracy: 80, countAccuracy: 80,
+          deviationAccuracy: 80, numBots: 0, hadBlackjack: false,
+          longestWinStreak: 6, splitAces: false, maxSplitHands: 1,
+        },
+      })
+      expect(engine.updateProgress(table, [table])).toBe(true)
     })
 
     it('respects requiredMode for single_session challenges', () => {

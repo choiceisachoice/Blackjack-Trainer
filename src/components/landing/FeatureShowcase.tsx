@@ -33,12 +33,14 @@ export function FeatureShowcase() {
           sub={t('landing.showcase.freeSub')}
         />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Tile className="lg:col-span-2">
-            <TileText
+          {/* Two columns wide from lg: words left, the cards right. Stacked
+              the tile's right half stayed empty. */}
+          <Tile className="lg:col-span-2 lg:flex lg:items-center lg:justify-between lg:gap-10">
+            <div className="min-w-0"><TileText
               title={t('landing.showcase.t1title')}
               body={t('landing.showcase.t1body')}
-            />
-            <div className="mt-6"><SpeedDrillVisual /></div>
+            /></div>
+            <div className="mt-6 lg:mt-0 lg:shrink-0 lg:pr-6 xl:pr-12"><SpeedDrillVisual /></div>
           </Tile>
 
           <Tile>
@@ -82,15 +84,15 @@ export function FeatureShowcase() {
                 /></div>
                 <CasinoPhoto />
               </div>
-              <div className="mt-6 flex-1"><FeltTableVisual /></div>
+              <div className="mt-6 flex-1"><FeltTableVisual phoneCloseUp /></div>
             </Tile>
 
-            <Tile>
+            <Tile className="flex flex-col">
               <TileText
                 title={t('landing.showcase.t5title')}
                 body={t('landing.showcase.t5body')}
               />
-              <div className="mt-6"><DeviationChartVisual /></div>
+              <div className="mt-6 flex-1 min-h-0"><DeviationChartVisual fill /></div>
             </Tile>
 
             <Strip

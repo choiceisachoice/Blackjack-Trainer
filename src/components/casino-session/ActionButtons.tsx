@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Action } from '../../engine/rules/types'
+import { isTouch, withoutKeyHint } from './helpers'
 
 interface ActionButtonsProps {
   onAction: (action: Action) => void
@@ -45,8 +46,12 @@ interface ActionDef {
 }
 
 const ACTIONS: readonly ActionDef[] = [
-  { action: Action.Hit, testId: 'action-hit', labelKey: 'casino.act.hit', fill: 'bg-success hover:bg-success/80 text-white' },
-  { action: Action.Stand, testId: 'action-stand', labelKey: 'casino.act.stand', fill: 'bg-error hover:bg-error/80 text-white' },
+  // The chip green and the chip red, as on the flashcards: white on the signal
+  // green measured 2.3:1 and on the signal red 3.8:1, on the two buttons the
+  // player presses most. On these it is 5.0:1 and 5.9:1, and green is still
+  // "card", red still "no card".
+  { action: Action.Hit, testId: 'action-hit', labelKey: 'casino.act.hit', fill: 'bg-chip-green hover:bg-chip-green/85 text-white' },
+  { action: Action.Stand, testId: 'action-stand', labelKey: 'casino.act.stand', fill: 'bg-chip-red hover:bg-chip-red/85 text-white' },
   { action: Action.Double, testId: 'action-double', labelKey: 'casino.act.double', fill: 'bg-gold hover:bg-gold/80 text-on-gold' },
   { action: Action.Split, testId: 'action-split', labelKey: 'casino.act.split', fill: 'bg-chip-blue hover:bg-chip-blue/80 text-white' },
   { action: Action.Surrender, testId: 'action-surrender', labelKey: 'casino.act.surrender', fill: 'bg-contrast/10 hover:bg-contrast/20 text-content' },
@@ -78,10 +83,7 @@ export function ActionButtons({ onAction, canDouble, canSplit, canSurrender, hum
           aria-label={t('casino.table.decisionClock')}
         >
           <span className="block w-44 h-1.5 rounded-full bg-contrast/15 overflow-hidden">
-            <span
-              className={`block h-full rounded-full transition-[width] duration-1000 ease-linear ${secondsLeft <= 5 ? 'bg-error' : 'bg-gold'}`}
-              style={{ width: `${Math.max(0, Math.min(100, (secondsLeft / secondsTotal) * 100))}%` }}
-            />
+            <ClockFill secondsLeft={secondsLeft} secondsTotal={secondsTotal} />
           </span>
           <span className={`text-sm font-bold tabular-nums ${secondsLeft <= 5 ? 'text-error' : 'text-content/70'}`}>
             0:{String(Math.max(0, secondsLeft)).padStart(2, '0')}
@@ -113,14 +115,25 @@ export function ActionButtons({ onAction, canDouble, canSplit, canSurrender, hum
   )
 }
 
-/** Whether the screen is worked with a finger: then a button's "(H)" names a key there is none of. */
-function isTouch(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
-}
-
-/** A label without its trailing key hint: "Hit (H)" → "Hit". */
-function withoutKeyHint(label: string): string {
-  return label.replace(/\s*\([^)]*\)\s*$/, '')
+/**
+ * The fill of a clock's bar: full width, moved out of its track to the left.
+ *
+ * It animated `width`, which is layout on every frame for as long as a clock
+ * runs — on the screen with the most on it. A transform is not. Moved rather
+ * than scaled: `scaleX` would squash the bar's round end as it shrinks.
+ *
+ * @param secondsLeft - Seconds left on the clock
+ * @param secondsTotal - The clock's length
+ */
+export function ClockFill({ secondsLeft, secondsTotal }: { secondsLeft: number; secondsTotal: number }) {
+  const left = Math.max(0, Math.min(100, (secondsLeft / secondsTotal) * 100))
+  return (
+    <span
+      className={`block h-full w-full rounded-full transition-transform duration-1000 ease-linear ${secondsLeft <= 5 ? 'bg-error' : 'bg-gold'}`}
+      style={{ transform: `translateX(${(left - 100).toFixed(2)}%)` }}
+      data-testid="clock-fill"
+    />
+  )
 }
 
 /**
@@ -133,8 +146,11 @@ function withoutKeyHint(label: string): string {
  * @param hand - Which hand is asked about when the player holds several
  *   (from 0), or null for the one hand
  * @param onAnswer - true takes insurance, false declines it
+ * @param stake - What taking it costs (half the bet), said on the Yes button;
+ *   a table that does not show money leaves it out
+ * @param affordable - false when no money is left to insure this hand with
  */
-export function InsurancePrompt({ hand, onAnswer }: { hand: number | null; onAnswer: (take: boolean) => void }) {
+export function InsurancePrompt({ hand, onAnswer, stake, affordable = true }: { hand: number | null; onAnswer: (take: boolean) => void; stake?: string; affordable?: boolean }) {
   const { t } = useTranslation()
   const touch = isTouch()
   const label = (key: string) => (touch ? withoutKeyHint(t(key)) : t(key))
@@ -144,9 +160,11 @@ export function InsurancePrompt({ hand, onAnswer }: { hand: number | null; onAns
         {hand !== null ? t('casino.hud.insuranceAskHand', { n: hand + 1 }) : t('casino.hud.insuranceAsk')}
       </span>
       <div className="flex gap-3">
-        <button onClick={() => onAnswer(true)} data-testid="insurance-yes"
-          className="px-6 py-2 bg-gold text-on-gold rounded-xl font-bold hover:bg-gold/90 cursor-pointer">
-          {label('casino.hud.yes')}
+        <button onClick={() => onAnswer(true)} disabled={!affordable} data-testid="insurance-yes"
+          className="px-6 py-2 bg-gold text-on-gold rounded-xl font-bold hover:bg-gold/90 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          {stake === undefined
+            ? label('casino.hud.yes')
+            : touch ? withoutKeyHint(t('casino.hud.yesStake', { amount: stake })) : t('casino.hud.yesStake', { amount: stake })}
         </button>
         <button onClick={() => onAnswer(false)} data-testid="insurance-no"
           className="px-6 py-2 bg-contrast/10 text-content rounded-xl font-bold hover:bg-contrast/20 cursor-pointer">

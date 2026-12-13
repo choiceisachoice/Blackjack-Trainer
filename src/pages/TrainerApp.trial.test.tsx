@@ -74,7 +74,7 @@ beforeEach(() => {
   localStorage.clear()
   pro.is = false
   useAppStore.setState({ currentMode: 'casinoSession' })
-  useStatsStore.setState({ sessions: [], lifetimeStats: null, isLoading: false })
+  useStatsStore.setState({ sessions: [], lifetimeStats: null, isLoading: false, loaded: true })
   useCasinoSessionTrackerStore.setState({ sessions: [], startingBankroll: 0 })
   useLiveSessionStore.setState({ activeMode: null, pending: null, saved: null, resumeRequested: false })
   useEntitlementStore.setState({ status: 'free', currentPeriodEnd: null, cancelAtPeriodEnd: false, loaded: true })

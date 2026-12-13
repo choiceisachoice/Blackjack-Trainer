@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { cardBackLabel, cardLabel } from './card-label'
 import { isRedSuit, isCourt, cardImageUrl, COURT_FIGURE, SUIT_PATH, type CardSuitName } from './card-suits'
 
 /**
@@ -62,7 +63,7 @@ export const CardFace = memo(function CardFace({ rank, suit, variant = 'compact'
       viewBox="0 0 250 350"
       className="block w-full h-full"
       role="img"
-      aria-label={`${rank} ${suit}`}
+      aria-label={cardLabel(rank, suit)}
       data-card={`${rank}-${suit}`}
     >
       <rect x="1.5" y="1.5" width="247" height="347" rx="20" fill="#ffffff" stroke="#c9ced6" strokeWidth="3" />
@@ -103,7 +104,7 @@ export const CardFace = memo(function CardFace({ rank, suit, variant = 'compact'
  */
 export const CardBack = memo(function CardBack() {
   return (
-    <svg viewBox="0 0 250 350" className="block w-full h-full" role="img" aria-label="Face-down card" data-card="back">
+    <svg viewBox="0 0 250 350" className="block w-full h-full" role="img" aria-label={cardBackLabel()} data-card="back">
       <defs>
         <pattern id="bjt-card-lattice" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="22" height="22" fill="#8f1326" />

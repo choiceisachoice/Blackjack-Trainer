@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { Translate } from '../../i18n/translate'
 import { Lock } from 'lucide-react'
@@ -7,9 +7,10 @@ import type { StrategyAction, StrategyTable } from '../../engine/strategy/types'
 import {
   ACTION_COLORS,
   ACTION_INK,
+  ACTION_TEXT_COLORS,
   DEALER_KEYS,
-  DEVIATION_CELLS,
   actionLabelKey,
+  deviationForCell,
   formatTC,
   resolveAction,
   type ChartAction,
@@ -17,22 +18,6 @@ import {
 import { useAppStore } from '../../store/app-store'
 import { useIsPro } from '../../store/entitlement-store'
 import { useUpgradePrompt } from '../../store/upgrade-prompt-store'
-
-/**
- * The same five as text on a page surface rather than as a fill.
- *
- * Used by the detail panel, where the action name is coloured type. The fill
- * colours are far too light for that on the light theme (#eab308 as text on
- * white is 1.92:1), so this is the darkened set — each still recognisably its
- * own hue, and each clears AA against the light surface.
- */
-const ACTION_TEXT_COLORS: Record<ChartAction, string> = {
-  H: '#15803d',
-  S: '#a16207',
-  D: '#1d4ed8',
-  SP: '#b91c1c',
-  SU: '#7e22ce',
-}
 
 /** Legend labels, as translation keys. */
 const ACTION_LABEL_KEY: Record<ChartAction, string> = {
@@ -77,11 +62,30 @@ const CHART_COLUMNS = 'grid-cols-[40px_repeat(10,minmax(0,1fr))] sm:grid-cols-[7
  */
 const STICKY_HAND = 'sticky left-0 z-20 -ml-2 pl-2 bg-casino-bg shadow-[0_0_0_1px_var(--color-casino-bg)] text-[0.6875rem] sm:text-xs font-semibold flex items-center justify-center p-0.5 sm:p-1 whitespace-nowrap'
 
-interface CellInfo {
-  hand: string
-  dealer: string
-  action: ChartAction
+/**
+ * A selected cell, as its place in the chart: section, row, column. The
+ * action is read from the table on every render rather than kept here, so
+ * switching S17/H17 with a cell open shows the play of the table on screen.
+ */
+interface CellRef {
+  si: number
+  ri: number
+  ci: number
 }
+
+/**
+ * One cell's look when the keyboard is on it.
+ *
+ * The inline `outline: none` that stood on every cell beat the app's
+ * focus ring, so tabbing through the chart showed nothing. The app's ring is
+ * gold, which is weak on the yellow Stand fill and on a deviation cell that
+ * already carries a gold inset — hence the cell's own: a white edge with a
+ * dark line inside it, readable on all five fills. Inside the cell, because
+ * the sticky hand column and the scroll box would cut a ring drawn outside.
+ * Marked important: the app's `*:focus-visible` rule is unlayered and would
+ * otherwise win over any utility.
+ */
+const CELL_FOCUS = 'focus-visible:outline-2! focus-visible:outline-white! focus-visible:-outline-offset-2! focus-visible:rounded! focus-visible:shadow-[inset_0_0_0_4px_#10100c]! focus-visible:z-10'
 
 interface SectionRow {
   label: string
@@ -154,6 +158,14 @@ export interface StrategyChartProps {
   subtitle?: string
   /** Extra controls beside the rule toggle — the public page's print button. */
   actions?: ReactNode
+  /**
+   * The dealer rule, when the page holds it (the public page shows a summary
+   * beside the chart that has to follow the switch). Left out, the chart
+   * keeps the rule itself and starts from the rules selected in the app.
+   */
+  h17?: boolean
+  /** Told whenever the S17/H17 switch is used. */
+  onH17Change?: (h17: boolean) => void
 }
 
 /**
@@ -161,23 +173,30 @@ export interface StrategyChartProps {
  * Displays 4 sections with colored cells, hover effects, and click-to-detail.
  * Automatically switches between S17 and H17 based on selected casino rules.
  *
- * @param heading - The element for the title. `h2` inside the app, where the
- *   screen is one of many; `h1` on the public page, where the chart is the
- *   page and a search engine reads the first heading as its subject.
+ * @param heading - The element for the title. `h1` where the chart is the
+ *   screen — in the app and on the public page, where a search engine reads
+ *   the first heading as its subject; `h2` (the default) below another title.
  */
 export function StrategyChart({
   heading: Heading = 'h2',
   title,
   subtitle,
   actions,
+  h17: h17Prop,
+  onH17Change,
 }: StrategyChartProps = {}) {
   // One level below the title, so the outline never skips (h1 → h2, h2 → h3).
   const SectionHeading = Heading === 'h1' ? 'h2' : 'h3'
   const { t } = useTranslation()
-  const [selected, setSelected] = useState<CellInfo | null>(null)
+  const [selectedRef, setSelectedRef] = useState<CellRef | null>(null)
   const dealerHitsSoft17 = useAppStore(s => s.selectedRules.dealerHitsSoft17)
   // In-page rule override (defaults to the globally selected rules).
-  const [h17, setH17] = useState(dealerHitsSoft17)
+  const [h17Own, setH17Own] = useState(dealerHitsSoft17)
+  const h17 = h17Prop ?? h17Own
+  const setH17 = (next: boolean) => {
+    setH17Own(next)
+    onH17Change?.(next)
+  }
   const isPro = useIsPro()
   const showUpgrade = useUpgradePrompt(s => s.show)
   // The deviations overlay is a Pro feature; free users see the base chart and
@@ -188,7 +207,94 @@ export function StrategyChart({
   const sections = buildSections(table, t)
   const ruleLabel = h17 ? 'H17' : 'S17'
 
-  const selectedDev = selected ? DEVIATION_CELLS[`${selected.hand}|${selected.dealer}`] : undefined
+  /** The spoken name of a cell: "Hard 16 vs 10: Surrender". */
+  const cellName = (kind: HandKind, hand: string, dealer: string, action: ChartAction) =>
+    t('chartPage.cellLabel', {
+      hand: t(`chartPage.hand.${kind}`, { hand }),
+      dealer,
+      action: t(ACTION_LABEL_KEY[action]),
+    })
+
+  const selectedRow = selectedRef ? sections[selectedRef.si].rows[selectedRef.ri] : undefined
+  const selected = selectedRef && selectedRow
+    ? {
+        hand: selectedRow.label,
+        dealer: DEALER_KEYS[selectedRef.ci],
+        action: selectedRow.cells[selectedRef.ci],
+        kind: sections[selectedRef.si].kind,
+      }
+    : null
+  const selectedDev = selected && showDeviations
+    ? deviationForCell(selected.hand, selected.dealer, selected.action)
+    : undefined
+  const selectedKey = selectedRef ? `${selectedRef.si}-${selectedRef.ri}-${selectedRef.ci}` : null
+
+  // What a screen reader is told when a cell is opened. The panel is far from
+  // the cell and a region that arrives together with its text is often not
+  // read out, so the sentence goes into a region that is always there.
+  const announcement = selected
+    ? [
+        cellName(selected.kind, selected.hand, selected.dealer, selected.action) + '.',
+        t(ACTION_EXPLAIN_KEY[selected.action]),
+        selectedDev
+          ? [
+              t('chart.countDeviation') + ':',
+              selected.action === 'SU' ? t('chart.withoutSurrender') : '',
+              t('chart.deviationRule', { tc: formatTC(selectedDev.threshold), action: t(actionLabelKey(selectedDev.above)) }).replace(/<\/?b>/g, ''),
+              t('chart.belowThat', { action: t(actionLabelKey(selectedDev.below)) }),
+            ].filter(Boolean).join(' ')
+          : '',
+      ].filter(Boolean).join(' ')
+    : ''
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
+  const focusCell = (key: string) =>
+    rootRef.current?.querySelector<HTMLElement>(`[data-cell="${key}"]`)?.focus()
+
+  // One Tab stop per table instead of one per cell (280 of them stood between
+  // the chart and everything under it). Each table remembers the cell the
+  // keyboard was last on; the arrow keys move from there.
+  const [rover, setRover] = useState<Record<number, string>>({})
+  const onCellKey = (e: KeyboardEvent<HTMLButtonElement>, si: number, ri: number, ci: number) => {
+    let [s, r, c] = [si, ri, ci]
+    switch (e.key) {
+      case 'ArrowRight': c = Math.min(DEALER_KEYS.length - 1, ci + 1); break
+      case 'ArrowLeft': c = Math.max(0, ci - 1); break
+      case 'ArrowDown':
+        if (ri + 1 < sections[si].rows.length) r = ri + 1
+        else if (si + 1 < sections.length) { s = si + 1; r = 0 }
+        break
+      case 'ArrowUp':
+        if (ri > 0) r = ri - 1
+        else if (si > 0) { s = si - 1; r = sections[s].rows.length - 1 }
+        break
+      case 'Home': c = 0; break
+      case 'End': c = DEALER_KEYS.length - 1; break
+      default: return
+    }
+    e.preventDefault()
+    focusCell(`${s}-${r}-${c}`)
+  }
+
+  /** Close the panel; the keyboard goes back to the cell it came from. */
+  const dismiss = () => {
+    const key = selectedKey
+    const inPanel = detailRef.current?.contains(document.activeElement) ?? false
+    setSelectedRef(null)
+    if (key && inPanel) focusCell(key)
+  }
+
+  // From `sm` up the explanation of a cell is under four tables: clicking a
+  // cell near the top changed nothing in sight, so the panel is brought into
+  // view when it changes. On a phone it is a sheet at the foot of the screen
+  // and nothing scrolls — there the same scroll took the page 1,100px away
+  // from the cell that was tapped.
+  useEffect(() => {
+    if (!selectedKey) return
+    if (typeof window.matchMedia === 'function' && !window.matchMedia('(min-width: 640px)').matches) return
+    detailRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  }, [selectedKey])
 
   // Whether the chart continues past the right edge of its scroll box. On a
   // phone it is 616px in 374, and nothing said so: the last four dealer
@@ -212,7 +318,14 @@ export function StrategyChart({
   return (
     // The data-chart-* hooks are for the public page's print sheet, which
     // restyles the chart for paper without the chart knowing about paper.
-    <div className="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full" data-chart-root="">
+    <div
+      ref={rootRef}
+      className="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full"
+      data-chart-root=""
+      // Escape closes the panel while the keyboard is in the chart. The
+      // upgrade dialog is drawn outside this element and keeps its own.
+      onKeyDown={e => { if (e.key === 'Escape' && selectedRef) dismiss() }}
+    >
       {/* Header */}
       <div className="text-center mb-5" data-chart-header="">
         <Heading className="text-2xl md:text-3xl font-extrabold text-gold-gradient">{title ?? t('chart.title')}</Heading>
@@ -264,19 +377,17 @@ export function StrategyChart({
           </span>
         ))}
         {showDeviations && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-content" style={{ border: '2px solid var(--color-gold-bright)' }}>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-content" style={{ border: '2px solid var(--color-gold-bright)' }} data-chart-dev-legend="">
             <span className="grid place-items-center rounded-full text-on-gold font-extrabold leading-none" style={{ width: '16px', height: '16px', fontSize: '10px', backgroundColor: 'var(--color-gold-bright)' }}>#</span>
             {t('chart.countDeviation')}
           </span>
         )}
       </div>
 
-      <p className="text-center text-content/40 text-xs mb-4 print:hidden">
-        {t('chart.rulesLine', { rules: ruleLabel })}
-      </p>
-      {/* On paper "select any cell" is an instruction nobody can follow; the
-          sheet says which table it is and nothing else. */}
-      <p className="hidden print:block text-center text-xs mb-3" data-chart-print-rules="">
+      {/* Which table this is, on screen and on paper in the same words. The
+          line used to end in "select any cell for details", a second time
+          within 80px of the subtitle that already says so. */}
+      <p className="text-center text-content/40 text-xs mb-4" data-chart-print-rules="">
         {t('chartPage.printRules', { rules: ruleLabel })}
       </p>
 
@@ -294,7 +405,7 @@ export function StrategyChart({
             column pins to the box's padding edge, and with the padding out
             there the cells showed through an 8px strip to its left. */}
         <div className="p-2 sm:min-w-[616px]" data-chart-sections="">
-          {sections.map(section => (
+          {sections.map((section, si) => (
             // A real table, so a search engine and a screen reader get the
             // rows and columns the eye gets from the grid. The table elements
             // are restyled as grid rows (display: block / grid), and browsers
@@ -333,34 +444,36 @@ export function StrategyChart({
 
               {/* Data rows */}
               <tbody role="rowgroup" className="block">
-              {section.rows.map(row => (
+              {section.rows.map((row, ri) => (
                 <tr key={row.label} role="row" className={`grid gap-px mb-px ${CHART_COLUMNS}`}>
                   <th scope="row" role="rowheader" className={`${STICKY_HAND} text-content/70`} data-testid="chart-hand">
                     {row.label}
                   </th>
                   {row.cells.map((action, ci) => {
                     const dealer = DEALER_KEYS[ci]
-                    const isSelected = selected?.hand === row.label && selected?.dealer === dealer
-                    const dev = showDeviations ? DEVIATION_CELLS[`${row.label}|${dealer}`] : undefined
-                    const name = t('chartPage.cellLabel', {
-                      hand: t(`chartPage.hand.${section.kind}`, { hand: row.label }),
-                      dealer,
-                      action: t(ACTION_LABEL_KEY[action]),
-                    })
+                    const key = `${si}-${ri}-${ci}`
+                    const isSelected = selectedKey === key
+                    const dev = showDeviations ? deviationForCell(row.label, dealer, action) : undefined
+                    const name = cellName(section.kind, row.label, dealer, action)
                     return (
                       <td key={dealer} role="cell" className="flex p-0">
                       <button
-                        onClick={() => setSelected({ hand: row.label, dealer, action })}
+                        onClick={() => setSelectedRef({ si, ri, ci })}
                         data-testid="chart-cell"
+                        data-cell={key}
+                        tabIndex={(rover[si] ?? '0-0') === `${ri}-${ci}` ? 0 : -1}
+                        onFocus={() => setRover(prev => (prev[si] === `${ri}-${ci}` ? prev : { ...prev, [si]: `${ri}-${ci}` }))}
+                        onKeyDown={e => onCellKey(e, si, ri, ci)}
                         aria-label={dev ? `${name} · ${t('chart.countDeviation')} ${dev.index}` : name}
-                        className="relative flex-1 flex items-center justify-center rounded text-[0.6875rem] sm:text-xs font-bold cursor-pointer transition-all duration-100
-                          min-h-8 sm:min-h-0 py-1 sm:py-1.5 px-0 sm:px-0.5 [@media(pointer:coarse)]:min-h-8"
+                        className={`relative flex-1 flex items-center justify-center rounded text-[0.6875rem] sm:text-xs font-bold cursor-pointer transition-all duration-100
+                          min-h-8 sm:min-h-0 py-1 sm:py-1.5 px-0 sm:px-0.5 [@media(pointer:coarse)]:min-h-8
+                          ${dev ? 'shadow-[inset_0_0_0_2px_#f0cd82]' : ''} ${CELL_FOCUS}`}
                         style={{
                           backgroundColor: ACTION_COLORS[action],
                           color: ACTION_INK,
-                          outline: isSelected ? '2px solid white' : 'none',
-                          outlineOffset: '-1px',
-                          boxShadow: dev ? 'inset 0 0 0 2px #f0cd82' : undefined,
+                          // Only the selected cell sets an outline. Setting
+                          // "none" on the others is what hid the focus ring.
+                          ...(isSelected ? { outline: '2px solid white', outlineOffset: '-1px' } : null),
                         }}
                         onMouseEnter={e => {
                           e.currentTarget.style.filter = 'brightness(1.2)'
@@ -377,6 +490,7 @@ export function StrategyChart({
                         {dev && (
                           <span
                             aria-hidden
+                            data-chart-dev=""
                             className="absolute -top-1 -right-1 grid place-items-center rounded-full font-extrabold text-black leading-none
                               min-w-[13px] h-[13px] text-[8px] sm:min-w-4 sm:h-4 sm:text-[10px] px-px sm:px-0.5"
                             style={{ backgroundColor: '#f0cd82', boxShadow: '0 0 6px rgba(240,205,130,0.7)' }}
@@ -405,16 +519,20 @@ export function StrategyChart({
         )}
       </div>
 
-      {/* Detail Panel */}
+      <p className="sr-only" role="status" aria-live="polite" data-testid="chart-announce">{announcement}</p>
+
+      {/* Detail Panel. In the flow from `sm` up; below that a sheet at the
+          foot of the screen, above the cookie bar and the home indicator and
+          under every dialog, so the tapped cell stays where it is. */}
       {selected && (
         <div
-          // The explanation of a cell is under three tables. Clicking a cell
-          // near the top changed nothing in sight — the panel appeared 800px
-          // further down. It is brought into view when it changes.
-          key={`${selected.hand}-${selected.dealer}`}
-          ref={el => { el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }) }}
+          ref={detailRef}
           data-testid="chart-detail"
-          className="mt-4 p-4 rounded-xl bg-contrast/10 border border-contrast/20 text-center scroll-mb-6">
+          className="p-4 rounded-xl border border-contrast/20 text-center
+            sm:mt-4 sm:bg-contrast/10 sm:scroll-mb-6
+            max-sm:fixed max-sm:inset-x-3 max-sm:z-40 max-sm:bg-surface-2 max-sm:shadow-[0_-10px_32px_rgba(0,0,0,0.65)]
+            max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px)+var(--cookie-bar,0px))]
+            max-sm:motion-safe:animate-[rise-in_0.2s_cubic-bezier(0.22,1,0.36,1)_both]">
           <p className="text-content text-sm font-semibold mb-1">
             {t('chart.yourHand')} <span className="text-gold">{selected.hand}</span>
             {' '}{t('chart.vsDealer')} <span className="text-gold">{selected.dealer}</span>
@@ -428,7 +546,7 @@ export function StrategyChart({
           <p className="text-content/50 text-xs">
             {t(ACTION_EXPLAIN_KEY[selected.action])}
           </p>
-          {showDeviations && selectedDev && (
+          {selectedDev && (
             <div className="mt-3 pt-3 border-t border-contrast/15">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-bright">
                 <span
@@ -457,13 +575,16 @@ export function StrategyChart({
             </div>
           )}
           <button
-            onClick={() => setSelected(null)}
+            onClick={dismiss}
             className="mt-1 inline-flex items-center justify-center min-h-10 px-4 text-xs text-content/40 hover:text-content/70 cursor-pointer transition-colors"
           >
             {t('common.dismiss')}
           </button>
         </div>
       )}
+      {/* Room under the last table for the phone's sheet, so it never covers
+          rows that cannot be scrolled clear of it. */}
+      {selected && <div className="sm:hidden h-60" aria-hidden />}
     </div>
   )
 }

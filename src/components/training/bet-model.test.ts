@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { BET_CAP, BET_CHIPS, betReason, chipForKey, money, rampStepOfBet, rampStepOfTc, signed } from './bet-model'
-import { BET_SPREAD } from './bet-spread-math'
+import { BET_CAP, BET_CHIPS, betReason, chipForKey, cleanTcInput, money, parseTcInput, rampStepOfBet, rampStepOfTc, signed, tcFieldText } from './bet-model'
+import { BET_SPREAD, REMAINING_DECKS_OPTIONS, decksWithExactCount } from './bet-spread-math'
+import { calculateTrueCount } from '../../engine/counting/counting-engine'
 
 describe('the chip rack', () => {
   it('builds every bet the drill asks for, at every table, from its chips', () => {
@@ -67,5 +68,72 @@ describe('formats', () => {
     expect(signed(0)).toBe('+0')
     expect(signed(-1)).toBe('-1')
     expect(money(1600)).toBe('$1,600')
+  })
+})
+
+describe('the true-count field', () => {
+  it('reads a negative count — the sign in every form a keyboard or a paste gives it', () => {
+    // "-1" arrived as "01" and was graded as +1 until 12 Dec 2026.
+    expect(parseTcInput('-1')).toBe(-1)
+    expect(parseTcInput('−1')).toBe(-1) // U+2212, the typographic minus
+    expect(parseTcInput('–2')).toBe(-2) // en dash, what a phone turns "--" into
+    expect(parseTcInput('—2')).toBe(-2)
+    expect(parseTcInput('-2.5')).toBe(-2.5)
+    expect(parseTcInput('−0,5')).toBe(-0.5)
+    expect(parseTcInput(' - 3 ')).toBe(-3)
+  })
+
+  it('reads positive counts, a decimal comma and a leading plus', () => {
+    expect(parseTcInput('3')).toBe(3)
+    expect(parseTcInput('+3')).toBe(3)
+    expect(parseTcInput('3.5')).toBe(3.5)
+    expect(parseTcInput('3,5')).toBe(3.5)
+    expect(parseTcInput('.5')).toBe(0.5)
+    expect(parseTcInput('0')).toBe(0)
+    expect(parseTcInput('12')).toBe(12)
+  })
+
+  it('is no answer while what is typed is not a number yet', () => {
+    for (const text of ['', ' ', '-', '+', '−', '.', '-.', '1e3', 'abc', '1-2', '--1']) {
+      expect(parseTcInput(text), JSON.stringify(text)).toBeNull()
+    }
+  })
+
+  it('keeps a typed minus in the field, and turns a typographic one into a plain one', () => {
+    expect(cleanTcInput('-')).toBe('-')
+    expect(cleanTcInput('-1')).toBe('-1')
+    expect(cleanTcInput('−1')).toBe('-1')
+    expect(cleanTcInput('–2,5')).toBe('-2,5')
+    expect(cleanTcInput('3.5')).toBe('3.5')
+    expect(cleanTcInput('12')).toBe('12')
+    // Letters, a second sign and a second decimal mark are dropped.
+    expect(cleanTcInput('1a2')).toBe('12')
+    expect(cleanTcInput('-1-')).toBe('-1')
+    expect(cleanTcInput('1.2.3')).toBe('1.23')
+  })
+
+  it('every cleaned text parses to the number it shows, for every count a question can have', () => {
+    for (let n = -3; n <= 8; n += 0.5) {
+      expect(parseTcInput(cleanTcInput(String(n)))).toBe(n)
+      expect(parseTcInput(tcFieldText(n))).toBe(n)
+    }
+  })
+})
+
+describe('decks a question can state', () => {
+  it('only pairs a count with decks at which a whole running count gives it exactly', () => {
+    // RC +5 ÷ 1.5 decks was shown as "= +3.5"; the quotient is 3.33.
+    for (let tc = -1; tc <= 8; tc++) {
+      const decks = decksWithExactCount(tc)
+      expect(decks.length).toBeGreaterThanOrEqual(5)
+      for (const d of decks) {
+        const rc = tc * d
+        expect(Number.isInteger(rc), `TC ${tc} at ${d} decks`).toBe(true)
+        expect(calculateTrueCount(rc, d)).toBe(tc)
+        expect(rc / d).toBe(tc)
+      }
+    }
+    expect(decksWithExactCount(3)).toEqual([1, 2, 3, 4, 5])
+    expect(decksWithExactCount(4)).toEqual([...REMAINING_DECKS_OPTIONS])
   })
 })

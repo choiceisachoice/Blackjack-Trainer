@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { AnalyticsDashboard } from './AnalyticsDashboard'
 import { useStatsStore } from '../../store/stats-store'
@@ -7,6 +7,9 @@ import type { TrainingSessionResult, LifetimeStats, SessionDetails } from '../..
 import { CountingSystemId } from '../../engine/counting/types'
 import { CURRICULUM } from '../../services/curriculum'
 import { goalStage } from '../../services/learner-profile'
+import { setLocale } from '../../i18n'
+
+type Locale = Parameters<typeof setLocale>[0]
 
 /** No-op loadStats so mounting doesn't trigger async loading. */
 const noopLoadStats = vi.fn().mockResolvedValue(undefined)
@@ -39,6 +42,9 @@ const emptyLifetimeStats: LifetimeStats = {
   dailyStats: [],
 }
 
+/** A history with something in it: the delete control is only offered then. */
+const withData: LifetimeStats = { ...emptyLifetimeStats, totalSessions: 1 }
+
 describe('AnalyticsDashboard', () => {
   beforeEach(() => {
     useStatsStore.setState({
@@ -59,6 +65,72 @@ describe('AnalyticsDashboard', () => {
     expect(screen.getByText('No sessions recorded yet')).toBeInTheDocument()
     // No KPI tiles or insight strip in the empty state.
     expect(screen.queryByTestId('insight-strip')).not.toBeInTheDocument()
+    // And no controls with nothing to act on: the range chips changed
+    // nothing and the delete link opened a question about an empty history.
+    expect(screen.queryByRole('group', { name: 'Time range' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('reset-all-stats')).not.toBeInTheDocument()
+  })
+
+  it('writes the streak insight as a phrase, in every language', async () => {
+    // "Du bist auf einer 6 — …": the sentence expects "6-Tage-Serie" and was
+    // handed the bare number, in all seven languages.
+    const DAY = 86_400_000
+    const sessions = [0, 1, 2, 3].map(d => makeSession({ timestamp: new Date(Date.now() - d * DAY).toISOString() }))
+    useStatsStore.setState({ sessions, lifetimeStats: { ...emptyLifetimeStats, totalSessions: 4 } })
+    const expected: Record<Locale, string> = {
+      en: 'on a 4-day streak',
+      de: 'auf einer 4-Tage-Serie',
+      es: 'una racha de 4 días',
+      fr: 'une série de 4 jours',
+      it: 'una serie di 4 giorni',
+      pt: 'numa sequência de 4 dias',
+      tr: '4 günlük seri üzerindesiniz',
+    }
+    try {
+      for (const [lang, phrase] of Object.entries(expected) as [Locale, string][]) {
+        await setLocale(lang)
+        const { unmount } = render(<AnalyticsDashboard />)
+        const strip = screen.getByTestId('insight-strip')
+        expect(strip.textContent, lang).toContain(phrase)
+        // The phrase is the part set in gold.
+        expect(strip.querySelector('b')?.textContent, lang).toMatch(/4/)
+        unmount()
+      }
+    } finally {
+      await setLocale('en')
+    }
+  })
+
+  it('counts the streak record in days, never in answers', () => {
+    // The footnote printed lifetimeStats.bestStreak — the longest run of
+    // correct answers in one session — under a streak in days.
+    const DAY = 86_400_000
+    const days = [0, 1, 10, 11, 12, 13, 14]
+    const sessions = days.map(d => makeSession({ timestamp: new Date(Date.now() - d * DAY).toISOString(), bestStreak: 40 }))
+    useStatsStore.setState({ sessions, lifetimeStats: { ...emptyLifetimeStats, totalSessions: 7, bestStreak: 40 } })
+    render(<AnalyticsDashboard />)
+    const tile = screen.getByTestId('kpi-streak')
+    expect(within(tile).getByText('2')).toBeInTheDocument()
+    expect(within(tile).getByTestId('kpi-pill')).toHaveTextContent('Best 5 days')
+    expect(tile.textContent).not.toContain('40')
+  })
+
+  it('says there is no weak hand rather than listing well-played ones', () => {
+    const sessions = [
+      makeSession({
+        mode: 'deviationFlashCards',
+        details: {
+          type: 'deviationFlashCards',
+          deviationSet: 'i18',
+          perDeviation: { '15 vs 10': { correct: 24, incorrect: 1 }, '11 vs A': { correct: 9, incorrect: 1 } },
+        },
+      }),
+    ]
+    useStatsStore.setState({ sessions, lifetimeStats: { ...emptyLifetimeStats, totalSessions: 1 } })
+    render(<AnalyticsDashboard />)
+    expect(screen.queryByTestId('weakest-hands')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('drill-weakest-hands')).not.toBeInTheDocument()
+    expect(screen.getByTestId('weakest-none')).toHaveTextContent(/No weak hands/)
   })
 
   it('renders the KPI row and insight strip with data', () => {
@@ -116,8 +188,9 @@ describe('AnalyticsDashboard', () => {
 
     fireEvent.click(screen.getByTestId('drill-weakest-hands'))
     expect(useAppStore.getState().currentMode).toBe('deviationTraining')
-    // Weakest first, every ranked hand included.
-    expect(useAppStore.getState().flashFocus).toEqual(['16 vs 10', 'Insurance', '12 vs 3'])
+    // Weakest first, and only the hands the list shows: "12 vs 3" is played
+    // right nine times in ten and stays out of the drill.
+    expect(useAppStore.getState().flashFocus).toEqual(['16 vs 10', 'Insurance'])
   })
 
   it('renders the real Casino Session edge block', () => {
@@ -136,6 +209,8 @@ describe('AnalyticsDashboard', () => {
 
     expect(screen.getByTestId('edge-chart')).toBeInTheDocument()
     expect(screen.getByText('+$250')).toBeInTheDocument()
+    // One session is "1 session": the line had no singular.
+    expect(screen.getByText(/^1 session · 40 hands$/)).toBeInTheDocument()
   })
 
   it('switches range when a chip is clicked', () => {
@@ -147,27 +222,32 @@ describe('AnalyticsDashboard', () => {
     expect(chip7d).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('resets data only after confirmation', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  it('resets data only after confirmation, in the app’s own dialog, and says it is done', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm')
     const resetSpy = vi.fn().mockResolvedValue(undefined)
-    useStatsStore.setState({ lifetimeStats: emptyLifetimeStats, resetAllStats: resetSpy })
+    useStatsStore.setState({ sessions: [makeSession()], lifetimeStats: withData, resetAllStats: resetSpy })
     render(<AnalyticsDashboard />)
 
     fireEvent.click(screen.getByTestId('reset-all-stats'))
-    expect(confirmSpy).toHaveBeenCalled()
+    expect(confirmSpy).not.toHaveBeenCalled()
+    expect(resetSpy).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('delete-history-confirm'))
     expect(resetSpy).toHaveBeenCalled()
+    const done = await screen.findByTestId('reset-done')
+    expect(done).toHaveAttribute('role', 'status')
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     confirmSpy.mockRestore()
   })
 
   it('tells the user when the deletion fails', async () => {
     // It was fire-and-forget: a failed clear left the old data on screen with
     // nothing said, after the user had already confirmed a destructive action.
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
     const resetSpy = vi.fn().mockRejectedValue(new Error('offline'))
-    useStatsStore.setState({ lifetimeStats: emptyLifetimeStats, resetAllStats: resetSpy })
+    useStatsStore.setState({ sessions: [makeSession()], lifetimeStats: withData, resetAllStats: resetSpy })
     render(<AnalyticsDashboard />)
 
     fireEvent.click(screen.getByTestId('reset-all-stats'))
+    fireEvent.click(screen.getByTestId('delete-history-confirm'))
 
     // Not `toHaveTextContent('offline')`: the thrown text is for the console.
     // After confirming a destructive action, what the reader needs is whether
@@ -175,35 +255,32 @@ describe('AnalyticsDashboard', () => {
     const alert = await screen.findByRole('alert', {}, { timeout: 5000 })
     expect(alert.textContent).not.toContain('offline')
     expect(alert.textContent).toContain('Nothing was changed')
-    confirmSpy.mockRestore()
+    expect(screen.queryByTestId('reset-done')).not.toBeInTheDocument()
   })
 
   it('promises only what it actually deletes', () => {
     // The old wording said "reset all training data". It cleared the session
     // history and nothing else — level, XP, achievements and challenge progress
     // all survived, so anyone asking for a clean slate was told they had one.
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
-    useStatsStore.setState({ lifetimeStats: emptyLifetimeStats, resetAllStats: vi.fn() })
+    useStatsStore.setState({ sessions: [makeSession()], lifetimeStats: withData, resetAllStats: vi.fn() })
     render(<AnalyticsDashboard />)
 
     fireEvent.click(screen.getByTestId('reset-all-stats'))
 
-    const asked = confirmSpy.mock.calls[0][0] as string
+    const asked = screen.getByRole('alertdialog').textContent ?? ''
     expect(asked).toMatch(/level|XP|achievements/i)
     expect(asked).not.toMatch(/all training data/i)
-    confirmSpy.mockRestore()
   })
 
-  it('does not reset when confirmation is cancelled', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  it('does not reset when confirmation is cancelled', async () => {
     const resetSpy = vi.fn().mockResolvedValue(undefined)
-    useStatsStore.setState({ lifetimeStats: emptyLifetimeStats, resetAllStats: resetSpy })
+    useStatsStore.setState({ sessions: [makeSession()], lifetimeStats: withData, resetAllStats: resetSpy })
     render(<AnalyticsDashboard />)
 
     fireEvent.click(screen.getByTestId('reset-all-stats'))
-    expect(confirmSpy).toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('delete-history-keep'))
     expect(resetSpy).not.toHaveBeenCalled()
-    confirmSpy.mockRestore()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
   })
 })
 

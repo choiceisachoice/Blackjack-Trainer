@@ -52,6 +52,14 @@ describe('DeckTray', () => {
     expect(screen.getByTestId('deck-error-band')).toBeInTheDocument()
   })
 
+  it('stands the tray, not its block, in the middle — the same before and after the answer', () => {
+    const { rerender } = render(<DeckTray remainingCards={156} totalCards={312} answer={null} />)
+    const before = screen.getByTestId('deck-tray-block').style.transform
+    expect(before).toMatch(/^translateX\(-\d+px\)$/)
+    rerender(<DeckTray remainingCards={156} totalCards={312} answer={{ guess: 2, correct: false }} />)
+    expect(screen.getByTestId('deck-tray-block').style.transform).toBe(before)
+  })
+
   it('marks only the truth when the clock ran out', () => {
     render(<DeckTray remainingCards={156} totalCards={312} answer={{ guess: null, correct: false }} />)
     expect(screen.getByTestId('mark-true')).toBeInTheDocument()

@@ -18,6 +18,18 @@
     "dismiss": "Schliessen",
     "example": "Beispiel"
   },
+  "units": {
+    "day": "{{n}} T",
+    "hour": "{{n}} Std",
+    "minute": "{{n}} Min"
+  },
+  "cards": {
+    "Hearts": "Herz {{rank}}",
+    "Diamonds": "Karo {{rank}}",
+    "Clubs": "Kreuz {{rank}}",
+    "Spades": "Pik {{rank}}",
+    "faceDown": "Verdeckte Karte"
+  },
   "nav": {
     "home": "Start",
     "backToApp": "Zurück zur App",
@@ -213,6 +225,8 @@
       "signIn": "Anmelden",
       "openApp": "App öffnen →",
       "startFree": "Gratis starten",
+      "openShort": "App →",
+      "startShort": "Starten",
       "learn": "Lernen",
       "menu": "Menü"
     },
@@ -292,7 +306,7 @@
       "t3title": "Level & Auszeichnungen",
       "t3body": "Fast 100 Ziele und eine 25-Stufen-Strecke, die dich von der ersten Hand bis zum echten Vorteilsspiel ziehen.",
       "t4title": "Vollständige Casino-Session",
-      "t4body": "Ein echter Filztisch mit mehreren Plätzen — Bots, Splits, Doubles, Auszahlungen und Soft-17-Regel. So nah am Pit wie es geht.",
+      "t4body": "Ein echter Filztisch mit mehreren Plätzen — Bots, Splits, Verdoppeln, Auszahlungen und Weich-17-Regel. So nah am Pit wie es geht.",
       "t5title": "Abweichungen in der Tabelle",
       "t5body": "Illustrious 18 & Fab 4 über die Strategietabelle gelegt, mit dem True-Count-Schwellenwert für jeden Zug.",
       "t6title": "Bankroll-Werkzeuge",
@@ -305,7 +319,7 @@
     "manifesto": {
       "eyebrow": "Warum Zähler gewinnen",
       "p1": "Zählen ist kein Geheimsystem, und es ist kein Trick, den die Casinos übersehen haben. Es ist ein kleiner, messbarer Vorteil — ein bis zwei Prozent — der sich erst über Hunderte von Händen zeigt, und nur, wenn du ihn perfekt spielst.",
-      "p2": "Das heißt: die Zählung halten, während am Tisch geredet wird, die Basisstrategie exakt spielen, auch wenn du müde bist, und die Einsätze danach bemessen, was der Schlitten dir tatsächlich sagt. Nichts davon ist Wissen, das man einmal liest. Es ist ein Reflex, und Reflexe werden trainiert.",
+      "p2": "Das heisst: die Zählung halten, während am Tisch geredet wird, die Basisstrategie exakt spielen, auch wenn du müde bist, und die Einsätze danach bemessen, was der Schlitten dir tatsächlich sagt. Nichts davon ist Wissen, das man einmal liest. Es ist ein Reflex, und Reflexe werden trainiert.",
       "p3": "Genau dafür gibt es diesen Trainer.",
       "phrases": [
         "Dreh die Chancen zu deinen Gunsten.",
@@ -315,7 +329,7 @@
         "Spiel die Zählung, nicht das Bauchgefühl.",
         "Sieh den True Count. Nutz den Moment.",
         "Die Bank gewinnt immer — bis du zählst.",
-        "Setz gross, wenn das Deck heiß läuft.",
+        "Setz gross, wenn das Deck heiss läuft.",
         "Vom Anfänger zum Vorteilsspieler.",
         "Lies den Schlitten wie ein Profi.",
         "Dein Vorteil ist Können, kein Geheimnis.",
@@ -374,6 +388,7 @@
     "resetSent": "Falls es zu dieser Adresse ein Konto gibt, ist ein Link unterwegs.",
     "accountCreated": "Konto erstellt. Prüf deine E-Mails auf den Bestätigungslink und melde dich dann an.",
     "checkInbox": "Posteingang prüfen",
+    "resetMetaTitle": "Neues Passwort — Blackjack Kartenzähl-Trainer",
     "newPasswordTitle": "Neues Passwort wählen",
     "saving": "Wird gespeichert…",
     "saveAndContinue": "Speichern und weiter",
@@ -447,7 +462,8 @@
     "double": "Verdoppeln",
     "split": "Splitten",
     "surrender": "Aufgeben",
-    "insurance": "Versicherung"
+    "insurance": "Versicherung",
+    "noInsurance": "Keine Versicherung"
   },
   "training": {
     "common": {
@@ -521,7 +537,11 @@
       "sitting": "Diese Session",
       "slower": "Langsamer",
       "stop": "Abbrechen",
-      "sittingEmpty": "Deine Runden erscheinen hier."
+      "sittingEmpty": "Deine Runden erscheinen hier.",
+      "flipSign": "Vorzeichen wechseln",
+      "pausedTitle": "Runde angehalten",
+      "pausedBody": "Du hast die Seite verlassen, während die Karten liefen. Diese Runde zählt deshalb nicht. Sie beginnt mit neuen Karten von vorn.",
+      "pausedRestart": "Runde neu starten"
     },
     "primer": {
       "title": "Die Hi-Lo-Werte",
@@ -546,6 +566,11 @@
       "trueCount": "True Count",
       "noSurrender": "Kein Surrender an diesem Tisch",
       "whatDoYouDo": "Was tust du?",
+      "insurancePrompt": "Versicherung nehmen?",
+      "insuranceYes": "Bei TC {{tc}}: <h>Versicherung nehmen</h> — ab {{index}} sind genug Zehner im Schlitten, dass sich die Nebenwette lohnt.",
+      "insuranceNo": "Bei TC {{tc}}: <h>keine Versicherung</h> — die Nebenwette lohnt sich erst ab {{index}}.",
+      "noSurrenderShort": "kein Surrender",
+      "chartNoSurrender": "Zeile ohne Late Surrender",
       "youChose": "Du hast <w>{{chosen}}</w> gewählt, richtig war <r>{{right}}</r>.",
       "basicIs": "Basisstrategie: <h>{{action}}</h>.",
       "deviation": "Bei TC {{tc}}: <h>{{action}}</h> — eine Abweichung vom Standardspiel ({{basic}}).",
@@ -605,6 +630,8 @@
       "whatIsTc": "Wie hoch ist der True Count?",
       "decreaseTc": "True Count verringern",
       "increaseTc": "True Count erhöhen",
+      "flipSign": "Vorzeichen wechseln",
+      "tcHalves": "Auf halbe gerundet, z. B. +2,5",
       "whatIsBet": "Wie hoch ist dein optimaler Einsatz?",
       "tcYouSaid": "TC: Du sagtest {{said}}, richtig war <h>{{right}}</h> (RC {{rc}} / {{decks}} Decks)",
       "betExplain": "TC {{tc}} → {{mult}}× × ${{min}} Minimum = <h>${{bet}}</h>",
@@ -657,6 +684,8 @@
       "offBy_one": "Daneben um {{v}} Deck",
       "offBy": "Daneben um {{v}} Decks",
       "numRoundsAria": "Anzahl Runden",
+      "numRounds": "Runden",
+      "keysHint": "← → zum Wählen, oder die Zahl tippen. Enter antwortet.",
       "markTrue": "Übrig {{v}}",
       "markYou": "Du {{v}}",
       "rulerCaption": "Decks übrig",
@@ -694,7 +723,7 @@
       "deckEstimation": {
         "s1": "Achte auf die Dicke im Ablagefach.",
         "s2": "Schätze die verbleibenden Decks.",
-        "s3": "Je näher du liegst, desto höher dein Ergebnis.",
+        "s3": "Bis ein halbes Deck daneben zählt als richtig.",
         "tip": "Denk in Decks, nicht in Karten — ein volles Deck misst im Ablagefach ~19 mm."
       },
       "casinoSession": {
@@ -747,7 +776,7 @@
         "title": "Plan · {{stage}}",
         "count": "{{n}} von {{total}} Runden über der {{bar}}-Marke",
         "counted": "Diese Runde zählt",
-        "done": "Etappe geschafft",
+        "done": "Stufe geschafft",
         "days": "an {{days}} von {{total}} Tagen"
       },
       "award": {
@@ -795,7 +824,7 @@
       "decks": "Decks",
       "penetration": "Penetration",
       "blackjackPays": "Blackjack zahlt",
-      "h17": "Dealer zieht bei Soft 17 (H17)",
+      "h17": "Dealer zieht bei weicher 17 (H17)",
       "das": "Verdoppeln nach Split",
       "lateSurrender": "Late Surrender",
       "trainingOptions": "Trainingsoptionen",
@@ -850,7 +879,9 @@
       "addHand": "Hand hinzufügen",
       "removeHand": "Hand {{n}} entfernen",
       "decisionClock": "Zeit für die Entscheidung",
-      "resultInsured": "Versichert"
+      "resultInsured": "Versichert",
+      "resultSurrenderFull": "Aufgabe",
+      "resultEvenMoney": "Even Money"
     },
     "act": {
       "hit": "Ziehen (H)",
@@ -882,7 +913,8 @@
       "timeUp_other": "{{count}} Minuten gespielt — spiel diese Hand fertig",
       "speedFast": "Schnell",
       "insuranceAskHand": "Hand {{n}} versichern? (Dealer zeigt ein Ass)",
-      "continue": "Weiter (Enter)"
+      "continue": "Weiter (Enter)",
+      "yesStake": "Ja — {{amount}} (Y)"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -953,7 +985,7 @@
       "twentyone": "21!",
       "win": "Gewinn",
       "loss": "Verlust",
-      "push": "Unentschieden"
+      "push": "Push"
     },
     "end": {
       "handsTitle": "{{hands}} Hände gespielt",
@@ -1017,8 +1049,10 @@
     "mostHands": "Meiste Hände",
     "bestGrade": "Beste Note",
     "personalRecords": "Persönliche Bestwerte",
-    "nSessions": "{{n}} Sessions",
-    "nHands": "{{n}} Hände",
+    "nSessions_one": "{{n}} Session",
+    "nSessions_other": "{{n}} Sessions",
+    "nHands_one": "{{n}} Hand",
+    "nHands_other": "{{n}} Hände",
     "roi": "ROI:",
     "gradeScore": "Note: {{grade}} ({{pct}} %)",
     "gradeShort": "{{grade}} ({{pct}} %)",
@@ -1117,7 +1151,7 @@
     "rules": {
       "title": "Das Spiel selbst",
       "goal": "Wissen, wie eine Hand Blackjack gespielt wird und was jeder Begriff bedeutet.",
-      "why": "Alles Weitere setzt voraus, dass Ziehen, Stehen, Soft-Hand, offene Karte und Bust in Fleisch und Blut sind.",
+      "why": "Alles Weitere setzt voraus, dass Ziehen, Stehen, weiche Hand, offene Karte und Bust in Fleisch und Blut sind.",
       "read": "Lesen: das Spiel"
     },
     "basic-strategy": {
@@ -1155,11 +1189,11 @@
       "why": "Jede Fähigkeit für sich ist leicht. Die Kunst ist, alle gleichzeitig zu können, während am Tisch geredet wird."
     },
     "drill": {
-      "flashcards": "{{n}} Lernkarten-Sitzungen mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
+      "flashcards": "{{n}} Lernkarten-Durchgänge mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
       "speedDrill": "{{n}} Speed Drills mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
-      "deckEstimation": "{{n}} Sitzungen Deck-Schätzung mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
-      "deviations": "{{n}} Lernkarten-Sitzungen zu Abweichungen mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
-      "betSpread": "{{n}} Bet-Spread-Sitzungen mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
+      "deckEstimation": "{{n}} Durchgänge Deck-Schätzung mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
+      "deviations": "{{n}} Lernkarten-Durchgänge zu Abweichungen mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
+      "betSpread": "{{n}} Bet-Spread-Durchgänge mit {{pct}} % oder besser, an {{days}} verschiedenen Tagen",
       "casino": "{{n}} Casino-Sessions gespielt, an {{days}} verschiedenen Tagen"
     }
   },
@@ -1209,8 +1243,8 @@
       "close_other": "{{count}} Versuche bisher, bester {{best}} % — {{gap}} unter der Marke von {{bar}} %. Fast geschafft.",
       "far_one": "{{count}} Versuch bisher, bester {{best}} %. Die Marke liegt bei {{bar}} %, und das {{target}}-mal.",
       "far_other": "{{count}} Versuche bisher, bester {{best}} %. Die Marke liegt bei {{bar}} %, und das {{target}}-mal.",
-      "spacing_one": "Genug gute Sitzungen. Es fehlt noch {{count}} weiterer Tag – ein Können muss eine Nacht überstehen, bevor es zählt.",
-      "spacing_other": "Genug gute Sitzungen. Es fehlen noch {{count}} weitere Tage – ein Können muss eine Nacht überstehen, bevor es zählt."
+      "spacing_one": "Genug gute Durchgänge. Es fehlt noch {{count}} weiterer Tag – ein Können muss eine Nacht überstehen, bevor es zählt.",
+      "spacing_other": "Genug gute Durchgänge. Es fehlen noch {{count}} weitere Tage – ein Können muss eine Nacht überstehen, bevor es zählt."
     },
     "effort": {
       "attempts_one": "{{count}} Versuch bisher · bester",
@@ -1275,7 +1309,7 @@
     "how": {
       "title": "So funktioniert es",
       "s1": "Jeder Trainingstag hat ein kurzes Programm für dich: Aufwärmen, das, was heute dran ist, und der Tisch, sobald du zählen kannst.",
-      "s2": "Eine Stufe ist geschafft, wenn du an mehreren verschiedenen Tagen gute Sitzungen hattest. Niemand schafft sie an einem Abend.",
+      "s2": "Eine Stufe ist geschafft, wenn du an mehreren verschiedenen Tagen gute Durchgänge hattest. Niemand schafft sie an einem Abend.",
       "s3": "Jede richtige Antwort bringt XP. Level, Auszeichnungen und Tagesaufgaben ergeben sich aus dem Training selbst.",
       "dismiss": "Verstanden"
     },
@@ -1294,7 +1328,7 @@
     "aheadMany": "Die ersten {{n}} Stufen hast du schon hinter dir."
   },
   "rhythm": {
-    "returning": "Willkommen zurück — es sind {{days}} Tage vergangen. Weiter dort, wo du aufgehört hast.",
+    "returning": "{{days}} Tage Pause — weiter dort, wo du aufgehört hast.",
     "rustyWithRefresh": "Es sind {{days}} Tage vergangen. Zählen ist eine Tempo-Fähigkeit, es wird sich also langsamer anfühlen als zuletzt — ein Aufwärmdurchgang reicht meist.",
     "rustyPlain": "Es sind {{days}} Tage vergangen. Nichts ist verloren; fang an, wo es dir passt."
   },
@@ -1342,7 +1376,8 @@
     },
     "part2": {
       "title": "Teil 2 — Karten zählen",
-      "sub": "Der Vorteil selbst. Tippe ein Thema an, um es zu öffnen."
+      "sub": "Der Vorteil selbst. Tippe ein Thema an, um es zu öffnen.",
+      "subHub": "Der Vorteil selbst, ein Kapitel pro Thema."
     },
     "sections": {
       "basics": "Die Grundlagen",
@@ -1354,7 +1389,7 @@
         "title": "Was ist Kartenzählen?",
         "body": "Du führst eine einfache laufende Bilanz, während die Karten fallen. Sind noch viele hohe Karten im Schlitten, kippen die Chancen zu dir — also setzt du mehr und passt ein paar Züge an. Das ist eine Frage von Aufmerksamkeit und Rechnen, kein Betrug, und völlig legal.",
         "more": {
-          "p1": "Kartenzählen heißt, eine einzige Sache im Blick zu behalten: das Verhältnis von hohen zu niedrigen Karten, die noch im Schlitten stecken. Jede ausgeteilte Karte verändert den Rest, und der Count verdichtet all das zu einer einzigen Zahl, die du im Kopf tragen kannst.",
+          "p1": "Kartenzählen heisst, eine einzige Sache im Blick zu behalten: das Verhältnis von hohen zu niedrigen Karten, die noch im Schlitten stecken. Jede ausgeteilte Karte verändert den Rest, und der Count verdichtet all das zu einer einzigen Zahl, die du im Kopf tragen kannst.",
           "p2": "Es funktioniert, weil die beiden Hälften des Decks nicht gleichwertig sind. Hohe Karten — <c>Zehner und Asse</c> — nützen dir: mehr Blackjacks, die mit <g>3:2</g> bezahlt werden, stärkere Verdopplungen und ein Dealer, der öfter überkauft, wenn er auf eine schwache Hand ziehen muss. Niedrige Karten nützen dem Dealer. Sind die noch kommenden Karten reich an Zehnern, kippt der Vorteil leise vom Haus zu dir.",
           "p3": "Was es nicht ist: jede Karte auswendig lernen, oder irgendein Trick. Der Hi-Lo-Count ist eine laufende Summe aus <g>+1</g> und <g>−1</g>, und die Mathematik dahinter hat Edward Thorp 1962 veröffentlicht. Es ist überall legal; ein Casino darf einen gewinnenden Zähler trotzdem hinauskomplimentieren, denn es ist sein Haus.",
           "p4": "Am Tisch läuft es auf vier Gewohnheiten hinaus: den Count führen, in einen True Count umrechnen, mehr setzen, wenn er positiv ist, und eine Handvoll Spielzüge ändern. Alles andere ist schlichte Basisstrategie. Der <c>Speed Drill</c> in diesem Trainer baut die erste dieser Gewohnheiten auf, bis sie von allein läuft."
@@ -1376,17 +1411,17 @@
         "more": {
           "p1": "Der Running Count sagt, wie viele hohe Karten zu viel übrig sind, aber nicht, wie konzentriert sie sind. Ein Count von <g>+6</g> bei sechs noch auszuteilenden Decks ist eine hohe Karte zu viel pro Deck — fast nichts. Dasselbe <g>+6</g> bei einem verbleibenden Deck sind sechs hohe Karten zu viel in den nächsten zweiundfünfzig. Das ist ein völlig anderer Schlitten.",
           "p2": "Also teilst du. <g>True Count = Running Count ÷ verbleibende Decks</g>. Running Count <g>+8</g> bei vier verbleibenden Decks ergibt einen True Count von <g>+2</g>; dasselbe <g>+8</g> bei zwei Decks ergibt <g>+4</g>. Die meisten Zähler runden für Einsatzentscheidungen Richtung null, ein +2,7 gilt also als +2 — die vorsichtige Seite.",
-          "p3": "Was die Zahl in Geld bedeutet: Jeder Punkt True Count verschiebt den Vorteil um etwa <g>ein halbes Prozent</g>. Bei True Count null hält das Haus rund 0,5 % gegen einen perfekten Basisstrategie-Spieler. Bei <g>+1</g> ist das Spiel nahezu ausgeglichen, bei <g>+2</g> hältst du etwa ein halbes Prozent, bei <g>+3</g> etwa ein Prozent. Das ist das ganze Geschäftsmodell: klein setzen unter +1, groß darüber.",
-          "p4": "Der True Count steuert beide Hälften der Methode — wie viel du setzt und welche Spielzüge du änderst. Seine eine Eingabe, die du nicht vom Tisch ablesen kannst, ist die Zahl der verbleibenden Decks, die du nach Augenmaß schätzen musst. Diese Fähigkeit hat ein eigenes Kapitel und einen eigenen Trainingsmodus."
+          "p3": "Was die Zahl in Geld bedeutet: Jeder Punkt True Count verschiebt den Vorteil um etwa <g>ein halbes Prozent</g>. Bei True Count null hält das Haus rund 0,5 % gegen einen perfekten Basisstrategie-Spieler. Bei <g>+1</g> ist das Spiel nahezu ausgeglichen, bei <g>+2</g> hältst du etwa ein halbes Prozent, bei <g>+3</g> etwa ein Prozent. Das ist das ganze Geschäftsmodell: klein setzen unter +1, gross darüber.",
+          "p4": "Der True Count steuert beide Hälften der Methode — wie viel du setzt und welche Spielzüge du änderst. Seine eine Eingabe, die du nicht vom Tisch ablesen kannst, ist die Zahl der verbleibenden Decks, die du nach Augenmass schätzen musst. Diese Fähigkeit hat ein eigenes Kapitel und einen eigenen Trainingsmodus."
         }
       },
       "basic-strategy": {
         "title": "Basisstrategie",
         "body": "Der mathematisch beste Zug für jede Hand — ziehen, stehen, verdoppeln, splitten oder aufgeben — unter der Annahme, dass du <c>nicht</c> zählst. Lerne das zuerst: es ist das Fundament und drückt den Hausvorteil bereits auf fast null. Der Modus <c>Lernkarten</c> übt es Hand für Hand.",
         "more": {
-          "p1": "Die Basisstrategie ist die mathematisch beste Entscheidung für jede Kombination aus deiner Hand und der offenen Karte des Dealers, unter der Annahme, dass du nichts über die restlichen Karten weißt. Sie wurde gelöst, indem Millionen von Händen durch einen Computer liefen, und sie hängt von den Regeln ab: wie viele Decks, ob der Dealer bei Soft 17 zieht, ob du nach einem Split verdoppeln darfst, ob Surrender angeboten wird.",
-          "p2": "Ein paar ihrer Säulen lohnt es sich auswendig zu kennen, bevor du den Rest übst: Splitte immer <c>Asse und Achten</c>, splitte nie Zehner oder Fünfer. Verdopple eine harte <g>11</g> gegen alles außer einem Ass. Bleibe bei harter <g>17</g> und höher stehen. Mit einer schwachen Hand — hart 12 bis 16 — bleibst du gegen Dealer 2 bis 6 stehen und ziehst gegen 7 oder höher, mit der einen Ausnahme 12, die gegen 2 und 3 zieht.",
-          "p3": "Perfekt gespielt bei guten Regeln senkt die Basisstrategie den Hausvorteil auf etwa <g>0,5 %</g>. Der durchschnittliche Spieler verschenkt 2 % oder mehr durch Raten. Bevor das Zählen also überhaupt etwas beisteuert, holt die Basisstrategie allein den größten Teil des Geldes zurück, das ein Gelegenheitsspieler verliert — deshalb kommt sie zuerst.",
+          "p1": "Die Basisstrategie ist die mathematisch beste Entscheidung für jede Kombination aus deiner Hand und der offenen Karte des Dealers, unter der Annahme, dass du nichts über die restlichen Karten weisst. Sie wurde gelöst, indem Millionen von Händen durch einen Computer liefen, und sie hängt von den Regeln ab: wie viele Decks, ob der Dealer bei weicher 17 zieht, ob du nach einem Split verdoppeln darfst, ob Surrender angeboten wird.",
+          "p2": "Ein paar ihrer Säulen lohnt es sich auswendig zu kennen, bevor du den Rest übst: Splitte immer <c>Asse und Achten</c>, splitte nie Zehner oder Fünfer. Verdopple eine harte <g>11</g> gegen alles ausser einem Ass. Bleibe bei harter <g>17</g> und höher stehen. Mit einer schwachen Hand — hart 12 bis 16 — bleibst du gegen Dealer 2 bis 6 stehen und ziehst gegen 7 oder höher, mit der einen Ausnahme 12, die gegen 2 und 3 zieht.",
+          "p3": "Perfekt gespielt bei guten Regeln senkt die Basisstrategie den Hausvorteil auf etwa <g>0,5 %</g>. Der durchschnittliche Spieler verschenkt 2 % oder mehr durch Raten. Bevor das Zählen also überhaupt etwas beisteuert, holt die Basisstrategie allein den grössten Teil des Geldes zurück, das ein Gelegenheitsspieler verliert — deshalb kommt sie zuerst.",
           "p4": "Sie muss automatisch werden. Zählen kostet Aufmerksamkeit, und wenn davon noch etwas darauf verwendet wird, ob man 15 gegen eine 9 zieht, rutscht der Count. Der Modus <c>Lernkarten</c> zeigt dir jede Hand, die es gibt, bis der richtige Spielzug vor der Frage da ist."
         }
       },
@@ -1396,7 +1431,7 @@
         "more": {
           "p1": "Die Basisstrategie geht von einem neutralen Schlitten aus. Wenn der Count sagt, dass der Schlitten reich an Zehnern ist, sind einige ihrer Spielzüge nicht mehr die besten: Du bleibst öfter stehen, weil der Dealer öfter überkauft; du verdoppelst öfter, weil deine eine Karte eher eine Zehn ist; und du nimmst Versicherung, weil die verdeckte Karte des Dealers eher eine Zehn ist. Bei niedrigem Count das Gegenteil — du ziehst bei Händen, bei denen du normalerweise stehen bleibst.",
           "p2": "Das klassische Beispiel ist hart <g>16 gegen eine 10</g>. Die Basisstrategie zieht, und verliert meistens so oder so. Bei einem True Count von <g>0 oder höher</g> bleibst du stattdessen stehen, weil die Zehn, die dich überkaufen würde, jetzt die wahrscheinlichste Karte ist. Die wertvollste Abweichung überhaupt ist Versicherung bei einem True Count von <g>+3</g>: Versicherung ist eine Nebenwette darauf, dass der Dealer einen Blackjack hält, und sie zahlt sich aus, wenn mehr als ein Drittel der restlichen Karten Zehner sind.",
-          "p3": "Jede Abweichung hat einen <c>Index</c>: den True Count, bei dem der bessere Spielzug kippt. Beim Index oder darüber machst du die Abweichung; darunter spielst du Basisstrategie. Manche Indizes sind negativ — das sind Spielzüge, die du bei niedrigem Count änderst, etwa eine 13 gegen eine 2 bei True Count −1 oder schlechter zu ziehen.",
+          "p3": "Jede Abweichung hat einen <c>Index</c>: den True Count, bei dem der bessere Spielzug kippt. Beim Index oder darüber machst du den Spielzug für den höheren Count, darunter den anderen. Manche Indizes sind negativ: Mit einer 13 gegen eine 2 bleibst du bis hinunter zu True Count −1 stehen und ziehst erst darunter.",
           "p4": "Abweichungen bringen etwa <g>10–20 %</g> zum erwarteten Gewinn eines Zählers hinzu; den Rest liefert der Bet Spread. Lerne sie also zuletzt, wenn Count und Basisstrategie automatisch laufen, und lerne die wertvollen zuerst — das nächste Kapitel ist diese Liste."
         }
       },
@@ -1404,17 +1439,17 @@
         "title": "Illustrious 18 & Fab 4",
         "body": "Von allen möglichen Abweichungen steckt der meiste Wert in einer kleinen Auswahl: den <g>Illustrious 18</g> (den 18 wertvollsten Spielabweichungen) und den <g>Fab 4</g> (den 4 wertvollsten Aufgabe-Abweichungen). Die Namen musst du dir nicht merken — die Lernkarten-Stufe „Abweichungen“ bringt sie dir direkt als Situationen bei.",
         "more": {
-          "p1": "Es gibt Hunderte möglicher Abweichungen, und die meisten sind fast nichts wert. 1986 identifizierte Don Schlesinger die achtzehn, die den weitaus größten Teil des Wertes tragen — die <c>Illustrious 18</c> — und später die vier Surrender-Züge, die zählen, wenn Late Surrender angeboten wird, die <c>Fab 4</c>. Zusammen fangen sie rund <g>80–90 %</g> von allem ein, was Abweichungen dir geben können.",
+          "p1": "Es gibt Hunderte möglicher Abweichungen, und die meisten sind fast nichts wert. 1986 identifizierte Don Schlesinger die achtzehn, die den weitaus grössten Teil des Wertes tragen — die <c>Illustrious 18</c> — und später die vier Surrender-Züge, die zählen, wenn Late Surrender angeboten wird, die <c>Fab 4</c>. Zusammen fangen sie rund <g>80–90 %</g> von allem ein, was Abweichungen dir geben können.",
           "p2": "Die Liste beginnt mit den vier wichtigsten: Versicherung bei <g>+3</g>, Stehenbleiben mit 16 gegen eine 10 bei <g>0</g>, Stehenbleiben mit 15 gegen eine 10 bei <g>+4</g>, und das Splitten eines Zehnerpaars gegen eine 5 bei <g>+5</g>. Wenn du sonst nichts lernst, lerne diese.",
           "p3": "Die Züge mit negativem Index sind die, die Anfänger vergessen: Bei niedrigem Count <c>ziehst</c> du bei Händen, bei denen die Basisstrategie stehen bleibt, etwa 12 gegen 4, 5 oder 6 und 13 gegen 2 oder 3. Sie kommen ständig vor, denn niedrige Counts sind so häufig wie hohe.",
-          "p4": "Die Tabellen unten werden aus der Engine dieses Trainers erzeugt — dieselben Zahlen, an denen dich der Casino-Tisch misst, sie können also nicht auseinanderlaufen. Die Indizes gelten für ein Spiel mit sechs Decks, bei dem der Dealer auf Soft 17 stehen bleibt. Die Abweichungs-Stufe der <c>Lernkarten</c> lehrt jede einzelne als Situation statt als Zeile in einer Liste."
+          "p4": "Die Tabellen unten werden aus der Engine dieses Trainers erzeugt — dieselben Zahlen, an denen dich der Casino-Tisch misst, sie können also nicht auseinanderlaufen. Die Indizes gelten für ein Spiel mit sechs Decks, bei dem der Dealer auf weicher 17 stehen bleibt. Die Abweichungs-Stufe der <c>Lernkarten</c> lehrt jede einzelne als Situation statt als Zeile in einer Liste."
         }
       },
       "bet-spread": {
         "title": "Bet Spread",
         "body": "Du setzt klein, wenn der Count tief ist, und gross, wenn er hoch ist — dieser Abstand ist dein <c>Bet Spread</c>. Fast der ganze Gewinn eines Zählers kommt daher, mehr Geld auf den Tisch zu bringen, wenn die Chancen für dich stehen. Ein Spread von <g>1–16</g> ist ein verbreiteter professioneller Standard.",
         "more": {
-          "p1": "Fast der gesamte Gewinn eines Zählers kommt aus einer Sache: mehr Geld auf dem Tisch zu haben, wenn der True Count hoch ist, als wenn er niedrig ist. Das Verhältnis zwischen deinem kleinsten und größten Einsatz ist dein <c>Bet Spread</c>. Ein Spread von <g>1–8</g> an einem 25er-Tisch heißt 25 bei neutralem Count und 200 an der Spitze.",
+          "p1": "Fast der gesamte Gewinn eines Zählers kommt aus einer Sache: mehr Geld auf dem Tisch zu haben, wenn der True Count hoch ist, als wenn er niedrig ist. Das Verhältnis zwischen deinem kleinsten und grössten Einsatz ist dein <c>Bet Spread</c>. Ein Spread von <g>1–8</g> an einem 25er-Tisch heisst 25 bei neutralem Count und 200 an der Spitze.",
           "p2": "Eine übliche Rampe für sechs Decks: eine Einheit bei True Count <g>+1 oder darunter</g>, zwei Einheiten bei <g>+2</g>, vier bei <g>+3</g>, acht bei <g>+4</g>, und dort entweder aufhören oder bei +5 auf zwölf oder sechzehn gehen. Die Faustregel dahinter ist Kelly: Setze etwa deinen Vorteil in Prozent deiner Bankroll — bei einem Prozent Vorteil ein Prozent dessen, was du hast.",
           "p3": "Die Bankroll ist das, was die Spreizung überlebbar macht. Die Schwankungen sind selbst mit Vorteil brutal; eine gängige Richtlinie sind mindestens <g>100 bis 200</g> Höchsteinsätze, und je kleiner die Bankroll, desto höher das Risiko, alles zu verlieren, bevor sich der Vorteil zeigt.",
           "p4": "Dann ist da noch die Frage der Tarnung: Von einer Einheit auf sechzehn zu springen, sobald der Count steigt, ist das Sichtbarste, was ein Zähler tun kann. In Stufen hochzugehen und nicht sofort aufs Minimum zu fallen, wenn der Count sinkt, kostet ein wenig Vorteil und kauft viel Zeit am Tisch. Der Modus <c>Bet Spread</c> trainiert die Rampe; die Casino-Session bewertet jeden Einsatz, den du machst, daran."
@@ -1424,10 +1459,10 @@
         "title": "Deck-Schätzung",
         "body": "Um aus dem Running Count einen True Count zu machen, musst du abschätzen, wie viele Decks übrig sind — mit blossem Auge, an der Dicke im Ablagefach, genau wie am echten Tisch. Das klingt schwer, geht mit Übung aber schnell. Genau das trainiert der Modus <c>Deck-Schätzung</c>.",
         "more": {
-          "p1": "Der True Count braucht eine Zahl, die der Tisch dir nicht zeigt: wie viele Decks noch auszuteilen sind. Du liest sie an der Ablage ab. Ein Deck mit 52 Karten ist etwa <g>1,5 cm</g> (0,6 Zoll) hoch, ein Schlitten mit sechs Decks steht also rund 9 cm hoch, und eine Ablage mit 3 cm Karten heißt, zwei Decks sind weg und vier bleiben.",
-          "p2": "Schätze in halben Decks, nicht in Karten. Schau auf die Ablage, schätze die abgelegten Karten, ziehe sie vom Schlitten ab. In einem Schlitten mit sechs Decks und etwa <g>2,5 Decks</g> in der Ablage bleiben <g>3,5</g>. Denk daran, dass die Schnittkarte meist bei rund 75 % Durchdringung sitzt, das letzte anderthalb Deck wird also nie ausgeteilt — was zählt, ist der Count gegenüber dem, was tatsächlich gespielt wird.",
+          "p1": "Der True Count braucht eine Zahl, die der Tisch dir nicht zeigt: wie viele Decks noch auszuteilen sind. Du liest sie an der Ablage ab. Ein Deck mit 52 Karten ist etwa <g>1,5 cm</g> (0,6 Zoll) hoch, ein Schlitten mit sechs Decks steht also rund 9 cm hoch, und eine Ablage mit 3 cm Karten heisst, zwei Decks sind weg und vier bleiben.",
+          "p2": "Schätze in halben Decks, nicht in Karten. Schau auf die Ablage, schätze die abgelegten Karten, ziehe sie vom Schlitten ab. In einem Schlitten mit sechs Decks und etwa <g>2,5 Decks</g> in der Ablage bleiben <g>3,5</g>. Denk daran, dass die Schnittkarte meist bei rund 75 % Durchdringung sitzt, das letzte anderthalb Deck wird also nie ausgeteilt — aber auch diese Karten hast du nicht gesehen, sie bleiben also in der Zahl, durch die du teilst.",
           "p3": "Halbdeck-Genauigkeit reicht, weniger nicht. Ein Running Count von +6 bei drei verbleibenden Decks ist ein True Count von <g>+2</g>; verschätzt du die Ablage um ein Deck, nennst du ihn <g>+3</g>, setzt den falschen Betrag und machst eine Abweichung, die du nicht hättest machen sollen. Die meisten Zählfehler an echten Tischen sind Schätzfehler, keine Additionsfehler.",
-          "p4": "Mit Wiederholung wird es schnell, wie ein Glas als halb voll zu erkennen. Der Modus <c>Deck-Schätzung</c> zeigt dir Ablagestapel zufälliger Größe und bewertet deine Schätzung; ziele darauf, jedes Mal innerhalb eines halben Decks zu liegen, und mach es dann bei laufendem Count."
+          "p4": "Mit Wiederholung wird es schnell, wie ein Glas als halb voll zu erkennen. Der Modus <c>Deck-Schätzung</c> zeigt dir Ablagestapel zufälliger Grösse und bewertet deine Schätzung; ziele darauf, jedes Mal innerhalb eines halben Decks zu liegen, und mach es dann bei laufendem Count."
         }
       }
     },
@@ -1453,22 +1488,23 @@
       "otherwise": "Darunter",
       "any": "Jede Hand",
       "insurance": "Versicherung nehmen",
-      "note": "Erzeugt aus der Engine dieses Trainers — dieselben Zahlen, an denen dich der Casino-Tisch misst. Sechs Decks, Dealer bleibt bei Soft 17 stehen, Late Surrender für die Fab 4."
+      "noInsurance": "Keine Versicherung",
+      "note": "Erzeugt aus der Engine dieses Trainers — dieselben Zahlen, an denen dich der Casino-Tisch misst. Sechs Decks, Dealer bleibt bei weicher 17 stehen, Late Surrender für die Fab 4."
     },
     "faq": {
       "title": "Häufige Fragen",
       "q1": "Ist Kartenzählen illegal?",
-      "a1": "Nein. Kartenzählen heißt, über die Karten nachzudenken, die du gesehen hast, und kein Gesetz irgendwo verbietet das. Was Casinos dürfen, ist dich nicht spielen zu lassen — ein Casino ist Privatgelände. Ein Gerät oder ein versteckter Helfer ist etwas anderes und in den meisten Ländern illegal. Dieser Trainer lehrt ausschließlich die geistige Fähigkeit.",
+      "a1": "Nein. Kartenzählen heisst, über die Karten nachzudenken, die du gesehen hast, und kein Gesetz irgendwo verbietet das. Was Casinos dürfen, ist dich nicht spielen zu lassen — ein Casino ist Privatgelände. Ein Gerät oder ein versteckter Helfer ist etwas anderes und in den meisten Ländern illegal. Dieser Trainer lehrt ausschliesslich die geistige Fähigkeit.",
       "q2": "Wie lange dauert es, Hi-Lo zu lernen?",
       "a2": "Die meisten halten nach einer Woche täglicher Übung einen genauen Running Count über ein einzelnes Deck und erreichen Tischgeschwindigkeit — eine Karte pro Sekunde oder schneller, mit True-Count-Umrechnung und Basisstrategie nebenher — in ein bis drei Monaten. Das Schwere ist nicht das Zählen; es ist, es zu tun, während alles andere passiert.",
       "q3": "Welches Zählsystem sollte ein Anfänger nutzen?",
       "a3": "Hi-Lo. Es holt etwa 97 % des Wertes, den ein perfektes System liefern könnte, es ist eine einzige Stufe aus +1 und −1, und jedes ernsthafte Team nutzt es. Mehrstufige Systeme bringen einen Bruchteil eines Prozents mehr, für viel mehr Aufwand und mehr Fehler.",
-      "q4": "Wie groß ist der Vorteil eines Kartenzählers?",
+      "q4": "Wie gross ist der Vorteil eines Kartenzählers?",
       "a4": "Klein. Ein guter Zähler mit solidem Bet Spread bei anständigen Regeln hat über das ganze Spiel einen Vorteil von etwa 0,5 bis 1,5 Prozent — mit brutalen kurzfristigen Schwankungen. Es ist eine Mühe, gemessen über Tausende von Händen, kein Weg, ein Casino an einem Abend zu schlagen.",
       "q5": "Muss ich mir jede gespielte Karte merken?",
       "a5": "Nein. Der Count ist eine einzige Zahl, die um eins rauf- und runtergeht. Du merkst dir nie einzelne Karten, nur die laufende Summe und ungefähr, wie viele Decks noch übrig sind.",
       "q6": "Welchen Bet Spread sollte ich nutzen?",
-      "a6": "Bei sechs Decks ist eine Spreizung von 1–8 bis 1–16 der professionelle Standard: eine Einheit bei True Count +1 oder darunter, Verdopplung mit jedem Punkt, gedeckelt bei acht bis sechzehn Einheiten. Alles Engere verschenkt den größten Teil des Vorteils; alles Weitere zieht Aufmerksamkeit auf sich.",
+      "a6": "Bei sechs Decks ist eine Spreizung von 1–8 bis 1–16 der professionelle Standard: eine Einheit bei True Count +1 oder darunter, Verdopplung mit jedem Punkt, gedeckelt bei acht bis sechzehn Einheiten. Alles Engere verschenkt den grössten Teil des Vorteils; alles Weitere zieht Aufmerksamkeit auf sich.",
       "q7": "Geht es in diesem Trainer um echtes Geld?",
       "a7": "Nein. Jede Hand ist simuliert. Der Trainer ist ein Lernwerkzeug für Basisstrategie und Hi-Lo-Kartenzählen; es gibt kein Glücksspiel, keine Einzahlungen und keine Auszahlungen."
     },
@@ -1478,10 +1514,16 @@
     "chapterOf": "Kapitel {{n}} von {{total}}",
     "hand": {
       "soft": "weich {{n}}",
-      "bust": "{{n}} — Bust"
+      "bust": "{{n}} — Bust",
+      "card": "{{suit}} {{rank}}",
+      "faceDown": "verdeckte Karte",
+      "hearts": "Herz",
+      "diamonds": "Karo",
+      "clubs": "Kreuz",
+      "spades": "Pik"
     },
     "hub": {
-      "sub": "Neun Kapitel, von den Spielregeln bis zur Einsatzspanne. Lies eins, dann übe es.",
+      "sub": "Neun Kapitel, von den Spielregeln bis zum Bet Spread. Lies eins, dann übe es.",
       "colStart": "Hier beginnen",
       "colCount": "Zählen",
       "basicsTitle": "So funktioniert Blackjack",
@@ -1489,13 +1531,13 @@
         "basics": "Regeln, Kartenwerte, weiche und harte Hände: alles, worauf der Rest aufbaut.",
         "what-is-counting": "Warum die Karten im Schlitten entscheiden, wer den Vorteil hat.",
         "hi-lo": "+1, 0 oder −1 pro Karte: der Running Count in einer Regel.",
-        "true-count": "Durch die restlichen Decks teilen, damit der Count überall dasselbe heißt.",
+        "true-count": "Durch die restlichen Decks teilen, damit der Count überall dasselbe heisst.",
         "basic-strategy": "Der richtige Zug für jede Hand gegen jede Dealerkarte.",
         "deviations": "Wann der Count dich von der Tabelle abweichen lässt, und ab welcher Zahl.",
         "i18-fab4": "Die 22 Count-Abweichungen, die sich lohnen, jede mit ihrer Zahl.",
         "bet-spread": "Mehr setzen, wenn der Count hoch ist, und wie weit die Spanne sein sollte.",
         "deck-estimation": "Am Ablagefach ablesen, wie viele Decks noch übrig sind.",
-        "faq": "Ist es legal, wie lange dauert es, wie groß ist der Vorteil?",
+        "faq": "Ist es legal, wie lange dauert es, wie gross ist der Vorteil?",
         "modes": "Was jeder Trainingsmodus aufbaut, und wann du ihn nutzt."
       },
       "progress": "{{done}} von {{total}} Kapiteln geübt",
@@ -1508,7 +1550,7 @@
       "next": "Weiter",
       "prev": "Zurück",
       "practiseTitle": "Gleich üben",
-      "planBody": "Dein Plan weiß, welcher Schritt als Nächstes kommt.",
+      "planBody": "Dein Plan weiss, welcher Schritt als Nächstes kommt.",
       "contents": "Kapitel",
       "minutesShort": "{{n}} Min."
     }
@@ -1566,7 +1608,7 @@
       "title": "Was ausgezahlt wird",
       "blackjack": "Blackjack",
       "win": "Gewinn",
-      "push": "Unentschieden",
+      "push": "Push (Unentschieden)",
       "winText": "Du bekommst deinen Einsatz zurück, plus denselben Betrag (1:1).",
       "bjText": "Ass + Zehner auf den ersten beiden Karten zahlt 3:2.",
       "pushText": "Gleiche Summe wie der Dealer — Einsatz zurück, nichts verloren.",
@@ -2029,7 +2071,7 @@
     "bankrollTracker": "Echtgeld-Logbuch",
     "learn": "Lernen",
     "analytics": "Auswertung",
-    "strategyChart": "Basisstrategie-Tabelle",
+    "strategyChart": "Strategietabelle",
     "achievements": "Auszeichnungen",
     "deviationTraining": "Abweichungs-Training",
     "casinoSessionTracker": "Tischverlauf"
@@ -2054,7 +2096,8 @@
     "nothingTracked": "Noch nichts erfasst. Spiel eine Session oder eine Übung — danach stehen hier deine Serie, deine Trefferquote und die Stelle, an der dein Vorteil verloren geht.",
     "tagline": "Hi-Lo, geübt bis der Count von allein kommt.",
     "stat": {
-      "streak": "{{count}}-Tage-Serie",
+      "streak_one": "{{count}}-Tag-Serie",
+      "streak_other": "{{count}}-Tage-Serie",
       "accuracy": "{{pct}} % Trefferquote",
       "timeLabel": "trainiert"
     },
@@ -2238,7 +2281,7 @@
     },
     "lightning_speed": {
       "title": "Blitztempo",
-      "desc": "Schaffe einen Speed Drill mit unter 500 ms im Schnitt"
+      "desc": "Schaffe einen Speed Drill mit 0,5 s pro Karte und jedem Count richtig (mindestens 3 Runden)"
     },
     "high_roller": {
       "title": "Grossspieler",
@@ -2249,10 +2292,13 @@
     "comeBack": "Komm morgen wieder",
     "nextMonday": "Neue Aufgabe am Montag",
     "remaining": "noch {{time}}",
-    "dayStreak": "{{n}} Tage in Folge",
-    "weekStreak": "{{n}} Wochen in Folge",
+    "dayStreak_one": "{{n}} Tag in Folge",
+    "dayStreak_other": "{{n}} Tage in Folge",
+    "weekStreak_one": "{{n}} Woche in Folge",
+    "weekStreak_other": "{{n}} Wochen in Folge",
     "xpEarned": "+{{xp}} XP verdient!",
     "msTarget": "{{done}} / Ziel {{target}} ms",
+    "ms": "{{v}} ms",
     "complete": "Erledigt",
     "toGo_one": "noch {{v}}",
     "toGo_other": "noch {{v}}"
@@ -2312,7 +2358,7 @@
     },
     "all_rounder": {
       "title": "Allrounder",
-      "desc": "Spiele alle 6 Trainingsmodi plus die Casino-Session"
+      "desc": "Spiele alle 4 Trainingsmodi und eine Casino-Session"
     },
     "high_roller_week": {
       "title": "Woche der Grossspieler",
@@ -2375,11 +2421,14 @@
       "up": "Deine Trefferquote ist gegenüber dem Vorzeitraum um {{delta}} gestiegen — der Schwung ist auf deiner Seite.",
       "down": "Die Trefferquote ist in diesem Zeitraum um {{delta}} gefallen — ein, zwei konzentrierte Durchgänge fangen das auf.",
       "streak": "Du bist auf einer {{streak}} — Regelmässigkeit ist der eigentliche Vorteil eines Zählers. Halte sie am Leben.",
-      "steady": "Du hältst {{acc}} Trefferquote über {{n}} Durchgänge — solide Arbeit. Nimm als Nächstes einen schwachen Modus."
+      "steady_one": "Du hältst {{acc}} Trefferquote über {{n}} Durchgang — solide Arbeit. Nimm als Nächstes einen schwachen Modus.",
+      "steady_other": "Du hältst {{acc}} Trefferquote über {{n}} Durchgänge — solide Arbeit. Nimm als Nächstes einen schwachen Modus."
     },
-    "streakDays": "{{n}}-Tage-Serie",
+    "streakDays_one": "{{n}}-Tag-Serie",
+    "streakDays_other": "{{n}}-Tage-Serie",
     "loading": "Zahlen werden geladen …",
-    "streakDaysShort": "{{n}}-Tage-Serie",
+    "streakDaysShort_one": "{{n}}-Tag-Serie",
+    "streakDaysShort_other": "{{n}}-Tage-Serie",
     "noStreak": "Keine laufende Serie",
     "col": {
       "when": "Wann",
@@ -2388,7 +2437,10 @@
       "hands": "Hände"
     },
     "planStrip": "Trainingsplan · {{done}} von {{total}} Stufen",
-    "edgeStats": "{{sessions}} Durchgänge · {{hands}} Hände",
+    "edgeSessions_one": "{{n}} Durchgang",
+    "edgeSessions_other": "{{n}} Durchgänge",
+    "edgeHands_one": "{{n}} Hand",
+    "edgeHands_other": "{{n}} Hände",
     "noAchievements": "Noch keine Auszeichnungen freigeschaltet. Bleib dran!",
     "heatLess": "weniger",
     "heatMore": "mehr",
@@ -2406,7 +2458,18 @@
     "deltaPoints": "{{v}} Pp",
     "streakUnit_one": "Tag",
     "streakUnit_other": "Tage",
-    "bestStreak": "Rekord {{n}}",
+    "recordDays_one": "Rekord {{count}} Tag",
+    "recordDays_other": "Rekord {{count}} Tage",
+    "weakNone": "Keine schwachen Hände in diesem Zeitraum — die geübten sitzen.",
+    "heatCell": "{{date}} · {{minutes}} Min.",
+    "heatCellNone": "{{date}} · nicht geübt",
+    "resetDialog": {
+      "title": "Trainingsverlauf löschen?",
+      "body": "Deine Sessions und die daraus gebaute Auswertung sind endgültig weg. Level, XP und Auszeichnungen bleiben.",
+      "confirm": "Verlauf löschen",
+      "keep": "Behalten",
+      "done": "Trainingsverlauf gelöscht."
+    },
     "tagStrong": "Stark",
     "tagFocus": "Fokus",
     "recentAchievements": "Neueste Auszeichnungen",
@@ -2457,7 +2520,12 @@
     "winPlus": "Gewinn +",
     "hoursShort": "{{n}} Std.",
     "emptySessions": "Noch keine Sessions. Trag deinen ersten Casinobesuch ein!",
-    "nSessions": "{{n}} Durchgänge",
+    "nSessions_one": "{{n}} Durchgang",
+    "nSessions_other": "{{n}} Durchgänge",
+    "perHourSuffix": "{{v}}/Std.",
+    "casinoPlaceholder": "z. B. Bellagio",
+    "lossStreak": "Verlustserie",
+    "deleteSession": "Session löschen",
     "intro": {
       "title": "Deine Echtgeld-Sessions und wo deine Bankroll steht",
       "body": "Nach einem Abend im echten Casino trägst du eine Zeile ein: wo, wie lange, gewonnen oder verloren. Den Rest macht das Logbuch.",
@@ -2471,7 +2539,7 @@
     }
   },
   "chart": {
-    "title": "Basisstrategie-Tabelle",
+    "title": "Strategietabelle",
     "sub": "Die vollständige Basisstrategie — wähle eine Zelle für Details.",
     "dealerRule": "Dealer-Regel",
     "proHeadline": "Abweichungen gehören zu Pro — sieh genau, wann der Count die Basisstrategie aussticht.",
@@ -2482,7 +2550,6 @@
     "countDeviation": "Count-Abweichung",
     "atTrueCount": "Ab True Count",
     "deviationsToggle": "Abweichungen (Illustrious 18)",
-    "rulesLine": "{{rules}} · 6 Decks · DAS · Late Surrender · Für Details eine Zelle wählen",
     "handHeader": "Hand",
     "yourHand": "Deine Hand:",
     "vsDealer": "gegen Dealer:",
@@ -2546,27 +2613,27 @@
         "description": "Hi-Lo-Kartenzählen für Einsteiger: Running Count, True Count, Basisstrategie, Illustrious 18 und Fab 4, Bet Spread und Deck-Schätzung."
       },
       "login": {
-        "title": "Anmelden — Blackjack Kartenzähl-Trainer",
+        "title": "Anmelden — Blackjack Trainer fürs Kartenzählen",
         "description": "Melde dich an oder erstelle ein kostenloses Konto, um Hi-Lo-Kartenzählen zu trainieren und deinen Fortschritt geräteübergreifend zu behalten."
       },
       "app": {
-        "title": "Training — Blackjack Kartenzähl-Trainer",
+        "title": "Training — Blackjack Trainer",
         "description": "Dein Trainingsplan, Übungen, Lernkarten, Bet Spread, Deck-Schätzung und der Casino-Tisch."
       },
       "account": {
-        "title": "Konto — Blackjack Kartenzähl-Trainer",
+        "title": "Konto — Blackjack Trainer",
         "description": "Dein Tarif, Profilbild, Einstellungen und Daten."
       },
       "terms": {
-        "title": "Nutzungsbedingungen — Blackjack Kartenzähl-Trainer",
-        "description": "Die Bedingungen, unter denen der Blackjack Kartenzähl-Trainer angeboten wird: was der Dienst ist, was er nicht ist, Abos, Kündigung und Haftung."
+        "title": "Nutzungsbedingungen — Blackjack Trainer fürs Kartenzählen",
+        "description": "Die Bedingungen für den Blackjack Trainer fürs Kartenzählen: was der Dienst ist, was er nicht ist, Abos, Preise, Kündigung und Haftung."
       },
       "privacy": {
-        "title": "Datenschutz — Blackjack Kartenzähl-Trainer",
+        "title": "Datenschutz — Blackjack Trainer fürs Kartenzählen",
         "description": "Welche Daten der Blackjack Kartenzähl-Trainer speichert, wo sie verarbeitet werden, wie lange, und deine Rechte nach Schweizer und EU-Datenschutzrecht."
       },
       "contact": {
-        "title": "Kontakt & Impressum — Blackjack Kartenzähl-Trainer",
+        "title": "Kontakt & Impressum — Blackjack Trainer fürs Kartenzählen",
         "description": "Wer den Blackjack Kartenzähl-Trainer betreibt und wie du uns für Support, Abrechnung und Datenanfragen erreichst."
       },
       "learn-card-counting": {
@@ -2606,7 +2673,7 @@
         "description": "Kostenlose Blackjack Strategie Tabelle für 6 Decks, S17 und H17: harte und weiche Hände und Paare gegen jede Dealerkarte. Online nutzen oder ausdrucken."
       },
       "admin-analytics": {
-        "title": "Website-Statistik — Blackjack Card Counting Trainer",
+        "title": "Website-Statistik — Blackjack Trainer",
         "description": "Besucher, Seitenaufrufe, Sitzungsdauer, Registrierungen und zahlende Kunden."
       },
       "try": {
@@ -2699,7 +2766,8 @@
       "payingNow": "Stand jetzt, nicht pro Zeitraum"
     },
     "sessions": "Sitzungen",
-    "sessionsCount": "{{count}} Sitzungen",
+    "sessionsCount_one": "{{count}} Sitzung",
+    "sessionsCount_other": "{{count}} Sitzungen",
     "perDay": "Pro Tag",
     "topPages": "Top-Seiten",
     "referrers": "Herkunft",
@@ -2741,7 +2809,7 @@
         "visitors": "Besucher",
         "signupViews": "Registrierformular gesehen",
         "registrations": "Registriert",
-        "firstSessions": "Erste Trainingssitzung",
+        "firstSessions": "Erste Trainingssession",
         "paywallViews": "Pro-Angebot gesehen",
         "checkoutStarts": "Bezahlvorgang gestartet",
         "payingCustomers": "Zahlende Kunden"
@@ -2848,8 +2916,8 @@
     "restored": "Wieder online – alles ist gespeichert.",
     "signOut": {
       "title": "Noch nicht alles hochgeladen",
-      "body_one": "{{count}} Trainingssitzung wurde noch nicht hochgeladen. Wenn du dich jetzt abmeldest, wird sie von diesem Gerät gelöscht.",
-      "body_other": "{{count}} Trainingssitzungen wurden noch nicht hochgeladen. Wenn du dich jetzt abmeldest, werden sie von diesem Gerät gelöscht.",
+      "body_one": "{{count}} Trainingssession wurde noch nicht hochgeladen. Wenn du dich jetzt abmeldest, wird sie von diesem Gerät gelöscht.",
+      "body_other": "{{count}} Trainingssessions wurden noch nicht hochgeladen. Wenn du dich jetzt abmeldest, werden sie von diesem Gerät gelöscht.",
       "stay": "Angemeldet bleiben",
       "anyway": "Trotzdem abmelden"
     }
@@ -2971,10 +3039,10 @@
     "read": {
       "title": "So liest du die Tabelle",
       "p1": "Such deine Hand in der linken Spalte und die offene Karte des Dealers in der Kopfzeile. Die Zelle, in der sich Zeile und Spalte treffen, ist der Spielzug. Harte Summen sind Hände ohne Ass oder mit einem Ass, das als 1 zählen muss. Weiche Hände haben ein Ass, das noch als 11 zählt: A,7 ist weiche 18. Die Paar-Tabelle gilt nur für deine ersten zwei Karten.",
-      "p2": "<b>H</b> Ziehen: eine weitere Karte nehmen. <b>S</b> Stehen: keine Karte mehr. <b>D</b> Verdoppeln: den Einsatz verdoppeln und genau eine Karte nehmen. Wo der Tisch kein Verdoppeln erlaubt, ziehst du, außer bei weicher 18 und weicher 19, dort bleibst du stehen. <b>SP</b> Splitten: aus dem Paar zwei Hände machen, jede mit eigenem Einsatz. <b>SU</b> Aufgeben: die Hand abgeben und den halben Einsatz behalten. Wird Aufgeben nicht angeboten, ziehst du; unter H17 bleibst du gegen ein Ass auf 17 stehen und splittest 8,8.",
-      "p3": "S17 oder H17: Der Schalter über der Tabelle wechselt sie. S17 heißt, der Dealer bleibt auf weicher 17 stehen, H17, dass er darauf zieht; meist steht es auf dem Filz. Sechs Zellen ändern sich. Unter H17 verdoppelst du 11 gegen ein Ass, weiche 18 gegen eine 2 und weiche 19 gegen eine 6, und du gibst 15, 17 und 8,8 gegen ein Ass auf. H17 kostet den Spieler etwa 0,2 Prozent.",
+      "p2": "<b>H</b> Ziehen: eine weitere Karte nehmen. <b>S</b> Stehen: keine Karte mehr. <b>D</b> Verdoppeln: den Einsatz verdoppeln und genau eine Karte nehmen. Wo der Tisch kein Verdoppeln erlaubt, ziehst du, ausser bei weicher 18 und weicher 19, dort bleibst du stehen. <b>SP</b> Splitten: aus dem Paar zwei Hände machen, jede mit eigenem Einsatz. <b>SU</b> Aufgeben: die Hand abgeben und den halben Einsatz behalten. Wird Aufgeben nicht angeboten, ziehst du; unter H17 bleibst du gegen ein Ass auf 17 stehen und splittest 8,8.",
+      "p3": "S17 oder H17: Der Schalter über der Tabelle wechselt sie. S17 heisst, der Dealer bleibt auf weicher 17 stehen, H17, dass er darauf zieht; meist steht es auf dem Filz. Sechs Zellen ändern sich. Unter H17 verdoppelst du 11 gegen ein Ass, weiche 18 gegen eine 2 und weiche 19 gegen eine 6, und du gibst 15, 17 und 8,8 gegen ein Ass auf. H17 kostet den Spieler etwa 0,2 Prozent.",
       "p4": "Die übrigen Regeln der Tabelle: sechs Decks, Verdoppeln nach dem Split (DAS), Late Surrender und 3:2 für einen Blackjack. Für vier oder acht Decks stimmt sie in der Praxis ebenso. Meide Tische, die 6:5 für einen Blackjack zahlen: Das kostet etwa 1,4 Prozent, mehr als jede Tabelle zurückholen kann.",
-      "p5": "Wann du abweichst: Die Basisstrategie ist der beste Zug, wenn du nichts über die Karten weißt, die noch im Schlitten sind. Ein Kartenzähler weiß etwas, und bei bestimmten True Counts ist ein anderer Zug besser: 16 gegen eine 10 ab True Count 0 stehen, Versicherung ab +3 nehmen. Die wertvollsten davon sind die <dev>Illustrious 18 und Fab 4</dev>. Mit <pro>Pro</pro> erscheinen sie in dieser Tabelle als nummerierte Marken."
+      "p5": "Wann du abweichst: Die Basisstrategie ist der beste Zug, wenn du nichts über die Karten weisst, die noch im Schlitten sind. Ein Kartenzähler weiss etwas, und bei bestimmten True Counts ist ein anderer Zug besser: 16 gegen eine 10 ab True Count 0 stehen, Versicherung ab +3 nehmen. Die wertvollsten davon sind die <dev>Illustrious 18 und Fab 4</dev>. Mit <pro>Pro</pro> erscheinen sie in dieser Tabelle als nummerierte Marken."
     },
     "summary": {
       "title": "Die Tabelle in sieben Zeilen (S17)",
@@ -2984,10 +3052,15 @@
       "i4": "Harte 12 bis 16: gegen 2 bis 6 stehen (12 nur gegen 4 bis 6), gegen 7 bis Ass ziehen.",
       "i5": "16 gegen 9, 10 und Ass aufgeben, 15 gegen 10.",
       "i6": "Weiche 17 oder weniger: ziehen, oder gegen die kleinen Karten verdoppeln, die die Tabelle zeigt.",
-      "i7": "Harte 17 und mehr, weiche 19 und mehr: stehen."
+      "i7": "Harte 17 und mehr, weiche 19 und mehr: stehen.",
+      "titleH17": "Die Tabelle in sieben Zeilen (H17)",
+      "i1H17": "Asse immer splitten. Achten auch, ausser gegen ein Ass: dort aufgeben.",
+      "i3H17": "11 gegen jede Karte verdoppeln, 10 gegen 2 bis 9.",
+      "i5H17": "16 gegen 9, 10 und Ass aufgeben, 15 gegen 10 und Ass, 17 und 8,8 gegen Ass.",
+      "i7H17": "Harte 17 und mehr, weiche 19 und mehr: stehen. Nur weiche 19 gegen 6 verdoppeln."
     },
     "faq": {
-      "title": "Fragen zur Strategie-Tabelle",
+      "title": "Fragen zur Strategietabelle",
       "q1": "Gewinnt man mit der Basisstrategie?",
       "a1": "Nein. Sie ist der Zug, der am wenigsten verliert. Mit den Regeln dieser Tabelle behält das Casino einen Vorteil von etwa 0,4 Prozent unter S17 und 0,6 Prozent unter H17, rund 40 bis 60 Cent je 100 Dollar Einsatz. Wer nach Gefühl spielt, gibt meist 2 Prozent oder mehr ab. Den Vorteil auf deine Seite holst du nur mit Kartenzählen: höher setzen, wenn der Count hoch ist, und die Abweichungen spielen.",
       "q2": "Gilt die Tabelle auch für ein einzelnes Deck?",
@@ -3031,7 +3104,7 @@
     "tc": {
       "title": "True-Count-Rechner",
       "intro": "Gib den Running Count und die verbleibenden Decks ein — oder die seit dem Mischen ausgeteilten Karten — und erhalte den True Count, auf ein Halbes gerundet, mit dem Einsatz, der dazu passt.",
-      "mode": "Was weißt du?",
+      "mode": "Was weisst du?",
       "modeDecks": "Verbleibende Decks",
       "modeCards": "Ausgeteilte Karten",
       "runningCount": "Running Count",
@@ -3050,6 +3123,7 @@
       "edge": "Spielervorteil etwa {{edge}} %",
       "meaning": {
         "low": "Das Haus ist noch im Vorteil: Setz das Tischminimum.",
+        "even": "Etwa ausgeglichen: Erhöhen lohnt noch nicht, setz das Tischminimum.",
         "up": "Jetzt liegt der Vorteil bei dir: Setz {{units}} Einheiten.",
         "top": "Das obere Ende des Spreads: {{units}} Einheiten, egal wie hoch der Count steigt."
       },
@@ -3058,7 +3132,7 @@
       "prompt": "Gib einen Running Count ein, um den True Count zu sehen.",
       "errors": {
         "runningCount": "Gib den Running Count ein: eine Zahl zwischen −200 und +200.",
-        "decksRemaining": "Verbleibende Decks: mehr als 0 und höchstens 8, zum Beispiel 2,5.",
+        "decksRemaining": "Verbleibende Decks: mindestens 0,25 und höchstens 8, zum Beispiel 2,5.",
         "decksInShoe": "Decks im Schlitten: eine ganze Zahl von 1 bis 8.",
         "cardsSeen": "Ausgeteilte Karten: eine ganze Zahl von 0 bis {{max}}."
       },
@@ -3078,12 +3152,12 @@
     "close": "Schliessen"
   },
   "notFound": {
-    "metaTitle": "Seite nicht gefunden — Blackjack Card Counting Trainer",
+    "metaTitle": "Seite nicht gefunden — Blackjack Trainer",
     "title": "Diese Seite gibt es nicht",
     "body": "Der Link ist vielleicht veraltet oder falsch geschrieben. Hier findest du, was die meisten suchen:",
     "home": "Startseite",
     "learn": "Kartenzählen lernen",
-    "chart": "Basic-Strategy-Tabelle",
+    "chart": "Strategietabelle",
     "app": "Trainer öffnen"
   }
 }

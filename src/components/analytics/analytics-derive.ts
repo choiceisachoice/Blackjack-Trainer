@@ -2,8 +2,9 @@ import type {
   TrainingMode,
   TrainingSessionResult,
 } from '../../services/stats-types'
-import { dayKey, shiftDayKey } from '../../services/date-utils'
-import { activeLocale } from '../../i18n'
+import { dayKey, shiftDayKey, daysBetweenKeys } from '../../services/date-utils'
+import { durationText } from '../../services/duration'
+import i18next, { activeLocale } from '../../i18n'
 import type { Translate } from '../../i18n/translate'
 
 /** Selectable time window for the dashboard. */
@@ -51,11 +52,8 @@ export const MODE_DISPLAY: Record<TrainingMode, { labelKey: string; color: strin
 
 /** Format seconds into a compact human duration (e.g. "2h 5m", "40m", "< 1m"). */
 export function formatDuration(seconds: number): string {
-  if (seconds < 60) return '< 1m'
-  const hours = Math.floor(seconds / 3600)
-  const mins = Math.floor((seconds % 3600) / 60)
-  if (hours > 0) return `${hours}h ${mins}m`
-  return `${mins}m`
+  if (seconds < 60) return `< ${durationText({ minutes: 1 })}`
+  return durationText(splitHoursMinutes(seconds))
 }
 
 /** Split seconds into whole hours and minutes for a two-part KPI display. */
@@ -126,13 +124,17 @@ export function percentMarked(share: number): string {
  * The name a misplayed hand is shown under.
  *
  * Hands are stored by the engine's own name ("16 vs 10"), which reads the
- * same in every language — except the one side bet, stored as "Insurance".
+ * same in every language — except the one side bet, stored as "Insurance",
+ * and the Fab 4 surrender of 15 against 10, stored as "15 vs 10 (surrender)"
+ * to keep it apart from the stand index on the same hand: its bracket takes
+ * the reader's word for the play.
  *
  * @param name - The stored deviation name
  * @param t - Translator
  */
 export function handLabel(name: string, t: Translate): string {
-  return name === 'Insurance' ? t('actions.insurance') : name
+  if (name === 'Insurance') return t('actions.insurance')
+  return name.replace(/\(surrender\)$/, () => `(${t('actions.surrender')})`)
 }
 
 /** Inclusive lower-bound timestamp (ms) for a range, or -Infinity for `all`. */
@@ -252,7 +254,13 @@ export function buildKpis(
 ): Kpi[] {
   const cur = filterByRange(sessions, range, now)
   const prev = filterPreviousRange(sessions, range, now)
-  const comparable = Number.isFinite(RANGE_DAYS[range])
+  // A change needs something to be measured against. A history that starts
+  // inside the window has no "before": the tiles read "34 ▲ +34", the value
+  // repeated as a gain. Someone who trained earlier and then skipped the
+  // previous window does have one — theirs really was zero — and keeps it.
+  const windowStart = rangeStartMs(now, range)
+  const hasEarlier = sessions.some(s => new Date(s.timestamp).getTime() < windowStart)
+  const comparable = Number.isFinite(RANGE_DAYS[range]) && hasEarlier
 
   const curAcc = accuracyOf(cur)
   const prevAcc = accuracyOf(prev)
@@ -267,7 +275,7 @@ export function buildKpis(
   const curTime = sumBy(cur, s => s.durationSeconds)
   const timeDelta = comparable ? curTime - sumBy(prev, s => s.durationSeconds) : null
 
-  const fmtSigned = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`
+  const fmtSigned = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n).toLocaleString(activeLocale())}`
   const time = splitHoursMinutes(curTime)
 
   return [
@@ -318,9 +326,9 @@ export function buildKpis(
 
 /** Format an {hours, minutes} pair for the training-time KPI display. */
 function formatTimeDisplay({ hours, minutes }: { hours: number; minutes: number }): string {
-  if (hours === 0 && minutes === 0) return '0~m'
-  if (hours === 0) return `${minutes}~m`
-  return `${hours}~h ${minutes}~m`
+  // `~` marks the unit for the tile, which prints it small after its figure.
+  const min = i18next.t('units.minute', { n: `${minutes}~` })
+  return hours === 0 ? min : `${i18next.t('units.hour', { n: `${hours}~` })} ${min}`
 }
 
 /** A point on the accuracy trend line. */
@@ -352,10 +360,53 @@ export function buildTrend(
   }))
 }
 
-/** A single heatmap cell: date + normalized intensity level 0–4. */
+/**
+ * The trend chart's vertical scale: where the axis starts and which lines it
+ * draws.
+ *
+ * The axis ran from 40 to 100 whatever the data was, so a day at 25 % drew the
+ * line out through the bottom of the chart. It starts at 40 as long as every
+ * day is above that, and otherwise at the ten below the lowest day.
+ *
+ * @param accuracies - The plotted values, 0–100
+ */
+export function trendScale(accuracies: number[]): { lo: number; ticks: number[] } {
+  const min = accuracies.length > 0 ? Math.min(...accuracies) : 100
+  const lo = Math.max(0, Math.min(40, Math.floor((min - 1) / 10) * 10))
+  const step = 100 - lo > 60 ? 20 : 10
+  const ticks: number[] = []
+  for (let g = lo + step; g < 100; g += step) ticks.push(g)
+  // The 90 % goal line is always there, whatever the step.
+  if (!ticks.includes(90)) ticks.push(90)
+  return { lo, ticks: ticks.sort((a, b) => a - b) }
+}
+
+/** A single heatmap cell: date, minutes practised, and intensity level 0–4. */
 export interface HeatCell {
   day: string
   level: number
+  /** Whole minutes practised that day (a session under a minute counts as one). */
+  minutes: number
+}
+
+/**
+ * The longest run of consecutive practice days in a history, by local
+ * calendar day — the same rule the current streak uses.
+ *
+ * The streak tile printed `lifetimeStats.bestStreak` as its record, which is
+ * the longest run of correct *answers* inside one session: "6 days, record 3".
+ *
+ * @param sessions - The whole history, not a range of it
+ */
+export function longestDayStreak(sessions: TrainingSessionResult[]): number {
+  const days = activeDaysAsc(sessions)
+  let best = 0
+  let run = 0
+  days.forEach((day, i) => {
+    run = i > 0 && daysBetweenKeys(days[i - 1], day) === 1 ? run + 1 : 1
+    best = Math.max(best, run)
+  })
+  return best
 }
 
 /**
@@ -400,7 +451,8 @@ export function buildHeatmap(
     const col: HeatCell[] = []
     for (let d = 0; d < 7; d++) {
       const key = dayKeys[w * 7 + d]
-      col.push({ day: key, level: level(minutesByDay.get(key) ?? 0) })
+      const mins = minutesByDay.get(key) ?? 0
+      col.push({ day: key, level: level(mins), minutes: mins > 0 ? Math.max(1, Math.round(mins)) : 0 })
     }
     columns.push(col)
   }
@@ -527,12 +579,31 @@ export function buildEdge(
   return { points, net: cumulative, sessions: casino.length, handsPlayed }
 }
 
-/** Aggregate per-deviation accuracy over range-filtered deviation sessions. */
+/**
+ * What a hand needs to be called weak in the list: missed at least this
+ * often, over at least this many attempts. Without it the list was simply the
+ * five lowest accuracies, so it named hands played 96 % right "most misplayed"
+ * and the drill button spent its time on them.
+ */
+export const WEAK_HAND_RULE = { minMissRate: 0.15, minAttempts: 3 } as const
+
+/**
+ * Aggregate per-deviation accuracy over range-filtered deviation sessions,
+ * weakest first.
+ *
+ * @param sessions - The whole history
+ * @param range - The window to read
+ * @param now - Reference "now"
+ * @param limit - How many hands at most
+ * @param rule - Optional threshold a hand must meet to be listed (see
+ *   `WEAK_HAND_RULE`); without it every attempted hand is ranked
+ */
 export function buildWeakestHands(
   sessions: TrainingSessionResult[],
   range: TimeRange,
   now: Date,
   limit = 5,
+  rule?: { minMissRate: number; minAttempts: number },
 ): { name: string; accuracy: number; attempts: number }[] {
   const cur = filterByRange(sessions, range, now)
   const accum: Record<string, { correct: number; total: number }> = {}
@@ -547,6 +618,9 @@ export function buildWeakestHands(
   return Object.entries(accum)
     .filter(([, v]) => v.total > 0)
     .map(([name, v]) => ({ name, accuracy: v.correct / v.total, attempts: v.total }))
+    // The miss rate is compared in whole thousandths: 1 − 0.85 is not 0.15 in
+    // floating point, and a hand at exactly the threshold belongs in the list.
+    .filter(h => !rule || (h.attempts >= rule.minAttempts && Math.round((1 - h.accuracy) * 1000) >= Math.round(rule.minMissRate * 1000)))
     .sort((a, b) => a.accuracy - b.accuracy)
     .slice(0, limit)
 }
@@ -560,8 +634,41 @@ export interface Insight {
   textKey: string
   /** Values interpolated into the message. */
   values?: Record<string, string | number>
+  /**
+   * Values that are messages themselves: translated first, then interpolated
+   * under their name and drawn in gold. The streak sentence expects a phrase
+   * ("a 6-day streak") and was handed the bare number — "You're on a 6" — and
+   * the trend sentences wrote percentage points as per cent.
+   */
+  phrases?: Record<string, { key: string; values: Record<string, string | number> }>
   /** Segments to render bold (matched literally within `text`). */
   highlights: string[]
+}
+
+/** A percentage-point change with one decimal in the active language, unsigned. */
+function pointsFigure(delta: number): string {
+  return Math.abs(delta).toLocaleString(activeLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
+
+/**
+ * The insight as the sentence to print and the parts of it to set in gold.
+ *
+ * The hand's name is translated on the way in, and its highlight with it, or
+ * the bold would look for "Insurance" in a sentence that says "Versicherung".
+ * Phrases are resolved the same way.
+ *
+ * @param insight - What `deriveInsight` picked
+ * @param t - Translator
+ */
+export function insightSentence(insight: Insight, t: Translate): { text: string; highlights: string[] } {
+  const values: Record<string, string | number> = { ...insight.values }
+  if (typeof values.name === 'string') values.name = handLabel(values.name, t)
+  const phrases = Object.entries(insight.phrases ?? {}).map(([name, p]) => [name, t(p.key, p.values)] as const)
+  for (const [name, text] of phrases) values[name] = text
+  return {
+    text: t(insight.textKey, values),
+    highlights: [...insight.highlights.map(h => handLabel(h, t)), ...phrases.map(([, text]) => text)],
+  }
 }
 
 /**
@@ -605,8 +712,10 @@ export function deriveInsight(
       return {
         icon: 'trendUp',
         textKey: 'analytics.insightMsg.up',
-        values: { delta: `+${formatPercent(delta / 100)}` },
-        highlights: [`+${formatPercent(delta / 100)}`],
+        // Percentage points, as the tile beside it says: 70 % → 90 % is +20
+        // points, and "+20 %" reads as a fifth more.
+        phrases: { delta: { key: 'analytics.deltaPoints', values: { v: `+${pointsFigure(delta)}` } } },
+        highlights: [],
       }
     }
     if (delta <= -3) {
@@ -615,8 +724,8 @@ export function deriveInsight(
         textKey: 'analytics.insightMsg.down',
         // No sign on the way down: the sentence already says "fell by", and
         // "fell by -3.2%" says it twice.
-        values: { delta: formatPercent(Math.abs(delta) / 100) },
-        highlights: [formatPercent(Math.abs(delta) / 100)],
+        phrases: { delta: { key: 'analytics.deltaPoints', values: { v: pointsFigure(delta) } } },
+        highlights: [],
       }
     }
   }
@@ -625,7 +734,7 @@ export function deriveInsight(
     return {
       icon: 'flame',
       textKey: 'analytics.insightMsg.streak',
-      values: { streak },
+      phrases: { streak: { key: 'analytics.streakDaysShort', values: { n: streak, count: streak } } },
       highlights: [],
     }
   }
@@ -634,7 +743,7 @@ export function deriveInsight(
   return {
     icon: 'sparkles',
     textKey: 'analytics.insightMsg.steady',
-    values: { acc: formatPercent(acc / 100, 0), n: cur.length },
+    values: { acc: formatPercent(acc / 100, 0), n: cur.length, count: cur.length },
     highlights: [formatPercent(acc / 100, 0)],
   }
 }

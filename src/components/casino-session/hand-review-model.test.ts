@@ -3,6 +3,7 @@ import { Action } from '../../engine/rules/types'
 import { Rank, Suit, type Card } from '../../engine/shoe/types'
 import type { PlayDecision, PlayerHandRecord } from '../../engine/casino-session/types'
 import { DEFAULT_CONFIG } from './helpers'
+import { NO_INSURANCE } from '../../engine/strategy/flashcards'
 import { chartRowForHand, formatTrueCount, handVerdict, reviewHand, sessionMisses, spotName, wantsReview } from './hand-review-model'
 
 const c = (rank: Rank, suit: Suit = Suit.Hearts): Card => ({ rank, suit })
@@ -44,7 +45,7 @@ describe('reviewHand', () => {
   it('grades the bet at a counting table and leaves it out of basic play', () => {
     const wrongBet = record({ betCorrect: false, correctBet: 100, playerBet: 25, trueCountAtBet: 3, decisions: [d(Action.Stand, Action.Stand)] })
     const counting = reviewHand(wrongBet, COUNTING)
-    expect(counting.bet).toEqual({ amount: 25, trueCount: 3, right: 100, isCorrect: false })
+    expect(counting.bet).toEqual({ amount: 25, boxes: null, trueCount: 3, right: 100, isCorrect: false })
     expect(counting.verdict).toBe('wrong')
     const basic = reviewHand(wrongBet, BASIC)
     expect(basic.bet).toBeNull()
@@ -64,6 +65,15 @@ describe('reviewHand', () => {
     expect(play.index).toEqual({ name: '16 vs 10', basic: Action.Hit, rule: { threshold: 0, above: Action.Stand, below: Action.Hit } })
     expect(r.deviation).toBe(true)
     expect(r.chart?.deviation).toBe(true)
+  })
+
+  it('names declining insurance, not "Hit", as the answer under the insurance index', () => {
+    const r = reviewHand(record({
+      decisions: [d(Action.Stand, Action.Stand, { trueCount: 3, basicAction: Action.Hit, deviationName: 'Insurance' })],
+    }), COUNTING)
+    const play = r.rows[0]
+    if (play.kind !== 'play') throw new Error('a play row')
+    expect(play.index?.rule).toEqual({ threshold: 3, above: Action.Insurance, below: NO_INSURANCE })
   })
 
   it('says why nothing was decided', () => {
@@ -168,7 +178,8 @@ describe('words and numbers', () => {
     expect(formatTrueCount(1.5, 'en')).toBe('+1.5')
     expect(formatTrueCount(1.5, 'de')).toBe('+1,5')
     expect(formatTrueCount(0, 'en')).toBe('0')
-    expect(formatTrueCount(-2, 'en')).toMatch(/^[-−]2$/)
+    expect(formatTrueCount(-2, 'en')).toBe('−2')
+    expect(formatTrueCount(-1.5, 'de')).toBe('−1,5')
   })
 })
 
@@ -190,5 +201,66 @@ describe('wantsReview', () => {
 
   it('never calls a review for hints at a basic-strategy table', () => {
     expect(wantsReview({ ...BASIC, trainingMode: false, showDeviationHints: true }, indexHand)).toBe(false)
+  })
+
+})
+
+/**
+ * A round with several boxes (audit, 12 Dec 2026): the review showed "You $58"
+ * for bets of $25, $125 and $25, and called the third box "Hand 4" after the
+ * first had been split.
+ */
+describe('reviewHand with several boxes', () => {
+  // Box 1 was split (two hands), box 2 is a blackjack, box 3 was surrendered.
+  const hands = [
+    [c(Rank.Eight), c(Rank.Three), c(Rank.Ten)],
+    [c(Rank.Eight, Suit.Spades), c(Rank.Two), c(Rank.Nine)],
+    [c(Rank.Ace), c(Rank.King)],
+    [c(Rank.Ten), c(Rank.Six)],
+  ]
+  const round = (over: Partial<PlayerHandRecord> = {}) => record({
+    playerHands: hands,
+    playerHandBoxes: [0, 0, 1, 2],
+    playerBet: 58, correctBet: 25, betCorrect: false,
+    playerBets: [25, 125, 25], playerBetsCorrect: [true, false, true],
+    decisions: [
+      d(Action.Split, Action.Split, { handIndex: 0 }),
+      d(Action.Double, Action.Hit, { handIndex: 0 }),
+      d(Action.Double, Action.Hit, { handIndex: 1 }),
+      d(Action.Surrender, Action.Surrender, { handIndex: 3 }),
+    ],
+    ...over,
+  })
+  const plays = (r: ReturnType<typeof reviewHand>) => r.rows.flatMap(row => (row.kind === 'play' ? [`${row.hand}${row.part ?? ''}`] : []))
+
+  it('names a hand by its box, and by a letter when the box was split', () => {
+    expect(plays(reviewHand(round(), COUNTING))).toEqual(['1', '1a', '1b', '3'])
+  })
+
+  it('still counts the split hands of a single box 1, 2, 3', () => {
+    const one = round({ playerHandBoxes: [0, 0, 0, 0], playerBets: undefined, playerBetsCorrect: undefined })
+    expect(plays(reviewHand(one, COUNTING))).toEqual(['1', '1', '2', '4'])
+  })
+
+  it('reads a record written before boxes were stored as it always did', () => {
+    const old = round({ playerHandBoxes: undefined, playerBets: undefined, playerBetsCorrect: undefined })
+    const r = reviewHand(old, COUNTING)
+    expect(plays(r)).toEqual(['1', '1', '2', '4'])
+    expect(r.bet?.boxes).toBeNull()
+  })
+
+  it('shows each box bet as it was put down, and which were off the ramp', () => {
+    const bet = reviewHand(round(), COUNTING).bet
+    expect(bet?.boxes).toEqual([
+      { amount: 25, isCorrect: true },
+      { amount: 125, isCorrect: false },
+      { amount: 25, isCorrect: true },
+    ])
+    expect(bet?.isCorrect).toBe(false)
+  })
+
+  it('keeps the one figure when every box carried the same bet', () => {
+    const even = round({ playerBet: 25, betCorrect: true, playerBets: [25, 25, 25], playerBetsCorrect: [true, true, true] })
+    expect(reviewHand(even, COUNTING).bet).toMatchObject({ amount: 25, boxes: null })
   })
 })

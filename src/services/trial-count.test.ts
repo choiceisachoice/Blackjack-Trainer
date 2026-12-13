@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { countRound, parseCountAnswer, tableTrueCount, type DealtHand } from './trial-count'
+import { cleanCountAnswer, countRound, parseCountAnswer, tableTrueCount, type DealtHand } from './trial-count'
 import { CasinoSessionEngine } from '../engine/casino-session/session-engine'
 import { guestTableConfig } from '../components/casino-session/trial-table'
 import { getHandValue } from '../engine/rules/hand-utils'
@@ -73,6 +73,36 @@ describe('countRound — against the engine', () => {
       expect(count.cards).toBe(engine.getCardsDealt())
     } finally {
       Math.random = random
+    }
+  })
+})
+
+describe('cleanCountAnswer', () => {
+  it('keeps one sign and three digits, with the real minus', () => {
+    expect(cleanCountAnswer('3')).toBe('3')
+    expect(cleanCountAnswer('+3')).toBe('+3')
+    expect(cleanCountAnswer('-4')).toBe('−4')
+    expect(cleanCountAnswer('–4')).toBe('−4')
+    expect(cleanCountAnswer('−12')).toBe('−12')
+    expect(cleanCountAnswer(' 7 ')).toBe('7')
+  })
+
+  it('drops letters, decimals and a fourth digit', () => {
+    expect(cleanCountAnswer('abc')).toBe('')
+    expect(cleanCountAnswer('lots')).toBe('')
+    expect(cleanCountAnswer('1.5')).toBe('1')
+    expect(cleanCountAnswer('1,5')).toBe('1')
+    expect(cleanCountAnswer('1234')).toBe('123')
+    expect(cleanCountAnswer('3+')).toBe('3')
+    expect(cleanCountAnswer('++3')).toBe('+3')
+    expect(cleanCountAnswer('--3')).toBe('−3')
+  })
+
+  it('leaves nothing the parser refuses but an empty field or a lone sign', () => {
+    for (const raw of ['abc', '1.5', '1234', '3+', '-0', '+12', '−999', 'x-7y', '12e3', '٣']) {
+      const kept = cleanCountAnswer(raw)
+      if (kept === '' || kept === '−' || kept === '+') expect(parseCountAnswer(kept), raw).toBeNull()
+      else expect(parseCountAnswer(kept), raw).not.toBeNull()
     }
   })
 })

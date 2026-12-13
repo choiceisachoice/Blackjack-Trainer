@@ -98,3 +98,24 @@ describe('FeatureShowcase', () => {
     expect(visuals.length).toBeGreaterThanOrEqual(4)
   })
 })
+
+describe('the showcase visuals, sized for their tile', () => {
+  it('draws the landing\'s deviation excerpt with nine real rows and lets the paywall keep six', async () => {
+    const { DeviationChartVisual } = await import('./FeatureVisuals')
+    const cells = (el: HTMLElement) => Array.from(el.querySelectorAll('div')).filter(d => /^(H|S|SU|D)$/.test(d.textContent ?? '') && d.children.length === 0).length
+    const tile = render(<DeviationChartVisual fill />)
+    expect(cells(tile.container)).toBe(45)
+    tile.unmount()
+    const compact = render(<DeviationChartVisual />)
+    expect(cells(compact.container)).toBe(30)
+  })
+
+  it('pins the table picture to the arc layout and crops it to a close-up on a phone only for the tile', async () => {
+    const { FeltTableVisual } = await import('./FeatureVisuals')
+    const tile = render(<FeltTableVisual phoneCloseUp />)
+    expect(tile.getByTestId('felt-visual').className).toContain('max-sm:aspect-square')
+    tile.unmount()
+    const plain = render(<FeltTableVisual />)
+    expect(plain.getByTestId('felt-visual').className).not.toContain('max-sm:')
+  })
+})

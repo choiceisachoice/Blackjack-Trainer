@@ -69,4 +69,25 @@ describe('FlashFelt', () => {
     expect(within(screen.getByTestId('player-hand')).getAllByLabelText('Face-down card')).toHaveLength(2)
     expect(screen.getByTestId('spot-on-felt')).toHaveTextContent('Any hand vs. A')
   })
+  it('in a round with count questions, keeps the chip’s corner on a hand without a count — unseen and unnamed', () => {
+    const { container } = render(<FlashFelt question={HARD_16_V_10} cards={CARDS} deal={0} verdict={null} reserveCount />)
+    // Same box as on a count question, so the cards are laid out the same; nothing to read.
+    expect(screen.queryByTestId('true-count')).not.toBeInTheDocument()
+    const chip = container.querySelector('.invisible[aria-hidden="true"]')
+    expect(chip).not.toBeNull()
+    expect(chip).toHaveTextContent('True Count')
+  })
+
+  it('in a round with no-surrender questions, keeps the rule’s line on every hand — blank where it does not apply', () => {
+    const { container } = render(<FlashFelt question={HARD_16_V_10} cards={CARDS} deal={0} verdict={null} reserveRule />)
+    expect(screen.queryByTestId('no-surrender')).not.toBeInTheDocument()
+    const line = [...container.querySelectorAll('p.invisible')].find(p => p.textContent === 'No surrender at this table')
+    expect(line).toBeDefined()
+    expect(line).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('reserves nothing in a round that has neither', () => {
+    const { container } = render(<FlashFelt question={HARD_16_V_10} cards={CARDS} deal={0} verdict={null} />)
+    expect(container.querySelector('.invisible')).toBeNull()
+  })
 })

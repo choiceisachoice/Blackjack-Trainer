@@ -25,6 +25,10 @@ import { isProMode } from '../pro-features'
 /** A challenge, seen only through the part that matters for selection. */
 export interface ModeBound {
   requiredMode?: TrainingMode
+  /** The metric it counts; the pace and "how many modes" rules read it. */
+  type?: string
+  /** The number to reach. */
+  target?: number
 }
 
 /** Where the learner is, as far as challenge selection is concerned. */
@@ -37,26 +41,45 @@ export interface LearnerContext {
    * have not answered, in which case no pace filtering happens at all.
    */
   sessionsPerWeek?: number
+  /**
+   * Days per week the learner planned to train on. Omitted when they have not
+   * answered; then nothing is filtered by days.
+   */
+  daysPerWeek?: number
 }
+
+/**
+ * Weekly metrics that are counted in *days*: one unit per calendar day, so a
+ * target above the learner's planned days cannot be met by training harder on
+ * the days they have.
+ */
+const COUNTED_IN_DAYS: ReadonlySet<string> = new Set(['unique_days', 'daily_challenges_completed'])
 
 /**
  * Whether a challenge is achievable at the learner's stated pace.
  *
- * Only applied to challenges counted in *sessions*, because that is the one
- * unit the pace answer is expressed in. Targets measured in hands, minutes,
- * accuracy or streaks are left alone rather than converted through invented
- * exchange rates.
+ * Only applied to challenges counted in the two units the plan is expressed
+ * in: *sessions* per week and *days* per week. Targets measured in hands,
+ * minutes, accuracy or streaks are left alone rather than converted through
+ * invented exchange rates.
  *
  * "Play 5 sessions today" is not a challenge for someone who told us they have
- * twenty minutes a week — it is a guaranteed failure dressed as a goal.
+ * twenty minutes a week — it is a guaranteed failure dressed as a goal. The
+ * same holds for "complete all 7 daily challenges" beside a plan of five days.
  */
 export function isPaceable(
-  challenge: ModeBound & { type?: string; target?: number },
+  challenge: ModeBound,
   ctx: LearnerContext,
   period: 'day' | 'week',
 ): boolean {
+  if (challenge.target == null) return true
+
+  if (period === 'week' && challenge.type != null && COUNTED_IN_DAYS.has(challenge.type)) {
+    return ctx.daysPerWeek == null || challenge.target <= ctx.daysPerWeek
+  }
+
   if (ctx.sessionsPerWeek == null) return true
-  if (challenge.type !== 'play_sessions' || challenge.target == null) return true
+  if (challenge.type !== 'play_sessions') return true
 
   const allowance = period === 'week'
     ? ctx.sessionsPerWeek
@@ -100,6 +123,30 @@ const MODE_STAGE: Partial<Record<TrainingMode, StageId>> = {
   casinoSession: 'table',
 }
 
+/**
+ * The modes a session is recorded under today.
+ *
+ * `TrainingMode` also names `tableCounting` and `deviationAtTable`: screens
+ * that were replaced by Flashcards. Old histories still hold them, but nobody
+ * can add one, so a challenge may only count on the five below.
+ * `completable.test.ts` checks this list against the code that records.
+ */
+export const RECORDED_MODES: readonly TrainingMode[] = [
+  'speedDrill',
+  'deviationFlashCards',
+  'betSpread',
+  'deckEstimation',
+  'casinoSession',
+]
+
+/** How many different modes this learner can record a session in. */
+export function openableModeCount(ctx: LearnerContext): number {
+  return RECORDED_MODES.filter(mode => {
+    const screen = MODE_SCREEN[mode]
+    return !(screen && isProMode(screen) && !ctx.isPro)
+  }).length
+}
+
 /** The curriculum stage that teaches a training mode, or null if none does. */
 export function stageForMode(mode: TrainingMode): StageId | null {
   return MODE_STAGE[mode] ?? null
@@ -126,6 +173,16 @@ export function stagesAgreeWithScreens(): boolean {
 
 /** Whether the learner could open the screen this challenge needs. */
 export function isReachable(challenge: ModeBound, ctx: LearnerContext): boolean {
+  // "Play N different modes" needs N modes the account can open. A free
+  // account has two, so "three different modes" was unwinnable for it.
+  if (challenge.type === 'unique_modes' && challenge.target != null) {
+    return challenge.target <= openableModeCount(ctx)
+  }
+
+  // Deviation decisions are learned in their own stage; basic-strategy cards
+  // do not move these, so before it there is nothing to do for them.
+  if (challenge.type === 'deviation_correct' && ctx.stage && stageIndex('deviations') > stageIndex(ctx.stage)) return false
+
   if (!challenge.requiredMode) return true
 
   const screen = MODE_SCREEN[challenge.requiredMode]

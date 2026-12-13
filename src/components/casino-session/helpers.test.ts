@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import {
   isNaturalBlackjack,
   isRecordableSession,
@@ -14,6 +14,7 @@ import {
   TABLE_MIN_WIDTH,
   tableMinWidth,
   playableLimits,
+  withoutKeyHintOnTouch,
 } from './helpers'
 import type { Card } from '../../engine/shoe/types'
 import { Rank, Suit } from '../../engine/shoe/types'
@@ -290,5 +291,17 @@ describe('isStackedBox — decided by how the phone is held', () => {
   it('falls back to the shape of the box where the screen is unknown', () => {
     expect(isStackedBox({ width: 344, height: 347 })).toBe(true)
     expect(isStackedBox({ width: 344, height: 342 })).toBe(false)
+  })
+})
+
+describe('withoutKeyHintOnTouch', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+  const pointer = (coarse: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({ matches: coarse && q.includes('coarse') }))
+
+  it('drops the key where there is no keyboard, and keeps it where there is', () => {
+    pointer(true)
+    expect(withoutKeyHintOnTouch('Next hand (Enter)')).toBe('Next hand')
+    pointer(false)
+    expect(withoutKeyHintOnTouch('Next hand (Enter)')).toBe('Next hand (Enter)')
   })
 })

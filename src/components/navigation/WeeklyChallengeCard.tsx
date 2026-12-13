@@ -3,17 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { CalendarRange, Check, Flame } from 'lucide-react'
 import { useWeeklyChallengeStore } from '../../store/weekly-challenge-store'
 import { weeklyChallengeEngine } from '../../services/challenges/weekly-challenge'
+import { durationText } from '../../services/duration'
 import { challengeMeter } from './challenge-meter'
 import { ChallengeMeterView } from './ChallengeMeterView'
-
-/** Format remaining time as "Xd Xh Xm". */
-function formatTimeRemaining(remaining: { days: number; hours: number; minutes: number }): string {
-  const parts: string[] = []
-  if (remaining.days > 0) parts.push(`${remaining.days}d`)
-  if (remaining.hours > 0 || remaining.days > 0) parts.push(`${remaining.hours}h`)
-  parts.push(`${remaining.minutes}m`)
-  return parts.join(' ')
-}
 
 /**
  * Weekly Challenge card in the home screen's rail.
@@ -117,10 +109,10 @@ export function WeeklyChallengeCard() {
               className="inline-flex items-center gap-1 font-semibold text-gold"
             >
               <Flame size={11} aria-hidden="true" />
-              {t('chal.weekStreak', { n: streak })}
+              {t('chal.weekStreak', { n: streak, count: streak })}
             </span>
           )}
-          {state.completed ? t('chal.nextMonday') : t('chal.remaining', { time: formatTimeRemaining(timeRemaining) })}
+          {state.completed ? t('chal.nextMonday') : t('chal.remaining', { time: durationText(timeRemaining) })}
         </span>
       </div>
 

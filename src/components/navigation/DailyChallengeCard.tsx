@@ -97,7 +97,12 @@ export function DailyChallengeCard() {
       <Check size={13} strokeWidth={3} aria-hidden="true" /> {t('chal.complete')}
     </span>
   ) : challenge.type === 'speed_time' ? (
-    t('chal.msTarget', { done: state.progress > 0 ? `${state.progress}ms` : '—', target: challenge.target })
+    // One format for both figures: grouped, with a space before the unit
+    // ("1,000 ms / target 500 ms"), where it read "14000ms / target 500 ms".
+    t('chal.msTarget', {
+      done: state.progress > 0 ? t('chal.ms', { v: n(state.progress) }) : '—',
+      target: n(challenge.target),
+    })
   ) : (
     <>
       <span className="text-content/80 font-semibold">{n(Math.min(state.progress, challenge.target))}</span> / {n(challenge.target)}
@@ -131,7 +136,7 @@ export function DailyChallengeCard() {
               className="inline-flex items-center gap-1 font-semibold text-orange-400"
             >
               <Flame size={11} aria-hidden="true" />
-              {t('chal.dayStreak', { n: streak })}
+              {t('chal.dayStreak', { n: streak, count: streak })}
             </span>
           )}
           {state.completed ? t('chal.comeBack') : t('chal.remaining', { time: formatCountdown(countdown) })}

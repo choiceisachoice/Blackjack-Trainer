@@ -41,6 +41,8 @@ vi.mock('framer-motion', () => {
 describe('TrainerApp', () => {
   beforeEach(() => {
     localStorage.clear()
+    // The history counts as read: the plan waits for it (see PlanGate).
+    useStatsStore.setState({ loaded: true })
     useAppStore.setState({ currentMode: 'home' })
   })
 
@@ -163,6 +165,16 @@ describe('TrainerApp', () => {
       const { unmount } = render(<MemoryRouter><TrainerApp /></MemoryRouter>)
       // No mode should show "Coming soon" anymore
       expect(screen.queryByText('Coming soon')).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('has exactly one h1 on every mode screen', () => {
+    localStorage.setItem('bjt_placement', 'hi-lo')
+    for (const mode of ['speedDrill', 'deviationTraining', 'betSpread', 'deckEstimation', 'casinoSession', 'strategyChart', 'analytics', 'achievements', 'plan', 'learn'] as const) {
+      useAppStore.setState({ currentMode: mode })
+      const { unmount } = render(<MemoryRouter><TrainerApp /></MemoryRouter>)
+      expect(screen.getAllByRole('heading', { level: 1 }), mode).toHaveLength(1)
       unmount()
     }
   })

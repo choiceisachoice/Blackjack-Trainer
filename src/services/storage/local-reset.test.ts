@@ -7,6 +7,7 @@ import {
 } from './local-reset'
 import { achievementEngine } from '../achievements/achievement-engine'
 import { levelSystem } from '../level-system'
+import { useStatsStore } from '../../store/stats-store'
 import { useBankrollTrackerStore } from '../../store/bankroll-tracker-store'
 
 describe('local-reset — account isolation', () => {
@@ -18,6 +19,12 @@ describe('local-reset — account isolation', () => {
     expect(getLocalOwner()).toBeNull()
     setLocalOwner('user-a')
     expect(getLocalOwner()).toBe('user-a')
+  })
+
+  it('forgets that a history was loaded, so the next account waits for its own', () => {
+    useStatsStore.setState({ loaded: true })
+    clearLocalAppData()
+    expect(useStatsStore.getState()).toMatchObject({ sessions: [], lifetimeStats: null, loaded: false })
   })
 
   it('wipes every user-data key but keeps device preferences', () => {

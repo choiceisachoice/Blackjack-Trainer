@@ -10,10 +10,10 @@ function model(over: Partial<HandReviewModel> = {}): HandReviewModel {
   return {
     handNumber: 7,
     rows: [{
-      kind: 'play', hand: null, spot: { hand: '16', dealer: '10' }, chosen: Action.Hit, correct: Action.Stand,
+      kind: 'play', hand: null, part: null, spot: { hand: '16', dealer: '10' }, chosen: Action.Hit, correct: Action.Stand,
       isCorrect: false, trueCount: 2, index: { name: '16 vs 10', basic: Action.Hit, rule: { threshold: 0, above: Action.Stand, below: Action.Hit } },
     }],
-    bet: { amount: 25, trueCount: 2, right: 100, isCorrect: false },
+    bet: { amount: 25, boxes: null, trueCount: 2, right: 100, isCorrect: false },
     verdict: 'wrong',
     mistakes: 2,
     nothing: null,
@@ -79,8 +79,8 @@ describe('HandReview', () => {
 
   it('names the hand of each row after a split', () => {
     const rows: HandReviewModel['rows'] = [
-      { kind: 'play', hand: 1, spot: { hand: '8,8', dealer: '6' }, chosen: Action.Split, correct: Action.Split, isCorrect: true, trueCount: null, index: null },
-      { kind: 'play', hand: 2, spot: { hand: '18', dealer: '6' }, chosen: Action.Stand, correct: Action.Stand, isCorrect: true, trueCount: null, index: null },
+      { kind: 'play', hand: 1, part: null, spot: { hand: '8,8', dealer: '6' }, chosen: Action.Split, correct: Action.Split, isCorrect: true, trueCount: null, index: null },
+      { kind: 'play', hand: 2, part: null, spot: { hand: '18', dealer: '6' }, chosen: Action.Stand, correct: Action.Stand, isCorrect: true, trueCount: null, index: null },
     ]
     render(<HandReview review={model({ rows, bet: null, verdict: 'right', mistakes: 0, severalHands: true, split: true, deviation: false })} rules="S17" trail={['right']} placement="side" />)
     expect(screen.getByTestId('review-verdict')).toHaveTextContent('All right')
@@ -94,6 +94,12 @@ describe('HandReview', () => {
     fireEvent.click(screen.getByTestId('next-hand'))
     expect(onNext).toHaveBeenCalledOnce()
     expect(screen.getByTestId('next-hand')).toHaveTextContent('Next hand')
+  })
+
+  it('is the settlement\'s button too, with its own word', () => {
+    render(<ReviewNext onNext={() => {}} label="Continue" className="max-w-sm" />)
+    expect(screen.getByTestId('next-hand')).toHaveTextContent('Continue')
+    expect(screen.getByTestId('next-hand')).toHaveClass('h-12', 'max-w-sm')
   })
 })
 

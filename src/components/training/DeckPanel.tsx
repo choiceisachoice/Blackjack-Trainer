@@ -3,10 +3,12 @@ import type { CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { activeLocale } from '../../i18n'
+import { LiveStatus } from '../common/LiveStatus'
 import { ResultTrail } from './FlashPanel'
 import { formatPercent } from './deviation-utils'
 import { pluralCount } from '../../services/plural-count'
-import { formatDecks, signedError, tcSkew } from './deck-estimation-model'
+import { useClippedFade } from './use-clipped-fade'
+import { formatDecks, shownDecks, signedError, verdictFigures } from './deck-estimation-model'
 
 /**
  * Everything of Deck Estimation that is not the tray: the round so far, the
@@ -39,7 +41,7 @@ export interface DeckProgressProps {
   total: number
   results: readonly boolean[]
   streak: number
-  /** Mean error in decks, or null before the first answer. Shown on the strip only. */
+  /** Mean error in decks over the rounds that were answered, or null before the first. Shown on the strip only. */
   avgError: number | null
   className?: string
 }
@@ -86,12 +88,20 @@ export function DeckProgress({ round, total, results, streak, avgError, classNam
 
 // ─── The question ──────────────────────────────────────
 
-/** The question, with the Quick Fire clock beside it when there is one. */
+/**
+ * The question, with the Quick Fire clock beside it when there is one — and,
+ * in the side panel where there is a keyboard, how to answer from it.
+ */
 export function DeckAsk({ seconds, className = '', style }: { seconds: number | null; className?: string; style?: CSSProperties }) {
   const { t } = useTranslation()
   return (
     <div className={`flex items-center justify-center lg:justify-between gap-3 ${className}`} style={style}>
-      <p className="text-base lg:text-xl short:text-sm font-bold text-content/90 text-center lg:text-left leading-snug">{t('training.deck.howMany')}</p>
+      <div className="min-w-0">
+        <p className="text-base lg:text-xl short:text-sm font-bold text-content/90 text-center lg:text-left leading-snug">{t('training.deck.howMany')}</p>
+        <p className="hidden lg:[@media(hover:hover)_and_(pointer:fine)]:block mt-1 text-xs text-content/50 leading-snug" data-testid="deck-keys-hint">
+          {t('training.deck.keysHint')}
+        </p>
+      </div>
       {seconds !== null && (
         <span
           className={`shrink-0 inline-flex items-center gap-1.5 h-9 short:h-8 px-3 rounded-full border text-lg font-extrabold tabular-nums
@@ -107,7 +117,11 @@ export function DeckAsk({ seconds, className = '', style }: { seconds: number | 
 
 // ─── The session's figures ─────────────────────────────
 
-/** Accuracy, mean error in decks and the best streak, as three figures in a row. */
+/**
+ * Accuracy, mean error in decks and the best streak, as three figures in a
+ * row. Each column is as wide as what it holds, so no heading is cut
+ * ("Ø Abweichu…" in the 20rem panel).
+ */
 export function DeckStats({ results, avgError, bestStreak, className = '' }: {
   results: readonly boolean[]
   avgError: number | null
@@ -119,16 +133,16 @@ export function DeckStats({ results, avgError, bestStreak, className = '' }: {
   const correct = results.filter(Boolean).length
   const total = results.length
   return (
-    <dl className={`grid grid-cols-3 gap-3 ${className}`} data-testid="deck-stats">
+    <dl className={`grid grid-cols-[auto_auto_auto] justify-between gap-x-2 gap-y-3 ${className}`} data-testid="deck-stats">
       <div className="min-w-0">
-        <dt className="text-xs text-content/50 truncate">{t('training.common.accuracy')}</dt>
+        <dt className="text-xs text-content/50 whitespace-nowrap">{t('training.common.accuracy')}</dt>
         <dd className="text-lg [@media(max-height:820px)]:lg:text-base font-bold tabular-nums text-content whitespace-nowrap">
           {total === 0 ? '–' : formatPercent(correct / total, locale)}
           {total > 0 && <span className="text-sm text-content/50 font-semibold"> · {correct}/{total}</span>}
         </dd>
       </div>
       <div className="min-w-0">
-        <dt className="text-xs text-content/50 truncate">{t('training.deck.avgErrorTitle')}</dt>
+        <dt className="text-xs text-content/50 whitespace-nowrap">{t('training.deck.avgErrorTitle')}</dt>
         <dd
           className="text-lg [@media(max-height:820px)]:lg:text-base font-bold tabular-nums text-content whitespace-nowrap"
           title={avgError === null ? undefined : t('training.deck.avgErrorValue', { v: formatDecks(avgError, locale, true), count: pluralCount(avgError, 1, 1) })}
@@ -138,7 +152,7 @@ export function DeckStats({ results, avgError, bestStreak, className = '' }: {
         </dd>
       </div>
       <div className="min-w-0">
-        <dt className="text-xs text-content/50 truncate">{t('training.common.bestStreak')}</dt>
+        <dt className="text-xs text-content/50 whitespace-nowrap">{t('training.common.bestStreak')}</dt>
         <dd className="text-lg [@media(max-height:820px)]:lg:text-base font-bold tabular-nums text-gold">{bestStreak}</dd>
       </div>
     </dl>
@@ -156,12 +170,15 @@ function signedDecks(n: number, locale: string): string {
 /**
  * The answers so far, newest first: right or wrong, what was left, what was
  * said and the signed difference — so a learner who always guesses low can
- * see it in the column of minus signs.
+ * see it in the column of minus signs. The difference is taken from the
+ * figures as printed, so a row never reads "Actual 5.3 · You 6 · +0.8".
+ * The list fades out at its foot only where it is cut off (`useClippedFade`).
  */
 export function DeckHistory({ answers, className = '' }: { answers: readonly DeckAnswer[]; className?: string }) {
   const { t } = useTranslation()
   const locale = activeLocale()
   const newestFirst = [...answers].reverse()
+  const { ref, clipped, style } = useClippedFade<HTMLUListElement>(answers.length)
   return (
     <div className={`min-h-0 flex flex-col ${className}`} data-testid="deck-history">
       <BlockLabel>{t('training.deck.previous')}</BlockLabel>
@@ -169,8 +186,11 @@ export function DeckHistory({ answers, className = '' }: { answers: readonly Dec
         <p className="text-xs text-content/40">{t('training.deck.previousEmpty')}</p>
       ) : (
         <ul
+          ref={ref}
           className="min-h-0 overflow-hidden divide-y divide-contrast/8"
-          style={{ maskImage: 'linear-gradient(to bottom, black 75%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black 75%, transparent)' }}
+          style={style}
+          data-clipped={clipped || undefined}
+          data-testid="deck-history-list"
         >
           {newestFirst.map((a, i) => (
             <li key={answers.length - i} className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2.5 py-1.5 text-sm tabular-nums">
@@ -180,7 +200,7 @@ export function DeckHistory({ answers, className = '' }: { answers: readonly Dec
               <span className="truncate font-semibold text-content/85">{t('training.deck.markTrue', { v: formatDecks(a.actual, locale, true) })}</span>
               <span className="truncate text-content/60">{t('training.deck.markYou', { v: a.estimated === null ? '–' : formatDecks(a.estimated, locale) })}</span>
               <span className={`text-xs font-bold ${a.correct ? 'text-success/85' : 'text-error/85'}`}>
-                {a.estimated === null ? '' : signedDecks(signedError(a.estimated, a.actual), locale)}
+                {a.estimated === null ? '' : signedDecks(shownDecks(signedError(a.estimated, shownDecks(a.actual))), locale)}
               </span>
             </li>
           ))}
@@ -199,6 +219,8 @@ export interface DeckVerdictProps {
   /** The estimate; null when the clock ran out. */
   guess: number | null
   correct: boolean
+  /** The setup's precision in decks (0.5 or 1): the nearest value on offer is "Correct!". */
+  step?: number
   className?: string
 }
 
@@ -208,19 +230,25 @@ export interface DeckVerdictProps {
  * count, so the last line says it as a share — every true count divided by the
  * guess is off by the same factor (`tcSkew`).
  *
+ * "Correct!" is the nearest value the round offered; "Close enough!" the
+ * neighbour the tolerance lets through. Every figure is worked out from the
+ * decks as printed (`verdictFigures`), so the lines cannot contradict each
+ * other: no "off by 0.0 decks", no "÷ 1.5 instead of ÷ 1.5".
+ *
  * Rises 8 px over 200 ms, transform only, as the other drills' verdicts do.
  */
-export function DeckVerdict({ actual, guess, correct, className = '' }: DeckVerdictProps) {
+export function DeckVerdict({ actual, guess, correct, step = 0.5, className = '' }: DeckVerdictProps) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
   const locale = activeLocale()
   const tone = correct ? 'text-success' : 'text-error'
-  const error = guess === null ? actual : Math.abs(guess - actual)
-  const closeEnough = correct && guess !== null && error > 0.01
-  const skew = guess === null ? null : tcSkew(guess, actual)
+  const { shownActual, shownError, nearest, skew } = verdictFigures(guess, actual, step)
+  const error = shownError ?? 0
+  const closeEnough = correct && !nearest
   const title = correct
     ? (closeEnough ? t('training.deck.closeEnough') : t('training.common.correctBang'))
     : (guess === null ? t('training.deck.timesUp') : t('training.common.wrongBang'))
+  const left = t('training.deck.remaining', { n: formatDecks(shownActual, locale, true), count: pluralCount(shownActual, 1, 1) })
   return (
     <motion.div
       className={`min-w-0 ${className}`}
@@ -229,6 +257,7 @@ export function DeckVerdict({ actual, guess, correct, className = '' }: DeckVerd
       animate={{ y: 0 }}
       transition={{ duration: 0.2, ease: [0, 0, 0.38, 0.9] }}
     >
+      <LiveStatus text={`${title} ${left}`} />
       <div className="flex items-center gap-3">
         <span className={`grid place-items-center w-9 h-9 lg:w-10 lg:h-10 short:w-8 short:h-8 rounded-full border shrink-0
           ${correct ? 'bg-success/12 border-success/40' : 'bg-error/12 border-error/40'} ${tone}`}>
@@ -237,12 +266,12 @@ export function DeckVerdict({ actual, guess, correct, className = '' }: DeckVerd
         <h3 className={`text-xl lg:text-2xl short:text-lg font-extrabold ${tone}`} data-testid="feedback-result">{title}</h3>
       </div>
       <p className="mt-2 short:mt-1 text-sm text-content/85 tabular-nums" data-testid="feedback-explanation">
-        <b className="font-semibold text-content">{t('training.deck.remaining', { n: formatDecks(actual, locale, true), count: pluralCount(actual, 1, 1) })}</b>
+        <b className="font-semibold text-content">{left}</b>
         {guess !== null && <span className="text-content/70 whitespace-nowrap">{t('training.deck.youSaid', { v: formatDecks(guess, locale) })}</span>}
       </p>
       {skew && (
         <p className="mt-1.5 short:mt-1 text-sm short:text-xs text-content/70 leading-snug" data-testid="tc-line">
-          {error > 0.01 && (
+          {error > 0 && (
             <span className={`font-semibold whitespace-nowrap ${correct ? 'text-success/90' : 'text-error/90'}`}>
               {t('training.deck.offBy', { v: formatDecks(error, locale, true), count: pluralCount(error, 1, 1) })}{' → '}
             </span>
@@ -252,7 +281,7 @@ export function DeckVerdict({ actual, guess, correct, className = '' }: DeckVerd
             : t(skew.kind === 'high' ? 'training.deck.tcHigh' : 'training.deck.tcLow', {
               pct: formatPercent(skew.fraction, locale),
               guess: formatDecks(guess ?? 0, locale),
-              actual: formatDecks(actual, locale, true),
+              actual: formatDecks(shownActual, locale, true),
             })}
         </p>
       )}

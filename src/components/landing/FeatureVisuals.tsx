@@ -46,16 +46,19 @@ export function SpeedDrillVisual() {
     { rank: '3', suit: '♣', red: false, tag: '+1' },
   ]
   return (
-    <div aria-hidden className="flex items-end gap-3">
+    // Larger from lg, where the tile is two columns wide and the visual has
+    // the right half to itself (`FeatureShowcase`): at the phone's size it
+    // left that half empty.
+    <div aria-hidden className="flex items-end gap-3 lg:gap-4">
       {cards.map(c => (
-        <div key={c.rank + c.suit} className="flex flex-col items-center gap-1.5">
-          <MiniCard rank={c.rank} suit={c.suit} red={c.red} className="w-9 h-[52px]" />
-          <span className="text-[0.75rem] font-semibold tabular-nums text-content/45">{c.tag}</span>
+        <div key={c.rank + c.suit} className="flex flex-col items-center gap-1.5 lg:gap-2">
+          <MiniCard rank={c.rank} suit={c.suit} red={c.red} className="w-9 h-[52px] lg:w-[4.25rem] lg:h-24 lg:rounded-lg lg:[&>span:first-child]:text-xl lg:[&>span:last-child]:text-lg lg:gap-1" />
+          <span className="text-[0.75rem] lg:text-sm font-semibold tabular-nums text-content/45">{c.tag}</span>
         </div>
       ))}
-      <div className="ml-1 flex flex-col items-start gap-1 pb-5">
-        <span className="text-[0.6875rem] uppercase tracking-[0.14em] text-content/35">{t('landing.visual.running')}</span>
-        <span className="text-lg font-extrabold tabular-nums text-gold leading-none">+1</span>
+      <div className="ml-1 lg:ml-3 flex flex-col items-start gap-1 pb-5 lg:pb-7">
+        <span className="text-[0.6875rem] uppercase tracking-[0.14em] text-content/35 whitespace-nowrap">{t('landing.visual.running')}</span>
+        <span className="text-lg lg:text-3xl font-extrabold tabular-nums text-gold leading-none">+1</span>
       </div>
     </div>
   )
@@ -134,19 +137,38 @@ export function TrendVisual() {
  * count-dependent decision in the game and the one the deviations tile beside
  * this is about. The two glimpses tell one story.
  */
-export function FeltTableVisual() {
+export function FeltTableVisual({ phoneCloseUp = false }: {
+  /**
+   * On a phone, a square close-up of the dealer and your hand instead of the
+   * whole arc at 254px (the landing tile). Off, the picture keeps the table's
+   * proportions at every size — what the paywall's frame is built around.
+   */
+  phoneCloseUp?: boolean
+}) {
   return (
     <div
       aria-hidden
-      className="relative w-full aspect-[1120/640] rounded-xl overflow-hidden
-        border border-gold/15 pointer-events-none select-none"
+      className={`relative w-full aspect-[1120/640] ${phoneCloseUp ? 'max-sm:aspect-square' : ''} rounded-xl overflow-hidden
+        border border-gold/15 pointer-events-none select-none`}
+      data-testid="felt-visual"
     >
       {/* The table is drawn at its design width and scaled down, and a scaled
           element keeps its unscaled layout size — so the table's own
           `overflow-y-auto` wrapper grew scrollbars inside this picture. Nothing
           here is meant to scroll. */}
-      <div className="absolute inset-0 flex [&_[data-testid=casino-table]]:overflow-hidden">
+      {/* `layout="arc"`: the picture is a landscape box on every screen, and
+          the table's own rule would give an upright phone the two-row phone
+          layout squeezed into it (three hands in the middle of an empty
+          felt, the labels 3px tall). On a phone the whole arc is still only
+          254px wide, so with `phoneCloseUp` the box is square there and the scene — still fitted to the
+          landscape shape, or the felt would stretch — is 1.75× as wide as the
+          frame and centred (a wider box, not a CSS scale: the table measures
+          its box with the transform applied and would fit itself twice): the dealer and your hand, cards about 37px tall,
+          the neighbours cut by the frame like a close-up. */}
+      <div className={`absolute inset-0 flex [&_[data-testid=casino-table]]:overflow-hidden
+        ${phoneCloseUp ? 'max-sm:inset-auto max-sm:left-[-37.5%] max-sm:top-1/2 max-sm:w-[175%] max-sm:aspect-[1120/640] max-sm:-translate-y-1/2' : ''}`}>
         <CasinoTable
+          layout="arc"
           dealerCards={SHOWCASE_DEALER}
           dealerHoleRevealed={false}
           gameStep="human_playing"
@@ -218,26 +240,35 @@ const NO_DOUBLES = new Set<number>()
  * the chart's own white outline. The rule under it is the chart's own sentence
  * (`chart.deviationRule`), not a pill invented for the landing page.
  *
- * Only the geometry is adapted to the tile: six rows against five upcards,
- * tighter cells, a narrower label column.
+ * Only the geometry is adapted: five upcards and a narrower label column.
+ * Two sizes. The compact one (six rows, fixed 30px cells) is the paywall's
+ * picture. `fill` is the landing tile's: nine rows (hard 17 down to 9), the
+ * tile's width and — where the tile is stretched to its neighbour's height,
+ * lg up — its height too: the rows share what is left above the rule, which
+ * sits at the foot. Compact, the excerpt was 180 × 190px in a 376 × 645 tile,
+ * 46% of it blank.
+ *
+ * @param fill - Fill the box it is given instead of drawing at a fixed size
  */
-export function DeviationChartVisual() {
+export function DeviationChartVisual({ fill = false }: { fill?: boolean }) {
   const { t } = useTranslation()
   const dealers: DealerKey[] = ['7', '8', '9', '10', 'A']
-  const rows = ['17', '16', '15', '14', '13', '12']
+  const rows = fill ? ['17', '16', '15', '14', '13', '12', '11', '10', '9'] : ['17', '16', '15', '14', '13', '12']
+  const columns = { gridTemplateColumns: fill ? '1.75rem repeat(5, minmax(0, 1fr))' : '28px repeat(5, 30px)' }
+  const gap = fill ? 'gap-0.5 mb-0.5' : 'gap-px mb-px'
   const selected = { hand: '16', dealer: '10' as DealerKey }
   const dev = DEVIATION_CELLS[`${selected.hand}|${selected.dealer}`]
 
   return (
-    <div aria-hidden className="inline-block">
-      <div className="grid gap-px mb-px" style={{ gridTemplateColumns: '28px repeat(5, 30px)' }}>
+    <div aria-hidden className={fill ? 'flex flex-col h-full w-full max-w-sm lg:max-w-none' : 'inline-block'} data-testid="deviation-visual">
+      <div className={`grid ${gap}`} style={columns}>
         <div />
         {dealers.map(d => (
           <div key={d} className="text-[0.65rem] font-semibold text-content/50 text-center py-0.5 tabular-nums">{d}</div>
         ))}
       </div>
       {rows.map(hand => (
-        <div key={hand} className="grid gap-px mb-px" style={{ gridTemplateColumns: '28px repeat(5, 30px)' }}>
+        <div key={hand} className={`grid ${gap} ${fill ? 'flex-1 min-h-[26px] max-h-12' : ''}`} style={columns}>
           <div className="text-[0.65rem] font-semibold text-content/70 flex items-center justify-center tabular-nums">{hand}</div>
           {dealers.map(d => {
             const action = resolveAction(S17_STRATEGY.hardTotals[hand][d])
@@ -246,7 +277,7 @@ export function DeviationChartVisual() {
             return (
               <div
                 key={d}
-                className="relative flex items-center justify-center rounded text-[0.65rem] font-bold h-[22px]"
+                className={`relative flex items-center justify-center rounded font-bold ${fill ? 'text-[0.7rem]' : 'text-[0.65rem] h-[22px]'}`}
                 style={{
                   backgroundColor: ACTION_COLORS[action],
                   color: ACTION_INK,
@@ -263,7 +294,7 @@ export function DeviationChartVisual() {
         </div>
       ))}
       {dev && (
-        <div className="mt-2.5 text-[0.6875rem] text-content/70 leading-snug">
+        <div className={fill ? 'mt-auto pt-3 text-xs text-content/70 leading-snug' : 'mt-2.5 text-[0.6875rem] text-content/70 leading-snug'}>
           <span className="font-semibold text-gold">{t('chart.countDeviation')}</span>
           {' · '}
           <Trans

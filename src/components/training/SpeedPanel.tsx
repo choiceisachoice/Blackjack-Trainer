@@ -1,9 +1,10 @@
-import { Check, ChevronsLeft, ChevronsRight, CornerDownLeft, Flame, Layers, RotateCcw, Trophy, X } from 'lucide-react'
+import { Check, ChevronsLeft, ChevronsRight, CornerDownLeft, Flame, Layers, Pause, RotateCcw, Trophy, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import type { Card } from '../../types'
 import { formatTC } from '../strategy-chart/chart-primitives'
+import { LiveStatus } from '../common/LiveStatus'
 import { ResultTrail } from './FlashPanel'
 import { formatPercent } from './deviation-utils'
 import { secondsPerCard, speedLabelKey, type MissHint, type NextStep, type SpeedBest } from './speed-drill-model'
@@ -46,6 +47,11 @@ export interface SpeedProgressProps {
  * The bar's width moves by one card's share each time a card is dealt (the
  * shared bar eases it over 300 ms) — a measure of the round, not of the
  * count, which is nowhere on screen while the cards run.
+ *
+ * Below lg the strip is one height (44 px) with or without the stop button:
+ * the button was the only thing giving the row its height, so the felt jumped
+ * up 16 px and grew in the frame in which the question appeared. 44 px is
+ * also the button's touch target, which at 32 px was too small.
  */
 export function SpeedProgress({ index, total, done, onStop, className = '' }: SpeedProgressProps) {
   const { t } = useTranslation()
@@ -53,7 +59,7 @@ export function SpeedProgress({ index, total, done, onStop, className = '' }: Sp
   const pct = total > 0 ? (shown / total) * 100 : 0
   return (
     <div
-      className={`min-w-0 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-y-2.5 ${className}`}
+      className={`min-w-0 min-h-11 lg:min-h-0 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-y-2.5 ${className}`}
       data-testid="speed-progress"
     >
       <span className="text-xs lg:text-sm font-semibold text-content/80 tabular-nums whitespace-nowrap">
@@ -77,7 +83,7 @@ export function SpeedProgress({ index, total, done, onStop, className = '' }: Sp
           <button
             type="button"
             onClick={onStop}
-            className="lg:hidden inline-flex items-center justify-center min-h-8 px-2.5 rounded-lg text-xs text-content/60 hover:text-content border border-contrast/12 cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center min-h-11 px-3 rounded-lg text-xs text-content/60 hover:text-content border border-contrast/12 cursor-pointer"
             data-testid="stop-drill-strip"
           >
             {t('training.speed.stop')}
@@ -162,6 +168,9 @@ export function SpeedBestBlock({ best, speedMs, isNew = false, className = '' }:
 /**
  * The personal best in one line, for a phone, where the result has no room
  * for the panel's block: "Your best · Normal: 20 cards · 65 of 82 rounds exact".
+ *
+ * Below sm the rounds stand on a line of their own, without the separator:
+ * written in one run the line broke after it, and "… 20 cards ·" hung there.
  */
 export function SpeedBestLine({ best, speedMs, className = '' }: { best: SpeedBest; speedMs: number; className?: string }) {
   const { t } = useTranslation()
@@ -173,7 +182,8 @@ export function SpeedBestLine({ best, speedMs, className = '' }: { best: SpeedBe
       {best.bestCards === null ? t('training.speed.bestNone') : (
         <>
           <b className="font-semibold text-content/80">{t('training.speed.bestCards', { n: best.bestCards })}</b>
-          {' · '}<span className="whitespace-nowrap">{t('training.speed.bestRounds', { exact: best.exact, rounds: best.rounds })}</span>
+          <span className="max-sm:hidden">{' · '}</span>
+          <span className="max-sm:block whitespace-nowrap">{t('training.speed.bestRounds', { exact: best.exact, rounds: best.rounds })}</span>
         </>
       )}
     </p>
@@ -232,6 +242,7 @@ export function SpeedVerdict({ correct, count, answer, results, isNewBest = fals
   const reduced = useReducedMotion()
   const tone = correct ? 'text-success' : 'text-error'
   const diff = answer - count
+  const verdict = t(correct ? 'training.speed.correctRc' : 'training.speed.wrongRc', { rc: formatTC(count) })
   return (
     <motion.div
       className={`min-w-0 ${className}`}
@@ -240,13 +251,14 @@ export function SpeedVerdict({ correct, count, answer, results, isNewBest = fals
       animate={{ y: 0 }}
       transition={{ duration: 0.2, ease: [0, 0, 0.38, 0.9] }}
     >
+      <LiveStatus text={verdict} />
       <div className="flex items-center gap-3">
         <span className={`grid place-items-center w-9 h-9 lg:w-11 lg:h-11 [@media(max-height:820px)]:lg:w-9 [@media(max-height:820px)]:lg:h-9 rounded-full border shrink-0
           ${correct ? 'bg-success/12 border-success/40' : 'bg-error/12 border-error/40'} ${tone}`}>
           {correct ? <Check size={22} strokeWidth={3} aria-hidden /> : <X size={22} strokeWidth={3} aria-hidden />}
         </span>
         <h2 className={`text-xl lg:text-2xl [@media(max-height:820px)]:lg:text-xl font-extrabold tabular-nums whitespace-nowrap ${tone}`} data-testid="speed-verdict">
-          {correct ? t('training.speed.correctRc', { rc: formatTC(count) }) : t('training.speed.wrongRc', { rc: formatTC(count) })}
+          {verdict}
         </h2>
         {results && results.length > 0 && (
           <span
@@ -369,6 +381,40 @@ export function SpeedSitting({ results, streak, bestStreak, className = '' }: Sp
   )
 }
 
+// ─── A round cut short ─────────────────────────────────
+
+/**
+ * On the felt after the page was left while the cards ran: the round was
+ * dropped (it is not counted), and this is the way back in. Enter starts the
+ * round again, with new cards.
+ */
+export function SpeedPaused({ onRestart }: { onRestart: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-4 px-4 text-center" data-testid="speed-paused" role="status">
+      <span className="grid place-items-center w-12 h-12 rounded-full bg-black/35 border border-white/15 text-gold-bright">
+        <Pause size={22} aria-hidden />
+      </span>
+      <h2 className="text-xl sm:text-2xl short:text-lg font-extrabold text-content tracking-tight">{t('training.speed.pausedTitle')}</h2>
+      <p className="max-w-sm text-sm text-content/75 leading-relaxed">{t('training.speed.pausedBody')}</p>
+      <button
+        type="button"
+        onClick={onRestart}
+        data-testid="speed-paused-restart"
+        className="lift-glow w-full max-w-xs h-12 lg:h-14 short:h-10 rounded-xl inline-flex items-center justify-center gap-2.5
+          text-base font-bold text-on-gold bg-gradient-to-b from-gold-bright to-gold border border-gold/50
+          shadow-[0_10px_30px_-12px_var(--color-gold)] cursor-pointer"
+      >
+        <RotateCcw size={17} aria-hidden className="shrink-0" />
+        {t('training.speed.pausedRestart')}
+        <kbd aria-hidden className="hidden [@media(hover:hover)]:inline-grid place-items-center h-6 px-1.5 rounded-md bg-black/15 border border-black/20">
+          <CornerDownLeft size={14} strokeWidth={2.5} />
+        </kbd>
+      </button>
+    </div>
+  )
+}
+
 // ─── The way on ────────────────────────────────────────
 
 /** Props of {@link SpeedNext}. */
@@ -390,22 +436,27 @@ const STEP_LABEL = { faster: 'training.speed.faster', slower: 'training.speed.sl
  * Two clear ways on — the same round again (Enter), or the step `nextStep`
  * chose: faster (or more cards) after an exact round, slower after a miss —
  * and a quiet way back to the setup.
+ *
+ * A label is never cut: the two buttons share the row evenly, the step's
+ * number hint gives way first (it is left out on a narrow phone and in the
+ * 20rem panel), and where both labels still do not fit side by side — a long
+ * word in a narrow panel — the buttons stack instead ("Mehr Kart…").
  */
 export function SpeedNext({ onAgain, step, onStep, onSettings, className = '' }: SpeedNextProps) {
   const { t, i18n } = useTranslation()
   return (
     <div className={`flex flex-col gap-2 [@media(max-height:820px)]:lg:gap-1.5 ${className}`}>
-      <div className="flex gap-2.5">
+      <div className="flex flex-wrap gap-2.5 [@media(max-height:820px)]:lg:gap-1.5">
         <button
           type="button"
           onClick={onAgain}
           data-testid="try-again"
-          className="lift-glow flex-[1.25] min-w-0 h-12 lg:h-14 [@media(max-height:820px)]:lg:h-12 short:h-11 rounded-xl inline-flex items-center justify-center gap-2
+          className="lift-glow flex-1 min-w-fit px-2 h-12 lg:h-14 [@media(max-height:820px)]:lg:h-12 short:h-11 rounded-xl inline-flex items-center justify-center gap-2
             text-base font-bold text-on-gold bg-gradient-to-b from-gold-bright to-gold border border-gold/50 whitespace-nowrap
             shadow-[0_10px_30px_-12px_var(--color-gold)] cursor-pointer"
         >
           <RotateCcw size={17} aria-hidden className="shrink-0" />
-          <span className="truncate">{t('training.common.tryAgain')}</span>
+          <span>{t('training.common.tryAgain')}</span>
           {/* The key, where there is a keyboard and the button is wide enough to carry it. */}
           <kbd aria-hidden className="hidden max-lg:[@media(hover:hover)]:inline-grid min-[1600px]:[@media(hover:hover)]:inline-grid shrink-0 place-items-center h-6 px-1.5 rounded-md bg-black/15 border border-black/20">
             <CornerDownLeft size={14} strokeWidth={2.5} />
@@ -416,14 +467,14 @@ export function SpeedNext({ onAgain, step, onStep, onSettings, className = '' }:
             type="button"
             onClick={onStep}
             data-testid={STEP_TEST_ID[step.kind]}
-            className="flex-1 min-w-0 h-12 lg:h-14 [@media(max-height:820px)]:lg:h-12 short:h-11 rounded-xl inline-flex items-center justify-center gap-2 whitespace-nowrap
-              text-base font-semibold text-content bg-contrast/10 hover:bg-contrast/15 border border-contrast/15 transition-colors duration-150 cursor-pointer"
+            className="flex-1 min-w-fit px-2 h-12 lg:h-14 [@media(max-height:820px)]:lg:h-12 short:h-11 rounded-xl inline-flex items-center justify-center gap-2 lg:max-[1599px]:gap-1.5 whitespace-nowrap
+              text-base lg:max-[1599px]:text-[0.9375rem] font-semibold text-content bg-contrast/10 hover:bg-contrast/15 border border-contrast/15 transition-colors duration-150 cursor-pointer"
           >
             {step.kind === 'faster' && <ChevronsRight size={18} aria-hidden className="shrink-0" />}
             {step.kind === 'slower' && <ChevronsLeft size={18} aria-hidden className="shrink-0" />}
             {step.kind === 'moreCards' && <Layers size={17} aria-hidden className="shrink-0" />}
-            <span className="truncate">{t(STEP_LABEL[step.kind])}</span>
-            <span className="shrink-0 text-xs font-medium text-content/50 tabular-nums lg:max-[1599px]:hidden max-lg:short:hidden">
+            <span>{t(STEP_LABEL[step.kind])}</span>
+            <span className="shrink-0 text-xs font-medium text-content/50 tabular-nums max-[479px]:hidden lg:max-[1599px]:hidden max-lg:short:hidden">
               {step.kind === 'moreCards' ? step.cards : t('training.speed.secondsShort', { s: secondsPerCard(step.speedMs, i18n.language) })}
             </span>
           </button>

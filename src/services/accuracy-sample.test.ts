@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { minAnswersFor, provesAccuracy } from './accuracy-sample'
+import { countSessions, minAnswersFor, provesAccuracy } from './accuracy-sample'
 
 describe('provesAccuracy', () => {
   it('does not take three answers for a result', () => {
@@ -23,5 +23,22 @@ describe('provesAccuracy', () => {
 
   it('leaves casino sessions to their own minimums', () => {
     expect(provesAccuracy({ mode: 'casinoSession', totalQuestions: 1 })).toBe(true)
+  })
+})
+
+describe('countSessions', () => {
+  it('adds single Speed Drill rounds up, three to a session', () => {
+    const round = { mode: 'speedDrill', totalQuestions: 1 } as const
+    expect(countSessions([round, round])).toBe(0)
+    expect(countSessions([round, round, round, round])).toBe(1)
+    expect(countSessions([round, { mode: 'speedDrill', totalQuestions: 2 }])).toBe(1)
+  })
+
+  it('counts every other session as it is', () => {
+    expect(countSessions([
+      { mode: 'speedDrill', totalQuestions: 3 },
+      { mode: 'casinoSession', totalQuestions: 1 },
+      { mode: 'betSpread', totalQuestions: 3 },
+    ])).toBe(3)
   })
 })

@@ -64,11 +64,11 @@ describe('LeaveSessionDialog — signing out', () => {
     // Its own dialog is gone; the question about the sessions takes its place.
     const question = await screen.findByTestId('unsaved-sign-out-dialog')
     expect(question).toHaveTextContent('1 training session has not been uploaded yet')
-    expect(screen.queryByTestId('leave-session-dialog')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('leave-session-dialog')).toBeNull())
     expect(screen.queryByTestId('landing')).toBeNull()
 
     fireEvent.click(screen.getByTestId('unsaved-sign-out-stay'))
-    expect(screen.queryByTestId('unsaved-sign-out-dialog')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('unsaved-sign-out-dialog')).toBeNull())
     expect(screen.queryByTestId('landing')).toBeNull()
     expect(signOutAndClearLocal).toHaveBeenCalledTimes(1)
   })

@@ -23,6 +23,17 @@ describe('BlackjackBasics', () => {
     }
   })
 
+  it('names the cards of every hand figure for a screen reader', () => {
+    render(<BlackjackBasics />)
+    const figures = screen.getAllByRole('img')
+    expect(figures.length).toBeGreaterThanOrEqual(8)
+    // Block 1: "You 19" used to be all that was said of K♠ 9♠.
+    expect(figures[0]).toHaveAccessibleName('K of spades, 9 of spades')
+    expect(figures[1]).toHaveAccessibleName('Q of hearts, 7 of diamonds')
+    // A dealer's hole card is named as what it is, not as the card under it.
+    expect(figures.some(f => /face-down card/.test(f.getAttribute('aria-label') ?? ''))).toBe(true)
+  })
+
   it('introduces every term the counting chapters later assume', () => {
     render(<BlackjackBasics />)
     // The Learn page's Part 2 uses these without explaining them.

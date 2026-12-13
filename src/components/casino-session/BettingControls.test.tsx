@@ -82,4 +82,25 @@ describe('BettingControls — typed bet', () => {
     fireEvent.click(screen.getByTestId('clear-bet'))
     expect(amount()).toHaveDisplayValue('')
   })
+
+  it('deals the minimum from an empty spot: the button says so and does it', () => {
+    const onConfirm = vi.fn()
+    render(<Harness onConfirm={onConfirm} />)
+    const deal = screen.getByTestId('confirm-bet')
+    expect(deal).toHaveTextContent('$20')
+    // It was disabled here, under a label that named the bet it would not deal.
+    expect(deal).toBeEnabled()
+    fireEvent.click(deal)
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  it('holds Deal only for an amount on the spot that is under the minimum', () => {
+    render(<BettingControls currentBet={10} minBet={20} maxBet={320} bankroll={5000} onBetChange={() => {}} onConfirm={() => {}} />)
+    expect(screen.getByTestId('confirm-bet')).toBeDisabled()
+  })
+
+  it('runs its clock on a transform', () => {
+    render(<BettingControls currentBet={0} minBet={20} maxBet={320} bankroll={5000} onBetChange={() => {}} onConfirm={() => {}} secondsLeft={15} secondsTotal={30} />)
+    expect(screen.getByTestId('clock-fill').style.transform).toBe('translateX(-50.00%)')
+  })
 })

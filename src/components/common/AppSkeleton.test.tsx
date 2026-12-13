@@ -35,6 +35,25 @@ describe('AppSkeleton', () => {
     expect(container.querySelector('.h-14.border-b')).not.toBeNull()
   })
 
+  it('uses the nav bar’s breakpoints: tabs from md, the menu button always', () => {
+    // NavBar shows its tabs from `md` and only the menu button below it; the
+    // skeleton drew five tab bones from `sm`, where no tab would follow.
+    render(<AppSkeleton />)
+    const tabs = screen.getByTestId('skeleton-tabs')
+    expect(tabs.className).toContain('md:flex')
+    expect(tabs.className).not.toContain('sm:flex')
+    expect(screen.getByTestId('skeleton-menu')).toBeInTheDocument()
+  })
+
+  it('draws the body on the home screen’s frame, left-aligned', () => {
+    const { container } = render(<AppSkeleton />)
+    const frame = container.querySelector('[data-testid=home-outline] .grid')!
+    expect(frame.className).toContain('max-w-3xl')
+    expect(frame.className).toContain('lg:max-w-5xl')
+    // Nothing in the body is centred by auto margins except the frame itself.
+    expect(container.querySelector('[data-testid=home-outline] .mx-auto .mx-auto')).toBeNull()
+  })
+
   it('hides the placeholder blocks from assistive technology', () => {
     render(<AppSkeleton />)
     const status = screen.getByRole('status')

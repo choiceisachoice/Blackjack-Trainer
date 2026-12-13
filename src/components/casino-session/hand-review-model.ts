@@ -4,10 +4,12 @@ import { Rank, Suit, type Card } from '../../engine/shoe/types'
 import type { CasinoSessionConfig, PlayDecision, PlayerHandRecord } from '../../engine/casino-session/types'
 import { ILLUSTRIOUS_18, FAB_4 } from '../../engine/counting/deviations'
 import { getOptimalAction } from '../../engine/strategy/basic-strategy'
+import { NO_INSURANCE, type FlashAnswer } from '../../engine/strategy/flashcards'
 import { DEALER_KEYS, type ChartAction } from '../strategy-chart/chart-primitives'
 import type { ChartRowExcerpt } from '../training/flash-teach'
 import type { KeyedText } from '../training/flash-scene'
 import { chartHand, chartRank } from '../trial/trial-verdict'
+import { realMinus } from '../../utils/real-minus'
 
 /**
  * What the review after a hand at the casino table shows, worked out from the
@@ -35,15 +37,21 @@ export interface IndexPlay {
   /** The chart's play there, which the count overrode. */
   basic: Action
   /** From which true count `above` is played, and `below` under it; null if the name is not in the tables. */
-  rule: { threshold: number; above: Action; below: Action } | null
+  rule: { threshold: number; above: Action; below: FlashAnswer } | null
 }
 
 /** One graded decision of a hand. */
 export type ReviewRow =
   | {
     kind: 'play'
-    /** Which hand, from 1 — only when the round had more than one. */
+    /**
+     * Which hand, from 1 — only when the round had more than one. With one
+     * box it counts the split hands; with several boxes it is the box's
+     * number, the one printed under it on the felt.
+     */
     hand: number | null
+    /** With several boxes: which hand of a split box ("a", "b", …); null otherwise. */
+    part: string | null
     spot: Spot
     chosen: Action
     correct: Action
@@ -71,6 +79,12 @@ export type ReviewRow =
 /** The bet against the count — only at a counting table. */
 export interface BetReview {
   amount: number
+  /**
+   * The bet on each box and whether it fits the count — only when the boxes
+   * carried different bets. `amount` is then their average, a figure nobody
+   * put down, and the review shows these instead.
+   */
+  boxes: { amount: number; isCorrect: boolean }[] | null
   trueCount: number
   /** What the bet ramp asks for at that count. */
   right: number
@@ -114,7 +128,11 @@ function indexPlayOf(decision: PlayDecision): IndexPlay | null {
   return {
     name: decision.deviationName,
     basic,
-    rule: dev ? { threshold: dev.trueCountThreshold, above: dev.actionAbove, below: dev.actionBelow } : null,
+    // Under the insurance index the answer is declining the side bet; the
+    // table's `actionBelow` there is only a placeholder play ("Hit").
+    rule: dev
+      ? { threshold: dev.trueCountThreshold, above: dev.actionAbove, below: dev.playerHand === '*' ? NO_INSURANCE : dev.actionBelow }
+      : null,
   }
 }
 
@@ -135,8 +153,22 @@ function handsOf(record: PlayerHandRecord, hands?: Card[][]): Card[][] {
  */
 function playRows(record: PlayerHandRecord, hands: Card[][], several: boolean): Extract<ReviewRow, { kind: 'play' }>[] {
   const dealer = chartRank(record.dealerUpCard)
+  // With several boxes a hand is named as the felt names it: by its box, and
+  // by a letter when the box was split. Counting the split hands through gave
+  // "Hand 4" to the box the felt calls "Hand 3".
+  const boxOf = record.playerHandBoxes?.length === hands.length ? record.playerHandBoxes : null
+  const boxed = boxOf !== null && boxOf.some(b => b > 0)
+  const nameOf = (index: number): { hand: number | null; part: string | null } => {
+    if (!several) return { hand: null, part: null }
+    if (!boxed) return { hand: index + 1, part: null }
+    const box = boxOf[index]
+    const siblings = boxOf.flatMap((b, k) => (b === box ? [k] : []))
+    return { hand: box + 1, part: siblings.length > 1 ? String.fromCharCode(97 + siblings.indexOf(index)) : null }
+  }
   const hits = new Map<number, number>()
   const rows: Extract<ReviewRow, { kind: 'play' }>[] = []
+  // The first split of a box was decided on the whole hand: "Hand 1", not "1a".
+  const splitBoxes = new Set<number>()
   for (const decision of record.decisions) {
     const chosen = asAction(decision.action)
     const correct = asAction(decision.correctAction)
@@ -153,9 +185,14 @@ function playRows(record: PlayerHandRecord, hands: Card[][], several: boolean): 
       hand = chartHand(cards.slice(0, 2 + drawn))
       if (chosen === Action.Hit) hits.set(index, drawn + 1)
     }
+    const name = nameOf(index)
+    if (chosen === Action.Split && name.hand !== null && !splitBoxes.has(name.hand)) {
+      splitBoxes.add(name.hand)
+      name.part = null
+    }
     rows.push({
       kind: 'play',
-      hand: several ? index + 1 : null,
+      ...name,
       spot: { hand, dealer },
       chosen,
       correct,
@@ -255,7 +292,15 @@ function countRow(record: PlayerHandRecord): ReviewRow | null {
 
 function betOf(record: PlayerHandRecord, basic: boolean): BetReview | null {
   if (basic || record.playerBet <= 0) return null
-  return { amount: record.playerBet, trueCount: record.trueCountAtBet, right: record.correctBet, isCorrect: record.betCorrect }
+  const bets = record.playerBets
+  const differ = bets !== undefined && bets.length > 1 && bets.some(b => b !== bets[0])
+  return {
+    amount: record.playerBet,
+    boxes: differ ? bets.map((amount, i) => ({ amount, isCorrect: record.playerBetsCorrect?.[i] ?? record.betCorrect })) : null,
+    trueCount: record.trueCountAtBet,
+    right: record.correctBet,
+    isCorrect: record.betCorrect,
+  }
 }
 
 /**
@@ -350,9 +395,9 @@ export function sessionMisses(records: readonly PlayerHandRecord[], config: Casi
  */
 export function formatTrueCount(tc: number, locale: string): string {
   try {
-    return new Intl.NumberFormat(locale, { signDisplay: 'exceptZero', maximumFractionDigits: 1 }).format(tc)
+    return realMinus(new Intl.NumberFormat(locale, { signDisplay: 'exceptZero', maximumFractionDigits: 1 }).format(tc))
   } catch {
-    return tc > 0 ? `+${tc}` : String(tc)
+    return tc > 0 ? `+${tc}` : realMinus(String(tc))
   }
 }
 

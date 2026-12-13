@@ -30,6 +30,47 @@ export interface BetQuestion {
   correctBet: number
 }
 
+/**
+ * The true count a learner typed, as a number — or null while what is typed
+ * is not one yet ("", "-", "+", "1e").
+ *
+ * The field is text, not `type="number"`: a number input reports "" for a
+ * lone minus, and the field — which wrote 0 back for anything that was not a
+ * number — swallowed the sign, so "-1" arrived as "01" and was graded as +1
+ * (12 Dec 2026). Read here: a leading sign in any of the forms a keyboard or
+ * a paste produces (hyphen, the typographic minus "−", en and em dash), a
+ * decimal comma or point, and spaces around it.
+ *
+ * @param text - The field's text
+ */
+export function parseTcInput(text: string): number | null {
+  const t = text.trim().replace(/[\u2212\u2010\u2011\u2012\u2013\u2014\uFE63\uFF0D]/g, '-').replace(',', '.').replace(/\s+/g, '')
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return null
+  const n = Number(t)
+  return Number.isFinite(n) ? n : null
+}
+
+/**
+ * What the true-count field keeps of what was typed: one optional sign, the
+ * digits, one decimal mark. A typographic minus becomes a plain one, so the
+ * field shows what it understood; letters and a second sign are dropped.
+ *
+ * @param text - The raw text of the input event
+ */
+export function cleanTcInput(text: string): string {
+  const t = text.replace(/[\u2212\u2010\u2011\u2012\u2013\u2014\uFE63\uFF0D]/g, '-').replace(/[^0-9+\-.,]/g, '')
+  const sign = /^[+-]/.test(t) ? t[0] : ''
+  const body = t.slice(sign.length).replace(/[+-]/g, '')
+  const mark = body.search(/[.,]/)
+  const digits = mark < 0 ? body : body.slice(0, mark + 1) + body.slice(mark + 1).replace(/[.,]/g, '')
+  return (sign + digits).slice(0, 6)
+}
+
+/** A true count as the field writes it when a stepper sets it: "-0.5", "3", "2,5" in German. */
+export function tcFieldText(n: number): string {
+  return num(n)
+}
+
 /** One answered question, for the panel's list and the round's trail. */
 export interface BetAnswer {
   question: BetQuestion

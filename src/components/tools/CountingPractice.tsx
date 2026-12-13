@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Calculator, Play, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { SIGNUP_LINK } from '../common/signup-link'
 import { Button, Segmented } from '../common/ui'
 import { preloadCardImages } from '../cards/card-suits'
 import { formatTC } from '../strategy-chart/chart-primitives'
@@ -11,7 +12,7 @@ import { SpeedReview } from '../training/SpeedReview'
 import { HiLoLegend, SpeedHint, SpeedProgress, SpeedVerdict } from '../training/SpeedPanel'
 import { SPEED_OPTIONS, cardTags, missHint, parseCount, quickPicks, secondsPerCard } from '../training/speed-drill-model'
 import {
-  PRACTICE_CARD_COUNTS, PRACTICE_DEFAULT_CARDS, PRACTICE_SAMPLE, dealPracticeRound, gradePracticeAnswer,
+  PRACTICE_CARD_COUNTS, PRACTICE_DEFAULT_CARDS, PRACTICE_SAMPLE, dealPracticeRound, gradePracticeAnswer, practiceDraft,
   type PracticeRound,
 } from '../../services/count-practice'
 import { useAuthStore, isSupabaseConfigured } from '../../store/auth-store'
@@ -19,8 +20,17 @@ import { useAuthStore, isSupabaseConfigured } from '../../store/auth-store'
 /** Where the drill is: before a round, cards running, the answer, the review. */
 export type PracticePhase = 'ready' | 'drill' | 'input' | 'result'
 
-/** Where "train in the trainer" goes for a visitor without an account. */
-const SIGNUP_LINK = { pathname: '/login', search: '?mode=signup' }
+/*
+ * A wide window too low for the answered side column — a 1280 × 720 or
+ * 1024 × 768 laptop. From `lg` the page is one screen high and the column
+ * scrolls inside itself as a last resort; after a wrong answer it held 535px
+ * in 478 and the way into the trainer was cut through its second link, with
+ * nothing to say the column scrolls. There the answered screen drops what
+ * has been read already (the "free" line over the heading, the paragraph of
+ * the card) and keeps the verdict, the hint and the links. Written out where
+ * it is used — `lg:[@media(max-height:820px)]:` — because Tailwind only
+ * generates classes it can read whole.
+ */
 
 /** Scroll an element into view only if part of it is off screen (a phone). */
 function revealIfHidden(el: HTMLElement | null): void {
@@ -168,7 +178,12 @@ export function CountingPractice({ header }: CountingPracticeProps) {
     >
       {/* Once a round is under way the intro has been read, and on a wide
           screen its lines are worth more to the verdict and the way on. */}
-      <div className={`[grid-area:head] min-w-0 ${phase === 'ready' ? '' : 'lg:[&_[data-tool-intro]]:hidden'}`}>{header}</div>
+      <div
+        className={`[grid-area:head] min-w-0 ${phase === 'ready' ? '' : 'lg:[&_[data-tool-intro]]:hidden'}
+          ${answered ? 'lg:[@media(max-height:820px)]:[&_[data-tool-eyebrow]]:hidden' : ''}`}
+      >
+        {header}
+      </div>
 
       <section
         ref={feltRef}
@@ -187,7 +202,7 @@ export function CountingPractice({ header }: CountingPracticeProps) {
             <div className="relative flex-1 min-h-0 min-h-[20rem]">
               <SpeedCountEntry
                 draft={draft}
-                onDraft={setDraft}
+                onDraft={text => setDraft(practiceDraft(text))}
                 onSubmit={submit}
                 picks={quickPicks(round.cards.length, round.startCount)}
               />
@@ -210,6 +225,7 @@ export function CountingPractice({ header }: CountingPracticeProps) {
                 <span className="block text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-content/50 mb-1.5">{t('training.speed.numberOfCards')}</span>
                 <Segmented
                   fluid
+                  size="lg"
                   ariaLabel={t('training.speed.numberOfCards')}
                   value={cardCount}
                   onChange={setCardCount}
@@ -220,6 +236,7 @@ export function CountingPractice({ header }: CountingPracticeProps) {
                 <span className="block text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-content/50 mb-1.5">{t('training.speed.speed')}</span>
                 <Segmented
                   fluid
+                  size="lg"
                   ariaLabel={t('training.speed.speed')}
                   value={speedMs}
                   onChange={setSpeedMs}
@@ -271,9 +288,9 @@ export function CountingPractice({ header }: CountingPracticeProps) {
       </div>
 
       {answered && (
-        <aside className="[grid-area:cta] min-w-0 rounded-2xl border border-gold/25 bg-gold/[.05] p-4 lg:p-5" data-testid="practice-cta">
+        <aside className="[grid-area:cta] min-w-0 rounded-2xl border border-gold/25 bg-gold/[.05] p-4 lg:p-5 lg:[@media(max-height:820px)]:p-4" data-testid="practice-cta">
           <h2 className="text-base font-bold text-content leading-snug">{t('tools.practice.ctaTitle')}</h2>
-          <p className="mt-1.5 text-sm text-content/65 leading-relaxed">{t('tools.practice.ctaBody')}</p>
+          <p className="mt-1.5 text-sm text-content/65 leading-relaxed lg:[@media(max-height:820px)]:hidden" data-testid="practice-cta-body">{t('tools.practice.ctaBody')}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               to={signedIn ? '/app' : SIGNUP_LINK}
@@ -302,13 +319,17 @@ export function CountingPractice({ header }: CountingPracticeProps) {
 function ReadyStage({ cardCount, onStart }: { cardCount: number; onStart: () => void }) {
   const { t } = useTranslation()
   return (
-    <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-5 lg:gap-7 py-6 lg:py-4 text-center" data-testid="practice-ready">
+    // `compact` (a small phone held upright, 360 × 640): smaller cards and
+    // less air, so the one button of the page is whole on the first screen —
+    // it ended 18px below it.
+    <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-5 compact:gap-3 lg:gap-7 py-6 compact:py-4 lg:py-4 text-center" data-testid="practice-ready">
       <p className="text-[0.6875rem] sm:text-xs font-bold uppercase tracking-[0.22em] text-gold-bright/80">{t('tools.practice.sampleTitle')}</p>
       <ol className="flex items-end justify-center gap-3 sm:gap-5 lg:gap-8">
         {PRACTICE_SAMPLE.map(({ card, value }) => (
           <li key={`${card.rank}${card.suit}`} className="flex flex-col items-center gap-2">
             <span className="hidden lg:block"><DrillCard card={card} height={168} /></span>
-            <span className="lg:hidden"><DrillCard card={card} height={112} /></span>
+            <span className="lg:hidden compact:hidden"><DrillCard card={card} height={112} /></span>
+            <span className="hidden compact:block"><DrillCard card={card} height={88} /></span>
             <span
               className={`inline-grid place-items-center min-w-[2.75rem] h-8 px-2 rounded-full text-lg font-extrabold tabular-nums
                 ${value > 0 ? 'bg-success/15 text-success' : value < 0 ? 'bg-error/15 text-error' : 'bg-black/30 text-content/75'}`}

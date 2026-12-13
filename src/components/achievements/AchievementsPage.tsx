@@ -10,7 +10,7 @@ import type { Achievement, AchievementCategory, AchievementTier } from '../../se
 import { ProgressBar, EmptyState } from '../common/ui'
 import { LevelMedal } from '../common/LevelMedal'
 import { medalProgress } from './medal-progress'
-import { wholeRungs } from './roadmap-window'
+import { wholeRungs, reachedLength, ROADMAP_FADE } from './roadmap-window'
 import { AwardMedal } from './AwardMedal'
 import {
   BadgeCheck, Calculator, CalendarDays, CircleCheck, ClipboardList, Coins, Dices, Flame, Hash, Landmark,
@@ -243,7 +243,10 @@ export function AchievementsPage() {
                     <AwardMedal icon={a.icon} tier={a.tier} size={42} />
                   </ProgressRing>
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-sm truncate text-content">{achievementName(a, t)}</div>
+                    {/* May take a second line: "Abweichungs-Virtuose" needed
+                        172px of a 165px box and was cut to "Abweichungs-Virtu…"
+                        beside a free line. */}
+                    <div className="font-semibold text-sm leading-snug break-words hyphens-auto text-content">{achievementName(a, t)}</div>
                     <div className="text-[11.5px] text-content/40 leading-snug mt-0.5">{achievementDescription(a, t)}</div>
                     <div className="text-[0.75rem] font-semibold mt-1" style={{ color: TIER_HEX[a.tier] }}>{t('awards.percentComplete', { pct: p })}</div>
                   </div>
@@ -271,7 +274,8 @@ export function AchievementsPage() {
                     key={f}
                     onClick={() => setFilter(f)}
                     data-testid={`filter-${f}`}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer
+                    // 30px to the eye, 42px to the finger.
+                    className={`relative after:absolute after:inset-x-0 after:-inset-y-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer
                       ${filter === f ? 'bg-gold/20 text-gold border border-gold/40' : 'bg-contrast/5 text-content/50 border border-contrast/10 hover:text-content/70'}`}
                   >
                     {t(`awards.${f === 'all' ? 'all' : f === 'unlocked' ? 'unlocked' : 'locked'}`)}
@@ -388,14 +392,17 @@ function LevelRoadmap({ currentLevel }: { currentLevel: number }) {
         ref={scrollRef}
         data-testid="level-roadmap"
         style={{
-          maskImage: 'linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent)',
-          WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent)',
+          maskImage: `linear-gradient(90deg, transparent, #000 ${ROADMAP_FADE}px, #000 calc(100% - ${ROADMAP_FADE}px), transparent)`,
+          WebkitMaskImage: `linear-gradient(90deg, transparent, #000 ${ROADMAP_FADE}px, #000 calc(100% - ${ROADMAP_FADE}px), transparent)`,
         }}
       >
       <div className="relative min-w-max px-11 pt-2 pb-1">
-        {/* connecting line */}
+        {/* The connecting line: gold as far as the learner has come, grey
+            from there. It was one gold-to-grey fade across all 25 levels (a
+            colour stop left at 0 %), the same at level 2 and at level 20. */}
         <div className="absolute left-0 right-0 top-[26px] h-[3px] rounded-full"
-          style={{ background: 'linear-gradient(90deg, var(--color-gold), var(--color-gold) 0%, var(--color-line-strong, rgba(255,255,255,.14)))' }} />
+          data-testid="level-roadmap-line"
+          style={{ background: `linear-gradient(90deg, var(--color-gold) 0, var(--color-gold) ${reachedLength(currentLevel)}px, var(--color-line-strong, rgba(255,255,255,.14)) ${reachedLength(currentLevel)}px)` }} />
         <div className="relative flex gap-1">
           {LEVELS.map((l, i) => {
             const done = l.level < currentLevel

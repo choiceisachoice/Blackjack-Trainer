@@ -165,7 +165,7 @@ describe('signing out from the account page', () => {
     expect(screen.getByTestId('account-sign-out')).not.toBeDisabled()
 
     fireEvent.click(screen.getByTestId('unsaved-sign-out-stay'))
-    expect(screen.queryByTestId('unsaved-sign-out-dialog')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('unsaved-sign-out-dialog')).toBeNull(), T)
     expect(signOutAndClearLocal).toHaveBeenCalledTimes(1)
 
     // Asked again, and this time answered the other way.

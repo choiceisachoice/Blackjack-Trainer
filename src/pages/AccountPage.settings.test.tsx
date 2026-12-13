@@ -285,22 +285,34 @@ describe('your data', () => {
     expect(xlsBlob.size).toBeGreaterThan(1000)
   })
 
-  it('asks before deleting the training history and does nothing on cancel', () => {
+  it('asks before deleting the training history and does nothing on cancel', async () => {
     const resetAllStats = vi.fn().mockResolvedValue(undefined)
     useStatsStore.setState({ resetAllStats })
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    // The app's own dialog, not the browser's box.
+    const native = vi.spyOn(window, 'confirm')
     renderPage()
     fireEvent.click(screen.getByTestId('account-delete-history'))
+    expect(native).not.toHaveBeenCalled()
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+    // Keeping is the answer that holds the focus.
+    expect(document.activeElement).toBe(screen.getByTestId('delete-history-keep'))
+    fireEvent.click(screen.getByTestId('delete-history-keep'))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(), T)
     expect(resetAllStats).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('account-history-deleted')).not.toBeInTheDocument()
   })
 
   it('deletes the training history once confirmed', async () => {
     const resetAllStats = vi.fn().mockResolvedValue(undefined)
     useStatsStore.setState({ resetAllStats })
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderPage()
     fireEvent.click(screen.getByTestId('account-delete-history'))
+    fireEvent.click(screen.getByTestId('delete-history-confirm'))
     await waitFor(() => expect(resetAllStats).toHaveBeenCalledOnce(), T)
+    // And says so: it used to end in silence.
+    const done = await screen.findByTestId('account-history-deleted', {}, T)
+    expect(done).toHaveAttribute('role', 'status')
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(), T)
   })
 
   it('names the address account deletion goes through, since there is no self-service', () => {

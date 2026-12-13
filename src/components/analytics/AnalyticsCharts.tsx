@@ -1,7 +1,39 @@
-import { useEffect, useRef, useState } from 'react'
-import { handLabel, formatPercent, type TrendPoint, type HeatCell, type ModeAccuracy, type RadarAxis, type EdgePoint } from './analytics-derive'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { handLabel, formatPercent, trendScale, type TrendPoint, type HeatCell, type ModeAccuracy, type RadarAxis, type EdgePoint } from './analytics-derive'
 import { useTranslation } from 'react-i18next'
 import { ProgressBar } from '../common/ui'
+import { activeLocale } from '../../i18n'
+import { parseDayKey } from '../../services/date-utils'
+
+/** A day key as a short date in the active language: "20 Sept", "20. Sept.". */
+function shortDay(day: string): string {
+  return parseDayKey(day).toLocaleDateString(activeLocale(), { day: 'numeric', month: 'short' })
+}
+
+/**
+ * The width a chart is shown at, in pixels, so it can be drawn in them.
+ *
+ * A fixed view box stretched to its card (`preserveAspectRatio="none"`)
+ * squeezes or widens everything in it: axis figures, the line's weight, and
+ * the end dot, which came out as an ellipse.
+ *
+ * @param initial - The width assumed before the first measurement
+ */
+function useSvgWidth(initial: number): [RefObject<SVGSVGElement | null>, number] {
+  const ref = useRef<SVGSVGElement>(null)
+  const [width, setWidth] = useState(initial)
+  useEffect(() => {
+    const svg = ref.current
+    if (!svg || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      const w = Math.round(svg.getBoundingClientRect().width)
+      if (w > 0) setWidth(w)
+    })
+    observer.observe(svg)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, width]
+}
 
 /**
  * Hand-authored SVG chart primitives for the Analytics dashboard.
@@ -17,9 +49,18 @@ const FAINT = 'color-mix(in srgb, var(--color-content) 38%, transparent)'
 const GOLD = 'var(--color-gold)'
 const GOLD_BRIGHT = 'var(--color-gold-bright)'
 
-/** Catmull-Rom → cubic-bezier smoothing for a set of [x,y] points. */
-function smoothPath(pts: [number, number][]): string {
+/**
+ * Catmull-Rom → cubic-bezier smoothing for a set of [x,y] points.
+ *
+ * @param pts - The points, left to right
+ * @param bounds - Lowest and highest y the curve may reach. The smoothing
+ *   overshoots past a peak or a dip, which drew an accuracy line above 100 %
+ *   and under the axis; a Bézier stays inside its control points, so holding
+ *   those in the band holds the curve in it.
+ */
+function smoothPath(pts: [number, number][], bounds?: [number, number]): string {
   if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : ''
+  const hold = (v: number) => (bounds ? Math.min(bounds[1], Math.max(bounds[0], v)) : v)
   let d = `M${pts[0][0]},${pts[0][1]}`
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] ?? pts[i]
@@ -27,17 +68,24 @@ function smoothPath(pts: [number, number][]): string {
     const p2 = pts[i + 1]
     const p3 = pts[i + 2] ?? p2
     const c1x = p1[0] + (p2[0] - p0[0]) / 6
-    const c1y = p1[1] + (p2[1] - p0[1]) / 6
+    const c1y = hold(p1[1] + (p2[1] - p0[1]) / 6)
     const c2x = p2[0] - (p3[0] - p1[0]) / 6
-    const c2y = p2[1] - (p3[1] - p1[1]) / 6
+    const c2y = hold(p2[1] - (p3[1] - p1[1]) / 6)
     d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`
   }
   return d
 }
 
-/** Tiny inline sparkline for a KPI tile. */
+/**
+ * Tiny inline sparkline for a KPI tile.
+ *
+ * At most 74px wide and narrower where the tile is: beside a pill that keeps
+ * to one line there are about 60px left on a phone. The line and the end dot
+ * are stroked in screen pixels (`non-scaling-stroke`), so the squeeze changes
+ * the curve's width and nothing else.
+ */
 export function Sparkline({ data }: { data: number[] }) {
-  if (data.length < 2) return <svg className="block" width={74} height={26} aria-hidden="true" />
+  if (data.length < 2) return <svg className="block w-full max-w-[74px]" height={26} aria-hidden="true" />
   const w = 74
   const h = 26
   const pad = 3
@@ -49,10 +97,11 @@ export function Sparkline({ data }: { data: number[] }) {
   const line = 'M' + pts.join(' L')
   const area = `${line} L${x(data.length - 1)},${h} L${x(0)},${h} Z`
   return (
-    <svg className="block" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+    <svg className="block w-full max-w-[74px]" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" data-testid="sparkline">
       <path d={area} fill={GOLD} opacity={0.12} />
-      <path d={line} fill="none" stroke={GOLD} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r={2.2} fill={GOLD} />
+      <path d={line} fill="none" stroke={GOLD} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      {/* The end dot: a zero-length round-capped stroke stays a circle at any width. */}
+      <path d={`M${x(data.length - 1).toFixed(1)},${y(data[data.length - 1]).toFixed(1)} l0.01,0`} fill="none" stroke={GOLD} strokeWidth={4.4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
@@ -63,32 +112,31 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
   // Drawn in the pixels it is shown at. The view box used to be a fixed 680
   // wide and stretched to the card (`preserveAspectRatio="none"`), so on a
   // phone the axis figures were squeezed to under half their width.
-  const svgRef = useRef<SVGSVGElement>(null)
-  const [W, setW] = useState(680)
-  useEffect(() => {
-    const svg = svgRef.current
-    if (!svg || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => {
-      const width = Math.round(svg.getBoundingClientRect().width)
-      if (width > 0) setW(width)
-    })
-    observer.observe(svg)
-    return () => observer.disconnect()
-  }, [])
+  const [svgRef, W] = useSvgWidth(680)
   const H = 230
   const padL = 34
   const padR = 12
-  const padT = 16
+  // Room for the end label above a last day at 100 %: it sits 13px over the
+  // point and was cut by the top edge at 16.
+  const padT = 26
   const padB = 26
-  const lo = 40
+  const { lo, ticks } = trendScale(points.map(p => p.accuracy))
   const hi = 100
   const x = (i: number) => padL + (i * (W - padL - padR)) / Math.max(1, points.length - 1)
   const y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB)
 
   const P = points.map((p, i) => [x(i), y(p.accuracy)] as [number, number])
-  const line = smoothPath(P)
+  const line = smoothPath(P, [y(hi), y(lo)])
   const area = `${line} L${x(points.length - 1)},${H - padB} L${x(0)},${H - padB} Z`
   const last = points[points.length - 1]
+  // When it happened: the first and the last day, and the middle one where
+  // there is room for three dates.
+  const mid = Math.floor((points.length - 1) / 2)
+  const dateTicks = [
+    { i: 0, anchor: 'start' as const },
+    ...(points.length >= 5 && W >= 420 ? [{ i: mid, anchor: 'middle' as const }] : []),
+    { i: points.length - 1, anchor: 'end' as const },
+  ]
 
   return (
     <svg ref={svgRef} className="block w-full" height={230} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t('analytics.accuracyTrend')} data-testid="trend-chart">
@@ -98,14 +146,17 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
           <stop offset="1" stopColor={GOLD} stopOpacity={0} />
         </linearGradient>
       </defs>
-      {[50, 60, 70, 80, 90].map(g => (
+      {ticks.map(g => (
         <g key={g}>
           <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke={g === 90 ? GRID_STRONG : GRID} strokeWidth={1} strokeDasharray={g === 90 ? '4 4' : undefined} />
           <text x={padL - 8} y={y(g) + 3.5} textAnchor="end" fontSize={11} fill={FAINT}>{g}</text>
         </g>
       ))}
       <path d={area} fill="url(#trendFill)" />
-      <path d={line} fill="none" stroke={GOLD_BRIGHT} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={line} fill="none" stroke={GOLD_BRIGHT} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" data-testid="trend-line" />
+      {points.length >= 2 && dateTicks.map(({ i, anchor }) => (
+        <text key={i} x={x(i)} y={H - 7} textAnchor={anchor} fontSize={11} fill={FAINT} data-testid="trend-date">{shortDay(points[i].day)}</text>
+      ))}
       {last && (
         <>
           <circle cx={x(points.length - 1)} cy={y(last.accuracy)} r={9} fill={GOLD} opacity={0.18} />
@@ -130,23 +181,63 @@ const HEAT_SHADE: Record<number, string> = {
   4: 'var(--color-gold)',
 }
 
-/** Calendar heatmap: 7 day-rows × N week-columns. */
+/**
+ * Calendar heatmap: 7 day-rows × N week-columns.
+ *
+ * The cells share the panel's width (up to 22px each) instead of standing as
+ * a fixed 232px block in a panel three times as wide, the months are named
+ * above their first week, and every cell says its date and minutes — on
+ * hover, to a screen reader, and on a tap in the line under the grid. It used
+ * to carry the raw ISO date as a `title` and nothing else.
+ */
 export function Heatmap({ columns }: { columns: HeatCell[][] }) {
-  const rows = 7
+  const { t } = useTranslation()
+  const [picked, setPicked] = useState<HeatCell | null>(null)
+  const label = (c: HeatCell) =>
+    c.minutes > 0
+      ? t('analytics.heatCell', { date: shortDay(c.day), minutes: c.minutes })
+      : t('analytics.heatCellNone', { date: shortDay(c.day) })
+  // A month is named over the week its first day falls in; the first column
+  // names its own unless the next month starts right beside it.
+  const startsMonth = (col: HeatCell[]) => col.find(c => c.day.endsWith('-01'))
+  const months = columns.map((col, w) => {
+    const first = startsMonth(col)
+    if (first) return first.day
+    const crowded = columns.slice(1, 3).some(startsMonth)
+    return w === 0 && !crowded && col[0] ? col[0].day : null
+  })
+  const template = { gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }
   return (
-    <div className="flex flex-col gap-1" data-testid="practice-heatmap">
-      {Array.from({ length: rows }, (_, d) => (
-        <div key={d} className="flex gap-1">
-          {columns.map((col, w) => (
+    <div className="mx-auto w-full max-w-[19.25rem]" data-testid="practice-heatmap">
+      <div className="grid gap-1 mb-1 text-[0.6875rem] leading-4 text-content/40" style={template} aria-hidden="true">
+        {months.map((day, w) => (
+          <span key={w} className="whitespace-nowrap overflow-visible">
+            {day ? parseDayKey(day).toLocaleDateString(activeLocale(), { month: 'short' }) : ''}
+          </span>
+        ))}
+      </div>
+      <div className="grid grid-rows-7 grid-flow-col gap-1" style={template}>
+        {columns.flatMap((col, w) =>
+          col.map((cell, d) => (
+            // Not buttons: 84 of them would be 84 stops on the way through
+            // the page with Tab. The label reaches a screen reader as it is;
+            // the tap is for touch, where a `title` never shows.
             <div
-              key={w}
-              className="w-3.5 h-3.5 rounded-[3px]"
-              style={{ background: HEAT_SHADE[col[d]?.level ?? 0] }}
-              title={col[d] ? `${col[d].day}` : undefined}
+              key={`${w}-${d}`}
+              role="img"
+              className={`aspect-square rounded-[3px] ${picked?.day === cell.day ? 'ring-1 ring-gold-bright' : ''}`}
+              style={{ background: HEAT_SHADE[cell.level] }}
+              title={label(cell)}
+              aria-label={label(cell)}
+              data-testid="heat-cell"
+              onClick={() => setPicked(p => (p?.day === cell.day ? null : cell))}
             />
-          ))}
-        </div>
-      ))}
+          )),
+        )}
+      </div>
+      <p className="mt-2 min-h-4 text-xs leading-4 text-content/60" aria-live="polite" data-testid="heat-readout">
+        {picked ? label(picked) : ''}
+      </p>
     </div>
   )
 }
@@ -298,7 +389,10 @@ export function SkillRadar({ axes }: { axes: RadarAxis[] }) {
 /** Cumulative net-result (simulated bankroll) area chart. */
 export function EdgeChart({ points }: { points: EdgePoint[] }) {
   const { t } = useTranslation()
-  const W = 400
+  // Drawn in the pixels it is shown at, like the trend chart: stretched from
+  // a 400-unit box, the end dot was an ellipse and the line thicker across
+  // than down.
+  const [svgRef, W] = useSvgWidth(400)
   const H = 132
   const padT = 12
   const padB = 14
@@ -317,7 +411,7 @@ export function EdgeChart({ points }: { points: EdgePoint[] }) {
   const area = `${line} L${x(points.length - 1)},${H - padB} L${x(0)},${H - padB} Z`
 
   return (
-    <svg className="block w-full" height={132} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t('analytics.simulatedEdge')} data-testid="edge-chart">
+    <svg ref={svgRef} className="block w-full" height={132} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t('analytics.simulatedEdge')} data-testid="edge-chart">
       <defs>
         <linearGradient id="edgeFill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={color} stopOpacity={0.3} />

@@ -41,8 +41,11 @@ export const Chip = memo(function Chip({ value, size = 40, label }: {
   )
 })
 
-/** What became of a bet, for the chips' last move. */
-export type ChipOutcome = 'win' | 'blackjack' | 'loss' | 'push' | null
+/**
+ * What became of a bet, for the chips' last move. `half` is a surrender: the
+ * dealer takes half the bet and the other half stays in the circle.
+ */
+export type ChipOutcome = 'win' | 'blackjack' | 'loss' | 'push' | 'half' | null
 
 /**
  * The chips on a betting spot: a stack that grows with the bet, the amount on
@@ -54,7 +57,13 @@ export type ChipOutcome = 'win' | 'blackjack' | 'loss' | 'push' | null
  *
  * At settlement the chips do what chips do: a lost bet is taken up the table
  * to the dealer, a won one is paid — a second stack arrives beside it from the
- * dealer's side — and a push stays where it is.
+ * dealer's side — and a push stays where it is. A surrendered bet is cut in
+ * two: half goes to the dealer, half stays. The whole stack used to leave, as
+ * on a full loss, over a line that read "-$12.50" on a $25 bet.
+ *
+ * The outcome is held from the settlement until the next bet (see
+ * `isSettledStep`), and the stack's key with it: a lost bet does not come back
+ * while the hand is reviewed.
  */
 export function ChipStack({ amount, outcome = null, payout, size = 46, bare = false }: {
   amount: number
@@ -70,6 +79,8 @@ export function ChipStack({ amount, outcome = null, payout, size = 46, bare = fa
   // Largest at the bottom, like a stack a dealer would cut.
   const height = size + rise * 5
   const paidOut = outcome === 'win' || outcome === 'blackjack'
+  const half = outcome === 'half'
+  const leaving = { duration: 0.55, ease: [0.4, 0, 0.9, 0.6], delay: 0.25 } as const
   // A paid bet and its payout stand as a pair centred on the circle. The
   // payout used to be put down to the right of a bet that stayed in the
   // middle, so every winning seat leaned to one side.
@@ -103,13 +114,28 @@ export function ChipStack({ amount, outcome = null, payout, size = 46, bare = fa
       {amount > 0 ? (
         <>
           <motion.div
-            key={`bet-${outcome === 'loss' ? 'lost' : 'on'}`}
-            initial={reduced || outcome === 'loss' ? false : { y: 46, scale: 0.9 }}
+            key={`bet-${outcome === 'loss' ? 'lost' : half ? 'half' : 'on'}`}
+            initial={reduced || outcome === 'loss' || half ? false : { y: 46, scale: 0.9 }}
             animate={outcome === 'loss' && !reduced ? { y: -150, opacity: 0, scale: 0.85 } : { x: paidOut ? -pairShift : 0, y: 0, opacity: outcome === 'loss' ? 0 : 1, scale: 1 }}
-            transition={outcome === 'loss' ? { duration: 0.55, ease: [0.4, 0, 0.9, 0.6], delay: 0.25 } : { duration: 0.28, ease: [0.2, 0.8, 0.25, 1] }}
+            transition={outcome === 'loss' ? leaving : { duration: 0.28, ease: [0.2, 0.8, 0.25, 1] }}
           >
-            {stack(amount)}
+            {stack(half ? amount / 2 : amount)}
           </motion.div>
+          {/* The half the dealer takes on a surrender: it leaves from the
+              circle the way a lost bet does, over the half that stays. */}
+          {half && !reduced && (
+            <motion.div
+              aria-hidden
+              className="absolute bottom-0"
+              style={{ left: '50%', marginLeft: -size / 2 }}
+              initial={{ y: 0, opacity: 1, scale: 1 }}
+              animate={{ y: -150, opacity: 0, scale: 0.85 }}
+              transition={leaving}
+              data-testid="surrender-stack"
+            >
+              {stack(amount / 2)}
+            </motion.div>
+          )}
           {(outcome === 'win' || outcome === 'blackjack') && (
             <motion.div
               className="absolute bottom-0"

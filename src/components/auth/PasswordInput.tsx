@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff } from 'lucide-react'
 import { Input } from '../common/ui'
+import { AUTH_FIELD } from './auth-field'
 
 /**
  * A password box with a reveal toggle.
@@ -58,9 +59,10 @@ export function PasswordInput({
         value={value}
         onChange={e => onChange(e.target.value)}
         data-testid={testId}
-        // Right padding leaves room for the button, so a long password scrolls
-        // under the eye instead of behind it.
-        className="w-full rounded-xl pl-3.5 pr-11 py-2.5"
+        // The shared box of the auth forms; the right padding leaves room for
+        // the button, so a long password scrolls under the eye instead of
+        // behind it.
+        className={`${AUTH_FIELD} pr-11`}
       />
       <button
         type="button"

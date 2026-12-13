@@ -1,8 +1,40 @@
+import { createContext, useContext, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import type { Card } from '../../engine/shoe/types'
 import { CardFace, CardBack } from '../cards/CardFace'
 import { TABLE_CARD, DEALER_CARD } from './helpers'
+import { DEFAULT_DEAL_ORIGIN, type DealOrigin } from './deal-origin'
+
+/**
+ * Where a card dealt inside this part of the table starts its flight, as an
+ * offset from where it lands (see `deal-origin.ts`). The table sets it for the
+ * dealer and for every seat; a card drawn outside a table keeps the old short
+ * glide from the upper right.
+ */
+const DealOriginContext = createContext<DealOrigin>(DEFAULT_DEAL_ORIGIN)
+
+/**
+ * Sets where the cards dealt inside start from.
+ *
+ * @param origin - The shoe's mouth, as an offset from the place the cards land
+ */
+export function DealFrom({ origin, children }: { origin: DealOrigin; children: ReactNode }) {
+  return <DealOriginContext.Provider value={origin}>{children}</DealOriginContext.Provider>
+}
+
+/**
+ * For cards inside a group that is drawn smaller by a transform: the offset to
+ * the shoe is given in the group's own units, or a card in a hand scaled to
+ * 0.67 would start two thirds of the way to the shoe.
+ *
+ * @param scale - The group's scale
+ */
+export function DealScaled({ scale, children }: { scale: number; children: ReactNode }) {
+  const from = useContext(DealOriginContext)
+  if (scale >= 1 || scale <= 0) return <>{children}</>
+  return <DealOriginContext.Provider value={{ x: from.x / scale, y: from.y / scale }}>{children}</DealOriginContext.Provider>
+}
 
 // ─── Mini Card Component (for table) ─────────────────
 
@@ -47,10 +79,15 @@ export function TableCard({ card, faceDown, size = 'player' }: { card: Card; fac
 }
 
 /**
- * A dealt card that glides in from the shoe's direction (the table's top-right)
- * to its resting spot. A single fixed offset + duration is used for every card,
- * so the deal reads as one calm, consistent motion — reliable framer
- * `initial → animate` on mount, no per-card measuring.
+ * A dealt card that glides in from the shoe to its resting spot.
+ *
+ * It used to start at one fixed offset from wherever it was going — 170 right
+ * and 190 up — whatever the seat: a seat's card appeared in the middle of the
+ * felt, and the dealer's card came in from above the table, across the rail.
+ * The start is now the shoe's mouth, worked out by the table for the dealer
+ * and for each seat (`DealFrom`). One duration for every card, as before, so
+ * the deal keeps its pace — reliable framer `initial → animate` on mount, no
+ * per-card measuring.
  */
 export function AnimatedTableCard({
   card,
@@ -68,6 +105,7 @@ export function AnimatedTableCard({
   // Called before the early return below: a hook after a conditional return is
   // a hook that sometimes does not run.
   const reduced = useReducedMotion()
+  const from = useContext(DealOriginContext)
 
   if (!animateIn) {
     return <TableCard card={card} faceDown={faceDown} size={size} />
@@ -79,10 +117,10 @@ export function AnimatedTableCard({
         `false`, not a smaller offset, when the visitor asked for less motion.
         `MotionConfig reducedMotion="user"` disables transform animations but
         does *not* clear `initial` — so an unguarded offset does not calm the
-        deal, it strands the card 170px right and 190px above where it belongs,
+        deal, it strands the card at the shoe instead of where it belongs,
         permanently. Verified in a browser, not assumed.
       */
-      initial={reduced ? false : { x: 170, y: -190, scale: 0.7, rotate: -8 }}
+      initial={reduced ? false : { x: from.x, y: from.y, scale: 0.7, rotate: -8 }}
       // No opacity in the entrance. A stalled frame loop used to leave the card
       // invisible *and* off-position; now it is merely off-position, which is
       // recoverable the moment a frame runs. A card that glides in at full
@@ -107,11 +145,12 @@ export function AnimatedTableCard({
  */
 export function FlipCard({ card, revealed, size = 'dealer' }: { card: Card; revealed: boolean; size?: CardSize }) {
   const reduced = useReducedMotion()
+  const from = useContext(DealOriginContext)
   return (
     <motion.div
       // Same reason as `AnimatedTableCard`: an unguarded offset strands the
       // dealer's hole card off-table instead of merely not gliding.
-      initial={reduced ? false : { x: 170, y: -190, scale: 0.7, rotate: -8 }}
+      initial={reduced ? false : { x: from.x, y: from.y, scale: 0.7, rotate: -8 }}
       animate={{ x: 0, y: 0, scale: 1, rotate: 0 }}
       transition={{ duration: 0.62, ease: [0.2, 0.8, 0.25, 1] }}
     >

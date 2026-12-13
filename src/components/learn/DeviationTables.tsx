@@ -22,30 +22,63 @@ export function DeviationTables() {
   )
 }
 
+/**
+ * The five columns, as shares of the table's width from `sm` up. Both tables
+ * take the same list, so the two grids stand on the same lines; left to size
+ * themselves by their content, no column of one met a column of the other.
+ * On a phone the play column, which there carries the second line too, asks
+ * for 44% in both tables; the rest stay sized by their content.
+ */
+const COLUMN_WIDTHS = ['sm:w-[18%]', 'sm:w-[19%]', 'sm:w-[23%]', 'sm:w-[23%] max-sm:w-[44%]', 'sm:w-[17%]'] as const
+
+/** Cell padding: tighter on a phone, where every pixel of the 356 counts. */
+const PAD = 'px-2.5 sm:px-4 py-2'
+
 function Table({ title, rows, testId }: { title: string; rows: readonly DeviationRow[]; testId: string }) {
   const { t } = useTranslation()
   const action = (name: string) => (name === 'Insurance' ? t('learn.table.insurance') : t(actionLabelKey(name)))
+  /**
+   * The play below the index. For insurance that is "no insurance": the
+   * engine's entry falls back to Hit because a deviation needs two actions,
+   * but declining the side bet says nothing about how the hand is played.
+   */
+  const below = (row: DeviationRow) => (row.anyHand ? t('learn.table.noInsurance') : action(row.below))
   return (
     <div className="overflow-x-auto rounded-xl border border-contrast/10" data-testid={testId}>
-      <table className="w-full text-sm">
-        <caption className="text-left px-4 pt-3 pb-2 font-semibold text-content">{title}</caption>
+      <table className="w-full text-sm sm:table-fixed">
+        <colgroup>
+          {COLUMN_WIDTHS.map((w, i) => (
+            <col key={i} className={`${w} ${i === 4 ? 'max-sm:hidden' : ''}`} />
+          ))}
+        </colgroup>
+        <caption className={`text-left ${PAD} pt-3 font-semibold text-content`}>{title}</caption>
         <thead>
-          <tr className="text-xs uppercase tracking-wide text-content/45">
-            <th scope="col" className="text-left font-semibold px-4 py-2">{t('learn.table.hand')}</th>
-            <th scope="col" className="text-left font-semibold px-4 py-2">{t('learn.table.dealer')}</th>
-            <th scope="col" className="text-right font-semibold px-4 py-2">{t('learn.table.index')}</th>
-            <th scope="col" className="text-left font-semibold px-4 py-2">{t('learn.table.play')}</th>
-            <th scope="col" className="text-left font-semibold px-4 py-2">{t('learn.table.otherwise')}</th>
+          <tr className="text-xs uppercase tracking-wide text-content/45 align-bottom">
+            <th scope="col" className={`text-left font-semibold ${PAD}`}>{t('learn.table.hand')}</th>
+            <th scope="col" className={`text-left font-semibold ${PAD}`}>{t('learn.table.dealer')}</th>
+            <th scope="col" className={`text-right font-semibold ${PAD}`}>{t('learn.table.index')}</th>
+            <th scope="col" className={`text-left font-semibold ${PAD}`}>{t('learn.table.play')}</th>
+            <th scope="col" className={`text-left font-semibold ${PAD} max-sm:hidden`}>{t('learn.table.otherwise')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-contrast/8">
           {rows.map(row => (
             <tr key={`${row.hand}|${row.dealer}`}>
-              <td className="px-4 py-2 font-medium text-content tabular-nums">{row.anyHand ? t('learn.table.any') : row.hand.replace(',', '-')}</td>
-              <td className="px-4 py-2 text-content/80 tabular-nums">{row.dealer}</td>
-              <td className="px-4 py-2 text-right text-gold font-semibold tabular-nums">{formatTC(row.index)}</td>
-              <td className="px-4 py-2 text-content">{action(row.above)}</td>
-              <td className="px-4 py-2 text-content/60">{action(row.below)}</td>
+              {/* A hand stays on one line ("10-10" used to break after the hyphen);
+                  "any hand" is words and may wrap, or it pushes the phone's table wide. */}
+              <td className={`${PAD} font-medium text-content tabular-nums ${row.anyHand ? '' : 'whitespace-nowrap'}`}>{row.anyHand ? t('learn.table.any') : row.hand.replace(',', '-')}</td>
+              <td className={`${PAD} text-content/80 tabular-nums`}>{row.dealer}</td>
+              <td className={`${PAD} text-right text-gold font-semibold tabular-nums`}>{formatTC(row.index)}</td>
+              <td className={`${PAD} text-content`}>
+                {action(row.above)}
+                {/* On a phone the fifth column was 100px off the screen with
+                    nothing to say it existed. There it is the second line of
+                    this cell; from `sm` up it is the column it was. */}
+                <span className="block sm:hidden text-xs text-content/55" data-testid="below-inline">
+                  {t('chart.belowThat', { action: below(row) })}
+                </span>
+              </td>
+              <td className={`${PAD} text-content/60 max-sm:hidden`}>{below(row)}</td>
             </tr>
           ))}
         </tbody>

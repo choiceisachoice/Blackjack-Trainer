@@ -9,8 +9,9 @@ import { SOCIAL_LINKS } from './social-links'
 export function SocialLinks({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   return (
-    <nav aria-label={t('landing.footer.social')} className={`flex items-center gap-3 ${className}`} data-testid="social-links">
+    <nav aria-label={t('landing.footer.social')} className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${className}`} data-testid="social-links">
       <span className="text-content/60">{t('landing.footer.social')}</span>
+      {/* Six icons and "Síguenos" are wider than a 320px phone: the icons wrap under the word. */}
       <ul className="flex items-center gap-1.5">
         {SOCIAL_LINKS.map((s) => (
           <li key={s.network}>

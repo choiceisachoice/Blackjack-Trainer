@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { activeLocale } from '../../i18n'
 import { SpeedFelt } from './SpeedFelt'
-import { TRAY_BOTTOM as BOTTOM, TRAY_GAP as GAP, TRAY_RULER_W as RULER_W, TRAY_TOP as TOP, formatDecks, levelY, separateLabels, trayGeometry } from './deck-estimation-model'
+import { TRAY_BOTTOM as BOTTOM, TRAY_GAP as GAP, TRAY_RULER_W as RULER_W, TRAY_TOP as TOP, formatDecks, levelY, separateLabels, trayGeometry, trayShift } from './deck-estimation-model'
 
 /**
  * The Deck Estimation table: the discard tray, as tall as the screen allows,
@@ -101,7 +101,13 @@ export function DeckTray({ remainingCards, totalCards, answer, step = 0.5, class
         <div ref={ref} className="relative flex-1 min-h-0 mt-1" data-testid="deck-tray-zone">
           {size.h > 0 && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="relative shrink-0" style={{ width: total, height: TOP + H + BOTTOM }}>
+              {/* Moved left by half of what the label gutter is wider than the
+                  ruler: the tray, not the block, stands under the caption. */}
+              <div
+                className="relative shrink-0"
+                style={{ width: total, height: TOP + H + BOTTOM, transform: `translateX(${-trayShift(size.w, TW, LW)}px)` }}
+                data-testid="deck-tray-block"
+              >
                 {/* The acrylic tray: the whole shoe's height, the stack rising in it. */}
                 <div
                   className="absolute overflow-hidden rounded-t-[4px]"

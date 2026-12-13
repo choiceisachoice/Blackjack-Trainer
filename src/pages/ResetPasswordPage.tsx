@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Spade, Loader2, ArrowLeft } from 'lucide-react'
 import { PasswordInput } from '../components/auth/PasswordInput'
 import { useAuthStore, isSupabaseConfigured } from '../store/auth-store'
+import { PublicHeader } from '../components/common/PublicHeader'
 
 /** Supabase rejects anything shorter; checked here so the message arrives sooner. */
 const MIN_LENGTH = 6
@@ -45,6 +46,11 @@ export function ResetPasswordPage() {
   const [shown, setShown] = useState(false)
 
   useEffect(() => clearError, [clearError])
+  // The tab's title, in the reader's language: the link from the e-mail
+  // otherwise opened under the site's English default. The title only — no
+  // canonical and no description for an address that carries a token.
+  const title = t('auth.resetMetaTitle')
+  useEffect(() => { document.title = title }, [title])
 
   if (!isSupabaseConfigured) {
     return <Fallback title={t('auth.resetUnavailableTitle')} body={t('auth.resetUnavailableBody')} />
@@ -110,7 +116,7 @@ export function ResetPasswordPage() {
   const problem = localError ?? error
 
   return (
-    <div className="app-canvas min-h-screen flex items-center justify-center p-4">
+    <Frame>
       <div className="surface w-full max-w-sm p-7" data-testid="reset-password">
         <div className="flex flex-col items-center text-center mb-6">
           <span className="grid place-items-center w-12 h-12 rounded-xl text-gold bg-gold/10 border border-gold/20 mb-3">
@@ -167,6 +173,19 @@ export function ResetPasswordPage() {
           </button>
         </form>
       </div>
+    </Frame>
+  )
+}
+
+/**
+ * The page around the card: the site's mark as the way home and the language
+ * menu above, the card centred in what is left — as on `/login`.
+ */
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="app-canvas min-h-[100dvh] flex flex-col" style={{ paddingBottom: 'var(--cookie-bar, 0px)' }}>
+      <PublicHeader minimal sticky={false} />
+      <div className="flex-1 flex items-center justify-center p-4">{children}</div>
     </div>
   )
 }
@@ -220,7 +239,7 @@ function Fallback({ title, body, action, children }: {
   children?: React.ReactNode
 }) {
   return (
-    <div className="app-canvas min-h-screen flex items-center justify-center p-4">
+    <Frame>
       <div className="surface w-full max-w-sm p-7 text-center" data-testid="reset-password-unavailable">
         <span className="grid place-items-center w-12 h-12 mx-auto rounded-xl text-gold bg-gold/10 border border-gold/20 mb-3">
           {children ?? <Spade size={22} className="fill-current" />}
@@ -236,6 +255,6 @@ function Fallback({ title, body, action, children }: {
           </Link>
         )}
       </div>
-    </div>
+    </Frame>
   )
 }

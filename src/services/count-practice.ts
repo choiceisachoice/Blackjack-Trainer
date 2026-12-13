@@ -57,6 +57,27 @@ export function dealPracticeRound(count: number): PracticeRound {
   return { cards, runningAfter, startCount, finalCount: engine.getRunningCount() }
 }
 
+/** The most digits an answer may have: a round of 30 cards cannot leave ±30, and "999999" is a slip. */
+export const PRACTICE_ANSWER_DIGITS = 3
+
+/**
+ * What the answer field keeps of what was typed, on this page: a Hi-Lo count
+ * is a whole number, so a leading minus and up to
+ * {@link PRACTICE_ANSWER_DIGITS} digits — nothing from a decimal mark on.
+ *
+ * The field is the Speed Drill's, which lets a decimal mark through for Wong
+ * Halves; here "1.5" was accepted and graded ("you said +1.5 · 3.5 too low").
+ *
+ * @param raw - The field's text, cleaned by the drill's own filter or not
+ * @returns The text to show: "", "−", "12", "−4"
+ */
+export function practiceDraft(raw: string): string {
+  const text = raw.replace(/\s/g, '')
+  const negative = /^[-−–]/.test(text)
+  const digits = text.replace(/[.,].*$/, '').replace(/\D/g, '').slice(0, PRACTICE_ANSWER_DIGITS)
+  return (negative ? '−' : '') + digits
+}
+
 /** The grade of one answer. */
 export interface PracticeGrade {
   correct: boolean

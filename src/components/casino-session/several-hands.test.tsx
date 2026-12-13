@@ -137,7 +137,7 @@ describe('several hands for one player', () => {
     expect(screen.queryByTestId('next-hand')).toBeNull()
     fireEvent.click(screen.getByTestId('action-stand'))
     tick(10_000)
-    expect(settlements()).toEqual([expect.stringContaining('-$25'), expect.stringContaining('-$25')])
+    expect(settlements()).toEqual([expect.stringContaining('−$25'), expect.stringContaining('−$25')])
   })
 
   it('hands every bet back when the session is quit mid-round', () => {
@@ -280,7 +280,7 @@ describe('each hand is a bet of its own', () => {
     // The insured hand loses $25 and wins $25 on the side bet; the other loses $25.
     const [first, second] = settlements()
     expect(first).toContain('$0')
-    expect(second).toContain('-$25')
+    expect(second).toContain('−$25')
     leaveRound()
     fireEvent.click(screen.getByTestId('cash-out'))
     expect(net()).toBe(-25)

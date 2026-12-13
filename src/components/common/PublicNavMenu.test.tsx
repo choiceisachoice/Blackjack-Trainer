@@ -24,4 +24,12 @@ describe('PublicNavMenu', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByTestId('public-menu-panel')).toBeNull()
   })
+
+  it('puts the focus back on the button when Escape closes it from an item', () => {
+    render(<MemoryRouter><PublicNavMenu /></MemoryRouter>)
+    fireEvent.click(screen.getByTestId('public-menu'))
+    screen.getByTestId('public-menu-panel').querySelector('a')!.focus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByTestId('public-menu')).toHaveFocus()
+  })
 })

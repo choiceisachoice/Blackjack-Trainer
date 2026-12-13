@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useReducedMotion } from 'framer-motion'
 import { ArrowRight, ArrowLeft, X } from 'lucide-react'
 import { TOUR_STOPS, visibleStops, type TourStop } from './tour-stops'
-import { placeCallout, clampToViewport, type Placement, type Rect } from './tour-geometry'
+import { placeCallout, dockCallout, prefersTop, clampToViewport, type Placement, type Rect } from './tour-geometry'
 import { setTourSeen } from '../../services/recommendation'
 
 /**
@@ -53,9 +53,14 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
   const [index, setIndex] = useState(0)
   const [rect, setRect] = useState<Rect | null>(null)
   const [place, setPlace] = useState<Placement | null>(null)
+  /** The callout sits on the bottom edge and touches the spotlight: no arrow. */
+  const [docked, setDocked] = useState(false)
   /** The callout's real size, once there is one to measure. */
   const [size, setSize] = useState(CALLOUT)
   const calloutRef = useRef<HTMLDivElement>(null)
+  const nextRef = useRef<HTMLButtonElement>(null)
+  /** What had the focus when the tour opened — the button that launched it. */
+  const [opener] = useState<Element | null>(() => (typeof document === 'undefined' ? null : document.activeElement))
 
   const stop = stops[index] ?? null
 
@@ -63,6 +68,13 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
     setTourSeen()
     onClose()
   }, [onClose])
+
+  // Hand the focus back on the way out. The launching card may be gone by
+  // then (taking its suggestion puts it away), so only to something that is
+  // still on the page.
+  useEffect(() => () => {
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+  }, [opener])
 
   /** Read the current anchor's position and work out where the callout goes. */
   const measure = useCallback(() => {
@@ -86,9 +98,21 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
       ? { width: box2.offsetWidth, height: box2.offsetHeight }
       : CALLOUT
 
-    setRect(box)
+    // No side has room (a tall card on a phone): the callout takes the bottom
+    // edge and the spotlight is the part of the target above it.
+    const dock = dockCallout(box, callout, viewport)
     setSize(callout)
-    setPlace(placeCallout(box, callout, viewport))
+    setDocked(dock !== null)
+    if (dock) {
+      setRect(dock.spot)
+      setPlace({
+        side: 'bottom', top: dock.top, left: dock.left,
+        arrowX: dock.left + callout.width / 2, arrowY: dock.top,
+      })
+    } else {
+      setRect(box)
+      setPlace(placeCallout(box, callout, viewport))
+    }
   }, [stop])
 
   // Bring the anchor into view, then measure it.
@@ -110,7 +134,19 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
     // frame dependency at all. The movement between stops still looks smooth,
     // because the spotlight and the callout carry their own CSS transition —
     // animate the highlight, not the thing you have to measure.
-    el.scrollIntoView({ block: 'center', behavior: 'auto' })
+    //
+    // To the centre, unless that would leave the callout no room on any side
+    // (a tall, full-width card on a phone): then to the top, so the free space
+    // is in one piece below it and the target's heading stays on screen.
+    const callout = calloutRef.current
+      ? { width: calloutRef.current.offsetWidth, height: calloutRef.current.offsetHeight }
+      : CALLOUT
+    const tall = prefersTop(
+      { width: el.offsetWidth, height: el.offsetHeight },
+      callout,
+      { width: window.innerWidth, height: window.innerHeight },
+    )
+    el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'auto' })
 
     // Measured synchronously, and the lint rule below is suppressed on purpose.
     //
@@ -167,12 +203,37 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') finish()
-      else if (e.key === 'ArrowRight' || e.key === 'Enter') next()
-      else if (e.key === 'ArrowLeft') back()
+      else if (e.key === 'ArrowRight') next()
+      else if (e.key === 'Enter') {
+        // Enter on a focused button is that button's click. Calling `next`
+        // here as well moved two stops for one key press (2/8 → 4/8), and on
+        // the close button it advanced and closed at once.
+        if (!(e.target instanceof Element && e.target.closest('button'))) next()
+      } else if (e.key === 'ArrowLeft') back()
+      else if (e.key === 'Tab') {
+        // The dialog is modal: Tab stays among its own buttons instead of
+        // walking through the dimmed page behind it.
+        const buttons = Array.from(calloutRef.current?.querySelectorAll<HTMLElement>('button') ?? [])
+        if (buttons.length === 0) return
+        const at = buttons.indexOf(document.activeElement as HTMLElement)
+        const to = e.shiftKey
+          ? (at <= 0 ? buttons.length - 1 : at - 1)
+          : (at < 0 || at === buttons.length - 1 ? 0 : at + 1)
+        e.preventDefault()
+        buttons[to].focus({ preventScroll: true })
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [finish, next, back])
+
+  // The focus goes into the dialog when it opens and stays on "Next" from
+  // stop to stop, so Enter and Space walk the tour through the button itself.
+  // Without scrolling: the stop has just been scrolled to and measured.
+  const shown = place !== null
+  useEffect(() => {
+    if (shown) nextRef.current?.focus({ preventScroll: true })
+  }, [shown, index])
 
   // Nothing on the page to point at — close rather than show an empty overlay.
   useEffect(() => {
@@ -218,8 +279,10 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
         tabIndex={-1}
       />
 
-      {/* The arrow itself, drawn from the callout to the thing. */}
-      <svg
+      {/* The arrow itself, drawn from the callout to the thing. Not when the
+          callout is docked: it touches the spotlight, and the line would run
+          underneath it. */}
+      {!docked && <svg
         className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
         aria-hidden
       >
@@ -245,7 +308,7 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
           strokeLinecap="round"
           markerEnd="url(#tour-arrowhead)"
         />
-      </svg>
+      </svg>}
 
       {/* The callout. Positioned, not animated in — see the note at the top. */}
       <div
@@ -286,6 +349,7 @@ export function GuidedTour({ onClose }: { onClose: () => void }) {
             </button>
           )}
           <button
+            ref={nextRef}
             onClick={next}
             data-testid="tour-next"
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold

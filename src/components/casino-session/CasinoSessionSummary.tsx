@@ -115,7 +115,7 @@ export function CasinoSessionSummary({ result, onPlayAgain, onHome, recorder, tr
 
   const net = result.netProfit
   // A typographic minus for the large figure: the hyphen sat apart from the dollar sign.
-  const netText = net > 0 ? `+${formatDollar(net)}` : net < 0 ? `−${formatDollar(-net)}` : formatDollar(0)
+  const netText = `${net > 0 ? '+' : ''}${formatDollar(net)}`
 
   return (
     <div className="flex-1 overflow-y-auto" data-testid="casino-summary">

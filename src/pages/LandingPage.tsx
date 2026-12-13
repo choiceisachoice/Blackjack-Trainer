@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense, type ReactNode } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense, type MouseEvent, type ReactNode } from 'react'
 import { PlaySection, PLAY_SECTION_ID, type PlaySectionHandle } from '../components/landing/PlaySection'
 import { preloadTrialRound } from '../components/landing/trial-round-loader'
 import { CookieSettingsLink } from '../components/common/CookieBanner'
@@ -16,8 +16,7 @@ import { SocialLinks } from '../components/common/SocialLinks'
 import { usePageMeta } from '../hooks/use-page-meta'
 import { JsonLd } from '../components/common/JsonLd'
 import { siteJsonLd } from '../services/structured-data'
-import { LanguageSwitcher } from '../components/common/LanguageSwitcher'
-import { PublicNavMenu } from '../components/common/PublicNavMenu'
+import { PublicHeader } from '../components/common/PublicHeader'
 import { Reveal } from '../components/landing/Reveal'
 import { ManifestoSection } from '../components/landing/ManifestoSection'
 import { FeatureShowcase } from '../components/landing/FeatureShowcase'
@@ -145,6 +144,25 @@ export function LandingPage() {
     window.history.replaceState({}, '', withoutRefParam(window.location.pathname, window.location.search, window.location.hash))
   }, [])
 
+  /**
+   * A link to a section of this page: glide there instead of cutting (the
+   * hero's try button already does), unless the visitor asked for less
+   * motion. Done per link, not with `scroll-behavior: smooth` on the page —
+   * that would animate every programmatic scroll in the app as well. The
+   * address still gets its fragment, so the link can be copied and Back
+   * works. Without the script (the prerendered page) it is a plain anchor.
+   */
+  function toSection(e: MouseEvent<HTMLAnchorElement>) {
+    const hash = e.currentTarget.getAttribute('href') ?? ''
+    const target = hash.startsWith('#') ? document.getElementById(hash.slice(1)) : null
+    if (!target || typeof target.scrollIntoView !== 'function') return
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    const calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+    if (window.location.hash !== hash) window.history.pushState(window.history.state, '', hash)
+  }
+
   // Every "Start free" means a new account, so the form opens on that side.
   function startFree() { void (authed ? navigate('/app') : navigate('/login', { state: { mode: 'signup' } })) }
   /**
@@ -190,7 +208,13 @@ export function LandingPage() {
   }
 
   return (
-    <div className="app-canvas text-content overflow-x-hidden">
+    // `overflow-x-clip`, not `-hidden`: hidden on one axis makes the other
+    // compute to `auto`, which turned this div into the scroll container of
+    // the sticky header — a container that never scrolls, so the header left
+    // with the first scroll and the remaining 5,900px of page had no
+    // navigation, no language menu and no way in. Clip cuts the same
+    // overhang without creating a scroll container.
+    <div className="app-canvas text-content overflow-x-clip">
       <JsonLd data={siteJsonLd(t)} />
       {qrOpen && (
         <QrRewardWelcome
@@ -205,55 +229,17 @@ export function LandingPage() {
           onClose={() => setQrOpen(false)}
         />
       )}
-      {/* Nav */}
-      {/* `--color-topbar`, not a pinned near-black. This bar was a fixed 60%
-          black in both themes while its links used `text-content`, which flips
-          — so on the light theme dark ink sat on a dark-grey bar at 2.69:1.
-          The token already exists and the app's own top bar already uses it;
-          only the landing page was doing its own thing. The hairline goes with
-          it, for the same reason. */}
-      <header className="sticky top-0 z-40 backdrop-blur-md border-b border-contrast/10"
-        style={{ backgroundColor: 'var(--color-topbar)' }}>
-        {/* Tighter padding and gaps below sm: at 360px the wordmark and the
-            actions otherwise meet with zero space between them. */}
-        <nav className="max-w-6xl mx-auto w-full px-4 sm:px-6 h-[62px] flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2.5 font-bold">
-            <span className="w-7 h-7 rounded-lg grid place-items-center bg-gradient-to-b from-gold-bright to-gold text-on-gold shrink-0"><Spade size={15} /></span>
-            {/* The wordmark gives way before an action does. Signed in, the
-                bar holds the mark, the language menu and one link, and has
-                room for it from 420px; signed out it also holds "Sign in" and
-                the button, which in German are 215px on their own. Measured
-                at 360px before this: the bar ran to 381px (390 in German) and
-                the page scrolled sideways. */}
-            <span className={`hidden whitespace-nowrap ${authed ? 'min-[420px]:inline' : 'sm:inline'}`}>Blackjack Trainer</span>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-5 text-sm text-content/70 shrink-0">
-            <a href="#features" className="hidden sm:inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.features')}</a>
-            <a href="#pricing" className="hidden sm:inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.pricing')}</a>
-            <Link to="/learn" className="hidden sm:inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.learn')}</Link>
-            {/* The one control a visitor may need before they can read the rest.
-                It belongs on the page they land on, not only inside the app. */}
-            <LanguageSwitcher />
-            {authed && <PublicNavMenu signIn={false} className="sm:hidden" />}
-            {authed ? (
-              <Link to="/app" className="inline-flex items-center min-h-10 px-1 whitespace-nowrap font-semibold text-gold hover:text-gold-bright">{t('landing.hero.ctaOpen')}</Link>
-            ) : (
-              <>
-                {/* Below sm "Sign in" moves into the menu, which also carries
-                    Learn and the strategy chart: same width as before. */}
-                <Link to="/login" className="hidden sm:inline-flex items-center min-h-10 hover:text-content px-1 whitespace-nowrap">{t('landing.nav.signIn')}</Link>
-                <PublicNavMenu className="sm:hidden" />
-                <button onClick={startFree} className="rounded-lg px-3 sm:px-4 py-2.5 font-semibold bg-gradient-to-b from-gold-bright to-gold text-on-gold cursor-pointer whitespace-nowrap">{t('landing.nav.startFree')}</button>
-              </>
-            )}
-          </div>
-        </nav>
-      </header>
+      {/* One header for the whole public site (`PublicHeader`); the landing
+          adds the links to its own sections. */}
+      <PublicHeader anchors={[
+        { href: '#features', label: t('landing.nav.features'), onClick: toSection },
+        { href: '#pricing', label: t('landing.nav.pricing'), onClick: toSection },
+      ]} />
 
       {/* On a phone the block starts near the top instead of in the middle:
           with a four-line headline (German) the second button otherwise sat
           under the cookie bar on a first visit — the visit it is there for. */}
-      <section className="relative min-h-[calc(100vh-62px)] flex items-center max-sm:items-start overflow-hidden">
+      <section className="relative min-h-[calc(100vh-4rem-1px)] flex items-center max-sm:items-start overflow-hidden">
         <HeroLayer />
         <div className="relative z-[5] w-full intro-enter max-sm:pt-10 max-sm:pb-8">
           <div className="max-w-6xl mx-auto px-6">
@@ -292,7 +278,7 @@ export function LandingPage() {
                   prices, which everyone else still has in the bar above and
                   at the foot of the page. */}
               {authed ? (
-                <a href="#pricing" className="rounded-xl px-6 py-3.5 font-semibold border border-white/12 text-content hover:border-gold/55 transition-colors">{t('landing.hero.ctaSeePro')}</a>
+                <a href="#pricing" onClick={toSection} className="rounded-xl px-6 py-3.5 font-semibold border border-white/12 text-content hover:border-gold/55 transition-colors">{t('landing.hero.ctaSeePro')}</a>
               ) : (
                 <a href={`#${PLAY_SECTION_ID}`} data-testid="hero-try"
                   onClick={e => { e.preventDefault(); play.current?.start() }}
@@ -336,7 +322,7 @@ export function LandingPage() {
       </div>
 
       {/* Features */}
-      <section id="features" className="max-w-6xl mx-auto px-6 py-20">
+      <section id="features" className="max-w-6xl mx-auto px-6 py-20 scroll-mt-4">
         <Reveal>
           <SectionHead eyebrow={t('landing.sections.featuresEyebrow')} title={<Trans i18nKey="landing.sections.featuresTitle" components={[<span key="0" />, <span key="1" className="text-gold-gradient" />]} />}
             sub={t('landing.sections.featuresSub')} />
@@ -366,7 +352,7 @@ export function LandingPage() {
       <ManifestoSection />
 
       {/* Pricing */}
-      <section id="pricing" className="max-w-6xl mx-auto px-6 pt-14 pb-20">
+      <section id="pricing" className="max-w-6xl mx-auto px-6 pt-14 pb-20 scroll-mt-10">
         <Reveal>
           <SectionHead
             center
@@ -406,8 +392,8 @@ export function LandingPage() {
                   )}
                 </div>
                 <div className="inline-flex bg-surface-2 border border-white/8 rounded-[11px] p-1 gap-1">
-                  <button onClick={() => setPlan('yearly')} aria-pressed={plan === 'yearly'} className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold cursor-pointer ${plan === 'yearly' ? 'bg-gradient-to-b from-gold-bright to-gold text-on-gold' : 'text-content/60'}`}>{t('pricing.yearly')}</button>
-                  <button onClick={() => setPlan('monthly')} aria-pressed={plan === 'monthly'} className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold cursor-pointer ${plan === 'monthly' ? 'bg-gradient-to-b from-gold-bright to-gold text-on-gold' : 'text-content/60'}`}>{t('pricing.monthly')}</button>
+                  <button onClick={() => setPlan('yearly')} aria-pressed={plan === 'yearly'} className={`px-3.5 py-1.5 max-sm:min-h-11 max-sm:px-4 rounded-lg text-sm font-semibold cursor-pointer ${plan === 'yearly' ? 'bg-gradient-to-b from-gold-bright to-gold text-on-gold' : 'text-content/60'}`}>{t('pricing.yearly')}</button>
+                  <button onClick={() => setPlan('monthly')} aria-pressed={plan === 'monthly'} className={`px-3.5 py-1.5 max-sm:min-h-11 max-sm:px-4 rounded-lg text-sm font-semibold cursor-pointer ${plan === 'monthly' ? 'bg-gradient-to-b from-gold-bright to-gold text-on-gold' : 'text-content/60'}`}>{t('pricing.monthly')}</button>
                 </div>
               </div>
               {/* Fetched from Stripe, never asserted. The marketing page is the
@@ -513,9 +499,14 @@ export function LandingPage() {
         </Reveal>
         <Reveal delay={0.06} className="mt-9 max-w-3xl">
           {FAQS.map(f => (
-            <details key={f.q} className="border-b border-white/8 py-4 group">
-              <summary className="cursor-pointer font-semibold text-base flex justify-between items-center list-none">{f.q}<span className="text-gold text-xl transition-transform group-open:rotate-45">+</span></summary>
-              <p className="mt-3 text-content/60 text-sm leading-relaxed">{f.a}</p>
+            // The padding is the summary's, so the whole row answers a tap
+            // (it was on the <details>: a 61px row reacted in its middle 28).
+            // `faq-item` opens the answer with the plus where the browser
+            // can animate to `auto` (index.css), in one frame elsewhere.
+            <details key={f.q} className="faq-item border-b border-white/8 group">
+              <summary className="cursor-pointer font-semibold text-base flex justify-between items-center gap-4 list-none [&::-webkit-details-marker]:hidden py-4 min-h-12
+                rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold/60">{f.q}<span aria-hidden className="text-gold text-xl shrink-0 transition-transform duration-200 group-open:rotate-45">+</span></summary>
+              <p className="pb-4 -mt-1 text-content/60 text-sm leading-relaxed">{f.a}</p>
             </details>
           ))}
         </Reveal>
@@ -540,7 +531,7 @@ export function LandingPage() {
           <h2 className="mt-3.5 text-3xl md:text-4xl font-extrabold tracking-tight max-w-[16em] mx-auto text-balance">{t('landing.closing.title')}</h2>
           <div className="mt-7 flex justify-center gap-3.5 flex-wrap">
             <button onClick={startFree} className="rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-b from-gold-bright to-gold text-on-gold cursor-pointer">{authed ? t('landing.hero.ctaOpen') : t('landing.hero.ctaStart')}</button>
-            <a href="#pricing" className="rounded-xl px-6 py-3.5 font-semibold border border-white/12 text-content hover:border-gold/55 transition-colors">{t('landing.closing.seePro')}</a>
+            <a href="#pricing" onClick={toSection} className="rounded-xl px-6 py-3.5 font-semibold border border-white/12 text-content hover:border-gold/55 transition-colors">{t('landing.closing.seePro')}</a>
           </div>
         </Reveal>
       </section>
@@ -550,10 +541,10 @@ export function LandingPage() {
         {/* text-content/40 fails WCAG AA here (3.53:1 on the near-black
             background); /60 clears the 4.5:1 threshold for this size. */}
         <div className="max-w-6xl mx-auto px-6 flex flex-wrap justify-between items-center gap-x-4 gap-y-2 text-sm text-content/60">
-          <div className="flex items-center gap-2.5 font-semibold text-content/80"><span className="w-6 h-6 rounded-md grid place-items-center bg-gradient-to-b from-gold-bright to-gold text-on-gold"><Spade size={13} /></span> Blackjack Trainer</div>
+          <div className="flex items-center gap-2.5 font-semibold text-content/80"><span className="w-6 h-6 rounded-md grid place-items-center text-gold bg-gold/10 border border-gold/20"><Spade size={12} className="fill-current" /></span> {t('landing.brand')}</div>
           <div className="flex gap-x-5 flex-wrap">
-            <a href="#features" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.features')}</a>
-            <a href="#pricing" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.pricing')}</a>
+            <a href="#features" onClick={toSection} className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.features')}</a>
+            <a href="#pricing" onClick={toSection} className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.pricing')}</a>
             <Link to="/learn" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.learn')}</Link>
             <Link to="/strategy-chart" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.strategyChart')}</Link>
             <Link to="/true-count-calculator" className="inline-flex items-center min-h-10 hover:text-content" data-testid="footer-calculator">{t('tools.links.calculator')}</Link>

@@ -60,13 +60,32 @@ describe('the count field', () => {
     expect(cleanCountInput('–4')).toBe('−4')
   })
 
-  it('keeps digits, one sign and one decimal mark, and drops the rest', () => {
+  it('keeps digits and one sign, and drops the rest', () => {
     expect(cleanCountInput('+3')).toBe('3')
-    expect(cleanCountInput('1.5.2')).toBe('1.52')
-    expect(cleanCountInput('1,5')).toBe('1,5')
     expect(cleanCountInput('a4 b')).toBe('4')
     expect(cleanCountInput('--3')).toBe('−3')
     expect(cleanCountInput('')).toBe('')
+  })
+
+  it('takes whole numbers only for Hi-Lo: a decimal mark ends the number', () => {
+    expect(cleanCountInput('1.5')).toBe('1')
+    expect(cleanCountInput('−1,5')).toBe('−1')
+    expect(cleanCountInput('4.')).toBe('4')
+    expect(cleanCountInput('.5')).toBe('')
+  })
+
+  it('keeps one half point where the system counts in halves', () => {
+    expect(cleanCountInput('1,5', true)).toBe('1,5')
+    expect(cleanCountInput('-1.', true)).toBe('−1.')
+    expect(cleanCountInput('1.5.2', true)).toBe('1.5')
+    expect(cleanCountInput('1.55', true)).toBe('1.5')
+    expect(cleanCountInput('.5', true)).toBe('.5')
+  })
+
+  it('takes no more digits than a count can have', () => {
+    expect(cleanCountInput('1234567')).toBe('123')
+    expect(cleanCountInput('-99999')).toBe('−999')
+    expect(cleanCountInput('12345,5', true)).toBe('123,5')
   })
 
   it('writes a count back the same way', () => {
@@ -244,5 +263,36 @@ describe('the speeds as words', () => {
   it('has a name for the offered speeds only', () => {
     expect(speedLabelKey(1000)).toBe('training.speed.normal')
     expect(speedLabelKey(750)).toBeNull()
+  })
+})
+
+describe('the review’s rows', () => {
+  it('lays ten cards 5 + 5 where four and five to a row give the same card', () => {
+    // 1440x900: the felt area both column counts reach the largest card in.
+    const wide = reviewLayout(912, 688, 10)
+    expect(wide.cols).toBe(5)
+    expect(wide.cardWidth).toBe(128)
+    expect(wide.scroll).toBe(false)
+  })
+
+  it('prefers a full last row among near-equal card sizes, never a much smaller card', () => {
+    for (const [w, h, n] of [[912, 688, 10], [522, 558, 10], [1444, 476, 20], [700, 500, 30], [366, 520, 20]] as const) {
+      const l = reviewLayout(w, h, n)
+      // The widest card any column count allows, by the same rule.
+      let widest = 0
+      for (let cols = 1; cols <= n; cols++) {
+        const rows = Math.ceil(n / cols)
+        const fit = Math.min((w - (cols - 1) * l.gap) / cols, ((h - (rows - 1) * l.gap) / rows - l.label) * 5 / 7)
+        widest = Math.max(widest, Math.min(128, fit))
+      }
+      expect(l.cardWidth).toBeGreaterThanOrEqual(Math.floor(widest * 0.9))
+      // Everything still fits.
+      const rows = Math.ceil(n / l.cols)
+      expect(l.cols * l.cardWidth + (l.cols - 1) * l.gap).toBeLessThanOrEqual(w)
+      expect(rows * (l.cardWidth * 7 / 5 + l.label) + (rows - 1) * l.gap).toBeLessThanOrEqual(h + 1)
+    }
+    // Where five to a row would cost real card size (a narrow felt), the
+    // larger card still wins: 4 + 4 + 2 at 522 px.
+    expect(reviewLayout(522, 558, 10).cols).toBe(4)
   })
 })

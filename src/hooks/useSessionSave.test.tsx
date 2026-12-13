@@ -15,8 +15,8 @@ const details = (): SessionDetails => ({
 
 /** Test harness: mounts the hook and seeds its stats ref (in an effect, as the
  * real mode components do from their answer handlers — never during render). */
-function Harness({ questions }: { questions: number }) {
-  const { statsRef } = useSessionSave('speedDrill', details)
+function Harness({ questions, min }: { questions: number; min?: number }) {
+  const { statsRef } = useSessionSave('speedDrill', details, min)
   useEffect(() => {
     statsRef.current = { totalQuestions: questions, correctAnswers: questions, bestStreak: 0 }
   }, [questions, statsRef])
@@ -44,6 +44,16 @@ describe('useSessionSave', () => {
     const { unmount } = render(<Harness questions={2} />)
     unmount()
     expect(recordSpy).not.toHaveBeenCalled()
+  })
+
+  it('saves a shorter session for a mode that sets its own minimum, but never an empty one', () => {
+    const one = render(<Harness questions={1} min={1} />)
+    one.unmount()
+    expect(recordSpy).toHaveBeenCalledTimes(1)
+    expect(recordSpy.mock.calls[0][0]).toMatchObject({ mode: 'speedDrill', totalQuestions: 1 })
+    const none = render(<Harness questions={0} min={0} />)
+    none.unmount()
+    expect(recordSpy).toHaveBeenCalledTimes(1)
   })
 
   it('saves on pagehide (tab close / reload)', () => {

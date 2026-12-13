@@ -70,6 +70,14 @@ describe('isReachable', () => {
     expect(isReachable({ requiredMode: 'betSpread' }, pro('bet-spread'))).toBe(true)
   })
 
+  it('keeps deviation challenges for the stage that teaches deviations', () => {
+    const challenge = { type: 'deviation_correct', target: 10 }
+    expect(isReachable(challenge, free('basic-strategy'))).toBe(false)
+    expect(isReachable(challenge, free('deviations'))).toBe(true)
+    expect(isReachable(challenge, pro('table'))).toBe(true)
+    expect(isReachable(challenge, free(null))).toBe(true)
+  })
+
   it('allows anything at or below the current stage', () => {
     expect(isReachable({ requiredMode: 'deviationFlashCards' }, pro('table'))).toBe(true)
     expect(isReachable({ requiredMode: 'speedDrill' }, pro('bet-spread'))).toBe(true)
@@ -189,6 +197,31 @@ describe('selectChallenge', () => {
       const owner = stageForMode(chosen.requiredMode)
       if (!owner) continue
       expect(stageIndex(owner), `${key} → ${chosen.id}`).toBeLessThanOrEqual(stageIndex('hi-lo'))
+    }
+  })
+})
+
+describe('isPaceable — challenges counted in days', () => {
+  const week = (type: string, target: number) => ({ type, target })
+
+  it('rejects a weekly day count above the planned days', () => {
+    const fiveDays = { stage: null, isPro: true, daysPerWeek: 5 }
+    expect(isPaceable(week('daily_challenges_completed', 7), fiveDays, 'week')).toBe(false)
+    expect(isPaceable(week('unique_days', 5), fiveDays, 'week')).toBe(true)
+    expect(isPaceable(week('unique_days', 5), { ...fiveDays, daysPerWeek: 3 }, 'week')).toBe(false)
+  })
+
+  it('filters nothing by days until the learner has answered', () => {
+    expect(isPaceable(week('daily_challenges_completed', 7), { stage: null, isPro: true }, 'week')).toBe(true)
+  })
+
+  it('never hands a five-day learner a seven-day week, whatever the date', () => {
+    const ctx = { stage: null, isPro: true, daysPerWeek: 5 }
+    for (let w = 0; w < 60; w++) {
+      const picked = selectChallenge(WEEKLY_CHALLENGE_POOL, `2026-W${w}`, ctx, 'week')
+      if (picked.type === 'unique_days' || picked.type === 'daily_challenges_completed') {
+        expect(picked.target).toBeLessThanOrEqual(5)
+      }
     }
   })
 })

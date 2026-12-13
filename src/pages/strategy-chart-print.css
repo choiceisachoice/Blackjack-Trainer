@@ -23,6 +23,10 @@
 @media print {
   html:has([data-testid="strategy-chart-public"]),
   body:has([data-testid="strategy-chart-public"]) { background: #fff !important; }
+  /* The page canvas outside the content box follows the colour scheme, not
+     the background: with "Background graphics" ticked the dark scheme
+     printed the 10mm page margins solid black around the white sheet. */
+  html:has([data-testid="strategy-chart-public"]) { color-scheme: light !important; }
   body:has([data-testid="strategy-chart-public"]) [data-testid="cookie-banner"] { display: none !important; }
 
   [data-testid="strategy-chart-public"] { background: #fff !important; color: #000 !important; min-height: 0 !important; }
@@ -32,6 +36,12 @@
   [data-testid="strategy-chart-public"] [data-chart-controls],
   [data-testid="strategy-chart-public"] [data-chart-header] p,
   [data-testid="strategy-chart-public"] [data-testid="chart-detail"],
+  /* The sheet is the basic strategy card. The deviation layer stays on the
+     screen: its badges are 16px on a 7mm cell and sat on the letters ("SU"
+     read "SL"), and their numbers are ranks in a list the paper has no key
+     for. */
+  [data-testid="strategy-chart-public"] [data-chart-dev],
+  [data-testid="strategy-chart-public"] [data-chart-dev-legend],
   [data-testid="strategy-chart-public"] [data-testid="chart-more-right"] { display: none !important; }
   [data-testid="strategy-chart-public"] main { padding: 0 !important; }
 
@@ -85,6 +95,7 @@
     padding: 0 !important;
     font-size: 10pt !important;
     outline: none !important;
+    box-shadow: none !important;
     transform: none !important;
     filter: none !important;
     border-radius: 1mm !important;

@@ -46,7 +46,7 @@ describe('TrackerIntro', () => {
     const example = screen.getByTestId('tracker-intro-example')
     expect(within(example).getByText('Example')).toBeInTheDocument()
     expect(within(example).getByText('+$50')).toBeInTheDocument()
-    expect(within(example).getByText('-$20')).toBeInTheDocument()
+    expect(within(example).getByText('−$20')).toBeInTheDocument()
     expect(within(example).getByText('B')).toBeInTheDocument()
     expect(within(example).getByTestId('area-chart')).toBeInTheDocument()
   })

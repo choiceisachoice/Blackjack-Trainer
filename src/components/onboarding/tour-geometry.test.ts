@@ -4,6 +4,9 @@ import {
   chooseSide,
   clamp,
   clampToViewport,
+  dockCallout,
+  prefersTop,
+  MIN_DOCK_SPOT,
   type Rect,
   type Size,
 } from './tour-geometry'
@@ -156,5 +159,49 @@ describe('placing the callout', () => {
     expect(p.left).toBeGreaterThanOrEqual(MARGIN)
     expect(p.left + card.width).toBeLessThanOrEqual(phone.width - MARGIN)
     expect(p.top + card.height).toBeLessThanOrEqual(phone.height - MARGIN)
+  })
+})
+
+describe('dockCallout — a target with no room on any side', () => {
+  const phone = { width: 390, height: 844 }
+  const callout = { width: 340, height: 319 }
+  // The plan card on a phone, scrolled to the top of the scroller under the 57px header.
+  const planCard = { top: 73, left: 16, width: 358, height: 417 }
+  // The same card on a shorter phone: nothing fits below it either.
+  const short = { width: 390, height: 700 }
+
+  it('is not used when a side has room', () => {
+    expect(dockCallout({ top: 100, left: 16, width: 358, height: 80 }, callout, phone)).toBeNull()
+  })
+
+  it('takes the bottom edge and leaves the top of the target showing', () => {
+    const d = dockCallout(planCard, callout, short)!
+    expect(d).not.toBeNull()
+    // On the bottom edge, inside the screen.
+    expect(d.top + callout.height).toBe(short.height - 12)
+    expect(d.left).toBeGreaterThanOrEqual(12)
+    expect(d.left + callout.width).toBeLessThanOrEqual(short.width - 12)
+    // The spotlight starts where the card starts and ends above the callout:
+    // the callout no longer covers the heading it explains (it lay over the
+    // top 89px of the card).
+    expect(d.spot.top).toBe(planCard.top)
+    expect(d.spot.top + d.spot.height).toBeLessThanOrEqual(d.top - 16)
+    expect(d.spot.height).toBeGreaterThanOrEqual(MIN_DOCK_SPOT)
+  })
+
+  it('gives up when almost nothing of the target would show', () => {
+    // Target starts low on the screen: what is left above the callout is a sliver.
+    expect(dockCallout({ top: 340, left: 16, width: 358, height: 417 }, callout, short)).toBeNull()
+  })
+
+  it('prefersTop: a tall full-width card is scrolled to the top, not the centre', () => {
+    // Centred, the 417px card leaves two strips of 197px; the callout needs 319.
+    expect(prefersTop({ width: 358, height: 417 }, callout, phone)).toBe(true)
+    // At the top it then fits below, with its arrow: no docking needed.
+    expect(dockCallout(planCard, callout, phone)).toBeNull()
+    expect(placeCallout(planCard, callout, phone).top).toBeGreaterThanOrEqual(planCard.top + planCard.height)
+    // A short target, or one with room beside it, stays centred.
+    expect(prefersTop({ width: 358, height: 80 }, callout, phone)).toBe(false)
+    expect(prefersTop({ width: 600, height: 700 }, callout, { width: 1440, height: 900 })).toBe(false)
   })
 })

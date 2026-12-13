@@ -160,3 +160,23 @@ describe('feltLayout', () => {
     expect(feltLayout(80, 60).cardHeight).toBe(MIN_CARD)
   })
 })
+
+describe('feltLayout — holding an arrangement', () => {
+  it('keeps the arrangement it is told to, and only sizes the cards to the new height', () => {
+    // A phone: the open question is stacked; answered, the felt is lower and
+    // the free rule would turn the hands side by side.
+    const open = feltLayout(340, 470)
+    expect(open.arrangement).toBe('stacked')
+    const lower = feltLayout(340, 250)
+    expect(lower.arrangement).toBe('row')
+    const held = feltLayout(340, 250, undefined, open.arrangement)
+    expect(held.arrangement).toBe('stacked')
+    expect(held.cardHeight).toBeLessThan(open.cardHeight)
+    expect(2 * (FELT_LABEL + held.cardHeight) + FELT_GAP).toBeLessThanOrEqual(250 + 1)
+  })
+
+  it('decides freely when nothing is held', () => {
+    expect(feltLayout(1100, 420, undefined, undefined)).toEqual(feltLayout(1100, 420))
+    expect(feltLayout(1100, 420, undefined, 'stacked').arrangement).toBe('stacked')
+  })
+})

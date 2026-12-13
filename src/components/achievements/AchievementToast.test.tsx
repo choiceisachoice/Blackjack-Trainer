@@ -44,6 +44,24 @@ describe('AchievementToast', () => {
     vi.useRealTimers()
   })
 
+  it('wears the XP toast’s frame and motion, tinted by the tier — and no emoji medal', () => {
+    useAchievementStore.setState({ newlyUnlocked: [mockAchievement] })
+    render(<AchievementToast />)
+    const toast = screen.getByTestId('achievement-toast')
+    // Same entrance as XpToast, same surface, one pixel of border.
+    expect(toast.className).toContain('drop-in')
+    expect(toast.className).toContain('bg-surface/95')
+    expect(toast.className).not.toContain('border-2')
+    // The tier is said once, by the drawn medal — not again by an OS emoji.
+    expect(toast.textContent).not.toMatch(/[\u{1F947}-\u{1F949}\u{1F48E}]/u)
+
+    // Leaves the way the XP toast leaves, then gives up its place in the queue.
+    act(() => { vi.advanceTimersByTime(4000) })
+    expect(screen.getByTestId('achievement-toast').className).toContain('drop-out')
+    act(() => { vi.advanceTimersByTime(200) })
+    expect(useAchievementStore.getState().newlyUnlocked).toHaveLength(0)
+  })
+
   it('shows nothing when no achievements', () => {
     render(<AchievementToast />)
     expect(screen.queryByTestId('achievement-toast')).not.toBeInTheDocument()

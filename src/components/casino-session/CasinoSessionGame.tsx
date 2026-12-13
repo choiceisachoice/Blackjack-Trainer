@@ -15,14 +15,19 @@ import { CasinoTable } from './CasinoTable'
 import { ActionButtons, InsurancePrompt } from './ActionButtons'
 import { turnOptions, useAutoStand } from './table-turn'
 import { BettingControls } from './BettingControls'
-import { formatDollar, formatTime, BET_SECONDS, DECISION_SECONDS } from './helpers'
+import { formatDollar, formatTime, BET_SECONDS, DECISION_SECONDS, STACKED_STATUS_CLASS, withoutKeyHint, withoutKeyHintOnTouch } from './helpers'
 import { ProgressBar, Input } from '../common/ui'
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react'
+import { useFocusTrap } from '../common/use-focus-trap'
+import { LiveStatus } from '../common/LiveStatus'
+import { modalOpen } from '../common/modal-open'
 import { useCompactTable } from '../../hooks/useCompactTable'
 import { useLiveSessionStore } from '../../store/live-session-store'
 import { HandReview, ReviewNext } from './HandReview'
 import { reviewSide, useReviewPlacement, useSheetRoom, useSideDock } from './review-placement'
 import { handVerdict, reviewHand } from './hand-review-model'
+import { activeLocale } from '../../i18n'
+import { realMinus } from '../../utils/real-minus'
 
 interface CasinoSessionGameProps {
   config: CasinoSessionConfig
@@ -85,6 +90,7 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
     discardCount,
     totalCards,
     bankroll,
+    openWager,
     handNum,
     handHistory,
     initSession,
@@ -142,9 +148,22 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
   const continueSession = () => { setJustReturned(false); actions.setPaused(false) }
   const restartSession = () => { setJustReturned(false); actions.discardSession(); onRestart?.() }
 
+  // The table cashed out in another tab: one sentence and one button, and the keyboard stays with them.
+  const closedRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(closedRef, Boolean(state.closedElsewhere))
+
   // Dealing speed (live, persisted)
   // A phone, either way up: smaller chips, and less in the status bar.
   const compact = useCompactTable()
+  // "(Enter)" names a key; on a touch screen there is none.
+  const keyed = withoutKeyHintOnTouch
+  /*
+    Where the session stands. The bets leave the bankroll when they are placed,
+    and the bar took the bankroll for the result: every hand opened with
+    "Session: -$25" in red and a winner jumped from there to green. What lies
+    on the felt is not lost — it counts until the hand is settled.
+  */
+  const sessionNet = bankroll + openWager - config.startingBankroll
   const dealingSpeed = useAppStore(s => s.dealingSpeed)
   const setDealingSpeed = useAppStore(s => s.setDealingSpeed)
   const setMode = useAppStore(s => s.setMode)
@@ -241,7 +260,7 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
       // A held key is one decision, not thirty. Auto-repeat on Enter walked
       // settlement → review → betting → deal at the minimum bet on its own,
       // and on H it drew card after card.
-      if (e.repeat) return
+      if (e.repeat || modalOpen()) return
       if (state.isPaused) {
         if (e.key === 'Escape') actions.setPaused(false)
         return
@@ -304,6 +323,14 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
     : null
   const trail = review ? handHistory.map(h => handVerdict(h, basicPlay)) : []
   const placement = useReviewPlacement()
+  // The verdict on the count, printed and spoken in the same words.
+  const feedback = state.countFeedback
+  const countLine = (right: boolean, actual: number) =>
+    right ? t('casino.review.correct') : t('casino.review.wrongActual', { value: realMinus(actual.toLocaleString(activeLocale())) })
+  const countSays = feedback && {
+    rc: `RC: ${countLine(feedback.rcCorrect, feedback.actualRC)}`,
+    tc: `TC: ${countLine(feedback.tcCorrect, feedback.actualTC)}`,
+  }
   const side = review
     ? reviewSide(state.boxSeats, seatLayout.flatMap(e => (e.type === 'bot' ? [e.seatIndex] : [])))
     : 'right'
@@ -390,8 +417,9 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
                   className="px-8 py-3 bg-gold text-on-gold rounded-xl font-bold text-lg hover:bg-gold/90 cursor-pointer">
                   {t('session.resumeButton')}
                 </button>
+                {/* Chip red: white on the signal red measured 3.8:1. */}
                 <button onClick={actions.quitSession} data-testid="quit-session"
-                  className="px-8 py-3 bg-error text-white rounded-xl font-bold hover:bg-error/80 cursor-pointer">
+                  className="px-8 py-3 bg-chip-red text-white rounded-xl font-bold hover:bg-chip-red/85 cursor-pointer">
                   {t('session.quit')}
                 </button>
               </>
@@ -429,7 +457,7 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
         whether to discard it — there is nothing left to discard.
       */}
       {state.closedElsewhere && (
-        <div className="absolute inset-0 bg-black/80 z-50 flex items-center justify-center px-6" role="alertdialog" aria-modal="true"
+        <div ref={closedRef} className="absolute inset-0 bg-black/80 z-50 flex items-center justify-center px-6" role="alertdialog" aria-modal="true"
           aria-describedby="table-closed-elsewhere" data-testid="table-closed-elsewhere">
           <div className="surface rounded-2xl p-7 md:p-8 max-w-md w-full text-center">
             <p id="table-closed-elsewhere" className="text-base text-content">{t('casino.end.elsewhere')}</p>
@@ -505,7 +533,10 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
             {t('casino.hud.hand')} <span className="text-content font-semibold">{handNum}{targetHands && handNum <= targetHands ? `/${targetHands}` : ''}</span>
           </span>
           <span className="text-content/60">
-            {t('casino.hud.bankroll')} <span className={`font-semibold ${bankroll >= config.startingBankroll ? 'text-success' : 'text-error'}`}>
+            {/* The chips in hand. Green or red says where the session stands,
+                so it is taken from the session's figure, not from a bankroll
+                the open bet has just left. */}
+            {t('casino.hud.bankroll')} <span className={`font-semibold ${sessionNet >= 0 ? 'text-success' : 'text-error'}`} data-testid="hud-bankroll">
               {formatDollar(bankroll)}
             </span>
           </span>
@@ -514,8 +545,8 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
               and at the trial table the session's result is the bankroll
               minus a starting figure that never changes. */}
           <span className={`text-content/60 ${trialActive ? 'max-sm:hidden' : ''}`} data-testid="hud-session-net">
-            {t('casino.hud.session')} <span className={`font-semibold ${bankroll - config.startingBankroll >= 0 ? 'text-success' : 'text-error'}`}>
-              {formatDollar(bankroll - config.startingBankroll)}
+            {t('casino.hud.session')} <span className={`font-semibold ${sessionNet >= 0 ? 'text-success' : 'text-error'}`}>
+              {formatDollar(sessionNet)}
             </span>
           </span>
           {/* The trial, said once and quietly: a figure among the others in
@@ -625,6 +656,8 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
         boxes={state.boxes}
         surrenderedHands={state.surrenderedHands}
         humanBoxSettlements={state.humanBoxSettlements}
+        humanHandSettlements={state.humanHandSettlements}
+        statusUnderFelt
         humanVisibleCards={state.humanVisibleCards}
         activeHandIndex={state.activeHandIndex}
         currentBet={state.currentBet}
@@ -709,6 +742,8 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
           <InsurancePrompt
             hand={state.humanHands.length > 1 && state.insuranceBox >= 0 ? state.insuranceBox : null}
             onAnswer={actions.handleInsurance}
+            stake={formatDollar(state.insuranceCost)}
+            affordable={state.insuranceCost > 0}
           />
         )}
 
@@ -726,7 +761,7 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
         {state.gameStep === 'count_check' && (
           <div className="flex flex-col items-center gap-3 lg:flex-row lg:justify-center lg:gap-5 short:flex-col" data-testid="count-check">
             <span className="text-sm text-content">{t('casino.hud.countAsk')}</span>
-            {!state.countFeedback ? (
+            {!state.countFeedback || !countSays ? (
               <>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2">
@@ -745,16 +780,17 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
                 </div>
                 <button onClick={actions.submitCount} data-testid="submit-count"
                   className="px-6 py-2 bg-gold text-on-gold rounded-xl font-bold hover:bg-gold/90 cursor-pointer">
-                  {t('casino.hud.submitEnter')}
+                  {keyed(t('casino.hud.submitEnter'))}
                 </button>
               </>
             ) : (
               <div className="text-center space-y-1">
+                <LiveStatus text={`${countSays.rc}. ${countSays.tc}`} />
                 <p className={`text-sm font-semibold ${state.countFeedback.rcCorrect ? 'text-success' : 'text-error'}`}>
-                  RC: {state.countFeedback.rcCorrect ? t('casino.review.correct') : t('casino.review.wrongActual', { value: state.countFeedback.actualRC })}
+                  {countSays.rc}
                 </p>
                 <p className={`text-sm font-semibold ${state.countFeedback.tcCorrect ? 'text-success' : 'text-error'}`}>
-                  TC: {state.countFeedback.tcCorrect ? t('casino.review.correct') : t('casino.review.wrongActual', { value: state.countFeedback.actualTC })}
+                  {countSays.tc}
                 </p>
               </div>
             )}
@@ -774,21 +810,35 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
         )}
 
         {/* Settlement */}
-        {state.gameStep === 'settlement' && (
+        {state.gameStep === 'settlement' && config.trainingMode && placement === 'side' && (
+          // The next press is the review's, in this very place: one button, whose words change.
+          <div className="flex justify-center">
+            <ReviewNext onNext={actions.nextHand} label={withoutKeyHint(t('casino.hud.continue'))} className="max-w-sm" />
+          </div>
+        )}
+        {state.gameStep === 'settlement' && !(config.trainingMode && placement === 'side') && (
           <div className="flex flex-col items-center gap-2">
             <button onClick={actions.nextHand} data-testid="next-hand"
               className="px-6 py-2 bg-gold text-on-gold rounded-xl font-bold hover:bg-gold/90 cursor-pointer">
               {/* With the review after every hand switched on, this press
                   shows the review and a second one deals: two presses under
                   one label read as a button that did not work. */}
-              {config.trainingMode ? t('casino.hud.continue') : t('casino.hud.nextHand')}
+              {keyed(config.trainingMode ? t('casino.hud.continue') : t('casino.hud.nextHand'))}
             </button>
           </div>
         )}
 
         {/* Dealing / Bot / Dealer animation (no controls needed) */}
         {(state.gameStep === 'dealing' || state.gameStep === 'bot_playing' || state.gameStep === 'dealer_playing') && (
-          <div className="h-10" />
+          // On an upright phone the status line is said here, where nothing
+          // else is while the others play; on the felt it lay on their cards.
+          // The media query is the table's own rule for its upright layout.
+          <div className="h-10 flex items-center justify-center" aria-live="polite" data-testid="status-under-felt">
+            <span className={`hidden ${STACKED_STATUS_CLASS} text-sm italic text-content/60`}>
+              {state.gameStep === 'bot_playing' ? t('casino.table.botsPlaying')
+                : state.gameStep === 'dealer_playing' ? t('casino.table.dealerPlaying') : null}
+            </span>
+          </div>
         )}
       </div>
       {/* The review beside the felt (a desktop): in the room left and right

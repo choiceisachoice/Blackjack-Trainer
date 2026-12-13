@@ -111,3 +111,57 @@ export function formatTC(tc: number): string {
   if (tc < 0) return `−${Math.abs(tc)}`
   return '0'
 }
+
+/**
+ * The five actions as coloured type on the dark panel (the chart's detail
+ * panel prints the action's name in its colour).
+ *
+ * Lighter than the fills: measured on the panel (about #1f2022), the fills
+ * themselves reach only 4.4:1 (blue), 4.3:1 (red) and 4.1:1 (purple) as text,
+ * and the set that stood here before — darkened for a light theme that no
+ * longer exists — read 2.3:1 to 3.4:1. Each of these keeps its hue and
+ * clears AA (H 9.4, S 10.7, D 6.4, SP 5.9, SU 6.2).
+ */
+export const ACTION_TEXT_COLORS: Record<ChartAction, string> = {
+  H: '#4ade80',
+  S: '#facc15',
+  D: '#60a5fa',
+  SP: '#f87171',
+  SU: '#c084fc',
+}
+
+/** The engine action name each chart code stands for, where one exists. */
+const CODE_FOR_ACTION: Record<string, ChartAction> = {
+  Hit: 'H',
+  Stand: 'S',
+  Double: 'D',
+  Split: 'SP',
+  Surrender: 'SU',
+}
+
+/**
+ * The deviation that belongs on a chart cell, given what the cell itself says.
+ *
+ * The indices are the S17 Illustrious 18. Each one names two plays, one from
+ * the index up and one below it, and basic strategy is the play at a neutral
+ * count: `below` for a positive index, `above` for zero or a negative one. A
+ * cell that says something else is a cell the index was not written for —
+ * under H17 the chart already doubles 11 against an ace, and the badge on it
+ * said "from +1 double, below that hit": two plays for one hand. Such a cell
+ * gets no deviation rather than a wrong one.
+ *
+ * Surrender cells are the exception by design: 16 v 9, 16 v 10 and 15 v 10
+ * are no-surrender indices, shown with a note that says so.
+ *
+ * @param hand - Row label, e.g. `16` or `10,10`
+ * @param dealer - Dealer column, `2`–`10` or `A`
+ * @param base - What the cell shows under the selected rule
+ * @returns The deviation, or undefined when there is none for this cell
+ */
+export function deviationForCell(hand: string, dealer: string, base: ChartAction): DevInfo | undefined {
+  const dev = DEVIATION_CELLS[`${hand}|${dealer}`]
+  if (!dev) return undefined
+  if (base === 'SU') return dev
+  const neutral = dev.threshold > 0 ? dev.below : dev.above
+  return CODE_FOR_ACTION[neutral] === base ? dev : undefined
+}

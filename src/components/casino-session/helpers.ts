@@ -3,6 +3,7 @@ import { CountingSystemId } from '../../engine/counting/types'
 import type { Card } from '../../engine/shoe/types'
 import type { CasinoSessionConfig } from '../../engine/casino-session/types'
 import { activeLocale } from '../../i18n'
+import { MINUS } from '../../utils/real-minus'
 
 // ─── Types ───────────────────────────────────────────
 
@@ -19,6 +20,23 @@ export type GameStep =
   | 'count_check'
   | 'hand_review'
   | 'between_hands'
+
+/**
+ * Whether the round is settled and still on the felt: at the settlement and
+ * in the two steps that can follow it before the next bet (the count check,
+ * the hand review).
+ *
+ * The paid-out picture used to exist during `settlement` alone. One press
+ * later every lost bet slid back into its circle, the payouts were gone and
+ * the result lines with them, while the player read the review of a hand the
+ * table no longer showed. What the dealer took stays taken until the cards
+ * are collected.
+ *
+ * @param step - The step the table is in
+ */
+export function isSettledStep(step: GameStep): boolean {
+  return step === 'settlement' || step === 'count_check' || step === 'hand_review'
+}
 
 export type BotStatus = 'wait' | 'thinking' | 'hit' | 'stand' | 'double' | 'split' | 'surrender' | 'bust' | 'blackjack' | 'twentyone' | 'win' | 'loss' | 'push'
 
@@ -258,6 +276,14 @@ export function isStackedBox(available: Size, screen?: Size): boolean {
 }
 
 /**
+ * Shows an element exactly where the table is stacked: the viewport upright
+ * and the table's box under 600px wide (the box is the viewport less the 8px
+ * gutter on each side — `isStackedBox`). Written out in full, because
+ * Tailwind only generates classes it can read in the source.
+ */
+export const STACKED_STATUS_CLASS = '[@media(max-width:615px)_and_(orientation:portrait)]:inline'
+
+/**
  * How large the bots' row is drawn in the stacked layout: as large as the row
  * allows for that many bots, between `STACKED_BOT_ZOOM` (a full table) and
  * 0.85 (one to three bots). At the small end a name is hardly legible; the
@@ -324,8 +350,12 @@ export function playableLimits<L extends { minBet: number; maxBet: number; start
   }
 }
 
+/**
+ * An amount at the table in the reader's digits: "$25", "−$12.50". The sign
+ * is the real minus, before the dollar sign, as everywhere in the app.
+ */
 export function formatDollar(n: number): string {
-  const sign = n < 0 ? '-' : ''
+  const sign = n < 0 ? MINUS : ''
   const abs = Math.abs(n)
   // Whole dollars as they always were; anything else to the cent. A surrender
   // on $25 used to read "$4,987.5".
@@ -489,15 +519,18 @@ export const BOT_STATUS_STYLE: Record<BotStatus, { bg: string; text: string; ani
   wait: { bg: 'bg-gray-500/60', text: 'text-gray-300' },
   thinking: { bg: 'bg-yellow-500/70', text: 'text-yellow-100', animate: true },
   hit: { bg: 'bg-white/80', text: 'text-black' },
-  stand: { bg: 'bg-green-500/80', text: 'text-white' },
-  double: { bg: 'bg-orange-500/80', text: 'text-white' },
-  split: { bg: 'bg-blue-500/80', text: 'text-white' },
-  surrender: { bg: 'bg-purple-500/80', text: 'text-white' },
-  bust: { bg: 'bg-red-600/90', text: 'text-white' },
+  // White 11px type needs a darker ground than the signal colours: on
+  // green-500 it measured 3.3:1. The chip green and chip red carry it at 5:1
+  // and more, and are the greens and reds the rest of the table uses.
+  stand: { bg: 'bg-chip-green', text: 'text-white' },
+  double: { bg: 'bg-orange-500/80', text: 'text-black' },
+  split: { bg: 'bg-chip-blue', text: 'text-white' },
+  surrender: { bg: 'bg-purple-700', text: 'text-white' },
+  bust: { bg: 'bg-chip-red', text: 'text-white' },
   blackjack: { bg: 'bg-gold', text: 'text-on-gold' },
-  twentyone: { bg: 'bg-green-400/90', text: 'text-white' },
-  win: { bg: 'bg-green-500/80', text: 'text-white' },
-  loss: { bg: 'bg-red-500/80', text: 'text-white' },
+  twentyone: { bg: 'bg-chip-green', text: 'text-white' },
+  win: { bg: 'bg-chip-green', text: 'text-white' },
+  loss: { bg: 'bg-chip-red', text: 'text-white' },
   push: { bg: 'bg-gray-400/80', text: 'text-black' },
 }
 
@@ -541,4 +574,40 @@ export const BOT_STATUS_LABEL_KEY: Record<BotStatus, string> = {
  */
 export function isRecordableSession(handsPlayed: number): boolean {
   return handsPlayed > 0
+}
+
+/** Whether the screen is worked with a finger: then a button's "(H)" names a key there is none of. */
+export function isTouch(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+}
+
+/** A label without its trailing key hint: "Hit (H)" → "Hit". */
+export function withoutKeyHint(label: string): string {
+  return label.replace(/\s*\([^)]*\)\s*$/, '')
+}
+
+/** "Next hand (Enter)" where there is a keyboard; on a touch screen there is no Enter to name. */
+export function withoutKeyHintOnTouch(label: string): string {
+  return isTouch() ? withoutKeyHint(label) : label
+}
+
+/**
+ * Below this scale the wide table's labels are drawn back up.
+ *
+ * An upright tablet (768 wide) draws the six-seat arc at 0.67: names came out
+ * near 10px and bankrolls near 9. The cards and chips are still what they
+ * should be at that size; the type is not.
+ */
+const LABEL_ZOOM_BELOW = 0.85
+/** The most a label is drawn back up: beyond it a result line runs into the next seat. */
+export const LABEL_ZOOM_MAX = 1.3
+
+/**
+ * How far the labels of a row are drawn back up at a given scale of the table.
+ *
+ * @param scale - The scale the scene is drawn at
+ */
+export function labelZoomFor(scale: number): number {
+  if (!(scale > 0) || scale >= LABEL_ZOOM_BELOW) return 1
+  return Math.min(LABEL_ZOOM_MAX, LABEL_ZOOM_BELOW / scale)
 }

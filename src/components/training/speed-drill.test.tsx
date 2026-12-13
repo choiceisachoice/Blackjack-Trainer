@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { SpeedDrill } from './SpeedDrill'
 import { useAppStore } from '../../store/app-store'
+import { useLevelStore } from '../../store/level-store'
 import { useStatsStore } from '../../store/stats-store'
 import { CountingSystemId } from '../../engine/counting/types'
 import { DEFAULT_RULES } from '../../engine/rules/types'
@@ -20,6 +21,12 @@ vi.mock('framer-motion', () => ({
   // renders `undefined` where a hook's result is expected.
   useReducedMotion: () => false,
 }))
+
+// The sessions recorded here earn XP, and a level-up would hold the next round
+// behind its popup (tested on its own below).
+beforeEach(() => {
+  useLevelStore.setState({ showLevelUp: false, addSessionXP: vi.fn(), addAchievementsXP: vi.fn(), addChallengeXP: vi.fn() })
+})
 
 describe('SpeedDrill', () => {
   beforeEach(() => {
@@ -62,6 +69,26 @@ describe('SpeedDrill', () => {
     // Advance one interval
     act(() => { vi.advanceTimersByTime(1000) })
     expect(screen.getByText('Card 2 / 10')).toBeInTheDocument()
+  })
+
+  it('waits for the level-up popup before it deals, and leaves Enter to the popup', () => {
+    useLevelStore.setState({ showLevelUp: true })
+    render(<SpeedDrill />)
+    fireEvent.click(screen.getByText('10'))
+    fireEvent.click(screen.getByTestId('start-drill'))
+    act(() => { vi.advanceTimersByTime(5000) })
+    expect(screen.getByText('Card 1 / 10')).toBeInTheDocument()
+    act(() => { useLevelStore.setState({ showLevelUp: false }) })
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(screen.getByText('Card 2 / 10')).toBeInTheDocument()
+
+    act(() => { vi.advanceTimersByTime(10_000) })
+    const dialog = document.createElement('div')
+    dialog.setAttribute('aria-modal', 'true')
+    document.body.append(dialog)
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.getByTestId('submit-answer')).toBeInTheDocument()
+    dialog.remove()
   })
 
   it('shows input screen after last card', () => {
@@ -371,6 +398,98 @@ describe('SpeedDrill — the round, the answer and the result', () => {
     expect(screen.getByTestId('speed-round-info')).toHaveTextContent('Fast')
     act(() => { vi.advanceTimersByTime(500) })
     expect(screen.getByText('Card 2 / 10')).toBeInTheDocument()
+  })
+
+  // The drill's own ladder — an exact round, a step on, an exact round —
+  // recorded nothing: every step button closed the session, and a session
+  // below three rounds was dropped. "New best" was shown and then gone.
+  it('records the round just played when a step button starts the next configuration', () => {
+    render(<SpeedDrill />)
+    fireEvent.click(screen.getByText('10'))
+    fireEvent.click(screen.getByText('Fast'))
+    fireEvent.click(screen.getByTestId('start-drill'))
+    const first = runRound(10, 500)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: String(first) } })
+    fireEvent.click(screen.getByTestId('submit-answer'))
+    expect(screen.getByTestId('speed-best-new')).toBeInTheDocument()
+
+    // More cards: the one round at 10 cards is a session of its own.
+    fireEvent.click(screen.getByTestId('speed-more-cards'))
+    let sessions = useStatsStore.getState().sessions
+    expect(sessions).toHaveLength(1)
+    expect(sessions[0]).toMatchObject({ mode: 'speedDrill', totalQuestions: 1, correctAnswers: 1 })
+    expect(sessions[0].details).toMatchObject({ type: 'speedDrill', speedMs: 500, cardsPerRound: 10, rcErrors: [0] })
+
+    // The next configuration is a new session (the double-save guard is
+    // re-armed), recorded when it is left — once, and not the first again.
+    const second = runRound(20, 500)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: String(second) } })
+    fireEvent.click(screen.getByTestId('submit-answer'))
+    fireEvent.click(screen.getByTestId('back-to-settings'))
+    sessions = useStatsStore.getState().sessions
+    expect(sessions).toHaveLength(2)
+    const twenty = sessions.find(s => (s.details as { cardsPerRound: number }).cardsPerRound === 20)
+    expect(twenty).toMatchObject({ totalQuestions: 1, correctAnswers: 1 })
+    expect(twenty?.details).toMatchObject({ speedMs: 500, rcErrors: [0] })
+
+    // The best that was shown is still the best on the setup.
+    fireEvent.click(screen.getByText('Fast'))
+    expect(screen.getByTestId('speed-help')).toHaveTextContent('Your best at this speed: 20 cards counted exactly.')
+  })
+
+  it('records a missed round too when "Slower" follows it, and nothing when no round was answered', () => {
+    start()
+    const rc = runRound(10)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: String(rc + 3) } })
+    fireEvent.click(screen.getByTestId('submit-answer'))
+    fireEvent.click(screen.getByTestId('speed-slower'))
+    expect(useStatsStore.getState().sessions).toHaveLength(1)
+    expect(useStatsStore.getState().sessions[0]).toMatchObject({ totalQuestions: 1, correctAnswers: 0 })
+    expect(useStatsStore.getState().sessions[0].details).toMatchObject({ speedMs: 1000, rcErrors: [3] })
+    // Stopped before the first answer of the slower session: nothing more.
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByTestId('start-drill')).toBeInTheDocument()
+    expect(useStatsStore.getState().sessions).toHaveLength(1)
+  })
+
+  it('drops a round the page was left in, without counting it or ending the session', () => {
+    start()
+    const rc = runRound(10)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: String(rc) } })
+    fireEvent.click(screen.getByTestId('submit-answer'))
+    fireEvent.click(screen.getByTestId('try-again'))
+    act(() => { vi.advanceTimersByTime(3000) })
+
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    hidden.mockReturnValue(false)
+    expect(screen.getByTestId('speed-paused')).toBeInTheDocument()
+    // No card runs on unseen, and no question is asked about them.
+    act(() => { vi.advanceTimersByTime(60000) })
+    expect(screen.queryByTestId('count-input')).toBeNull()
+    expect(screen.getByTestId('speed-paused')).toBeInTheDocument()
+    // Nothing was recorded or thrown away: the session is still open.
+    expect(useStatsStore.getState().sessions).toHaveLength(0)
+
+    fireEvent.click(screen.getByTestId('speed-paused-restart'))
+    expect(screen.getByText('Card 1 / 10')).toBeInTheDocument()
+    const again = runRound(10)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: String(again) } })
+    fireEvent.click(screen.getByTestId('submit-answer'))
+    fireEvent.click(screen.getByTestId('back-to-settings'))
+    const sessions = useStatsStore.getState().sessions
+    expect(sessions).toHaveLength(1)
+    // Two rounds answered; the dropped one is not among them.
+    expect(sessions[0]).toMatchObject({ totalQuestions: 2, correctAnswers: 2 })
+  })
+
+  it('keeps the stop button’s place at the count entry, so the panel does not move', () => {
+    start()
+    expect(screen.getByTestId('stop-drill')).toBeInTheDocument()
+    runRound(10)
+    expect(screen.getByTestId('count-input')).toBeInTheDocument()
+    expect(screen.queryByTestId('stop-drill')).toBeNull()
+    expect(screen.getByTestId('stop-drill-slot')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('offers more cards at the fastest speed', () => {

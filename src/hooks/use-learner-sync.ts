@@ -46,6 +46,9 @@ export function useLearnerSync(): void {
       stage: activeStage(sessions, isPro),
       isPro,
       sessionsPerWeek: profile ? sessionsPerWeek(profile.commitment) : undefined,
+      // And the planned days: a week of five training days is never asked for
+      // seven daily challenges or "seven different days".
+      daysPerWeek: profile ? budgetOf(profile).daysPerWeek : undefined,
     }
     syncDaily(context)
     syncWeekly(context)

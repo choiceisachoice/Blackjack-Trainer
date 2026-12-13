@@ -48,22 +48,31 @@ export function parseCount(draft: string): number {
   return Number.isFinite(n) ? n : 0
 }
 
+/** The most digits the count field takes: no shoe gets near a count of 1000. */
+export const COUNT_DIGITS = 3
+
 /**
- * What the count field keeps of what is typed: digits, one leading sign and
- * one decimal mark (Wong Halves). The sign is shown as the real minus the
- * app prints everywhere else — the chips say "−4", and a hyphen in the field
- * read as "- 4" beside them.
+ * What the count field keeps of what is typed: up to three digits and one
+ * leading sign. The sign is shown as the real minus the app prints everywhere
+ * else — the chips say "−4", and a hyphen in the field read as "- 4" beside
+ * them.
+ *
+ * Hi-Lo counts in whole numbers, so a decimal mark ends the number there:
+ * "1.5" keeps the 1 (dropping only the mark would have made it 15). Where the
+ * system counts in halves one mark and one digit after it are kept.
+ *
+ * @param raw - The field's text as typed or pasted
+ * @param fractional - The counting system has half points (Wong Halves)
  */
-export function cleanCountInput(raw: string): string {
+export function cleanCountInput(raw: string, fractional = false): string {
   const text = raw.replace(/\s/g, '')
   const negative = /^[-−–]/.test(text)
-  let mark = false
-  let body = ''
-  for (const ch of text.replace(/^[-−–+]/, '')) {
-    if (ch >= '0' && ch <= '9') body += ch
-    else if ((ch === '.' || ch === ',') && !mark) { mark = true; body += ch }
-  }
-  return (negative ? '−' : '') + body
+  // Everything before the first decimal mark, the mark, and what follows up to a second one.
+  const [, whole = '', mark = '', rest = ''] = /^([^.,]*)([.,]?)([^.,]*)/.exec(text.replace(/^[-−–+]/, '')) ?? []
+  const digits = (part: string) => part.replace(/\D/g, '')
+  // The mark is kept as soon as it is typed, so the digit after it can follow.
+  const half = fractional ? mark + digits(rest).slice(0, 1) : ''
+  return (negative ? '−' : '') + digits(whole).slice(0, COUNT_DIGITS) + half
 }
 
 /** A count as the field shows it: "−4", "0", "3". */
@@ -197,6 +206,18 @@ export function missHint({ runningAfter, startCount, answer, tolerance, hiLo }: 
   return { kind: 'far', diff, marked: [] }
 }
 
+/**
+ * Answered rounds a Speed Drill session needs to be recorded: one.
+ *
+ * A round is 10 to 52 cards counted and totalled, and every step button of
+ * the result ("Faster", "More cards", "Slower") ends the session after it —
+ * a record carries one speed and one round size. With the three answers the
+ * other drills ask for, the drill's own ladder recorded nothing. Accuracy as
+ * an achievement still needs three rounds in one session
+ * (`minAnswersFor('speedDrill')`): that rule reads the record, not this.
+ */
+export const SPEED_MIN_ROUNDS = 1
+
 /** A personal best at one speed. */
 export interface SpeedBest {
   /** The longest round counted exactly at this speed, in cards; null before the first exact round. */
@@ -221,8 +242,8 @@ export interface SittingRounds {
  * No store of its own: every recorded Speed Drill session carries its speed,
  * its round size and the error of each round (`SpeedDrillDetails`), which is
  * all a best needs. The sitting on screen is added on top, because it is
- * recorded only when it ends — and not at all below three rounds, which is
- * the rule for every drill.
+ * recorded only when it ends (from its first answered round,
+ * {@link SPEED_MIN_ROUNDS}).
  *
  * @param sessions - Recorded sessions, any mode
  * @param speedMs - The speed asked about
@@ -271,6 +292,8 @@ const SMALL_CARD = 56
 export const REVIEW_MIN_CARD = 36
 /** The largest card the review draws, in px wide. */
 export const REVIEW_MAX_CARD = 128
+/** How much narrower than the widest fit a card may be for a tidier grid: 6 %. */
+export const REVIEW_NEAR = 0.06
 
 /** How the cards of a round are laid out on the result screen. */
 export interface ReviewLayout {
@@ -295,9 +318,12 @@ function labelFor(cardWidth: number): number {
  * The largest cards that show every card of the round at once, row after
  * row in dealing order, each with its count underneath.
  *
- * Tries every column count and keeps the one with the widest card. Below
- * {@link REVIEW_MIN_CARD} a card's rank is no longer read at a glance, so
- * the cards stay at that size and the area scrolls instead.
+ * Tries every column count and looks for the widest card. Among the column
+ * counts whose card comes within {@link REVIEW_NEAR} of that width, one that
+ * fills its last row wins, then the one with fewer rows: ten cards lie 5 + 5,
+ * not 4 + 4 + 2 with two orphans on a wide felt, where both reach the largest
+ * card. Below {@link REVIEW_MIN_CARD} a card's rank is no longer read at a
+ * glance, so the cards stay at that size and the area scrolls instead.
  *
  * @param width - The area's width in px
  * @param height - The area's height in px
@@ -307,7 +333,7 @@ export function reviewLayout(width: number, height: number, n: number): ReviewLa
   if (n <= 0 || width <= 0 || height <= 0) {
     return { cols: Math.max(1, n), cardWidth: REVIEW_MIN_CARD, gap: 8, label: REVIEW_LABEL_SMALL, scroll: false }
   }
-  let best = { cols: 1, cardWidth: 0, gap: 8 }
+  const fits: { cols: number; cardWidth: number; gap: number }[] = []
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols)
     const fit = (gap: number, label: number) => Math.min(
@@ -322,9 +348,16 @@ export function reviewLayout(width: number, height: number, n: number): ReviewLa
     }
     // The gap grows with the card, a little: 10 % of the width, 6–14 px.
     const gap = Math.max(6, Math.min(14, Math.round(sized(8) * 0.1)))
-    const w = Math.min(REVIEW_MAX_CARD, sized(gap))
-    if (w > best.cardWidth + 0.5) best = { cols, cardWidth: w, gap }
+    fits.push({ cols, cardWidth: Math.min(REVIEW_MAX_CARD, sized(gap)), gap })
   }
+  const widest = Math.max(...fits.map(f => f.cardWidth))
+  // Readable cards only: a near-tie never trades a card that fits for one
+  // below the smallest size.
+  const floor = Math.max(widest * (1 - REVIEW_NEAR), Math.min(widest, REVIEW_MIN_CARD))
+  const full = (f: { cols: number }) => (n % f.cols === 0 ? 0 : 1)
+  const best = fits
+    .filter(f => f.cardWidth >= floor)
+    .sort((a, b) => full(a) - full(b) || b.cols - a.cols)[0]
   if (best.cardWidth >= REVIEW_MIN_CARD) {
     const cardWidth = Math.floor(best.cardWidth)
     return { cols: best.cols, cardWidth, gap: best.gap, label: labelFor(cardWidth), scroll: false }

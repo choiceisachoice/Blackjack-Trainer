@@ -1,14 +1,16 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { Action } from '../../engine/rules/types'
 import { FlashActionPad } from './FlashActionPad'
+import { NO_INSURANCE, type FlashAnswer } from '../../engine/strategy/flashcards'
 import { ACTION_SHORTCUT, actionForKey, formatPercent } from './deviation-utils'
 
-const ALL_ON: Record<Action, boolean> = {
+const ALL_ON: Record<FlashAnswer, boolean> = {
   [Action.Hit]: true, [Action.Stand]: true, [Action.Double]: true,
   [Action.Split]: true, [Action.Surrender]: true, [Action.Insurance]: true,
+  [NO_INSURANCE]: false,
 }
-const NO_PAIR: Record<Action, boolean> = { ...ALL_ON, [Action.Split]: false, [Action.Insurance]: false }
+const NO_PAIR: Record<FlashAnswer, boolean> = { ...ALL_ON, [Action.Split]: false, [Action.Insurance]: false }
 
 describe('FlashActionPad', () => {
   it('offers all six plays, in the fixed order, with their names', () => {
@@ -55,6 +57,30 @@ describe('FlashActionPad', () => {
   })
 })
 
+describe('the insurance card', () => {
+  const INSURANCE: Record<FlashAnswer, boolean> = {
+    [Action.Hit]: false, [Action.Stand]: false, [Action.Double]: false, [Action.Split]: false,
+    [Action.Surrender]: false, [Action.Insurance]: true, [NO_INSURANCE]: true,
+  }
+
+  it('offers its two answers and no play', () => {
+    const onAnswer = vi.fn()
+    render(<FlashActionPad enabled={INSURANCE} onAnswer={onAnswer} answered={null} />)
+    const pad = screen.getByTestId('flash-actions')
+    expect(within(pad).getAllByRole('button').map(b => b.textContent?.replace(/[IN]$/, ''))).toEqual(['Insurance', 'No insurance'])
+    expect(screen.queryByTestId('action-hit')).toBeNull()
+    expect(screen.queryByTestId('action-stand')).toBeNull()
+    fireEvent.click(screen.getByTestId('action-noinsurance'))
+    expect(onAnswer).toHaveBeenCalledWith(NO_INSURANCE)
+  })
+
+  it('marks declining as the right answer when it was', () => {
+    render(<FlashActionPad enabled={INSURANCE} onAnswer={vi.fn()} answered={{ chosen: Action.Insurance, correct: NO_INSURANCE }} />)
+    expect(screen.getByTestId('action-noinsurance').className).toContain('border-success')
+    expect(screen.getByTestId('action-insurance').className).toContain('border-error')
+  })
+})
+
 describe('the answer keys', () => {
   it('are the casino table’s, plus I for insurance, in either case', () => {
     expect(actionForKey('h')).toBe(Action.Hit)
@@ -67,8 +93,9 @@ describe('the answer keys', () => {
     expect(actionForKey('Enter')).toBeNull()
   })
 
-  it('are one key per play', () => {
-    expect(new Set(Object.values(ACTION_SHORTCUT)).size).toBe(6)
+  it('are one key per answer: the six plays and N for declining insurance', () => {
+    expect(new Set(Object.values(ACTION_SHORTCUT)).size).toBe(7)
+    expect(actionForKey('n')).toBe(NO_INSURANCE)
   })
 })
 

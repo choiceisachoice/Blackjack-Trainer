@@ -189,10 +189,14 @@ describe('WeeklyChallengeEngine', () => {
 
       const s1 = makeSession({
         mode: 'deviationFlashCards', correctAnswers: 25, timestamp: new Date().toISOString(),
-        details: { type: 'deviationFlashCards', deviationSet: 'all', perDeviation: {} },
+        details: {
+          type: 'deviationFlashCards', deviationSet: 'all',
+          // 25 right in all; 21 of them deviations, the rest basic strategy.
+          perDeviation: { '16 vs 10': { correct: 12, incorrect: 2 }, Insurance: { correct: 9, incorrect: 0 } },
+        },
       })
       engine.updateProgress(s1, [s1])
-      expect(engine.getState().progress).toBe(25)
+      expect(engine.getState().progress).toBe(21)
     })
 
     it('tracks earn_profit by summing netProfit from casino sessions', () => {
@@ -249,6 +253,60 @@ describe('WeeklyChallengeEngine', () => {
 
       engine.updateProgress(s2, [s1, s2])
       expect(engine.getState().progress).toBe(1) // same day
+    })
+
+    it('unique_days counts the learner\'s own days, not UTC dates', () => {
+      vi.setSystemTime(findWeekForChallenge('consistent_player'))
+      engine = new WeeklyChallengeEngine(ALL_ACCESS)
+      const [y, m, d] = engine.getWeekId().split('-').map(Number)
+      const local = (dayOffset: number, hour: number, minute: number) =>
+        makeSession({ timestamp: new Date(y, m - 1, d + dayOffset, hour, minute).toISOString() })
+
+      // Late on Tuesday and early on Wednesday: two days for the learner. West
+      // of Greenwich both fall on one UTC date, east of it likewise an early
+      // and a late session of one day fall on two.
+      const lateTuesday = local(1, 23, 30)
+      const earlyWednesday = local(2, 0, 30)
+      engine.updateProgress(earlyWednesday, [lateTuesday, earlyWednesday])
+      expect(engine.getState().progress).toBe(2)
+
+      // The first and the last half hour of one local day: one day.
+      const earlyThursday = local(3, 0, 30)
+      const lateThursday = local(3, 23, 30)
+      engine.updateProgress(lateThursday, [lateTuesday, earlyWednesday, earlyThursday, lateThursday])
+      expect(engine.getState().progress).toBe(3)
+    })
+
+    it('a casino win streak counts, although the table records bestStreak 0', () => {
+      vi.setSystemTime(findWeekForChallenge('streak_master'))
+      engine = new WeeklyChallengeEngine(ALL_ACCESS)
+      expect(engine.getThisWeekChallenge().id).toBe('streak_master')
+      const table = makeSession({
+        mode: 'casinoSession', bestStreak: 0,
+        details: {
+          type: 'casinoSession', handsPlayed: 80, netProfit: 0, overallScore: 80,
+          grade: 'B', betAccuracy: 80, playAccuracy: 80, countAccuracy: 80,
+          deviationAccuracy: 80, numBots: 0, hadBlackjack: false,
+          longestWinStreak: 10, splitAces: false, maxSplitHands: 1,
+        },
+      })
+      expect(engine.updateProgress(table, [table])).toBe(true)
+    })
+
+    it('swaps a week that asks for more days than the learner planned, while nothing is earned', () => {
+      vi.setSystemTime(findWeekForChallenge('daily_warrior'))
+      engine = new WeeklyChallengeEngine(ALL_ACCESS)
+      expect(engine.getThisWeekChallenge().id).toBe('daily_warrior')
+
+      engine.setLearnerContext({ ...ALL_ACCESS, daysPerWeek: 5 })
+      const swapped = engine.getThisWeekChallenge()
+      expect(swapped.type).not.toBe('daily_challenges_completed')
+
+      // Seven planned days: the same week keeps it.
+      localStorage.clear()
+      engine = new WeeklyChallengeEngine(ALL_ACCESS)
+      engine.setLearnerContext({ ...ALL_ACCESS, daysPerWeek: 7 })
+      expect(engine.getThisWeekChallenge().id).toBe('daily_warrior')
     })
 
     it('tracks unique_modes by counting distinct modes', () => {

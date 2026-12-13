@@ -50,6 +50,33 @@ describe('DeckHistory', () => {
     expect(rows[1].textContent).toMatch(/Actual 3\.6.*You 2\.5.*−1\.1/)
   })
 
+  it('takes the difference from the printed figures', () => {
+    render(<DeckHistory answers={[{ actual: 5.25, estimated: 6, correct: false }]} />)
+    expect(screen.getByRole('listitem').textContent).toMatch(/Actual 5\.3.*You 6.*\+0\.7/)
+  })
+
+  it('fades its foot only where the list is cut off', () => {
+    const answers = [{ actual: 3.6, estimated: 2.5, correct: false }, { actual: 2.4, estimated: 2.5, correct: true }]
+    const { unmount } = render(<DeckHistory answers={answers} />)
+    // jsdom: nothing overflows, so nothing is masked.
+
+    expect(screen.getByTestId('deck-history-list')).not.toHaveAttribute('data-clipped')
+    unmount()
+
+    const scroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight')
+    const client = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, get: () => 300 })
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 144 })
+    try {
+      render(<DeckHistory answers={answers} />)
+      expect(screen.getByTestId('deck-history-list')).toHaveAttribute('data-clipped', 'true')
+
+    } finally {
+      if (scroll) Object.defineProperty(HTMLElement.prototype, 'scrollHeight', scroll); else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight
+      if (client) Object.defineProperty(HTMLElement.prototype, 'clientHeight', client); else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+    }
+  })
+
   it('says where the answers will appear before there are any', () => {
     render(<DeckHistory answers={[]} />)
     expect(screen.getByText('Your answers appear here, newest first.')).toBeInTheDocument()
@@ -64,10 +91,35 @@ describe('DeckVerdict', () => {
     expect(screen.getByTestId('tc-line')).toHaveTextContent('Off by 1.1 decks → Your true counts would read 44% too high (÷ 2.5 instead of ÷ 3.6).')
   })
 
-  it('calls a near answer close enough and the skew too low when the guess is high', () => {
+  it('calls the nearest value on offer correct, with the gap and the skew from the printed figures', () => {
     render(<DeckVerdict actual={2.4} guess={2.5} correct />)
+    expect(screen.getByTestId('feedback-result')).toHaveTextContent('Correct!')
+    expect(screen.getByTestId('tc-line')).toHaveTextContent('Off by 0.1 decks → Your true counts would read 4% too low (÷ 2.5 instead of ÷ 2.4).')
+  })
+
+  it('calls the neighbour the tolerance lets through close enough', () => {
+    render(<DeckVerdict actual={2.4} guess={2} correct />)
     expect(screen.getByTestId('feedback-result')).toHaveTextContent('Close enough!')
-    expect(screen.getByTestId('tc-line')).toHaveTextContent(/too low/)
+    expect(screen.getByTestId('tc-line')).toHaveTextContent(/Off by 0\.4 decks.*too high/)
+  })
+
+  it('never says "off by 0.0" or "÷ 1.5 instead of ÷ 1.5" for the best possible answer', () => {
+    render(<DeckVerdict actual={1.482} guess={1.5} correct />)
+    expect(screen.getByTestId('feedback-result')).toHaveTextContent('Correct!')
+    expect(screen.getByTestId('feedback-explanation')).toHaveTextContent('~1.5 decks remaining (you said 1.5)')
+    expect(screen.getByTestId('tc-line')).toHaveTextContent('Your true counts would be spot on.')
+    expect(screen.getByTestId('tc-line')).not.toHaveTextContent(/Off by|÷/)
+  })
+
+  it('prints the gap that the printed figures leave: 5.3 left, said 6, off by 0.7', () => {
+    render(<DeckVerdict actual={5.25} guess={6} correct={false} />)
+    expect(screen.getByTestId('feedback-explanation')).toHaveTextContent('~5.3 decks remaining (you said 6)')
+    expect(screen.getByTestId('tc-line')).toHaveTextContent(/Off by 0\.7 decks/)
+  })
+
+  it('in whole decks the nearest deck is correct even 0.4 off', () => {
+    render(<DeckVerdict actual={3.4} guess={3} correct step={1} />)
+    expect(screen.getByTestId('feedback-result')).toHaveTextContent('Correct!')
   })
 
   it('has no true-count line when the clock ran out', () => {

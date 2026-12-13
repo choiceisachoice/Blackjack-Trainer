@@ -184,14 +184,19 @@ const RATIO = 5 / 7
  * @param width - Width of the card area in px
  * @param height - Height of the card area in px
  * @param corner - Something pinned to the area's top left corner, if anything
+ * @param keep - An arrangement to hold to whatever the sizes say. The felt
+ *   passes the open question's arrangement once the answer is in: on a phone
+ *   the verdict takes height from the felt, and the hand being explained
+ *   should get smaller there, not also move from above-and-below to side by
+ *   side. Left out, the rule above decides.
  */
-export function feltLayout(width: number, height: number, corner?: CornerBox): FeltLayout {
-  const free = layoutIn(width, height)
+export function feltLayout(width: number, height: number, corner?: CornerBox, keep?: FeltLayout['arrangement']): FeltLayout {
+  const free = layoutIn(width, height, keep)
   if (!corner || !collides(free, width, height, corner)) return free
-  return { ...layoutIn(width, height - corner.bottom), offsetTop: corner.bottom }
+  return { ...layoutIn(width, height - corner.bottom, keep), offsetTop: corner.bottom }
 }
 
-function layoutIn(width: number, height: number): FeltLayout {
+function layoutIn(width: number, height: number, keep?: FeltLayout['arrangement']): FeltLayout {
   const playerWidthPerHeight = (1 + CARD_STEP) * RATIO
   const stacked = Math.min(
     (height - 2 * FELT_LABEL - FELT_GAP) / 2,
@@ -202,7 +207,7 @@ function layoutIn(width: number, height: number): FeltLayout {
     (width - FELT_GAP * 2) / ((2 + CARD_STEP) * RATIO),
   )
   const clamp = (h: number) => Math.round(Math.max(MIN_CARD, Math.min(MAX_CARD, h)))
-  const useRow = clamp(row) >= clamp(stacked) * ROW_PREFERENCE
+  const useRow = keep ? keep === 'row' : clamp(row) >= clamp(stacked) * ROW_PREFERENCE
   if (!useRow) return { arrangement: 'stacked', cardHeight: clamp(stacked), offsetTop: 0, gap: FELT_GAP }
   const cardHeight = clamp(row)
   const spare = width - (2 + CARD_STEP) * RATIO * cardHeight

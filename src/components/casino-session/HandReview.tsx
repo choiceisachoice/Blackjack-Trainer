@@ -2,10 +2,12 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Check, CornerDownLeft, Minus, X } from 'lucide-react'
-import type { Action } from '../../engine/rules/types'
+import type { FlashAnswer } from '../../engine/strategy/flashcards'
 import { ACTION_KEY } from '../training/deviation-utils'
 import { FlashChartRow, ResultTrail } from '../training/FlashPanel'
+import { realMinus } from '../../utils/real-minus'
 import { formatDollar } from './helpers'
+import { LiveStatus } from '../common/LiveStatus'
 import { formatTrueCount, spotName, type HandReviewModel, type ReviewRow, type Verdict } from './hand-review-model'
 import type { ReviewPlacement } from './review-placement'
 
@@ -55,8 +57,10 @@ function Tag({ children }: { children: ReactNode }) {
  * Two lines rather than table columns: the panel is 350–440px wide, and
  * "Verdoppeln" twice beside a spot did not fit in one row of it.
  */
-function DecisionRow({ ok, label, sub, you, right, rightLabel, note, testId }: {
+function DecisionRow({ ok, label, sub, you, right, rightLabel, note, testId, marked = false }: {
   ok: boolean
+  /** `you` carries its own marks (several amounts, some right and some wrong): it is shown as given. */
+  marked?: boolean
   label: ReactNode
   /** A short tag at the right of the label: the hand's number after a split. */
   sub?: ReactNode
@@ -79,7 +83,9 @@ function DecisionRow({ ok, label, sub, you, right, rightLabel, note, testId }: {
         <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3.5 gap-y-0.5 text-[0.8125rem] tabular-nums">
           <span className="inline-flex items-baseline gap-1.5">
             <span className="text-[0.6875rem] text-content/45">{t('casino.review.you')}</span>
-            <span className={ok ? 'text-content/80' : 'text-error/90'}>{ok ? you : <s>{you}</s>}</span>
+            {marked
+              ? <span className="text-content/80">{you}</span>
+              : <span className={ok ? 'text-content/80' : 'text-error/90'}>{ok ? you : <s>{you}</s>}</span>}
           </span>
           <span className="inline-flex items-baseline gap-1.5">
             <span className="text-[0.6875rem] text-content/45">{rightLabel}</span>
@@ -95,7 +101,7 @@ function DecisionRow({ ok, label, sub, you, right, rightLabel, note, testId }: {
 function ReviewRowView({ row, hints = true }: { row: ReviewRow; hints?: boolean }) {
   const { t, i18n } = useTranslation()
   const tc = (n: number) => formatTrueCount(n, i18n.language)
-  const act = (a: Action) => t(ACTION_KEY[a])
+  const act = (a: FlashAnswer) => t(ACTION_KEY[a])
 
   if (row.kind === 'insurance') {
     const say = (take: boolean) => (take ? t('casino.review.yes') : t('casino.review.no'))
@@ -111,7 +117,7 @@ function ReviewRowView({ row, hints = true }: { row: ReviewRow; hints?: boolean 
   }
 
   if (row.kind === 'count') {
-    const both = (rc: number, tcv: number) => `RC ${rc} · TC ${tc(tcv)}`
+    const both = (rc: number, tcv: number) => `RC ${realMinus(String(rc))} · TC ${tc(tcv)}`
     return (
       <DecisionRow
         ok={row.isCorrect}
@@ -129,7 +135,7 @@ function ReviewRowView({ row, hints = true }: { row: ReviewRow; hints?: boolean 
     <DecisionRow
       ok={row.isCorrect}
       label={t('try.end.hand', { hand: t(name.key, name.values), dealer: row.spot.dealer })}
-      sub={row.hand !== null ? t('casino.table.handNo', { n: row.hand }) : undefined}
+      sub={row.hand !== null ? t('casino.table.handNo', { n: `${row.hand}${row.part ?? ''}` }) : undefined}
       you={act(row.chosen)}
       right={act(row.correct)}
       rightLabel={index ? t('casino.review.deviation') : t('casino.review.basic')}
@@ -160,7 +166,17 @@ function BetRowView({ bet }: { bet: NonNullable<HandReviewModel['bet']> }) {
     <DecisionRow
       ok={bet.isCorrect}
       label={t('casino.review.betAt', { tc: formatTrueCount(bet.trueCount, i18n.language) })}
-      you={formatDollar(bet.amount)}
+      // Several boxes with different bets: each as it was put down, the ones
+      // off the ramp struck through. Their average is a bet nobody placed.
+      marked={bet.boxes !== null}
+      you={bet.boxes
+        ? bet.boxes.map((b, i) => (
+          <span key={i} data-testid="review-bet-box" data-correct={String(b.isCorrect)}>
+            {i > 0 && <span className="text-content/35"> · </span>}
+            {b.isCorrect ? formatDollar(b.amount) : <s className="text-error/90">{formatDollar(b.amount)}</s>}
+          </span>
+        ))
+        : formatDollar(bet.amount)}
       right={formatDollar(bet.right)}
       rightLabel={t('training.bet.title')}
       testId="review-bet"
@@ -291,6 +307,7 @@ export function HandReview({ review, rules, trail, target, placement, side = 'ri
       >
         {/* The verdict, first and largest. */}
         <header className="flex items-center gap-3">
+          <LiveStatus text={verdictText} />
           <Mark ok={review.verdict === 'none' ? null : review.verdict === 'right'} size="lg" />
           <div className="min-w-0">
             <div className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-content/50">
@@ -332,11 +349,18 @@ export function HandReview({ review, rules, trail, target, placement, side = 'ri
 /** Props of {@link ReviewNext}. */
 export interface ReviewNextProps {
   onNext: () => void
+  /** What it says; "Next hand" when omitted. Without a key hint: the key is drawn beside it. */
+  label?: string
   className?: string
 }
 
-/** The way on from the review, large, with its key where there is a keyboard. */
-export function ReviewNext({ onNext, className = '' }: ReviewNextProps) {
+/**
+ * The way on from the review, large, with its key where there is a keyboard.
+ * Beside the felt the settlement's "Continue" is this button too: the two
+ * follow each other in one slot, and the control under the pointer used to
+ * jump to twice its width between the first press and the second.
+ */
+export function ReviewNext({ onNext, label, className = '' }: ReviewNextProps) {
   const { t } = useTranslation()
   return (
     <button
@@ -347,7 +371,7 @@ export function ReviewNext({ onNext, className = '' }: ReviewNextProps) {
         text-base font-bold text-on-gold bg-gradient-to-b from-gold-bright to-gold border border-gold/50
         shadow-[0_10px_30px_-12px_var(--color-gold)] cursor-pointer ${className}`}
     >
-      {t('casino.review.next')}
+      {label ?? t('casino.review.next')}
       <kbd aria-hidden className="hidden [@media(hover:hover)]:inline-grid place-items-center h-6 px-1.5 rounded-md bg-black/15 border border-black/20">
         <CornerDownLeft size={14} strokeWidth={2.5} />
       </kbd>

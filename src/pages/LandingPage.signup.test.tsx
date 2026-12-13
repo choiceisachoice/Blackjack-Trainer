@@ -82,7 +82,10 @@ describe('the landing, signed out', () => {
 
   it('opens the sign-up side from the bar\'s "Start free" too', () => {
     renderPage()
-    fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: /start free/i }))
+    // A link, so it already leads to sign-up in the prerendered page.
+    const start = within(screen.getByRole('banner')).getByRole('link', { name: /start free/i })
+    expect(start).toHaveAttribute('href', '/login?mode=signup')
+    fireEvent.click(start)
     expect(screen.getByTestId('login').dataset.mode).toBe('signup')
   })
 

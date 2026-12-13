@@ -141,3 +141,72 @@ export function placeCallout(
       : clamp(centreY, target.top, target.top + target.height),
   }
 }
+
+/** A callout docked to the bottom edge, and the part of the target left to show above it. */
+export interface Docked {
+  /** Callout position in viewport coordinates. */
+  top: number
+  left: number
+  /** The target, trimmed to what stays visible above the callout. */
+  spot: Rect
+}
+
+/** Below this much of the target showing, docking explains nothing; the ordinary placement stands. */
+export const MIN_DOCK_SPOT = 64
+
+/**
+ * Whether a target, centred on screen, would leave the callout no room on
+ * any side.
+ *
+ * Asked before scrolling. Centred is the default, and for a tall, full-width
+ * target it is the worst place: the free space is split into two strips,
+ * neither high enough. Such a target is scrolled to the top of its scroller
+ * instead — everything free is then below it, and its heading (what the
+ * callout talks about) is on screen.
+ */
+export function prefersTop(target: Size, callout: Size, viewport: Size, gap = 16, margin = 12): boolean {
+  const besideAtBest = viewport.width - target.width - gap - margin
+  const aboveOrBelow = (viewport.height - target.height) / 2 - gap
+  return besideAtBest < callout.width && aboveOrBelow < callout.height
+}
+
+/**
+ * Dock the callout to the bottom of the screen when no side of the target
+ * has room for it.
+ *
+ * On a phone the plan card is 417px high and the callout 319px: neither
+ * above nor below fits, `placeCallout` clamps the callout into the viewport
+ * and it came to lie over the top 89px of the card it explains — the eyebrow
+ * and the stage title the text is about. Docked, the callout takes the bottom
+ * edge and the spotlight is what remains of the target above it, heading
+ * included; there is no arrow, the two touch.
+ *
+ * @returns The docked placement, or null when a side fits (use `placeCallout`)
+ *   or too little of the target would remain visible
+ */
+export function dockCallout(
+  target: Rect,
+  callout: Size,
+  viewport: Size,
+  gap = 16,
+  margin = 12,
+): Docked | null {
+  const below = viewport.height - (target.top + target.height) - gap
+  const above = target.top - gap
+  const right = viewport.width - (target.left + target.width) - gap
+  const left = target.left - gap
+  if (below >= callout.height || above >= callout.height || right >= callout.width || left >= callout.width) {
+    return null
+  }
+
+  const top = viewport.height - callout.height - margin
+  const spotHeight = top - gap - target.top
+  if (top < margin || spotHeight < MIN_DOCK_SPOT) return null
+
+  const centreX = target.left + target.width / 2
+  return {
+    top,
+    left: clamp(centreX - callout.width / 2, margin, viewport.width - callout.width - margin),
+    spot: { ...target, height: Math.min(target.height, spotHeight) },
+  }
+}

@@ -9,8 +9,15 @@ import {
   buildFlashSession,
   buildFocusFlashSession,
   drillableDeviationNames,
+  makeDeviationQuestion,
+  deviationHoldsOn,
+  isInsuranceQuestion,
+  NO_INSURANCE,
   type FlashQuestion,
 } from './flashcards'
+import { ILLUSTRIOUS_18, FAB_4 } from '../counting/deviations'
+import type { Deviation } from '../counting/types'
+import type { StrategyTable } from './types'
 
 describe('flashcards engine', () => {
   it('resolveStrategyAction maps conditional codes to primary actions', () => {
@@ -173,5 +180,92 @@ describe('8,8 against an Ace when the dealer hits soft 17', () => {
   it('leaves soft 17 against a 2 a hit under both rule sets', () => {
     expect(lookupBasicAction('A,6', '2', S17_STRATEGY)).toBe(Action.Hit)
     expect(lookupBasicAction('A,6', '2', H17_STRATEGY)).toBe(Action.Hit)
+  })
+})
+
+/**
+ * Every deviation, on both strategy tables, at every true count a card can
+ * carry. A wrong "correct answer" is the worst thing a trainer can print, so
+ * this goes over all of them rather than a sample: the insurance card was
+ * graded "Hit" for two face-down cards until 12 Dec 2026, and under H17 two
+ * indices contradicted the chart row shown beside them.
+ */
+describe('every deviation question is graded by its own index', () => {
+  const ALL = [...ILLUSTRIOUS_18, ...FAB_4]
+  const TABLES = [['S17', S17_STRATEGY], ['H17', H17_STRATEGY]] as const
+
+  /** Many questions of one deviation: both sides of the index come up. */
+  function questionsOf(dev: Deviation, table: StrategyTable): FlashQuestion[] {
+    return Array.from({ length: 80 }, () => makeDeviationQuestion(table, dev))
+  }
+
+  it('covers 22 deviations: the Illustrious 18 and the Fab 4', () => {
+    expect(ALL).toHaveLength(22)
+  })
+
+  it('insurance is a yes/no on the side bet: taken from +3, declined below, never a play', () => {
+    const ins = ALL.find(d => d.playerHand === '*')!
+    for (const [, table] of TABLES) {
+      const qs = questionsOf(ins, table)
+      expect(qs.some(q => q.trueCount! >= 3)).toBe(true)
+      expect(qs.some(q => q.trueCount! < 3)).toBe(true)
+      for (const q of qs) {
+        expect(isInsuranceQuestion(q)).toBe(true)
+        expect(q.correctAction).toBe(q.trueCount! >= 3 ? Action.Insurance : NO_INSURANCE)
+        expect(q.basicAction).toBe(NO_INSURANCE)
+        expect(q.deviationName).toBe('Insurance')
+        const offered = enabledActions(q)
+        expect(Object.entries(offered).filter(([, on]) => on).map(([a]) => a).sort())
+          .toEqual([Action.Insurance, NO_INSURANCE].sort())
+      }
+    }
+  })
+
+  it.each(TABLES)('%s: every play deviation is right on both sides of its index, and its answer is offered', (_name, table) => {
+    for (const dev of ALL.filter(d => d.playerHand !== '*' && deviationHoldsOn(d, table))) {
+      for (const q of questionsOf(dev, table)) {
+        const above = q.trueCount! >= dev.trueCountThreshold
+        expect(q.correctAction, `${dev.name} at TC ${q.trueCount}`).toBe(above ? dev.actionAbove : dev.actionBelow)
+        // The right answer is a button the learner can press, and a play.
+        expect(enabledActions(q)[q.correctAction], `${dev.name}: ${q.correctAction} offered`).toBe(true)
+        expect(q.correctAction).not.toBe(NO_INSURANCE)
+        expect(q.correctAction).not.toBe(Action.Insurance)
+        // "No insurance" is the insurance card's alone; and a play question
+        // against an ace does not grade insurance wrong at a count where
+        // taking it is right.
+        expect(enabledActions(q)[NO_INSURANCE]).toBe(false)
+        expect(enabledActions(q)[Action.Insurance]).toBe(false)
+        // The basic play named in the explanation is this table's chart cell.
+        expect(q.basicAction).toBe(lookupBasicAction(dev.playerHand, dev.dealerUpcard, table, !q.noSurrender))
+      }
+    }
+  })
+
+  it.each(TABLES)('%s: away from the index, the answer on the basic-strategy side is the chart’s own play', (_name, table) => {
+    // Below a positive index (or from a negative one on) the card says "basic
+    // strategy" — so that answer has to be what the chart row beside it shows.
+    for (const dev of ALL.filter(d => d.playerHand !== '*' && d.trueCountThreshold !== 0 && deviationHoldsOn(d, table))) {
+      for (const q of questionsOf(dev, table)) {
+        const onBasicSide = dev.trueCountThreshold > 0 ? q.trueCount! < dev.trueCountThreshold : q.trueCount! >= dev.trueCountThreshold
+        if (onBasicSide) expect(q.correctAction, `${dev.name} at TC ${q.trueCount}`).toBe(q.basicAction)
+        else expect(q.correctAction, `${dev.name} at TC ${q.trueCount}`).not.toBe(q.basicAction)
+      }
+    }
+  })
+
+  it('S17 asks all 22; H17 leaves out the two indices its chart already plays', () => {
+    expect(ALL.filter(d => !deviationHoldsOn(d, S17_STRATEGY))).toEqual([])
+    // Under H17 basic strategy doubles 11 v A and surrenders 15 v A outright.
+    expect(ALL.filter(d => !deviationHoldsOn(d, H17_STRATEGY)).map(d => d.name).sort()).toEqual(['11 vs A', '15 vs A'])
+    const h17 = buildFlashSession('deviations', 600, true)
+    expect(h17.some(q => q.deviationName === '11 vs A' || q.deviationName === '15 vs A')).toBe(false)
+    expect(buildFocusFlashSession(['11 vs A'], 10, true)).toEqual([])
+    expect(buildFocusFlashSession(['11 vs A', '16 vs 10'], 10, true).every(q => q.deviationName === '16 vs 10')).toBe(true)
+  })
+
+  it('a basic-strategy hand against an ace still offers insurance — as the thing basic strategy never takes', () => {
+    const q: FlashQuestion = { handKind: 'hard', hand: '16', dealer: 'A', trueCount: null, correctAction: Action.Hit, basicAction: Action.Hit, isDeviation: false, noSurrender: false }
+    expect(enabledActions(q)[Action.Insurance]).toBe(true)
+    expect(enabledActions(q)[NO_INSURANCE]).toBe(false)
   })
 })

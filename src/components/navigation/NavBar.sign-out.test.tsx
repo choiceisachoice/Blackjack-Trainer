@@ -69,7 +69,7 @@ describe('the sign-out button in the nav bar', () => {
 
     fireEvent.click(screen.getByTestId('unsaved-sign-out-stay'))
 
-    expect(screen.queryByTestId('unsaved-sign-out-dialog')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('unsaved-sign-out-dialog')).toBeNull())
     expect(screen.queryByTestId('landing')).toBeNull()
     // Still signed in, and the button works again.
     expect(screen.getByTestId('sign-out')).not.toBeDisabled()

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Check } from 'lucide-react'
@@ -69,12 +69,22 @@ export function TrialSummary({ round, onAgain }: TrialSummaryProps) {
   const shown = tally.misses.slice(0, MISSES_SHOWN)
   const net = `${tally.net > 0 ? '+' : ''}${formatDollar(tally.net)}`
 
+  // A round played with the keyboard arrives here with the focus on a button
+  // that no longer exists. The result takes it, so a screen reader starts at
+  // the score and Tab goes on to the offers. Without scrolling, for the landing.
+  const result = useRef<HTMLElement | null>(null)
+  useEffect(() => { result.current?.focus({ preventScroll: true }) }, [])
+
   return (
+    // The frame stays where the table and the count were; what is in it
+    // arrives (`.stage-in`, index.css).
+    <div className={`${STAGE_FRAME} ${STAGE_MIN_HEIGHT} grid`} data-testid="try-summary">
     <div
-      className={`${STAGE_FRAME} ${STAGE_MIN_HEIGHT} px-5 py-7 sm:p-8 lg:p-10 try-wide:py-7 grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 lg:gap-12 items-start content-center`}
-      data-testid="try-summary"
+      className="stage-in min-w-0 px-5 py-7 sm:p-8 lg:p-10 try-wide:py-7 grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 lg:gap-12 items-start content-center"
     >
-      <section aria-labelledby="try-result">
+      {/* No ring: it takes the focus as a place to read on from, not as a
+          control (inline, because the global `:focus-visible` rule is unlayered). */}
+      <section ref={result} tabIndex={-1} aria-labelledby="try-result" style={{ outline: 'none' }}>
         <div className="text-xs font-semibold tracking-[0.18em] uppercase text-gold">{t('try.end.eyebrow')}</div>
         {tally.decisions > 0 ? (
           <>
@@ -186,6 +196,7 @@ export function TrialSummary({ round, onAgain }: TrialSummaryProps) {
           {t('try.table.again')}
         </button>
       </section>
+    </div>
     </div>
   )
 }

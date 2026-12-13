@@ -26,7 +26,7 @@ beforeEach(() => {
   proState.isPro = true
   useCasinoTrialStore.getState().refresh()
   useAppStore.setState({ currentMode: 'home' })
-  useStatsStore.setState({ sessions: [], lifetimeStats: null, loadStats: vi.fn().mockResolvedValue(undefined) })
+  useStatsStore.setState({ sessions: [], lifetimeStats: null, loaded: true, loadStats: vi.fn().mockResolvedValue(undefined) })
 })
 
 afterEach(() => {

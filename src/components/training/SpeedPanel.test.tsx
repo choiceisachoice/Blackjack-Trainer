@@ -1,7 +1,18 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { Rank, Suit } from '../../types'
-import { HiLoLegend, SpeedBestBlock, SpeedBestLine, SpeedHint, SpeedNext, SpeedProgress, SpeedRoundInfo, SpeedSitting, SpeedVerdict } from './SpeedPanel'
+import { HiLoLegend, SpeedBestBlock, SpeedBestLine, SpeedHint, SpeedNext, SpeedPaused, SpeedProgress, SpeedRoundInfo, SpeedSitting, SpeedVerdict } from './SpeedPanel'
+
+describe('a round cut short', () => {
+  it('says the round does not count and offers to start it again', () => {
+    const onRestart = vi.fn()
+    render(<SpeedPaused onRestart={onRestart} />)
+    expect(screen.getByText('Round paused')).toBeInTheDocument()
+    expect(screen.getByTestId('speed-paused')).toHaveTextContent(/does not count/)
+    fireEvent.click(screen.getByTestId('speed-paused-restart'))
+    expect(onRestart).toHaveBeenCalled()
+  })
+})
 
 describe('the round’s progress', () => {
   it('names the card on the felt and how many are left', () => {
@@ -23,6 +34,15 @@ describe('the round’s progress', () => {
     expect(onStop).toHaveBeenCalled()
     rerender(<SpeedProgress index={19} total={20} done />)
     expect(screen.queryByText('Stop')).not.toBeInTheDocument()
+  })
+
+  it('keeps the strip one height with and without the stop button, so the felt does not jump', () => {
+    const { rerender } = render(<SpeedProgress index={0} total={20} done={false} onStop={() => {}} />)
+    expect(screen.getByTestId('speed-progress').className).toContain('min-h-11')
+    // The button is a 44 px touch target, and no taller than the strip.
+    expect(screen.getByTestId('stop-drill-strip').className).toContain('min-h-11')
+    rerender(<SpeedProgress index={19} total={20} done />)
+    expect(screen.getByTestId('speed-progress').className).toContain('min-h-11')
   })
 })
 
@@ -59,6 +79,14 @@ describe('the personal best on a phone', () => {
   it('says it in one line', () => {
     render(<SpeedBestLine best={{ bestCards: 20, exact: 65, rounds: 82 }} speedMs={1000} />)
     expect(screen.getByTestId('speed-best-line')).toHaveTextContent('Your best · Normal: 20 cards · 65 of 82 rounds exact')
+  })
+
+  it('never leaves the separator hanging: on a phone the rounds stand on their own line without it', () => {
+    render(<SpeedBestLine best={{ bestCards: 20, exact: 65, rounds: 82 }} speedMs={1000} />)
+    const rounds = screen.getByText('65 of 82 rounds exact')
+    expect(rounds.className).toContain('max-sm:block')
+    expect(rounds.previousElementSibling?.textContent).toBe(' · ')
+    expect(rounds.previousElementSibling?.className).toContain('max-sm:hidden')
   })
 
   it('says there is none yet', () => {
@@ -156,6 +184,17 @@ describe('the way on', () => {
     expect(onAgain).toHaveBeenCalled()
     expect(onStep).toHaveBeenCalled()
     expect(screen.getByTestId('speed-faster')).toHaveTextContent('Faster')
+  })
+
+  it('never cuts a label: the buttons may stack, and the number hint gives way first', () => {
+    render(<SpeedNext onAgain={() => {}} step={{ kind: 'moreCards', cards: 30 }} onStep={() => {}} onSettings={() => {}} />)
+    const step = screen.getByTestId('speed-more-cards')
+    expect(step.querySelector('.truncate')).toBeNull()
+    expect(screen.getByTestId('try-again').querySelector('.truncate')).toBeNull()
+    expect(step.className).toContain('min-w-fit')
+    expect(step.parentElement?.className).toContain('flex-wrap')
+    // The hint is the part that is left out where the row is narrow.
+    expect(screen.getByText('30').className).toContain('max-[479px]:hidden')
   })
 
   it('offers a slower round after a miss', () => {

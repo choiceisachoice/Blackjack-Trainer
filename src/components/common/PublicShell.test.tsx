@@ -1,7 +1,13 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { vi, describe, it, expect, afterEach } from 'vitest'
 import { render, screen, cleanup, within, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { PublicShell } from './PublicShell'
+
+// The signed-out bar: a build without a cloud counts as signed in (see `PublicHeader`).
+vi.mock('../../store/auth-store', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../store/auth-store')>()),
+  isSupabaseConfigured: true,
+}))
 
 afterEach(cleanup)
 
@@ -40,5 +46,14 @@ describe('PublicShell', () => {
     cleanup()
     render(<MemoryRouter><PublicShell cta={false}><p>a</p></PublicShell></MemoryRouter>)
     expect(document.querySelectorAll('h2').length).toBe(0)
+  })
+
+  it('holds header and footer to one width, the wide one where the page asks for it', () => {
+    const rows = () => [screen.getByTestId('public-header').firstElementChild!, screen.getByTestId('public-footer-row')]
+    render(<MemoryRouter><PublicShell><p>a</p></PublicShell></MemoryRouter>)
+    for (const row of rows()) expect(row).toHaveClass('max-w-6xl')
+    cleanup()
+    render(<MemoryRouter><PublicShell wide><p>a</p></PublicShell></MemoryRouter>)
+    for (const row of rows()) expect(row).toHaveClass('max-w-7xl')
   })
 })

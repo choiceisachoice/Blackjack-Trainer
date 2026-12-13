@@ -5,6 +5,7 @@ import { peekPendingCheckout } from '../components/auth/pending-checkout'
 import { AuthPage } from '../components/auth/AuthPage'
 import { useAuthStore, isSupabaseConfigured } from '../store/auth-store'
 import { usePageMeta } from '../hooks/use-page-meta'
+import { PublicHeader } from '../components/common/PublicHeader'
 
 /**
  * The `/login` route. Redirects into the app once signed in (or when there's no
@@ -49,6 +50,11 @@ export function LoginPage() {
     // published by the bar): on a 720px screen or a phone the bar otherwise
     // covered "Create account" on a page too short to scroll it free.
     <div className="app-canvas min-h-[100dvh] flex flex-col" style={{ paddingBottom: 'var(--cookie-bar, 0px)' }}>
+      {/* The way home and the language menu. Every "Start free" on the site
+          leads here, also straight from a video link: without this row the
+          form was a dead end in whatever language the visitor arrived with.
+          Not sticky — the page is one screen. */}
+      <PublicHeader minimal sticky={false} />
       <AuthPage notice={notice} initialMode={signup ? 'signup' : 'signin'} aside={aside} />
     </div>
   )

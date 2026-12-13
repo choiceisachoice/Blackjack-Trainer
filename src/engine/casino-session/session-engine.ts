@@ -3,10 +3,12 @@ import { Shoe } from '../shoe/shoe'
 import type { Card } from '../shoe/types'
 import { getHandValue, isBlackjack, isBust, isSoft } from '../rules/hand-utils'
 import { getOptimalAction } from '../strategy/basic-strategy'
+import { H17_STRATEGY, S17_STRATEGY } from '../strategy/basic-strategy-tables'
+import { deviationsFor } from '../strategy/table-deviations'
 import type { CasinoRules } from '../rules/types'
 import { Action, DEFAULT_RULES } from '../rules/types'
 import { getCountValue, getInitialRunningCount, getSystemById } from '../counting/counting-systems'
-import { findMatchingDeviation, getDeviationAction, ILLUSTRIOUS_18, FAB_4 } from '../counting/deviations'
+import { findMatchingDeviation, getDeviationAction } from '../counting/deviations'
 import type { CountingSystemConfig, Deviation } from '../counting/types'
 import { createBot, nextBotBet, pickBotProfiles, playBotTurn, refillBotBankroll } from './bot-player'
 import type {
@@ -119,7 +121,8 @@ export class CasinoSessionEngine {
     this.humanBankroll = config.startingBankroll
     this.peakBankroll = config.startingBankroll
     this.countingSystem = getSystemById(config.countingSystem)
-    this.allDeviations = [...ILLUSTRIOUS_18, ...FAB_4]
+    // Without the S17 indices that contradict an H17 chart (11 v A, 15 v A).
+    this.allDeviations = [...deviationsFor(config.dealerHitsSoft17 ? H17_STRATEGY : S17_STRATEGY)]
     this.humanSeatIndex = config.playerSeatIndex
     this.humanBoxSeats = [config.playerSeatIndex]
     this.totalCards = config.numDecks * 52
@@ -422,9 +425,10 @@ export class CasinoSessionEngine {
    */
   getTrueCount(): number {
     const remainingDecks = this.getRemainingDecks()
-    if (remainingDecks <= 0.25) return 0
+    if (remainingDecks < 0.25) return 0
     const tc = this.runningCount / remainingDecks
-    return Math.round(tc * 2) / 2
+    // "+ 0": rounding a small negative count gives -0, which prints as "-0".
+    return Math.round(tc * 2) / 2 + 0
   }
 
   /** Returns the number of remaining decks (as a decimal). */
@@ -641,14 +645,30 @@ export class CasinoSessionEngine {
    * @returns Net result per hand: +2×stake, −stake, or 0 where not taken
    */
   settleInsurances(bets: readonly number[], taken: readonly boolean[], dealerHasBlackjack: boolean): number[] {
+    return this.insuranceStakes(bets, taken).map(stake => {
+      if (stake === 0) return 0
+      return dealerHasBlackjack ? stake * 2 : -stake
+    })
+  }
+
+  /** What each insured hand stakes: half its bet, or what the hands before it left over. */
+  private insuranceStakes(bets: readonly number[], taken: readonly boolean[]): number[] {
     let left = this.humanBankroll
     return bets.map((bet, i) => {
       if (!taken[i]) return 0
       const stake = toCents(Math.max(0, Math.min(bet / 2, left)))
       left = toCents(left - stake)
-      if (stake === 0) return 0
-      return dealerHasBlackjack ? stake * 2 : -stake
+      return stake
     })
+  }
+
+  /**
+   * What insuring one hand costs, given the answers for the hands before it:
+   * the very amount `settleInsurances` will book, so the price on the button
+   * and the books cannot differ. 0 when the earlier hands used up the money.
+   */
+  insuranceCost(bets: readonly number[], taken: readonly boolean[], hand: number): number {
+    return this.insuranceStakes(bets, bets.map((_, i) => i === hand || (i < hand && (taken[i] ?? false))))[hand] ?? 0
   }
 
   /**
@@ -678,7 +698,7 @@ export class CasinoSessionEngine {
   getCountForNextRound(): { runningCount: number; trueCount: number } {
     if (!this.shouldReshuffle()) return { runningCount: this.runningCount, trueCount: this.getTrueCount() }
     const runningCount = getInitialRunningCount(this.countingSystem, this.config.numDecks)
-    return { runningCount, trueCount: Math.round((runningCount / this.config.numDecks) * 2) / 2 }
+    return { runningCount, trueCount: Math.round((runningCount / this.config.numDecks) * 2) / 2 + 0 }
   }
 
   // ─── Bet Correctness ─────────────────────────────────

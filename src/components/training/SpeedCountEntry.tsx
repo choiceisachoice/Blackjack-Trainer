@@ -28,7 +28,9 @@ function hasFinePointer(): boolean {
  * Three ways to the same number, for three kinds of hand: type it (the field
  * has the focus where there is a keyboard; ↑ and ↓ step), tap it (a chip for
  * every likely value), or step to it (− and +). Enter answers from anywhere
- * on the screen.
+ * on the screen. On a touch screen a fourth control turns the sign: the
+ * numeric keypad of a phone has no minus key, so a negative count could be
+ * tapped or stepped to but not typed.
  *
  * The field keeps text, not a number: a number state turned the "-" of "-3"
  * back into "0" before the 3 arrived, so a negative count could not be typed
@@ -51,6 +53,12 @@ export function SpeedCountEntry({ draft, onDraft, onSubmit, picks, fractional = 
     if (hasFinePointer()) field.current?.focus()
   }
 
+  /** Turns the sign of what is in the field; on an empty field it leaves the minus to type after. */
+  const flipSign = () => {
+    onDraft(/^[-−–]/.test(draft.trim()) ? cleanCountInput(draft.trim().slice(1), fractional) : cleanCountInput(`−${draft.trim()}`, fractional))
+    field.current?.focus()
+  }
+
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault()
@@ -68,20 +76,20 @@ export function SpeedCountEntry({ draft, onDraft, onSubmit, picks, fractional = 
           {t('training.speed.question')}
         </h2>
 
-        <div className="flex items-center gap-3 sm:gap-5">
+        <div className="relative flex items-center gap-3 sm:gap-5">
           <button type="button" onClick={() => set(value - 1)} aria-label={t('training.speed.decrease')} className={stepClass}>
             <Minus size={22} aria-hidden />
           </button>
           <input
             ref={field}
             type="text"
-            inputMode="numeric"
+            inputMode={fractional ? 'decimal' : 'numeric'}
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="done"
             value={draft}
             placeholder="0"
-            onChange={e => onDraft(cleanCountInput(e.target.value))}
+            onChange={e => onDraft(cleanCountInput(e.target.value, fractional))}
             onKeyDown={onKey}
             data-testid="count-input"
             aria-label={t('training.speed.question')}
@@ -94,6 +102,18 @@ export function SpeedCountEntry({ draft, onDraft, onSubmit, picks, fractional = 
             <Plus size={22} aria-hidden />
           </button>
         </div>
+
+        {/* The sign, where the keypad has no minus: touch screens only. */}
+        <button
+          type="button"
+          onClick={flipSign}
+          aria-label={t('training.speed.flipSign')}
+          data-testid="flip-sign"
+          className="hidden [@media(pointer:coarse)]:inline-flex items-center justify-center -my-2 short:-my-1 min-h-11 short:min-h-9 px-5 rounded-full
+            text-lg font-bold tabular-nums text-content/85 bg-black/30 border border-white/12 hover:border-gold/50 cursor-pointer"
+        >
+          {'+/−'}
+        </button>
 
         {/* One chip per likely value; which values depends on the round's
             length only, never on its cards (`quickPicks`). Seven to a row

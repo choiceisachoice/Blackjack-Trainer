@@ -7,11 +7,17 @@ import { legalDate } from './legal-locale'
 import { TRANSLATION_NOTICE, isLegalTranslation, legalDoc, legalPath, type LegalKind } from './legal-docs'
 import { SocialLinks } from '../../components/common/SocialLinks'
 import { WithdrawalNotice } from './WithdrawalNotice'
+import { PublicHeader } from '../../components/common/PublicHeader'
 
 /**
  * Shared layout for the Terms and Privacy pages. Renders a `LegalDoc`
  * as readable long-form prose on the app canvas, with a back link and cross
  * links between the legal pages.
+ *
+ * Above it the site's header in its minimal form — the mark as the way home
+ * and the language menu: the documents exist in seven languages and the page
+ * had no way to another one. No "Sign in" or "Start free" here; the page is
+ * a document, and its own layout (back link, centred mark) stays.
  *
  * The document is chosen by the active language (`legalDoc`): English is the
  * original, the six others are translations, and a language without one
@@ -48,6 +54,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
 
   return (
     <div className="app-canvas min-h-screen text-content">
+      <PublicHeader minimal />
       <div className="max-w-3xl mx-auto px-6 py-12 md:py-16">
         <Link to="/" className="inline-flex items-center gap-2 min-h-10 text-sm text-content/60 hover:text-content">
           <ArrowLeft size={16} /> {t('common.backToHome')}

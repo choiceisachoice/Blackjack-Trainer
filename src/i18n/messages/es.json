@@ -18,6 +18,18 @@
     "dismiss": "Cerrar",
     "example": "Ejemplo"
   },
+  "units": {
+    "day": "{{n}} d",
+    "hour": "{{n}} h",
+    "minute": "{{n}} min"
+  },
+  "cards": {
+    "Hearts": "{{rank}} de corazones",
+    "Diamonds": "{{rank}} de diamantes",
+    "Clubs": "{{rank}} de tréboles",
+    "Spades": "{{rank}} de picas",
+    "faceDown": "Carta boca abajo"
+  },
   "nav": {
     "home": "Inicio",
     "backToApp": "Volver a la app",
@@ -80,7 +92,7 @@
     "trialEnds": "La prueba termina",
     "paymentDueBy": "Pago pendiente hasta el",
     "upgradeHint": "Hazte Pro para desbloquear la mesa de casino, las desviaciones y el análisis completo.",
-    "proEndsNotice": "Cuando termine el acceso se cerrarán los modos Pro: la mesa de casino, el spread de apuestas, la estimación de barajas y las herramientas de bankroll. Una sesión que hayas pausado para terminarla más tarde ya no será accesible después de esa fecha.",
+    "proEndsNotice": "Cuando termine el acceso se cerrarán los modos Pro: la mesa de casino, el bet spread, la estimación de barajas y las herramientas de bankroll. Una sesión que hayas pausado para terminarla más tarde ya no será accesible después de esa fecha.",
     "manageSubscription": "Cancelar o cambiar la suscripción",
     "comparePlans": "Comparar planes →",
     "sectionAccount": "CUENTA",
@@ -213,6 +225,8 @@
       "signIn": "Iniciar sesión",
       "openApp": "Abrir la app →",
       "startFree": "Empezar gratis",
+      "openShort": "App →",
+      "startShort": "Empezar",
       "learn": "Aprender",
       "menu": "Menú"
     },
@@ -238,7 +252,7 @@
       "s2title": "Practica hasta el reflejo",
       "s2body": "Conteo cronometrado, tarjetas y estimación de barajas hasta que los números salgan sin pensar.",
       "s3title": "Juega en la mesa",
-      "s3body": "Siéntate en una sesión de casino completa, juega el spread de apuestas, aplica las desviaciones y deja que el análisis encuentre tus fugas."
+      "s3body": "Siéntate en una sesión de casino completa, juega el bet spread, aplica las desviaciones y deja que el análisis encuentre tus fugas."
     },
     "pricingIntro": {
       "eyebrow": "PRECIOS",
@@ -276,7 +290,7 @@
       "featuresEyebrow": "Todo en un solo entrenador",
       "featuresTitle": "Todo para <1>llegar a ser bueno de verdad</1>.",
       "howEyebrow": "Cómo funciona",
-      "featuresSub": "No tarjetas en el vacío: un recorrido completo, de sostener la cuenta a sentarte en una mesa real y leer tus propias fugas."
+      "featuresSub": "No tarjetas en el vacío: un recorrido completo, de sostener el conteo a sentarte en una mesa real y leer tus propias fugas."
     },
     "showcase": {
       "freeLabel": "Gratis",
@@ -292,7 +306,7 @@
       "t3title": "Niveles y logros",
       "t3body": "Casi 100 objetivos y un recorrido de 25 niveles que te llevan de la primera mano al juego con ventaja de verdad.",
       "t4title": "Sesión de casino completa",
-      "t4body": "Una mesa de fieltro real con varias plazas: bots, splits, dobles, pagos y regla de soft 17. Lo más parecido al pit.",
+      "t4body": "Una mesa de fieltro real con varias plazas: bots, divisiones, dobles, pagos y regla de 17 blando. Lo más parecido al pit.",
       "t5title": "Las desviaciones en la tabla",
       "t5body": "Illustrious 18 y Fab 4 superpuestos a la tabla de estrategia, con el umbral de true count para cada jugada.",
       "t6title": "Herramientas de bankroll",
@@ -305,7 +319,7 @@
     "manifesto": {
       "eyebrow": "Por qué ganan los contadores",
       "p1": "Contar no es un sistema secreto, ni un truco que a los casinos se les haya escapado. Es una ventaja pequeña y medible — uno o dos por ciento — que solo aparece a lo largo de cientos de manos, y solo si la juegas a la perfección.",
-      "p2": "Eso significa sostener la cuenta mientras la mesa habla, aplicar la estrategia básica con exactitud aunque estés cansado, y ajustar tus apuestas a lo que el zapato realmente está diciendo. Nada de eso es un conocimiento que se lea una vez. Es un reflejo, y los reflejos se entrenan.",
+      "p2": "Eso significa sostener el conteo mientras la mesa habla, aplicar la estrategia básica con exactitud aunque estés cansado, y ajustar tus apuestas a lo que el zapato realmente está diciendo. Nada de eso es un conocimiento que se lea una vez. Es un reflejo, y los reflejos se entrenan.",
       "p3": "Para eso existe este entrenador.",
       "phrases": [
         "Pon las probabilidades de tu lado.",
@@ -374,6 +388,7 @@
     "resetSent": "Si esa dirección tiene cuenta, el enlace va en camino.",
     "accountCreated": "Cuenta creada. Busca en tu correo el enlace de confirmación y luego inicia sesión.",
     "checkInbox": "revisa tu bandeja",
+    "resetMetaTitle": "Contraseña nueva — Entrenador de conteo de cartas",
     "newPasswordTitle": "Elige una contraseña nueva",
     "saving": "Guardando…",
     "saveAndContinue": "Guardar y continuar",
@@ -399,9 +414,9 @@
     "g3": "Tu ventaja",
     "g4": "Progreso",
     "r1": "Velocidad y tarjetas",
-    "r2": "Entrenamiento de spread de apuestas",
+    "r2": "Entrenamiento de bet spread",
     "r3": "Estimación de barajas",
-    "r4": "Sesión de casino completa: bots, splits, pagos",
+    "r4": "Sesión de casino completa: bots, divisiones, pagos",
     "r5": "Tabla de estrategia",
     "r6": "Desviaciones Illustrious 18 y Fab 4",
     "r7": "Analíticas: tendencia, mapa de calor, radar, manos más débiles",
@@ -419,11 +434,11 @@
     "personalLaterIsPro": "Más adelante en tu plan, «{{stage}}» forma parte de Pro.",
     "trialLead_one": "Tu mano en la mesa: {{pct}} % de tus decisiones según la estrategia básica.",
     "trialLead_other": "Tus {{count}} manos en la mesa: {{pct}} % de tus decisiones según la estrategia básica.",
-    "trialSupport": "Con Pro la mesa sigue abierta: tantas manos como quieras, con el count y tus propias reglas.",
+    "trialSupport": "Con Pro la mesa sigue abierta: tantas manos como quieras, con el conteo y tus propias reglas.",
     "addsHeading": "Lo que añade Pro",
     "addTableTitle": "La mesa de casino completa",
-    "addTableBody": "Bots, splits y pagos, con el count y tus propias reglas.",
-    "addDeviationsBody": "Illustrious 18 y Fab 4: cuándo el count se impone a la estrategia básica.",
+    "addTableBody": "Bots, divisiones y pagos, con el conteo y tus propias reglas.",
+    "addDeviationsBody": "Illustrious 18 y Fab 4: cuándo el conteo se impone a la estrategia básica.",
     "addDrillsTitle": "Bet spread y estimación de barajas",
     "addDrillsBody": "Ajusta la apuesta al true count y calcula las barajas que quedan en el zapato.",
     "compareAll": "Comparar Gratis y Pro",
@@ -447,7 +462,8 @@
     "double": "Doblar",
     "split": "Dividir",
     "surrender": "Rendirse",
-    "insurance": "Seguro"
+    "insurance": "Seguro",
+    "noInsurance": "Sin seguro"
   },
   "training": {
     "common": {
@@ -481,8 +497,8 @@
       "stopEsc": "Parar (ESC)",
       "cardProgress": "Carta {{n}} / {{total}}",
       "question": "¿Cuál es el running count?",
-      "decrease": "Bajar el count",
-      "increase": "Subir el count",
+      "decrease": "Bajar el conteo",
+      "increase": "Subir el conteo",
       "wongHalves": "Wong Halves: se acepta con un margen de ±0,5",
       "submit": "Enviar",
       "correctRc": "¡Correcto! RC = {{rc}}",
@@ -504,24 +520,28 @@
       "bestOnSetup": "Tu récord a esta velocidad: {{n}} cartas contadas sin error.",
       "entryHint": "Escribe el número o elígelo. Intro envía.",
       "quickPicks": "Selección rápida",
-      "reviewTitle": "El count tras cada carta",
+      "reviewTitle": "El conteo tras cada carta",
       "tooHigh": "{{n}} de más",
       "tooLow": "{{n}} de menos",
       "hint": {
-        "exact": "Tu count final es correcto.",
-        "lastCard": "Tu número es el count antes de la última carta ({{card}}, {{tag}}). La última carta es la más fácil de perder: está marcada en la mesa.",
+        "exact": "Tu conteo final es correcto.",
+        "lastCard": "Tu número es el conteo antes de la última carta ({{card}}, {{tag}}). La última carta es la más fácil de perder: está marcada en la mesa.",
         "oneHigh": "Normalmente una carta del 10 al as sin su −1, o una carta baja sumada dos veces. Vuelve a contar la fila para encontrarla.",
         "oneLow": "Normalmente una carta baja (2–6) sin su +1, o un diez restado dos veces. Vuelve a contar la fila para encontrarla.",
         "twoHigh": "A menudo una carta del 10 al as contada como +1 en vez de −1, o dos cartas perdidas. Vuelve a contar la fila para encontrarla.",
         "twoLow": "A menudo una carta baja (2–6) contada como −1 en vez de +1, o dos cartas perdidas. Vuelve a contar la fila para encontrarla.",
-        "far": "Se te escapó más de una carta. Vuelve a contar la fila para encontrar dónde se separó tu count."
+        "far": "Se te escapó más de una carta. Vuelve a contar la fila para encontrar dónde se separó tu conteo."
       },
       "faster": "Más rápido",
       "moreCards": "Más cartas",
       "sitting": "Esta sesión",
       "slower": "Más lento",
       "stop": "Parar",
-      "sittingEmpty": "Tus rondas aparecen aquí."
+      "sittingEmpty": "Tus rondas aparecen aquí.",
+      "flipSign": "Cambiar el signo",
+      "pausedTitle": "Ronda en pausa",
+      "pausedBody": "Saliste de la página mientras pasaban las cartas, así que esta ronda no cuenta. Empieza de nuevo con cartas nuevas.",
+      "pausedRestart": "Empezar la ronda de nuevo"
     },
     "primer": {
       "title": "Los valores Hi-Lo",
@@ -537,8 +557,8 @@
       "levelDeviations": "Desviaciones",
       "levelMixed": "Mixto",
       "helpBasic": "Aprende qué hacer en cada mano, todavía sin contar.",
-      "helpDeviations": "Más difícil: el count está alto o bajo, ¿cambias tu jugada?",
-      "helpMixed": "Una mezcla de ambos: manos básicas y decisiones según el count.",
+      "helpDeviations": "Más difícil: el conteo está alto o bajo, ¿cambias tu jugada?",
+      "helpMixed": "Una mezcla de ambos: manos básicas y decisiones según el conteo.",
       "numQuestionsAria": "Número de preguntas",
       "start": "Empezar el entrenamiento",
       "yourHand": "Tu mano",
@@ -546,12 +566,17 @@
       "trueCount": "True count",
       "noSurrender": "Sin rendición en esta mesa",
       "whatDoYouDo": "¿Qué haces?",
+      "insurancePrompt": "¿Tomas el seguro?",
+      "insuranceYes": "Con TC {{tc}}, <h>toma el seguro</h>: a partir de {{index}} quedan suficientes dieces para que la apuesta paralela compense.",
+      "insuranceNo": "Con TC {{tc}}, <h>sin seguro</h>: la apuesta paralela solo compensa a partir de {{index}}.",
+      "noSurrenderShort": "sin rendición",
+      "chartNoSurrender": "Fila sin rendición tardía",
       "youChose": "Elegiste <w>{{chosen}}</w>; lo correcto era <r>{{right}}</r>.",
       "basicIs": "Estrategia básica: <h>{{action}}</h>.",
       "deviation": "Con TC {{tc}}, <h>{{action}}</h>: una desviación de la jugada básica ({{basic}}).",
       "noDeviation": "Con TC {{tc}}, mantén la estrategia básica: <h>{{action}}</h> (aquí no hay desviación).",
       "focusTitle": "Enfoque: tus manos más flojas",
-      "focusSub": "{{count}} manos de Analytics. Cada pregunta es una de ellas, con el count por encima y por debajo del índice.",
+      "focusSub": "{{count}} manos de Análisis. Cada pregunta es una de ellas, con el conteo por encima y por debajo del índice.",
       "focusHands": "Estas manos",
       "focusClear": "Practicar todas las manos",
       "focusResults": "Por mano",
@@ -605,6 +630,8 @@
       "whatIsTc": "¿Cuál es el true count?",
       "decreaseTc": "Bajar el true count",
       "increaseTc": "Subir el true count",
+      "flipSign": "Cambiar el signo",
+      "tcHalves": "Redondeado al medio punto, p. ej. +2,5",
       "whatIsBet": "¿Cuál es tu apuesta óptima?",
       "tcYouSaid": "TC: dijiste {{said}}; lo correcto era <h>{{right}}</h> (RC {{rc}} / {{decks}} barajas)",
       "betExplain": "TC {{tc}} → {{mult}}× × ${{min}} de mínimo = <h>${{bet}}</h>",
@@ -619,8 +646,8 @@
       "rampHint": "Al apostar, la tabla se completa y marca el escalón correcto.",
       "keysHint": "Teclas: 1–5 fichas · Retroceso retira una · Intro apuesta",
       "historySpot": "TC {{tc}} · mesa de {{min}}",
-      "spotRc_one": "RC {{rc}} · {{decks}} mazo",
-      "spotRc": "RC {{rc}} · {{decks}} mazos",
+      "spotRc_one": "RC {{rc}} · {{decks}} baraja",
+      "spotRc": "RC {{rc}} · {{decks}} barajas",
       "tcRight": "True count {{tc}} — correcto",
       "oneUnit": "1 unidad",
       "previous": "Apuestas anteriores",
@@ -628,8 +655,8 @@
       "reasonPlain_one": "{{tc}}: {{count}} unidad × {{min}} = <h>{{bet}}</h>",
       "reason_other": "{{tc}} → {{step}}: {{count}} unidades × {{min}} = <h>{{bet}}</h>",
       "reasonPlain_other": "{{tc}}: {{count}} unidades × {{min}} = <h>{{bet}}</h>",
-      "tcWorked_one": "Dijiste {{said}} · RC {{rc}} ÷ {{decks}} mazo = <h>{{right}}</h>",
-      "tcWorked": "Dijiste {{said}} · RC {{rc}} ÷ {{decks}} mazos = <h>{{right}}</h>"
+      "tcWorked_one": "Dijiste {{said}} · RC {{rc}} ÷ {{decks}} baraja = <h>{{right}}</h>",
+      "tcWorked": "Dijiste {{said}} · RC {{rc}} ÷ {{decks}} barajas = <h>{{right}}</h>"
     },
     "deck": {
       "title": "Estimación de barajas",
@@ -657,6 +684,8 @@
       "offBy_one": "Te has desviado {{v}} baraja",
       "offBy": "Te has desviado {{v}} barajas",
       "numRoundsAria": "Número de rondas",
+      "numRounds": "Rondas",
+      "keysHint": "← → para elegir, o escribe el número. Enter responde.",
       "markTrue": "Quedan {{v}}",
       "markYou": "Tú {{v}}",
       "rulerCaption": "Barajas restantes",
@@ -694,14 +723,14 @@
       "deckEstimation": {
         "s1": "Fíjate en el grosor de la bandeja de descartes.",
         "s2": "Estima las barajas restantes.",
-        "s3": "Cuanto más te acerques, mayor será tu puntuación.",
+        "s3": "Hasta media baraja de diferencia cuenta como acierto.",
         "tip": "Cuenta en barajas, no en cartas: una baraja completa mide ~19 mm en la bandeja."
       },
       "casinoSession": {
         "s1": "Toma asiento y cuenta en silencio.",
         "s2": "Ajusta cada apuesta al true count.",
         "s3": "Juega cada mano, desviaciones incluidas.",
-        "tip": "Sube la apuesta solo cuando el count te favorezca; el resto, apuesta plana para no llamar la atención."
+        "tip": "Sube la apuesta solo cuando el conteo te favorezca; el resto, apuesta plana para no llamar la atención."
       },
       "howItWorks": "Cómo funciona",
       "yourLastRun": "Tu última sesión",
@@ -799,7 +828,7 @@
       "das": "Doblar tras dividir",
       "lateSurrender": "Rendición tardía",
       "trainingOptions": "Opciones de entrenamiento",
-      "countCheck": "Comprobación del count",
+      "countCheck": "Comprobación del conteo",
       "every": "Cada",
       "off": "No",
       "showFeedback": "Mostrar comentarios tras cada mano",
@@ -850,7 +879,9 @@
       "addHand": "Añadir una mano",
       "removeHand": "Quitar la mano {{n}}",
       "decisionClock": "Tiempo para decidir",
-      "resultInsured": "Asegurada"
+      "resultInsured": "Asegurada",
+      "resultSurrenderFull": "Rendición",
+      "resultEvenMoney": "Pago 1:1"
     },
     "act": {
       "hit": "Pedir (H)",
@@ -869,7 +900,7 @@
       "ambientVolume": "Volumen del ambiente",
       "insuranceAsk": "¿Seguro? (el crupier muestra un as)",
       "yes": "Sí (Y)",
-      "countAsk": "¿Cuál es tu count?",
+      "countAsk": "¿Cuál es tu conteo?",
       "submitEnter": "Enviar (Intro)",
       "nextHand": "Siguiente mano (Intro)",
       "no": "No (N)",
@@ -882,7 +913,8 @@
       "timeUp_other": "{{count}} minutos jugados — termina esta mano",
       "speedFast": "Rápido",
       "insuranceAskHand": "¿Asegurar la mano {{n}}? (El crupier muestra un as)",
-      "continue": "Continuar (Enter)"
+      "continue": "Continuar (Enter)",
+      "yesStake": "Sí — {{amount}} (Y)"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -906,13 +938,13 @@
       "anomalies": "Anomalías detectadas durante la sesión: {{count}}",
       "basicMode": "Solo Blackjack · evaluado por estrategia básica",
       "eyebrow": "Sesión terminada",
-      "countingMode": "Conteo de cartas · apuestas, juego y count evaluados",
+      "countingMode": "Conteo de cartas · apuestas, juego y conteo evaluados",
       "overall": "Puntuación global",
       "noGrade": "Nota a partir de {{min}} manos",
       "noGradeHands_one": "Esta sesión tuvo {{count}} mano.",
       "noGradeHands_other": "Esta sesión tuvo {{count}} manos.",
       "ofTotal": "{{n}} de {{total}}",
-      "emptyCount": "Sin comprobación del count en esta sesión",
+      "emptyCount": "Sin comprobación del conteo en esta sesión",
       "emptyDeviations": "No se presentó ninguna desviación",
       "emptyInsurance": "No se ofreció en esta sesión"
     },
@@ -1017,8 +1049,10 @@
     "mostHands": "Más manos",
     "bestGrade": "Mejor nota",
     "personalRecords": "Récords personales",
-    "nSessions": "{{n}} sesiones",
-    "nHands": "{{n}} manos",
+    "nSessions_one": "{{n}} sesión",
+    "nSessions_other": "{{n}} sesiones",
+    "nHands_one": "{{n}} mano",
+    "nHands_other": "{{n}} manos",
     "roi": "ROI:",
     "gradeScore": "Nota: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
@@ -1294,7 +1328,7 @@
     "aheadMany": "Las primeras {{n}} etapas ya las tienes hechas."
   },
   "rhythm": {
-    "returning": "Bienvenido de nuevo: han pasado {{days}} días. Seguimos donde lo dejaste.",
+    "returning": "{{days}} días de pausa: seguimos donde lo dejaste.",
     "rustyWithRefresh": "Han pasado {{days}} días. Contar es una habilidad de velocidad, así que se sentirá más lento que al dejarlo: suele bastar un calentamiento.",
     "rustyPlain": "Han pasado {{days}} días. No se ha perdido nada; empieza por donde quieras."
   },
@@ -1342,7 +1376,8 @@
     },
     "part2": {
       "title": "Parte 2 — Contar cartas",
-      "sub": "La ventaja en sí. Toca cualquier tema para abrirlo."
+      "sub": "La ventaja en sí. Toca cualquier tema para abrirlo.",
+      "subHub": "La ventaja en sí, un capítulo por tema."
     },
     "sections": {
       "basics": "Los fundamentos",
@@ -1354,7 +1389,7 @@
         "title": "¿Qué es contar cartas?",
         "body": "Llevas una cuenta sencilla mientras salen las cartas. Si quedan muchas cartas altas, las probabilidades se inclinan a tu favor: apuestas más y ajustas algunas jugadas. Es cuestión de atención y matemáticas, no de hacer trampa, y es totalmente legal.",
         "more": {
-          "p1": "Contar cartas es llevar la cuenta de una sola cosa: la proporción entre cartas altas y cartas bajas que aún quedan en el sabot. Cada carta repartida cambia lo que queda, y el conteo comprime todo eso en un solo número que puedes llevar en la cabeza.",
+          "p1": "Contar cartas es llevar la cuenta de una sola cosa: la proporción entre cartas altas y cartas bajas que aún quedan en el zapato. Cada carta repartida cambia lo que queda, y el conteo comprime todo eso en un solo número que puedes llevar en la cabeza.",
           "p2": "Funciona porque las dos mitades de la baraja no son iguales. Las cartas altas — <c>dieces y ases</c> — te favorecen: más blackjacks pagados <g>3:2</g>, dobles más fuertes y un crupier que se pasa más a menudo cuando debe pedir con una mano débil. Las cartas bajas favorecen al crupier. Cuando las cartas por salir son ricas en dieces, la ventaja pasa en silencio de la casa a ti.",
           "p3": "Lo que no es: memorizar cada carta, ni ningún truco. El conteo Hi-Lo es una suma continua de <g>+1</g> y <g>−1</g>, y las matemáticas detrás las publicó Edward Thorp en 1962. Es legal en todas partes; un casino aún puede pedir a un contador ganador que se vaya, porque es su casa.",
           "p4": "En la mesa se reduce a cuatro hábitos: llevar el conteo, convertirlo en true count, apostar más cuando es positivo y cambiar un puñado de jugadas. Todo lo demás es estrategia básica sin más. El <c>Speed Drill</c> de este entrenador construye el primero de esos hábitos hasta que funciona solo."
@@ -1364,7 +1399,7 @@
         "title": "El conteo Hi-Lo",
         "body": "Cada carta tiene un valor: cartas bajas <g>2–6 = +1</g>, medias <g>7–9 = 0</g>, altas <g>10, J, Q, K, A = −1</g>. Súmalas según aparecen: ese total es tu <c>running count</c>. Un conteo muy positivo significa que quedan muchas cartas altas, y eso te favorece.",
         "more": {
-          "p1": "El Hi-Lo es un conteo <c>equilibrado</c>: una baraja completa suma exactamente cero. Veinte cartas bajas (2–6) aportan <g>+20</g>, veinte cartas altas (10, J, Q, K, A) aportan <g>−20</g>, y las doce cartas medias (7, 8, 9) no aportan nada. Por eso un conteo positivo significa que el sabot es ahora más rico en cartas altas que al principio.",
+          "p1": "El Hi-Lo es un conteo <c>equilibrado</c>: una baraja completa suma exactamente cero. Veinte cartas bajas (2–6) aportan <g>+20</g>, veinte cartas altas (10, J, Q, K, A) aportan <g>−20</g>, y las doce cartas medias (7, 8, 9) no aportan nada. Por eso un conteo positivo significa que el zapato es ahora más rico en cartas altas que al principio.",
           "p2": "Una ronda resuelta. Salen 5, K, 2, 9, A, 7, 4. Paso a paso: <g>+1, −1, +1, 0, −1, 0, +1</g>. El running count tras esas siete cartas es <g>+1</g>. En la cabeza no pasa nada más que esa suma, carta a carta.",
           "p3": "El truco que lo hace rápido es cancelar por pares: una carta alta y una baja juntas son cero, así que aprendes a ver <g>K + 5 = 0</g> como una unidad y saltarla. Practica en casa con una sola baraja — repártela entera y debes terminar exactamente en cero, lo que te dice si te has equivocado.",
           "p4": "¿Por qué Hi-Lo y no uno de la docena de sistemas restantes? Porque captura casi toda la ventaja disponible — su correlación de apuesta es de unos <g>0,97</g> — y es lo bastante simple para aguantar con el ruido de un casino. Los sistemas de varios niveles como Omega II ganan una fracción de punto y cuestan mucha más atención. Los equipos profesionales usan Hi-Lo, y también cada modo de este entrenador."
@@ -1374,7 +1409,7 @@
         "title": "Running count y true count",
         "body": "El running count por sí solo no basta: +6 con seis barajas restantes es débil, y +6 con una es fuerte. Por eso se divide: <g>true count = running count ÷ barajas restantes</g>. El true count es tu ventaja real y gobierna tanto la apuesta como las desviaciones.",
         "more": {
-          "p1": "El running count dice cuántas cartas altas de más quedan, pero no cuán concentradas están. Un conteo de <g>+6</g> con seis barajas por repartir es una carta alta de más por baraja — casi nada. El mismo <g>+6</g> con una baraja restante son seis cartas altas de más en las próximas cincuenta y dos. Es un sabot muy distinto.",
+          "p1": "El running count dice cuántas cartas altas de más quedan, pero no cuán concentradas están. Un conteo de <g>+6</g> con seis barajas por repartir es una carta alta de más por baraja — casi nada. El mismo <g>+6</g> con una baraja restante son seis cartas altas de más en las próximas cincuenta y dos. Es un zapato muy distinto.",
           "p2": "Así que divides. <g>True Count = Running Count ÷ barajas restantes</g>. Un running count de <g>+8</g> con cuatro barajas restantes da un true count de <g>+2</g>; el mismo <g>+8</g> con dos barajas da <g>+4</g>. La mayoría de los contadores redondea hacia cero para decidir la apuesta, así que un +2,7 se trata como +2 — el lado prudente.",
           "p3": "Lo que el número significa en dinero: cada punto de true count mueve la ventaja alrededor de <g>medio punto porcentual</g>. Con true count cero la casa tiene un 0,5% frente a un jugador perfecto de estrategia básica. A <g>+1</g> el juego está casi igualado, a <g>+2</g> tienes cerca de medio punto, a <g>+3</g> cerca de un punto. Ese es todo el modelo de negocio: apostar poco por debajo de +1, mucho por encima.",
           "p4": "El true count dirige las dos mitades del método — cuánto apuestas y qué jugadas cambias. Su único dato que no puedes leer en la mesa es el número de barajas restantes, que tienes que estimar a ojo. Esa habilidad tiene su propio capítulo y su propio modo de entrenamiento."
@@ -1394,10 +1429,10 @@
         "title": "Desviaciones",
         "body": "Cuando el conteo sube o baja, un puñado de jugadas se aparta de la estrategia básica. Ejemplo clásico: normalmente <c>pides</c> con un 16 duro contra un 10 del crupier, pero a partir de un true count de 0 te <c>plantas</c>. De estos cambios según el conteo viene la ventaja extra.",
         "more": {
-          "p1": "La estrategia básica supone un sabot neutro. Cuando el conteo dice que el sabot es rico en dieces, algunas de sus jugadas dejan de ser las mejores: te plantas más, porque el crupier se pasa más; doblas más, porque tu única carta tiene más probabilidad de ser un diez; y tomas el seguro, porque la carta oculta del crupier tiene más probabilidad de ser un diez. Con el conteo bajo, lo contrario — pides con manos con las que normalmente te plantarías.",
+          "p1": "La estrategia básica supone un zapato neutro. Cuando el conteo dice que el zapato es rico en dieces, algunas de sus jugadas dejan de ser las mejores: te plantas más, porque el crupier se pasa más; doblas más, porque tu única carta tiene más probabilidad de ser un diez; y tomas el seguro, porque la carta oculta del crupier tiene más probabilidad de ser un diez. Con el conteo bajo, lo contrario — pides con manos con las que normalmente te plantarías.",
           "p2": "El ejemplo clásico es el <g>16 duro contra un 10</g>. La estrategia básica pide, y pierde de todos modos la mayoría de las veces. Con true count de <g>0 o más</g> te plantas en su lugar, porque el diez que te haría pasarte es ahora la carta más probable. La desviación más valiosa de todas es el seguro con true count <g>+3</g>: el seguro es una apuesta paralela a que el crupier tiene blackjack, y compensa cuando más de un tercio de las cartas restantes son dieces.",
-          "p3": "Cada desviación tiene un <c>índice</c>: el true count en el que cambia la mejor jugada. En el índice o por encima haces la desviación; por debajo juegas estrategia básica. Algunos índices son negativos — son jugadas que cambias con el conteo bajo, como pedir con 13 contra un 2 a true count −1 o peor.",
-          "p4": "Las desviaciones añaden alrededor de un <g>10–20%</g> al beneficio esperado de un contador; el spread de apuestas produce el resto. Así que apréndelas al final, cuando el conteo y la estrategia básica sean automáticos, y aprende primero las valiosas — el siguiente capítulo es esa lista."
+          "p3": "Cada desviación tiene un <c>índice</c>: el true count en el que cambia la mejor jugada. En el índice o por encima haces la jugada del conteo alto; por debajo, la otra. Algunos índices son negativos: con 13 contra un 2 te plantas hasta un true count de −1 y solo pides por debajo.",
+          "p4": "Las desviaciones añaden alrededor de un <g>10–20%</g> al beneficio esperado de un contador; el bet spread produce el resto. Así que apréndelas al final, cuando el conteo y la estrategia básica sean automáticos, y aprende primero las valiosas — el siguiente capítulo es esa lista."
         }
       },
       "i18-fab4": {
@@ -1414,18 +1449,18 @@
         "title": "Bet spread",
         "body": "Apuestas poco cuando el conteo es bajo y mucho cuando es alto: esa diferencia es tu <c>bet spread</c>. Casi todo el beneficio de un contador viene de poner más dinero en la mesa cuando las probabilidades te favorecen. Un spread de <g>1–16</g> es un estándar profesional habitual.",
         "more": {
-          "p1": "Casi todo el beneficio de un contador viene de una sola cosa: tener más dinero en la mesa cuando el true count es alto que cuando es bajo. La relación entre tu apuesta más pequeña y la más grande es tu <c>spread de apuestas</c>. Un spread de <g>1–8</g> en una mesa de 25 significa 25 con conteo neutro y 200 en lo más alto.",
+          "p1": "Casi todo el beneficio de un contador viene de una sola cosa: tener más dinero en la mesa cuando el true count es alto que cuando es bajo. La relación entre tu apuesta más pequeña y la más grande es tu <c>bet spread</c>. Un spread de <g>1–8</g> en una mesa de 25 significa 25 con conteo neutro y 200 en lo más alto.",
           "p2": "Una rampa habitual para seis barajas: una unidad con true count <g>+1 o menos</g>, dos unidades a <g>+2</g>, cuatro a <g>+3</g>, ocho a <g>+4</g>, y ahí parar o subir a doce o dieciséis a +5. La regla práctica detrás es Kelly: apuesta más o menos tu ventaja en porcentaje de tu bankroll — con un uno por ciento de ventaja, el uno por ciento de lo que tienes.",
           "p3": "El bankroll es lo que hace sobrevivible al spread. Las oscilaciones son brutales incluso con ventaja; una guía habitual es al menos <g>100 a 200</g> apuestas máximas, y cuanto menor el bankroll, mayor el riesgo de perderlo todo antes de que la ventaja aparezca.",
-          "p4": "También está la cuestión de la cobertura: saltar de una unidad a dieciséis en cuanto sube el conteo es lo más visible que puede hacer un contador. Subir por escalones, y no bajar al mínimo en el instante en que cae el conteo, cuesta un poco de ventaja y compra mucho tiempo en la mesa. El modo <c>Spread de apuestas</c> entrena la rampa; la sesión de casino califica cada apuesta que haces contra ella."
+          "p4": "También está la cuestión de la cobertura: saltar de una unidad a dieciséis en cuanto sube el conteo es lo más visible que puede hacer un contador. Subir por escalones, y no bajar al mínimo en el instante en que cae el conteo, cuesta un poco de ventaja y compra mucho tiempo en la mesa. El modo <c>Bet spread</c> entrena la rampa; la sesión de casino califica cada apuesta que haces contra ella."
         }
       },
       "deck-estimation": {
         "title": "Estimación de barajas",
         "body": "Para convertir el running count en true count tienes que estimar cuántas barajas quedan: a ojo, por el grosor de la bandeja de descartes, igual que en una mesa real. Suena difícil, pero con práctica se vuelve rápido. Eso es justo lo que entrena el modo <c>Estimación de barajas</c>.",
         "more": {
-          "p1": "El true count necesita un número que la mesa no te muestra: cuántas barajas quedan por repartir. Lo lees en el descarte. Una baraja de 52 cartas mide unos <g>1,5 cm</g> (0,6 pulgadas), así que un sabot de seis barajas mide unos 9 cm, y un descarte con 3 cm de cartas significa que se han ido dos barajas y quedan cuatro.",
-          "p2": "Estima en medias barajas, no en cartas. Mira el descarte, estima las cartas descartadas, réstalas del sabot. En un sabot de seis barajas con unas <g>2,5 barajas</g> en el descarte, quedan <g>3,5</g>. Recuerda que la carta de corte suele estar hacia el 75% de penetración, así que la última baraja y media nunca se reparte — lo que importa es el conteo frente a lo que realmente se jugará.",
+          "p1": "El true count necesita un número que la mesa no te muestra: cuántas barajas quedan por repartir. Lo lees en el descarte. Una baraja de 52 cartas mide unos <g>1,5 cm</g> (0,6 pulgadas), así que un zapato de seis barajas mide unos 9 cm, y un descarte con 3 cm de cartas significa que se han ido dos barajas y quedan cuatro.",
+          "p2": "Estima en medias barajas, no en cartas. Mira el descarte, estima las cartas descartadas, réstalas del zapato. En un zapato de seis barajas con unas <g>2,5 barajas</g> en el descarte, quedan <g>3,5</g>. Recuerda que la carta de corte suele estar hacia el 75% de penetración, así que la última baraja y media nunca se reparte — pero esas cartas siguen sin verse, así que cuentan igual en el número por el que divides.",
           "p3": "La precisión de media baraja basta, y menos no. Un running count de +6 con tres barajas restantes es un true count de <g>+2</g>; equivócate en una baraja al mirar el descarte y lo llamas <g>+3</g>, apuestas la cantidad errónea y haces una desviación que no debías. La mayoría de los errores de conteo en mesas reales son errores de estimación, no de suma.",
           "p4": "Se vuelve rápido con la repetición, como juzgar un vaso medio lleno. El modo <c>Estimación de barajas</c> te muestra descartes de tamaños aleatorios y puntúa tu estimación; procura estar a media baraja cada vez, y luego hazlo con el conteo en marcha al mismo tiempo."
         }
@@ -1453,6 +1488,7 @@
       "otherwise": "Por debajo",
       "any": "Cualquier mano",
       "insurance": "Tomar el seguro",
+      "noInsurance": "Sin seguro",
       "note": "Generado desde el propio motor de este entrenador — los mismos números con los que la mesa de casino te califica. Seis barajas, el crupier se planta con 17 blando, rendición tardía para las Fab 4."
     },
     "faq": {
@@ -1467,7 +1503,7 @@
       "a4": "Poca. Un buen contador con un spread sólido y reglas decentes promedia una ventaja de entre 0,5 y 1,5 puntos porcentuales sobre el juego completo — con oscilaciones brutales a corto plazo. Es un trabajo de fondo medido en miles de manos, no una forma de ganar a un casino en una noche.",
       "q5": "¿Tengo que memorizar cada carta jugada?",
       "a5": "No. El conteo es un solo número que sube y baja de uno en uno. Nunca recuerdas cartas individuales, solo el total en curso y más o menos cuántas barajas quedan.",
-      "q6": "¿Qué spread de apuestas debería usar?",
+      "q6": "¿Qué bet spread debería usar?",
       "a6": "Con seis barajas, un spread de 1–8 a 1–16 es el estándar profesional: una unidad con true count +1 o menos, doblando con cada punto, con tope de ocho a dieciséis unidades. Algo más estrecho regala la mayor parte de la ventaja; algo más amplio llama la atención.",
       "q7": "¿Este entrenador implica dinero real?",
       "a7": "No. Cada mano es simulada. El entrenador es una herramienta educativa para la estrategia básica y el conteo Hi-Lo; no hay juego de azar, ni depósitos, ni pagos."
@@ -1478,17 +1514,23 @@
     "chapterOf": "Capítulo {{n}} de {{total}}",
     "hand": {
       "soft": "{{n}} blando",
-      "bust": "{{n}} — se pasa"
+      "bust": "{{n}} — se pasa",
+      "card": "{{rank}} de {{suit}}",
+      "faceDown": "carta boca abajo",
+      "hearts": "corazones",
+      "diamonds": "diamantes",
+      "clubs": "tréboles",
+      "spades": "picas"
     },
     "hub": {
-      "sub": "Nueve capítulos, de las reglas del juego a la escala de apuestas. Lee uno y practícalo.",
+      "sub": "Nueve capítulos, de las reglas del juego al bet spread. Lee uno y practícalo.",
       "colStart": "Empieza aquí",
       "colCount": "Conteo",
       "basicsTitle": "Cómo funciona el blackjack",
       "sum": {
         "basics": "Las reglas, el valor de las cartas, manos blandas y duras: la base de todo lo demás.",
-        "what-is-counting": "Por qué las cartas que quedan en el sabot deciden quién tiene la ventaja.",
-        "hi-lo": "+1, 0 o −1 por carta: el conteo corriente en una sola regla.",
+        "what-is-counting": "Por qué las cartas que quedan en el zapato deciden quién tiene la ventaja.",
+        "hi-lo": "+1, 0 o −1 por carta: el running count en una sola regla.",
         "true-count": "Divide por las barajas que quedan para que el conteo signifique lo mismo siempre.",
         "basic-strategy": "La jugada correcta para cada mano contra cada carta del crupier.",
         "deviations": "Cuándo el conteo te dice que dejes la tabla, y a partir de qué número.",
@@ -2029,7 +2071,7 @@
     "bankrollTracker": "Diario de casino real",
     "learn": "Aprender",
     "analytics": "Análisis",
-    "strategyChart": "Tabla de estrategia básica",
+    "strategyChart": "Tabla de estrategia",
     "achievements": "Logros",
     "deviationTraining": "Entrenamiento de desviaciones",
     "casinoSessionTracker": "Historial de mesa"
@@ -2054,7 +2096,8 @@
     "nothingTracked": "Todavía no hay nada registrado. Juega una sesión o un ejercicio: a partir de ahí verás aquí tu racha, tu precisión y por dónde se te escapa la ventaja.",
     "tagline": "Hi-Lo, practicado hasta que el conteo sale solo.",
     "stat": {
-      "streak": "Racha de {{count}} d",
+      "streak_one": "Racha de {{count}} d",
+      "streak_other": "Racha de {{count}} d",
       "accuracy": "{{pct}} % de acierto",
       "timeLabel": "de entrenamiento"
     },
@@ -2238,7 +2281,7 @@
     },
     "lightning_speed": {
       "title": "Velocidad relámpago",
-      "desc": "Completa un Speed Drill con menos de 500 ms de media"
+      "desc": "Completa un Speed Drill a 0,5 s por carta con todos los conteos correctos (3 rondas o más)"
     },
     "high_roller": {
       "title": "Gran apostador",
@@ -2249,10 +2292,13 @@
     "comeBack": "Vuelve mañana",
     "nextMonday": "Nuevo reto el lunes",
     "remaining": "quedan {{time}}",
-    "dayStreak": "racha de {{n}} días",
-    "weekStreak": "racha de {{n}} semanas",
+    "dayStreak_one": "racha de {{n}} día",
+    "dayStreak_other": "racha de {{n}} días",
+    "weekStreak_one": "racha de {{n}} semana",
+    "weekStreak_other": "racha de {{n}} semanas",
     "xpEarned": "¡+{{xp}} XP ganados!",
     "msTarget": "{{done}} / objetivo {{target}} ms",
+    "ms": "{{v}} ms",
     "complete": "Completado",
     "toGo_one": "falta {{v}}",
     "toGo_other": "faltan {{v}}"
@@ -2312,7 +2358,7 @@
     },
     "all_rounder": {
       "title": "Todoterreno",
-      "desc": "Juega los 6 modos de entrenamiento más la sesión de casino"
+      "desc": "Juega los 4 modos de entrenamiento y una sesión de casino"
     },
     "high_roller_week": {
       "title": "Semana de gran apostador",
@@ -2375,11 +2421,14 @@
       "up": "Tu precisión ha subido {{delta}} respecto al periodo anterior: la inercia te acompaña.",
       "down": "La precisión ha bajado {{delta}} en este periodo: una o dos sesiones enfocadas la estabilizarán.",
       "streak": "Llevas una {{streak}}: la constancia es la verdadera ventaja de un contador. Mantenla.",
-      "steady": "Mantienes un {{acc}} de precisión en {{n}} sesiones: trabajo sólido. Ahora ataca un modo flojo."
+      "steady_one": "Mantienes un {{acc}} de precisión en {{n}} sesión: trabajo sólido. Ahora ataca un modo flojo.",
+      "steady_other": "Mantienes un {{acc}} de precisión en {{n}} sesiones: trabajo sólido. Ahora ataca un modo flojo."
     },
-    "streakDays": "racha de {{n}} días",
+    "streakDays_one": "racha de {{n}} día",
+    "streakDays_other": "racha de {{n}} días",
     "loading": "Cargando estadísticas…",
-    "streakDaysShort": "racha de {{n}} días",
+    "streakDaysShort_one": "racha de {{n}} día",
+    "streakDaysShort_other": "racha de {{n}} días",
     "noStreak": "Sin racha activa",
     "col": {
       "when": "Cuándo",
@@ -2388,7 +2437,10 @@
       "hands": "Manos"
     },
     "planStrip": "Plan de entrenamiento · {{done}} de {{total}} etapas",
-    "edgeStats": "{{sessions}} sesiones · {{hands}} manos",
+    "edgeSessions_one": "{{n}} sesión",
+    "edgeSessions_other": "{{n}} sesiones",
+    "edgeHands_one": "{{n}} mano",
+    "edgeHands_other": "{{n}} manos",
     "noAchievements": "Aún no hay logros desbloqueados. ¡Sigue así!",
     "heatLess": "menos",
     "heatMore": "más",
@@ -2403,10 +2455,21 @@
     "axisEstimation": "Estimación",
     "axisTablePlay": "Juego en mesa",
     "axisNotPractised": "aún sin practicar",
-    "deltaPoints": "{{v}} p. p.",
+    "deltaPoints": "{{v}} pp",
     "streakUnit_one": "día",
     "streakUnit_other": "días",
-    "bestStreak": "Récord {{n}}",
+    "recordDays_one": "Récord {{count}} día",
+    "recordDays_other": "Récord {{count}} días",
+    "weakNone": "Sin manos flojas en este periodo: las que practicaste te salen bien.",
+    "heatCell": "{{date}} · {{minutes}} min",
+    "heatCellNone": "{{date}} · sin práctica",
+    "resetDialog": {
+      "title": "¿Borrar tu historial de entrenamiento?",
+      "body": "Tus sesiones y las estadísticas basadas en ellas se pierden para siempre. Tu nivel, XP y logros se mantienen.",
+      "confirm": "Borrar historial",
+      "keep": "Conservar",
+      "done": "Historial de entrenamiento borrado."
+    },
     "tagStrong": "Fuerte",
     "tagFocus": "Foco",
     "recentAchievements": "Logros recientes",
@@ -2457,7 +2520,12 @@
     "winPlus": "Ganancia +",
     "hoursShort": "{{n}} h",
     "emptySessions": "Aún no hay sesiones. ¡Añade tu primera visita al casino!",
-    "nSessions": "{{n}} sesiones",
+    "nSessions_one": "{{n}} sesión",
+    "nSessions_other": "{{n}} sesiones",
+    "perHourSuffix": "{{v}}/h",
+    "casinoPlaceholder": "p. ej., Bellagio",
+    "lossStreak": "Racha de derrotas",
+    "deleteSession": "Borrar sesión",
     "intro": {
       "title": "Tus sesiones con dinero real y cómo va tu bankroll",
       "body": "Tras una noche en un casino real, añade una línea: dónde, cuánto tiempo, ganado o perdido. El diario hace el resto.",
@@ -2471,7 +2539,7 @@
     }
   },
   "chart": {
-    "title": "Tabla de estrategia básica",
+    "title": "Tabla de estrategia",
     "sub": "La estrategia básica completa: elige una celda para ver detalles.",
     "dealerRule": "Regla del crupier",
     "proHeadline": "Las desviaciones son una función Pro: mira exactamente cuándo el conteo se impone a la estrategia básica.",
@@ -2482,12 +2550,11 @@
     "countDeviation": "Desviación por conteo",
     "atTrueCount": "A partir del true count",
     "deviationsToggle": "Desviaciones (Illustrious 18)",
-    "rulesLine": "{{rules}} · 6 barajas · DAS · Late Surrender · Elige una casilla para ver el detalle",
     "handHeader": "Mano",
     "yourHand": "Tu mano:",
     "vsDealer": "contra crupier:",
     "deviationRule": "Desde un True Count de <b>{{tc}}</b> → <b>{{action}}</b>",
-    "withoutSurrender": "Sin Late Surrender:",
+    "withoutSurrender": "Sin rendición tardía:",
     "belowThat": "(por debajo: {{action}})",
     "action": {
       "H": "Pedir",
@@ -2543,50 +2610,50 @@
     "pages": {
       "learn": {
         "title": "Aprender a contar cartas — Hi-Lo, True Count y estrategia",
-        "description": "Conteo de cartas Hi-Lo para principiantes: running count, true count, estrategia básica, Illustrious 18 y Fab 4, bet spread y estimación de mazos."
+        "description": "Conteo de cartas Hi-Lo para principiantes: running count, true count, estrategia básica, Illustrious 18 y Fab 4, bet spread y estimación de barajas."
       },
       "login": {
-        "title": "Iniciar sesión — Entrenador de conteo de cartas",
+        "title": "Iniciar sesión — Blackjack Trainer, conteo de cartas",
         "description": "Inicia sesión o crea una cuenta gratuita para entrenar el conteo Hi-Lo y mantener tu progreso en todos tus dispositivos."
       },
       "app": {
-        "title": "Entrenamiento — Entrenador de conteo de cartas",
-        "description": "Tu plan de entrenamiento, ejercicios, tarjetas, spread de apuestas, estimación de mazos y la mesa de casino."
+        "title": "Entrenamiento — Blackjack Trainer",
+        "description": "Tu plan de entrenamiento, ejercicios, tarjetas, bet spread, estimación de barajas y la mesa de casino."
       },
       "account": {
-        "title": "Cuenta — Entrenador de conteo de cartas",
+        "title": "Cuenta — Blackjack Trainer",
         "description": "Tu plan, imagen de perfil, preferencias y datos."
       },
       "terms": {
-        "title": "Términos de uso — Entrenador de conteo de cartas",
-        "description": "Las condiciones del Blackjack Card Counting Trainer: qué es el servicio y qué no, suscripciones, precios con IVA, cancelación y responsabilidad."
+        "title": "Términos de uso — Blackjack Trainer, conteo de cartas",
+        "description": "Las condiciones del Blackjack Trainer para el conteo de cartas: qué es el servicio y qué no, suscripciones, precios con IVA, cancelación y responsabilidad."
       },
       "privacy": {
-        "title": "Privacidad — Entrenador de conteo de cartas",
+        "title": "Privacidad — Blackjack Trainer, conteo de cartas",
         "description": "Qué datos guarda el servicio, dónde se procesan, durante cuánto tiempo y tus derechos según la ley suiza y de la UE."
       },
       "contact": {
-        "title": "Contacto y aviso legal — Entrenador de conteo de cartas",
+        "title": "Contacto y aviso legal — Blackjack Trainer, conteo de cartas",
         "description": "Quién opera el servicio y cómo contactarnos para soporte, facturación y solicitudes de datos."
       },
       "learn-card-counting": {
         "title": "¿Qué es el conteo de cartas? Cómo funciona en el blackjack",
-        "description": "El conteo de cartas explicado: por qué el zapato se desequilibra, qué sigue el conteo corriente y por qué contar es legal pero no bienvenido. Con ejemplos."
+        "description": "El conteo de cartas explicado: por qué el zapato se desequilibra, qué sigue el running count y por qué contar es legal pero no bienvenido. Con ejemplos."
       },
       "learn-hi-lo-system": {
         "title": "El sistema Hi-Lo — valores, running count, práctica",
         "description": "Cómo funciona el Hi-Lo: +1 para 2–6, 0 para 7–9, −1 para dieces y ases. Contar en pares, cancelar, y los ejercicios que lo convierten en reflejo."
       },
       "learn-true-count": {
-        "title": "El true count explicado — running count ÷ mazos restantes",
-        "description": "Por qué el running count no basta y cómo convertirlo: true count = running count dividido por los mazos restantes, con ejemplos y redondeo."
+        "title": "El true count explicado — running count ÷ barajas restantes",
+        "description": "Por qué el running count no basta y cómo convertirlo: true count = running count dividido por las barajas restantes, con ejemplos y redondeo."
       },
       "learn-basic-strategy": {
         "title": "Estrategia básica de blackjack — cada mano, S17 y H17",
         "description": "La mejor jugada matemática para cada mano contra cada carta del crupier: pedir, plantarse, doblar, dividir, rendirse — y por qué va antes que el conteo."
       },
       "learn-deviations": {
-        "title": "Desviaciones en blackjack — cuando el count cambia la jugada",
+        "title": "Desviaciones en blackjack — cuando el conteo cambia la jugada",
         "description": "Los índices explicados: cuándo un true count alto o bajo anula la estrategia básica, por qué el seguro cambia en +3 y cómo aprender desviaciones."
       },
       "learn-illustrious-18-fab-4": {
@@ -2595,18 +2662,18 @@
       },
       "learn-bet-spread": {
         "title": "Bet spread — apostar según el true count",
-        "description": "Cómo dimensionar apuestas con el count: unidades, rampas, un spread 1–8 y el riesgo que llega al abrirlo más. Con las matemáticas detrás de la ventaja."
+        "description": "Cómo dimensionar apuestas con el conteo: unidades, rampas, un spread 1–8 y el riesgo que llega al abrirlo más. Con las matemáticas detrás de la ventaja."
       },
       "learn-deck-estimation": {
-        "title": "Estimación de mazos — leer la bandeja de descartes",
-        "description": "Cómo estimar los mazos restantes desde los descartes, por qué la precisión de medio mazo importa para el true count, y cómo entrenarla."
+        "title": "Estimación de barajas — leer la bandeja de descartes",
+        "description": "Cómo estimar las barajas (mazos) restantes desde los descartes, por qué la precisión de media baraja importa para el true count, y cómo entrenarla."
       },
       "strategy-chart": {
         "title": "Tabla de estrategia básica de blackjack — imprimible",
         "description": "Tabla de estrategia básica de blackjack gratis para 6 barajas, S17 y H17: totales duros, manos blandas y parejas contra cada carta del crupier. Imprimible."
       },
       "admin-analytics": {
-        "title": "Estadísticas del sitio — Blackjack Card Counting Trainer",
+        "title": "Estadísticas del sitio — Blackjack Trainer",
         "description": "Visitantes, páginas vistas, duración de las sesiones, registros y clientes de pago."
       },
       "try": {
@@ -2615,11 +2682,11 @@
       },
       "card-counting-practice": {
         "title": "Practicar contar cartas en blackjack — gratis",
-        "description": "Practica contar cartas gratis y sin registro: las cartas salen una a una, llevas la cuenta Hi-Lo y la compruebas con la cuenta que aparece bajo cada carta."
+        "description": "Practica contar cartas gratis y sin registro: las cartas salen una a una, llevas el conteo Hi-Lo y lo compruebas con el que aparece bajo cada carta."
       },
       "true-count-calculator": {
         "title": "Calculadora de true count para blackjack — gratis",
-        "description": "Calculadora gratuita de true count para blackjack: introduce la cuenta corriente y los mazos restantes o las cartas vistas y ve el true count y tu apuesta."
+        "description": "Calculadora gratuita de true count para blackjack: introduce el running count y las barajas restantes o las cartas vistas y ve el true count y tu apuesta."
       }
     }
   },
@@ -2699,7 +2766,8 @@
       "payingNow": "a día de hoy, no por periodo"
     },
     "sessions": "Sesiones",
-    "sessionsCount": "{{count}} sesiones",
+    "sessionsCount_one": "{{count}} sesión",
+    "sessionsCount_other": "{{count}} sesiones",
     "perDay": "Por día",
     "topPages": "Páginas principales",
     "referrers": "Procedencia",
@@ -2959,7 +3027,7 @@
     "sub": "La estrategia básica para seis barajas, S17 y H17 — elige una casilla para ver el detalle.",
     "print": "Imprimir tabla",
     "printFooter": "Tabla de estrategia de blackjack gratis: {{url}}",
-    "printRules": "{{rules}} · 6 barajas · doblar tras dividir (DAS) · late surrender · el blackjack paga 3:2",
+    "printRules": "{{rules}} · 6 barajas · doblar tras dividir (DAS) · rendición tardía · el blackjack paga 3:2",
     "captionHint": "Filas: tu mano. Columnas: la carta visible del crupier.",
     "dealerColumn": "Crupier {{card}}",
     "cellLabel": "{{hand}} contra {{dealer}}: {{action}}",
@@ -2973,8 +3041,8 @@
       "p1": "Busca tu mano en la columna de la izquierda y la carta visible del crupier en la fila de arriba. La casilla donde se cruzan la fila y la columna es la jugada. Los totales duros son manos sin as, o con un as que tiene que contar como 1. Las manos blandas tienen un as que aún cuenta como 11: A,7 es un 18 blando. La tabla de parejas solo vale para tus dos primeras cartas.",
       "p2": "<b>H</b> Pedir: tomar otra carta. <b>S</b> Plantarse: no tomar más cartas. <b>D</b> Doblar: doblar la apuesta y tomar exactamente una carta. Si la mesa no permite doblar, pide, salvo con 18 y 19 blandos, donde te plantas. <b>SP</b> Dividir: hacer dos manos con la pareja, cada una con su apuesta. <b>SU</b> Rendirse: abandonar la mano y conservar la mitad de la apuesta. Si no se ofrece la rendición, pide; con H17, contra un as, plántate con 17 y divide 8,8.",
       "p3": "S17 o H17: el selector sobre la tabla la cambia. S17 significa que el crupier se planta con 17 blando; H17, que pide carta. Suele estar escrito en el tapete. Cambian seis casillas. Con H17 doblas 11 contra un as, 18 blando contra un 2 y 19 blando contra un 6, y te rindes con 15, 17 y 8,8 contra un as. H17 le cuesta al jugador un 0,2 por ciento.",
-      "p4": "Las demás reglas de la tabla: seis barajas, doblar tras dividir (DAS), late surrender y 3:2 por un blackjack. Para cuatro u ocho barajas vale igual en la práctica. Evita las mesas que pagan 6:5 por un blackjack: cuesta alrededor del 1,4 por ciento, más de lo que cualquier tabla puede recuperar.",
-      "p5": "Cuándo desviarse: la estrategia básica es la mejor jugada cuando no sabes nada de las cartas que quedan en el zapato. Un contador sí sabe algo, y con ciertos conteos reales otra jugada es mejor: plantarse con 16 contra un 10 desde un conteo real de 0, tomar el seguro desde +3. Las más valiosas son las <dev>Illustrious 18 y Fab 4</dev>. Con <pro>Pro</pro> aparecen en esta tabla como marcas numeradas."
+      "p4": "Las demás reglas de la tabla: seis barajas, doblar tras dividir (DAS), rendición tardía (late surrender) y 3:2 por un blackjack. Para cuatro u ocho barajas vale igual en la práctica. Evita las mesas que pagan 6:5 por un blackjack: cuesta alrededor del 1,4 por ciento, más de lo que cualquier tabla puede recuperar.",
+      "p5": "Cuándo desviarse: la estrategia básica es la mejor jugada cuando no sabes nada de las cartas que quedan en el zapato. Un contador sí sabe algo, y con ciertos true counts otra jugada es mejor: plantarse con 16 contra un 10 desde un true count de 0, tomar el seguro desde +3. Las más valiosas son las <dev>Illustrious 18 y Fab 4</dev>. Con <pro>Pro</pro> aparecen en esta tabla como marcas numeradas."
     },
     "summary": {
       "title": "La tabla en siete líneas (S17)",
@@ -2984,7 +3052,12 @@
       "i4": "12 a 16 duros: plántate contra 2 a 6 (12 solo contra 4 a 6), pide contra 7 a as.",
       "i5": "Ríndete con 16 contra 9, 10 y as, y con 15 contra 10.",
       "i6": "17 blando o menos: pide, o dobla contra las cartas bajas que marca la tabla.",
-      "i7": "17 duro o más y 19 blando o más: plántate."
+      "i7": "17 duro o más y 19 blando o más: plántate.",
+      "titleH17": "La tabla en siete líneas (H17)",
+      "i1H17": "Divide siempre los ases. Los ochos también, salvo contra un as: ahí, ríndete.",
+      "i3H17": "Dobla 11 contra cualquier carta, y 10 contra 2 a 9.",
+      "i5H17": "Ríndete con 16 contra 9, 10 y as, con 15 contra 10 y as, y con 17 y 8,8 contra un as.",
+      "i7H17": "17 duro o más y 19 blando o más: plántate. Solo el 19 blando contra 6 se dobla."
     },
     "faq": {
       "title": "Preguntas sobre la tabla de estrategia",
@@ -2995,7 +3068,7 @@
       "q3": "¿Puedo usar la tabla en un casino?",
       "a3": "En la mayoría de los casinos físicos, sí: una tarjeta de estrategia impresa en la mesa suele tolerarse, y algunos casinos las venden. Pregunta antes al crupier y no retrases el juego. El móvil normalmente no está permitido en la mesa, así que imprime la tabla; el botón de arriba pone las cuatro tablas en una página. Mejor aún: practica hasta que ya no la necesites.",
       "q4": "¿Y si el casino no ofrece la rendición?",
-      "a4": "Entonces cada casilla SU pasa a ser la jugada sin rendición: pide con 15 y 16, y con H17, contra un as, plántate con 17 y divide 8,8. La rendición existe porque devolver media apuesta pierde menos que jugar manos como 16 contra un 10. Donde las mesas de seis barajas la ofrecen, casi siempre es late surrender, después de que el crupier compruebe si tiene blackjack."
+      "a4": "Entonces cada casilla SU pasa a ser la jugada sin rendición: pide con 15 y 16, y con H17, contra un as, plántate con 17 y divide 8,8. La rendición existe porque devolver media apuesta pierde menos que jugar manos como 16 contra un 10. Donde las mesas de seis barajas la ofrecen, casi siempre es rendición tardía, después de que el crupier compruebe si tiene blackjack."
     }
   },
   "tools": {
@@ -3004,69 +3077,70 @@
       "calculator": "Calculadora de true count"
     },
     "learnLink": {
-      "practice": "Para practicarlo: el ejercicio gratis de cuenta corriente",
+      "practice": "Para practicarlo: el ejercicio gratis de running count",
       "calculator": "Para calcularlo: la calculadora de true count gratis"
     },
     "free": "Gratis · sin cuenta · no se guarda nada",
     "practice": {
       "title": "Practicar contar cartas",
-      "intro": "Las cartas salen una a una. Lleva la cuenta corriente Hi-Lo de cabeza, escríbela después de la última carta y mira la cuenta correcta bajo cada carta.",
+      "intro": "Las cartas salen una a una. Lleva el running count Hi-Lo de cabeza, escríbelo después de la última carta y mira el conteo correcto bajo cada carta.",
       "start": "Repartir {{n}} cartas",
-      "sampleTitle": "Cada carta mueve la cuenta",
+      "sampleTitle": "Cada carta mueve el conteo",
       "ready": "Mientras salen las cartas no se muestra ninguna cuenta: esa parte es tuya.",
       "again": "Otra ronda",
       "settings": "Cambiar la velocidad o las cartas",
       "ctaTitle": "Lo siguiente: true count, desviaciones y bet spread",
-      "ctaBody": "El trainer convierte la cuenta corriente en true count, entrena las Illustrious 18 que dependen de ella y califica tu apuesta en una mesa real de seis mazos.",
-      "ctaButton": "Entrena gratis en el trainer",
-      "ctaApp": "Abrir el trainer",
+      "ctaBody": "El entrenador convierte el running count en true count, entrena las Illustrious 18 que dependen de él y califica tu apuesta en una mesa real de seis barajas.",
+      "ctaButton": "Entrena gratis en el entrenador",
+      "ctaApp": "Abrir el entrenador",
       "howTo": {
-        "title": "Cómo practicar la cuenta corriente",
-        "p1": "Hi-Lo da a cada carta uno de tres valores. <g>2, 3, 4, 5 y 6 cuentan +1</g>: cuando salen cartas bajas del zapato quedan más dieces y ases, y eso ayuda al jugador. <g>7, 8 y 9 cuentan 0</g>. <g>Los dieces, las figuras y los ases cuentan −1</g>. Un mazo completo suma cero, así que tras barajar la cuenta empieza en 0.",
-        "p2": "La cuenta corriente es la suma de esos valores de todas las cartas vistas hasta ahora. No sumes las cartas, solo sus valores: un 5, un rey y un 6 son +1, −1, +1, así que la cuenta va en +1. Una carta baja y una alta juntas dan 0: puedes saltarte la pareja.",
+        "title": "Cómo practicar el running count",
+        "p1": "Hi-Lo da a cada carta uno de tres valores. <g>2, 3, 4, 5 y 6 cuentan +1</g>: cuando salen cartas bajas del zapato quedan más dieces y ases, y eso ayuda al jugador. <g>7, 8 y 9 cuentan 0</g>. <g>Los dieces, las figuras y los ases cuentan −1</g>. Una baraja completa suma cero, así que tras barajar el conteo empieza en 0.",
+        "p2": "El running count es la suma de esos valores de todas las cartas vistas hasta ahora. No sumes las cartas, solo sus valores: un 5, un rey y un 6 son +1, −1, +1, así que el conteo va en +1. Una carta baja y una alta juntas dan 0: puedes saltarte la pareja.",
         "p3": "Empieza despacio, a dos segundos por carta, hasta acertar exacto tres rondas seguidas; luego acelera. En la mesa se lleva la cuenta a una carta por segundo más o menos mientras juegas tu mano.",
-        "p4": "Por qué los valores son esos lo explica el <hilo>capítulo de Hi-Lo</hilo>. Para usar la cuenta en una mesa real, juega <try>diez manos gratis</try>."
+        "p4": "Por qué los valores son esos lo explica el <hilo>capítulo de Hi-Lo</hilo>. Para usar el conteo en una mesa real, juega <try>diez manos gratis</try>."
       }
     },
     "tc": {
       "title": "Calculadora de true count",
-      "intro": "Introduce la cuenta corriente y los mazos que quedan — o las cartas repartidas desde que se barajó — y obtén el true count, redondeado al medio más cercano, con la apuesta que pide.",
+      "intro": "Introduce el running count y las barajas que quedan — o las cartas repartidas desde que se barajó — y obtén el true count, redondeado al medio más cercano, con la apuesta que pide.",
       "mode": "¿Qué sabes?",
-      "modeDecks": "Mazos restantes",
+      "modeDecks": "Barajas restantes",
       "modeCards": "Cartas repartidas",
-      "runningCount": "Cuenta corriente",
-      "decksRemaining": "Mazos restantes",
-      "decksHint": "Estímalos por la bandeja de descartes, al medio mazo.",
-      "decksInShoe": "Mazos en el zapato",
+      "runningCount": "Running count",
+      "decksRemaining": "Barajas restantes",
+      "decksHint": "Estímalas por la bandeja de descartes, a la media baraja.",
+      "decksInShoe": "Barajas en el zapato",
       "cardsSeen": "Cartas repartidas desde que se barajó",
-      "decksLeft_one": "Queda {{decks}} mazo.",
-      "decksLeft": "Quedan {{decks}} mazos.",
+      "decksLeft_one": "Queda {{decks}} baraja.",
+      "decksLeft": "Quedan {{decks}} barajas.",
       "decrease": "Menos",
       "increase": "Más",
       "result": "True count",
-      "explain": "La cuenta corriente dividida entre los mazos que faltan por salir, redondeada al medio más cercano.",
+      "explain": "El running count dividido entre las barajas que faltan por salir, redondeado al medio más cercano.",
       "bet": "Tu apuesta",
       "betValue": "{{units}} × el mínimo",
       "edge": "Ventaja del jugador de un {{edge}} %",
       "meaning": {
         "low": "La casa aún tiene la ventaja: apuesta el mínimo de la mesa.",
+        "even": "Casi igualado: aún no compensa subir, apuesta el mínimo de la mesa.",
         "up": "Ahora la ventaja es tuya: apuesta {{units}} unidades.",
-        "top": "El tope del spread: {{units}} unidades, por mucho que suba la cuenta."
+        "top": "El tope del spread: {{units}} unidades, por mucho que suba el conteo."
       },
-      "ladder": "La escala de apuestas (Hi-Lo, seis mazos)",
+      "ladder": "La escala de apuestas (Hi-Lo, seis barajas)",
       "toBetSpread": "Por qué la apuesta sube así",
-      "prompt": "Introduce una cuenta corriente para ver el true count.",
+      "prompt": "Introduce un running count para ver el true count.",
       "errors": {
-        "runningCount": "Introduce la cuenta corriente: un número entre −200 y +200.",
-        "decksRemaining": "Mazos restantes: más de 0 y como mucho 8, por ejemplo 2,5.",
-        "decksInShoe": "Mazos en el zapato: un número entero del 1 al 8.",
+        "runningCount": "Introduce el running count: un número entre −200 y +200.",
+        "decksRemaining": "Barajas restantes: al menos 0,25 y como mucho 8, por ejemplo 2,5.",
+        "decksInShoe": "Barajas en el zapato: un número entero del 1 al 8.",
         "cardsSeen": "Cartas repartidas: un número entero del 0 al {{max}}."
       },
       "howTo": {
         "title": "Qué es el true count y por qué se divide",
-        "p1": "La cuenta corriente dice cuántas cartas bajas más que altas han salido del zapato. Pesa más cuantas menos cartas quedan: +6 con un mazo por salir es un mazo rico; +6 con seis mazos, casi nada. El <g>true count</g> (cuenta verdadera) es la cuenta corriente por mazo que falta por repartir: <g>cuenta corriente ÷ mazos restantes</g>.",
-        "p2": "En la mesa los mazos restantes se estiman por la bandeja de descartes, al medio mazo. La calculadora redondea el true count al medio más cercano, como el trainer; para la apuesta el medio se redondea hacia abajo, así que +2,5 apuesta como +2.",
-        "p3": "Cada punto de true count vale para el jugador más o menos medio punto porcentual, y la casa empieza con medio punto de ventaja. Por debajo de +2 apuestas el mínimo; desde ahí la apuesta se dobla con cada punto: 2, 4, 8 y luego 16 unidades. El razonamiento está en el <bet>capítulo del bet spread</bet>, la división en el <tc>capítulo del true count</tc>. Para ganar velocidad con la cuenta corriente, usa la <practice>práctica de conteo</practice>."
+        "p1": "El running count dice cuántas cartas bajas más que altas han salido del zapato. Pesa más cuantas menos cartas quedan: +6 con una baraja por salir es una baraja rica; +6 con seis barajas, casi nada. El <g>true count</g> es el running count (cuenta corriente) por baraja que falta por repartir: <g>running count ÷ barajas restantes</g>.",
+        "p2": "En la mesa las barajas restantes se estiman por la bandeja de descartes, a la media baraja. La calculadora redondea el true count al medio más cercano, como el entrenador; para la apuesta el medio se redondea hacia abajo, así que +2,5 apuesta como +2.",
+        "p3": "Cada punto de true count vale para el jugador más o menos medio punto porcentual, y la casa empieza con medio punto de ventaja. Por debajo de +2 apuestas el mínimo; desde ahí la apuesta se dobla con cada punto: 2, 4, 8 y luego 16 unidades. El razonamiento está en el <bet>capítulo del bet spread</bet>, la división en el <tc>capítulo del true count</tc>. Para ganar velocidad con el running count, usa la <practice>práctica de conteo</practice>."
       }
     }
   },
@@ -3078,12 +3152,12 @@
     "close": "Cerrar"
   },
   "notFound": {
-    "metaTitle": "Página no encontrada — Blackjack Card Counting Trainer",
+    "metaTitle": "Página no encontrada — Blackjack Trainer",
     "title": "Esta página no existe",
     "body": "Puede que el enlace sea antiguo o esté mal escrito. Esto es lo que la mayoría busca:",
     "home": "Página de inicio",
     "learn": "Aprende a contar cartas",
-    "chart": "Tabla de estrategia básica",
+    "chart": "Tabla de estrategia",
     "app": "Abrir el entrenador"
   }
 }

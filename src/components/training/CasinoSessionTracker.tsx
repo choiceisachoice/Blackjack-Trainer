@@ -10,28 +10,34 @@ import {
   Area,
   AreaChart,
 } from 'recharts'
-import { ArrowRight, ClipboardList, Club, LineChart, ListChecks, Lock, Trophy } from 'lucide-react'
+import {
+  ArrowRight, Check, ClipboardList, Club, Flame, GraduationCap, Layers, LineChart, ListChecks, Lock,
+  Pencil, Target, Trash2, TrendingDown, TrendingUp, Trophy,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import {
   useCasinoSessionTrackerStore,
   type TrackedCasinoSession,
 } from '../../store/casino-session-tracker-store'
 import { Input } from '../common/ui'
 import { TrackerIntro } from '../simulator/TrackerIntro'
-import { axisDollars } from '../simulator/tracker-format'
+import { axisDollars, trackerPercent } from '../simulator/tracker-format'
 import { useAppStore } from '../../store/app-store'
 import { useIsPro } from '../../store/entitlement-store'
 import { useTrialLeft } from '../../store/casino-trial-store'
 import { isModeLocked } from '../../services/pro-features'
+import { durationText } from '../../services/duration'
+import { MINUS } from '../../utils/real-minus'
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
 function fmtDollar(n: number, showSign = false): string {
-  const sign = showSign && n > 0 ? '+' : n < 0 ? '-' : ''
+  const sign = showSign && n > 0 ? '+' : n < 0 ? MINUS : ''
   return `${sign}$${Math.abs(n).toLocaleString(activeLocale(), { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
 }
 
 function fmtDate(dateStr: string): string {
-  if (dateStr === 'Start') return 'Start'
+
   const d = new Date(dateStr + 'T12:00:00')
   return d.toLocaleDateString(activeLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -66,10 +72,7 @@ function sampleDay(daysAgo: number): string {
 
 function fmtDuration(seconds: number): string {
   const mins = Math.floor(seconds / 60)
-  if (mins < 60) return `${mins}m`
-  const hrs = Math.floor(mins / 60)
-  const rem = mins % 60
-  return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`
+  return durationText({ hours: Math.floor(mins / 60), minutes: mins % 60 })
 }
 
 function winRateGlow(rate: number): string {
@@ -124,7 +127,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{
         <p className="text-content/60 text-xs">{t('tracker.gradeScore', { grade: d.grade, pct: d.score.toFixed(0) })}</p>
       )}
       {d.hands > 0 && (
-        <p className="text-content/60 text-xs">{t('tracker.nHands', { n: d.hands })}</p>
+        <p className="text-content/60 text-xs">{t('tracker.nHands', { n: d.hands, count: d.hands })}</p>
       )}
       <p className="text-content font-bold mt-1">{t('sim.bankrollAt', { v: fmtDollar(d.bankroll) })}</p>
     </div>
@@ -241,14 +244,14 @@ export function CasinoSessionTracker() {
         sample={{
           stats: [
             { label: t('tracker.sessions'), value: '8' },
-            { label: t('tracker.avgScore'), value: '86%', tone: 'up' },
+            { label: t('tracker.avgScore'), value: trackerPercent(0.86), tone: 'up' },
             { label: t('tracker.hands'), value: (612).toLocaleString(activeLocale()) },
           ],
           curve: [1000, 1120, 860, 1200, 1120, 1530, 1590, 2110, 1930],
           rows: [
-            { primary: `${sampleDay(2)} · ${t('tracker.deckMin', { decks: 6, min: '$10' })}`, secondary: t('tracker.nHands', { n: 84 }), amount: -180, tag: 'B', tagClass: gradeColor('B') },
-            { primary: `${sampleDay(6)} · ${t('tracker.deckMin', { decks: 6, min: '$10' })}`, secondary: t('tracker.nHands', { n: 102 }), amount: 520, tag: 'A+', tagClass: gradeColor('A+') },
-            { primary: `${sampleDay(9)} · ${t('tracker.deckMin', { decks: 8, min: '$25' })}`, secondary: t('tracker.nHands', { n: 75 }), amount: 60, tag: 'B+', tagClass: gradeColor('B+') },
+            { primary: `${sampleDay(2)} · ${t('tracker.deckMin', { decks: 6, min: '$10' })}`, secondary: t('tracker.nHands', { n: 84, count: 84 }), amount: -180, tag: 'B', tagClass: gradeColor('B') },
+            { primary: `${sampleDay(6)} · ${t('tracker.deckMin', { decks: 6, min: '$10' })}`, secondary: t('tracker.nHands', { n: 102, count: 102 }), amount: 520, tag: 'A+', tagClass: gradeColor('A+') },
+            { primary: `${sampleDay(9)} · ${t('tracker.deckMin', { decks: 8, min: '$25' })}`, secondary: t('tracker.nHands', { n: 75, count: 75 }), amount: 60, tag: 'B+', tagClass: gradeColor('B+') },
           ],
         }}
       >
@@ -357,17 +360,18 @@ export function CasinoSessionTracker() {
                     <button
                       onClick={() => { setEditStartValue(String(startingBankroll)); setIsEditingStart(true) }}
                       data-testid="edit-starting-btn"
-                      className="ml-1 text-xs text-content/30 hover:text-gold cursor-pointer"
+                      className="inline-grid place-items-center align-middle w-10 h-10 -my-2 rounded-lg text-content/40 hover:text-gold cursor-pointer transition-colors"
                       title={t('tracker.editStarting')}
+                      aria-label={t('tracker.editStarting')}
                     >
-                      {'\u270F\uFE0F'}
+                      <Pencil size={14} aria-hidden />
                     </button>
                   </span>
                 )}
                 {' \u2502 '}
                 {t('tracker.profit')} <span className={totalProfit >= 0 ? 'text-green-400' : 'text-red-400'}>{fmtDollar(totalProfit, true)}</span>
                 {' \u2502 '}
-                {t('tracker.roi')} <span className={roi >= 0 ? 'text-green-400' : 'text-red-400'}>{roi >= 0 ? '+' : ''}{(roi * 100).toFixed(1)}%</span>
+                {t('tracker.roi')} <span className={roi >= 0 ? 'text-green-400' : 'text-red-400'}>{trackerPercent(roi, { digits: 1, signed: true })}</span>
               </div>
             </div>
 
@@ -384,7 +388,7 @@ export function CasinoSessionTracker() {
                 <p className="text-xs text-content/50">{t('tracker.winRate')}</p>
                 <p className={`text-xl font-bold ${winRate > 0.55 ? 'text-green-400' : winRate >= 0.45 ? 'text-yellow-400' : 'text-red-400'}`}
                   data-testid="stat-winrate">
-                  {sessionCount > 0 ? `${Math.round(winRate * 100)}%` : '\u2014'}
+                  {sessionCount > 0 ? trackerPercent(winRate) : '\u2014'}
                 </p>
               </div>
 
@@ -394,7 +398,7 @@ export function CasinoSessionTracker() {
                 <p className="text-xs text-content/50">{t('tracker.avgScore')}</p>
                 <p className={`text-xl font-bold ${avgScore >= 80 ? 'text-green-400' : avgScore >= 60 ? 'text-yellow-400' : 'text-red-400'}`}
                   data-testid="stat-avg-score">
-                  {sessionCount > 0 ? `${avgScore.toFixed(0)}%` : '\u2014'}
+                  {sessionCount > 0 ? trackerPercent(avgScore / 100) : '\u2014'}
                 </p>
               </div>
 
@@ -471,10 +475,10 @@ export function CasinoSessionTracker() {
                 {/* Best Session */}
                 <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 text-center"
                   style={{ boxShadow: bestSession ? profitGlow(bestSession.profit) : 'none' }}>
-                  <p className="text-xs text-content/50 mb-1">{'\uD83C\uDFC6'} {t('tracker.bestSession')}</p>
+                  <p className="text-xs text-content/50 mb-1 inline-flex items-center gap-1.5"><Trophy size={13} className="text-gold/80" aria-hidden />{t('tracker.bestSession')}</p>
                   {bestSession && (
                     <>
-                      <p className="text-xl font-bold text-green-400" data-testid="best-session-result">
+                      <p className={`text-xl font-bold tabular-nums ${bestSession.profit >= 0 ? 'text-green-400' : 'text-red-400'}`} data-testid="best-session-result">
                         {fmtDollar(bestSession.profit, true)}
                       </p>
                       <p className="text-xs text-content/50">{t('tracker.gradeShort', { grade: bestSession.grade, pct: bestSession.overallScore.toFixed(0) })}</p>
@@ -486,10 +490,10 @@ export function CasinoSessionTracker() {
                 {/* Worst Session */}
                 <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 text-center"
                   style={{ boxShadow: worstSession ? profitGlow(worstSession.profit) : 'none' }}>
-                  <p className="text-xs text-content/50 mb-1">{'\uD83D\uDE22'} {t('tracker.worstSession')}</p>
+                  <p className="text-xs text-content/50 mb-1 inline-flex items-center gap-1.5"><TrendingDown size={13} className="text-gold/80" aria-hidden />{t('tracker.worstSession')}</p>
                   {worstSession && (
                     <>
-                      <p className="text-xl font-bold text-red-400" data-testid="worst-session-result">
+                      <p className={`text-xl font-bold tabular-nums ${worstSession.profit >= 0 ? 'text-green-400' : 'text-red-400'}`} data-testid="worst-session-result">
                         {fmtDollar(worstSession.profit, true)}
                       </p>
                       <p className="text-xs text-content/50">{t('tracker.gradeShort', { grade: worstSession.grade, pct: worstSession.overallScore.toFixed(0) })}</p>
@@ -500,7 +504,7 @@ export function CasinoSessionTracker() {
 
                 {/* Streaks */}
                 <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 text-center">
-                  <p className="text-xs text-content/50 mb-1">{'\uD83D\uDD25'} {t('tracker.streaks')}</p>
+                  <p className="text-xs text-content/50 mb-1 inline-flex items-center gap-1.5"><Flame size={13} className="text-gold/80" aria-hidden />{t('tracker.streaks')}</p>
                   <div className="flex justify-center gap-4 mt-1">
                     <div>
                       <p className="text-xl font-bold text-green-400" data-testid="winning-streak">{winningStreak}</p>
@@ -575,7 +579,7 @@ function SessionRow({
           <span className={`text-sm font-bold shrink-0 ${session.profit >= 0 ? 'text-green-400' : 'text-red-400'}`}>
             {fmtDollar(session.profit, true)}
           </span>
-          <span className="text-xs text-content/40 shrink-0">{t('tracker.nHands', { n: session.handsPlayed })}</span>
+          <span className="text-xs text-content/40 shrink-0">{t('tracker.nHands', { n: session.handsPlayed, count: session.handsPlayed })}</span>
           <span className={`text-sm font-bold shrink-0 ${gradeColor(session.grade)}`}>
             {session.grade}
           </span>
@@ -606,9 +610,11 @@ function SessionRow({
             <button
               onClick={() => onConfirmDelete(session.id)}
               data-testid={`delete-${session.id}`}
-              className="text-xs text-content/40 hover:text-red-400 transition-colors cursor-pointer"
+              aria-label={t('sim.deleteSession')}
+              title={t('sim.deleteSession')}
+              className="grid place-items-center w-10 h-10 -my-2 rounded-lg text-content/45 hover:text-red-400 hover:bg-contrast/5 transition-colors cursor-pointer"
             >
-              {'\uD83D\uDDD1\uFE0F'}
+              <Trash2 size={15} aria-hidden />
             </button>
           )}
         </div>
@@ -631,11 +637,11 @@ function PersonalRecordsSection() {
   const winRate = useCasinoSessionTrackerStore(s => s.getWinRate)()
   const sessionCount = useCasinoSessionTrackerStore(s => s.getSessionCount)()
 
-  const cards: { label: string; testId: string; icon: string; value: string; sub?: string; glow?: string }[] = [
+  const cards: { label: string; testId: string; icon: LucideIcon; value: string; sub?: string; glow?: string }[] = [
     {
       label: t('tracker.bestSession'),
       testId: 'record-best-session',
-      icon: '\uD83E\uDD47',
+      icon: Trophy,
       value: records.bestSession ? fmtDollar(records.bestSession.profit, true) : '\u2014',
       sub: records.bestSession ? fmtDate(records.bestSession.date) : undefined,
       glow: records.bestSession && records.bestSession.profit > 0
@@ -644,7 +650,7 @@ function PersonalRecordsSection() {
     {
       label: t('tracker.worstSession'),
       testId: 'record-worst-session',
-      icon: '\uD83D\uDE22',
+      icon: TrendingDown,
       value: records.worstSession ? fmtDollar(records.worstSession.profit, true) : '\u2014',
       sub: records.worstSession ? fmtDate(records.worstSession.date) : undefined,
       glow: records.worstSession && records.worstSession.profit < 0
@@ -653,46 +659,49 @@ function PersonalRecordsSection() {
     {
       label: t('tracker.winStreak'),
       testId: 'record-win-streak',
-      icon: '\uD83D\uDD25',
-      value: records.longestWinStreak > 0 ? t('tracker.nSessions', { n: records.longestWinStreak }) : '\u2014',
+      icon: Flame,
+      value: records.longestWinStreak > 0 ? t('tracker.nSessions', { n: records.longestWinStreak, count: records.longestWinStreak }) : '\u2014',
     },
     {
       label: t('tracker.bestScore'),
       testId: 'record-best-score',
-      icon: '\uD83C\uDFAF',
-      value: records.bestScore ? `${records.bestScore.overallScore.toFixed(0)}% (${records.bestScore.grade})` : '\u2014',
+      icon: Target,
+      value: records.bestScore ? `${trackerPercent(records.bestScore.overallScore / 100)} (${records.bestScore.grade})` : '\u2014',
       sub: records.bestScore ? fmtDate(records.bestScore.date) : undefined,
     },
     {
       label: t('tracker.peakBankroll'),
       testId: 'record-peak-bankroll',
-      icon: '\uD83D\uDCC8',
+      icon: TrendingUp,
       value: records.highestBankroll > 0 ? fmtDollar(records.highestBankroll) : '\u2014',
     },
     {
       label: t('tracker.mostHands'),
       testId: 'record-most-hands',
-      icon: '\uD83C\uDCA3',
-      value: records.longestSession ? t('tracker.nHands', { n: records.longestSession.handsPlayed }) : '\u2014',
+      icon: Layers,
+      value: records.longestSession ? t('tracker.nHands', { n: records.longestSession.handsPlayed, count: records.longestSession.handsPlayed }) : '\u2014',
       sub: records.longestSession ? fmtDate(records.longestSession.date) : undefined,
     },
     {
       label: t('tracker.bestGrade'),
       testId: 'record-best-grade',
-      icon: '\uD83C\uDF93',
+      icon: GraduationCap,
       value: records.bestGrade || '\u2014',
     },
     {
       label: t('tracker.winRate'),
       testId: 'record-win-rate',
-      icon: '\u2705',
-      value: sessionCount > 0 ? `${Math.round(winRate * 100)}%` : '\u2014',
+      icon: Check,
+      value: sessionCount > 0 ? trackerPercent(winRate) : '\u2014',
     },
   ]
 
   return (
     <section data-testid="personal-records">
-      <h2 className="text-lg font-semibold text-content mb-3">{'\uD83C\uDFC6'} {t('tracker.personalRecords')}</h2>
+      <h2 className="text-lg font-semibold text-content mb-3 flex items-center gap-2">
+        <Trophy size={18} className="text-gold" aria-hidden />
+        {t('tracker.personalRecords')}
+      </h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {cards.map(card => (
           <div
@@ -701,8 +710,9 @@ function PersonalRecordsSection() {
             className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center transition-shadow"
             style={{ boxShadow: card.glow ?? 'none' }}
           >
-            <p className="text-xs text-content/50 mb-1">
-              {card.icon} {card.label}
+            <p className="text-xs text-content/50 mb-1 inline-flex items-center justify-center gap-1.5">
+              <card.icon size={13} className="shrink-0 text-gold/80" aria-hidden />
+              {card.label}
             </p>
             <p className={`text-lg font-bold ${
               card.testId === 'record-best-session' && records.bestSession && records.bestSession.profit > 0 ? 'text-green-400' :
@@ -712,7 +722,7 @@ function PersonalRecordsSection() {
               {card.value}
             </p>
             {card.sub && (
-              <p className="text-[0.6875rem] text-content/40 mt-0.5 truncate">{card.sub}</p>
+              <p className="text-[0.6875rem] leading-snug text-content/45 mt-0.5 break-words">{card.sub}</p>
             )}
           </div>
         ))}

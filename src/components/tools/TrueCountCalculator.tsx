@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Minus, Plus } from 'lucide-react'
 import { Segmented } from '../common/ui'
-import { formatTC } from '../strategy-chart/chart-primitives'
 import {
-  BET_RAMP, MAX_DECKS, computeTrueCount, decksLeft, formatDecimal, parseDecimal,
+  BET_RAMP, MAX_DECKS, computeTrueCount, decksLeft, formatDecimal, maxCardsSeen, parseDecimal,
   type TrueCountField, type TrueCountInput,
 } from '../../services/true-count-calculator'
 import { pluralCount } from '../../services/plural-count'
@@ -19,6 +18,18 @@ const START = { rc: '6', decks: '3', shoe: 6, seen: '156' }
 
 /** The deck counts a shoe is dealt with. */
 const SHOE_SIZES = [1, 2, 4, 6, 8] as const
+
+/** The label over a control: small caps, the form's own. */
+const LABEL = 'block text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-content/50 mb-1.5'
+
+/**
+ * One cell of a row of controls: label, control, hint. Side by side (from
+ * `sm`) the cell's three rows are the row's own (`subgrid`), so two controls
+ * stand on one line however many lines either label takes — the German and
+ * Portuguese labels wrap, and the fields used to start a line or two apart.
+ * The cell's own row gap is zero; the label and the hint bring their margins.
+ */
+const CELL = 'min-w-0 grid grid-cols-1 row-span-3 grid-rows-subgrid gap-y-0'
 
 /** A number as a field shows it: a real minus, the locale's decimal mark. */
 function draftOf(n: number, locale: string): string {
@@ -56,8 +67,8 @@ function NumberField({ label, value, onChange, step, min, max, error, hint, test
   const stepClass = `grid place-items-center shrink-0 w-11 h-11 rounded-xl bg-contrast/5 border border-contrast/12 text-content/80
     hover:border-gold/50 hover:text-content transition-colors duration-150 cursor-pointer`
   return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="block text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-content/50 mb-1.5">{label}</label>
+    <div className={CELL}>
+      <label htmlFor={id} className={`${LABEL} self-end`}>{label}</label>
       <div className="flex items-center gap-2">
         <button type="button" className={stepClass} onClick={() => set(n - step)} aria-label={`${t('tools.tc.decrease')}: ${label}`}>
           <Minus size={18} aria-hidden />
@@ -86,9 +97,12 @@ function NumberField({ label, value, onChange, step, min, max, error, hint, test
           <Plus size={18} aria-hidden />
         </button>
       </div>
-      {error
-        ? <p id={`${id}-error`} className="mt-1.5 text-xs text-error" role="alert" data-testid={`${testId}-error`}>{error}</p>
-        : hint && <p className="mt-1.5 text-xs text-content/50">{hint}</p>}
+      {/* Always the third row, empty or not, so the cell keeps its three. */}
+      <div className="min-w-0">
+        {error
+          ? <p id={`${id}-error`} className="mt-1.5 text-xs text-error" role="alert" data-testid={`${testId}-error`}>{error}</p>
+          : hint && <p className="mt-1.5 text-xs text-content/50">{hint}</p>}
+      </div>
     </div>
   )
 }
@@ -120,25 +134,37 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
     ? { mode, runningCount: parseDecimal(rc), decksRemaining: parseDecimal(decks) }
     : { mode, runningCount: parseDecimal(rc), decksInShoe: shoe, cardsSeen: parseDecimal(seen) }
   const result = computeTrueCount(input)
+  const seenMax = maxCardsSeen(shoe)
+  const errorText = (field: TrueCountField): string => t(`tools.tc.errors.${field}`, { max: seenMax })
   const errorFor = (field: TrueCountField): string | null =>
-    !result.ok && result.field === field ? t(`tools.tc.errors.${field}`, { max: shoe * 52 - 1 }) : null
+    !result.ok && result.field === field ? errorText(field) : null
 
   const seenN = parseDecimal(seen)
-  const seenLeft = mode === 'cards' && seenN !== null && Number.isInteger(seenN) && seenN >= 0 && seenN < shoe * 52
+  const seenLeft = mode === 'cards' && seenN !== null && Number.isInteger(seenN) && seenN >= 0 && seenN <= seenMax
     ? decksLeft(shoe, seenN)
     : null
 
   const betSpread = learnTopicById('bet-spread')
   const step = result.ok ? BET_RAMP[result.rampStep] : null
   const meaning = !result.ok ? null
-    : result.rampStep === 0 ? t('tools.tc.meaning.low')
+    : result.lean === 'house' ? t('tools.tc.meaning.low')
+    : result.lean === 'even' ? t('tools.tc.meaning.even')
     : result.rampStep === BET_RAMP.length - 1 ? t('tools.tc.meaning.top', { units: result.units })
     : t('tools.tc.meaning.up', { units: result.units })
+  // What the answer panel says when there is no answer: the reason, in the
+  // words under the field it is about. Only an empty running count gets the
+  // invitation — it used to be shown for every refusal, asking for a running
+  // count that was already there.
+  const refusal = result.ok ? null
+    : result.field === 'runningCount' && result.problem === 'missing' ? t('tools.tc.prompt')
+    : errorText(result.field)
 
   return (
+    // The width and the side padding of the public header (`PublicHeader`), so
+    // the heading and the form start under the logo.
     <div
       data-testid="true-count-calculator"
-      className="mx-auto w-full max-w-[84rem] px-4 sm:px-6 lg:px-8 grid gap-5 lg:-mt-6
+      className="mx-auto w-full max-w-6xl px-4 sm:px-6 grid gap-5 lg:-mt-6
         lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6
         [grid-template-areas:'head'_'form'_'result'] lg:[grid-template-areas:'head_result'_'form_result']"
     >
@@ -151,9 +177,10 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
         data-testid="tc-form"
       >
         <div>
-          <span className="block text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-content/50 mb-1.5">{t('tools.tc.mode')}</span>
+          <span className={LABEL}>{t('tools.tc.mode')}</span>
           <Segmented
             fluid
+            size="lg"
             ariaLabel={t('tools.tc.mode')}
             value={mode}
             onChange={setMode}
@@ -192,15 +219,18 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
 
         {mode === 'cards' && (
           <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <span className="block text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-content/50 mb-1.5">{t('tools.tc.decksInShoe')}</span>
+            <div className={CELL}>
+              <span className={`${LABEL} self-end`}>{t('tools.tc.decksInShoe')}</span>
+              {/* `lg`: the height of the number field beside it, and a 44px target. */}
               <Segmented
                 fluid
+                size="lg"
                 ariaLabel={t('tools.tc.decksInShoe')}
                 value={shoe}
                 onChange={setShoe}
                 options={SHOE_SIZES.map(n => ({ label: String(n), value: n }))}
               />
+              <div />
             </div>
             <NumberField
               label={t('tools.tc.cardsSeen')}
@@ -208,7 +238,7 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
               onChange={setSeen}
               step={13}
               min={0}
-              max={shoe * 52 - 1}
+              max={seenMax}
               error={errorFor('cardsSeen') ?? errorFor('decksInShoe')}
               hint={seenLeft !== null ? t('tools.tc.decksLeft', { decks: formatDecimal(seenLeft, lang, 2), count: pluralCount(seenLeft, 2) }) : null}
               testId="tc-seen"
@@ -257,10 +287,15 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
             </p>
             <p className="mt-1 text-sm text-content/65">{t('tools.tc.explain')}</p>
             <p className="mt-4 text-base font-semibold text-content" data-testid="tc-meaning">{meaning}</p>
-            <p className="mt-0.5 text-xs text-content/55 tabular-nums">{t('tools.tc.edge', { edge: formatSigned(result.edgePercent, lang) })}</p>
+            {/* No edge past ±10: half a percent a point is a rule for counts a shoe reaches. */}
+            {result.edgePercent !== null && (
+              <p className="mt-0.5 text-xs text-content/55 tabular-nums" data-testid="tc-edge">{t('tools.tc.edge', { edge: formatSigned(result.edgePercent, lang) })}</p>
+            )}
           </>
         ) : (
-          <p className="mt-4 text-sm text-content/70" data-testid="tc-prompt">{t('tools.tc.prompt')}</p>
+          // Not announced from here: the same words under the field are an
+          // alert already, and the panel is a live region.
+          <p className="mt-4 text-sm text-content/70" aria-live="off" data-testid="tc-prompt">{refusal}</p>
         )}
 
         <div className="mt-5">
@@ -293,10 +328,13 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
   )
 }
 
-/** A count as the trainer prints it (+2.5, −1, 0), with the locale's decimal mark. */
+/**
+ * A count as the trainer prints it (+2.5, −1, 0), in the locale's own
+ * figures — decimal mark and grouping — so the big number and the sum under
+ * it are written alike.
+ */
 function formatCount(n: number, locale: string): string {
-  const mark = formatDecimal(0.5, locale).includes(',') ? ',' : '.'
-  return formatTC(n).replace('.', mark)
+  return n > 0 ? `+${formatDecimal(n, locale, 2)}` : formatDecimal(n, locale, 2)
 }
 
 /** A signed percentage figure: +1, −0.5, 0. */

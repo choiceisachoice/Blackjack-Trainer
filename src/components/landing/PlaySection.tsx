@@ -127,7 +127,7 @@ export function PlaySection({ ref }: { ref?: Ref<PlaySectionHandle> }) {
       {/* The stage. Its height is reserved from the prerendered HTML on, so
           the round swaps in without moving the page. On a phone it runs to
           the screen's edges, as the felt does in the app. The scroll margins
-          are the sticky header above (62px, and 8px of air — the stage's own
+          are the sticky header above (4rem + its hairline, and 8px of air — the stage's own
           height counts from the same `--stage-top`) and the cookie bar below,
           so "into view" means clear of both. */}
       <div
@@ -137,8 +137,8 @@ export function PlaySection({ ref }: { ref?: Ref<PlaySectionHandle> }) {
         aria-labelledby="play-title"
         data-testid="play-stage"
         data-playing={playing || undefined}
-        className="mt-8 md:mt-10 -mx-6 sm:mx-0 scroll-mt-[70px] outline-none"
-        style={{ scrollMarginBottom: 'calc(var(--cookie-bar, 0px) + 12px)', ['--stage-top' as string]: '70px' }}
+        className="mt-8 md:mt-10 -mx-6 sm:mx-0 scroll-mt-[calc(4rem+9px)] outline-none"
+        style={{ scrollMarginBottom: 'calc(var(--cookie-bar, 0px) + 12px)', ['--stage-top' as string]: 'calc(4rem + 9px)' }}
       >
         {playing
           ? <Round autoStart onStart={reveal} />

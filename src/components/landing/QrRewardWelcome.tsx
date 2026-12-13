@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Gift, Loader2, X } from 'lucide-react'
+import { useFocusTrap } from '../common/use-focus-trap'
 
 /**
  * The welcome a visitor sees after scanning the QR code in the video.
@@ -108,6 +109,9 @@ export function QrRewardWelcome({ percent, loading, yearlyPrice, monthlyTotal, s
   const reduced = useReducedMotion() ?? false
   const shown = useCountUp(percent, reduced)
   const claimRef = useRef<HTMLButtonElement>(null)
+  // Tab stays in the dialog and the focus goes back where it was on close.
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef)
 
   // The button that matters gets the focus; Escape closes, as everywhere else in the app.
   useEffect(() => { claimRef.current?.focus() }, [])
@@ -119,6 +123,7 @@ export function QrRewardWelcome({ percent, loading, yearlyPrice, monthlyTotal, s
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-reward-title"

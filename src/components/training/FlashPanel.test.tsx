@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { Action } from '../../engine/rules/types'
-import type { FlashQuestion } from '../../engine/strategy/flashcards'
+import { NO_INSURANCE, type FlashQuestion } from '../../engine/strategy/flashcards'
 import {
   FlashChartRow, FlashHistory, FlashMisses, FlashNext, FlashProgress, FlashSituation, FlashVerdict, ResultTrail,
   type AnsweredHand,
@@ -67,9 +67,12 @@ describe('FlashChartRow', () => {
     expect(within(box).queryByText('?')).not.toBeInTheDocument()
   })
 
-  it('says when the row is shown without surrender', () => {
+  it('says when the row is shown without surrender, in a whole sentence, beside the deviation mark', () => {
     render(<FlashChartRow row={chartRowFor(DEV_16v10, false)!} revealed rules="S17" deviation />)
-    expect(screen.getByText('Without late surrender:')).toBeInTheDocument()
+    // It was the chart's prefix "Without late surrender:" — a fragment ending in a colon.
+    expect(screen.queryByText(/:$/)).toBeNull()
+    expect(screen.getByTestId('chart-no-surrender')).toHaveTextContent('Row shown without late surrender')
+    expect(screen.getByText('Count Deviation')).toBeInTheDocument()
   })
 })
 
@@ -85,6 +88,11 @@ describe('FlashVerdict', () => {
     render(<FlashVerdict question={Q16v7} isCorrect={false} selected={Action.Stand} />)
     expect(screen.getByTestId('feedback-result')).toHaveTextContent('Wrong!')
     expect(screen.getByText(/You chose/)).toHaveTextContent('You chose Stand, correct was Hit.')
+  })
+
+  it('is spoken to a screen reader: the result and the right play', async () => {
+    render(<FlashVerdict question={Q16v7} isCorrect={false} selected={Action.Stand} />)
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Wrong! Hit'))
   })
 
   it('on a count question gives the count and the index', () => {
@@ -117,14 +125,51 @@ describe('FlashHistory', () => {
     expect(screen.getByText('Your answers appear here, newest first.')).toBeInTheDocument()
   })
 
-  it('lists the hands answered, newest first, with the right play and a wrong pick struck through', () => {
+  it('lists the hands answered, newest first, with the right play only — the pick is the summary’s', () => {
     render(<FlashHistory answers={ANSWERS} />)
     const rows = within(screen.getByTestId('flash-history')).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent('Hard 16 vs. 10')
     expect(rows[0]).toHaveTextContent('TC +2')
-    expect(rows[0].querySelector('s')).toHaveTextContent('Hit')
+    expect(rows[0]).toHaveTextContent('Stand')
+    // Two long plays side by side cut the hand's name to "Hard 15 v…".
+    expect(rows[0].querySelector('s')).toBeNull()
     expect(rows[1]).toHaveTextContent('Hard 16 vs. 7')
-    expect(rows[1].querySelector('s')).toBeNull()
+  })
+
+  it('says under the hand when it was asked at a no-surrender table', () => {
+    render(<FlashHistory answers={ANSWERS} />)
+    const rows = within(screen.getByTestId('flash-history')).getAllByRole('listitem')
+    expect(within(rows[0]).getByTestId('row-no-surrender')).toHaveTextContent('no surrender')
+    expect(within(rows[1]).queryByTestId('row-no-surrender')).toBeNull()
+  })
+})
+
+describe('FlashVerdict — the insurance card', () => {
+  const INS = (tc: number): FlashQuestion => ({
+    handKind: 'hard', hand: '*', dealer: 'A', trueCount: tc, isDeviation: true, deviationName: 'Insurance', noSurrender: false,
+    correctAction: tc >= 3 ? Action.Insurance : NO_INSURANCE, basicAction: NO_INSURANCE,
+  })
+
+  it('below the index: declining is right, and no play is named anywhere', () => {
+    render(<FlashVerdict question={INS(1)} isCorrect selected={NO_INSURANCE} />)
+    expect(screen.getByTestId('right-play')).toHaveTextContent('No insurance')
+    expect(screen.getByTestId('feedback-explanation')).toHaveTextContent('At TC +1, no insurance — the side bet only pays from +3 on.')
+    expect(screen.getByTestId('deviation-rule')).toHaveTextContent('At True Count +3 or higher → Insurance (below: No insurance)')
+    expect(document.body).not.toHaveTextContent('Hit')
+  })
+
+  it('from the index on: taking it is right', () => {
+    render(<FlashVerdict question={INS(4)} isCorrect={false} selected={NO_INSURANCE} />)
+    expect(screen.getByTestId('right-play')).toHaveTextContent('Insurance')
+    expect(screen.getByTestId('feedback-explanation')).toHaveTextContent('At TC +4, take insurance')
+    expect(screen.getByTestId('you-chose')).toHaveTextContent('You chose No insurance, correct was Insurance.')
+  })
+})
+
+describe('FlashVerdict — below lg', () => {
+  it('leaves the "you chose" sentence to wide screens: the badge and the red line already say it', () => {
+    render(<FlashVerdict question={Q16v7} isCorrect={false} selected={Action.Stand} />)
+    expect(screen.getByTestId('you-chose').className).toMatch(/\bhidden lg:block\b/)
   })
 })
 

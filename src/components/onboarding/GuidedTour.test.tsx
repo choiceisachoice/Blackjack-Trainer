@@ -128,6 +128,59 @@ describe('moving through it', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('moves one stop, not two, for Enter on the focused Next button', () => {
+    render(<GuidedTour onClose={() => {}} />)
+    const nextButton = screen.getByTestId('tour-next')
+    // The focus is in the dialog from the start.
+    expect(document.activeElement).toBe(nextButton)
+
+    // A real Enter on a focused button: the keydown bubbles to the window,
+    // and the browser then clicks the button.
+    fireEvent.keyDown(nextButton, { key: 'Enter' })
+    fireEvent.click(nextButton)
+    expect(screen.getByTestId('tour-title')).toHaveTextContent(text(TOUR_STOPS[1].titleKey))
+    // And the focus follows to the next stop's button.
+    expect(document.activeElement).toBe(screen.getByTestId('tour-next'))
+  })
+
+  it('still answers Enter when no button has the focus', () => {
+    render(<GuidedTour onClose={() => {}} />)
+    fireEvent.keyDown(document.body, { key: 'Enter' })
+    expect(screen.getByTestId('tour-title')).toHaveTextContent(text(TOUR_STOPS[1].titleKey))
+  })
+
+  it('does not close and advance at once for Enter on the close button', () => {
+    const onClose = vi.fn()
+    render(<GuidedTour onClose={onClose} />)
+    const skip = screen.getByTestId('tour-skip')
+    skip.focus()
+    fireEvent.keyDown(skip, { key: 'Enter' })
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByTestId('tour-title')).toHaveTextContent(text(TOUR_STOPS[0].titleKey))
+  })
+
+  it('keeps Tab among its own buttons', () => {
+    render(<GuidedTour onClose={() => {}} />)
+    fireEvent.click(screen.getByTestId('tour-next')) // now there is a Back button too
+    const inside = (el: Element | null) => screen.getByTestId('tour-callout').contains(el)
+    for (let i = 0; i < 7; i++) {
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab' })
+      expect(inside(document.activeElement)).toBe(true)
+    }
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab', shiftKey: true })
+    expect(inside(document.activeElement)).toBe(true)
+  })
+
+  it('gives the focus back to what opened it, if that is still there', () => {
+    const opener = document.createElement('button')
+    document.body.appendChild(opener)
+    opener.focus()
+    const { unmount } = render(<GuidedTour onClose={() => {}} />)
+    expect(document.activeElement).not.toBe(opener)
+    unmount()
+    expect(document.activeElement).toBe(opener)
+  })
+
   it('closes exactly once when the end is reached twice over', () => {
     // React calls state updaters twice under StrictMode. `finish` writes to
     // storage and closes the tour, so it is called outside the updater — this

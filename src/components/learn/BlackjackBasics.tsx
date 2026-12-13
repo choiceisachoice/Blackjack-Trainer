@@ -86,9 +86,11 @@ export function BlackjackBasics() {
         figure={
           <div className="flex flex-wrap gap-2 items-end">
             {[R.Two, R.Seven, R.Ten, R.Jack, R.Ace].map(rank => (
-              <div key={rank} className="flex flex-col items-center gap-1.5">
+              // One width for all five columns: "1 or 11" is wider than the
+              // card, and the ace stood further out than the other four.
+              <div key={rank} className="flex flex-col items-center gap-1.5 w-11 text-center">
                 <TeachingCard card={c(rank)} size="sm" />
-                <span className="text-[0.75rem] text-content/50 tabular-nums">
+                <span className="text-[0.75rem] text-content/50 tabular-nums whitespace-nowrap">
                   {rank === R.Ace ? t('basics.b2.aceValue') : rank === R.Jack || rank === R.Ten ? '10' : rank}
                 </span>
               </div>

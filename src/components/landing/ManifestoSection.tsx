@@ -46,9 +46,17 @@ export function ManifestoSection() {
                 never affect layout. No text-balance — it would let the sizer and
                 the overlay wrap differently. */}
             <span aria-hidden="true" className="invisible">{longest}</span>
+            {/* Text and caret are one inline run, so the caret is the last
+                box of the last line. As two flex items the caret stood alone
+                at the right edge of the block whenever the phrase wrapped
+                (every phone), up to 100px from the last letter. The caret
+                takes no width in the line (`tw-caret--inline`), so it can
+                never be what pushes a word onto a new line. */}
             <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-              <span className="text-gold-gradient">{reduced ? stable : display}</span>
-              {!reduced && <span className={`tw-caret${resting ? '' : ' tw-caret--solid'}`} />}
+              <span data-testid="manifesto-line">
+                <span className="text-gold-gradient">{reduced ? stable : display}</span>
+                {!reduced && <span className={`tw-caret tw-caret--inline${resting ? '' : ' tw-caret--solid'}`} />}
+              </span>
             </span>
           </h2>
         </Reveal>

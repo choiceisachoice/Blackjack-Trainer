@@ -35,7 +35,9 @@ import {
   buildEdge,
   buildWeakestHands,
   deriveInsight,
-  handLabel,
+  insightSentence,
+  longestDayStreak,
+  WEAK_HAND_RULE,
   type TimeRange,
   type Kpi,
 } from './analytics-derive'
@@ -51,6 +53,8 @@ import {
   EdgeChart,
 } from './AnalyticsCharts'
 import { Skeleton, ProgressBar, EmptyState } from '../common/ui'
+import { ConfirmDeleteHistoryDialog } from '../account/ConfirmDeleteHistoryDialog'
+import { ModalPresence } from '../common/ModalPresence'
 
 /** Reusable elevated panel. */
 function Panel({
@@ -104,8 +108,13 @@ function KpiTile({ kpi, hero, footNote }: { kpi: Kpi; hero?: boolean; footNote?:
   const showPill = kpi.deltaDisplay !== '' || footNote != null
 
   return (
+    // A column, with the figure pushed to the bottom: the tiles of a row are
+    // equally tall, so where one label wraps ("GESAMT-TREFFERQUOTE") its
+    // figure still sits on the line of its neighbours instead of 20px lower.
+    // The hero tile takes the whole row while there are two columns, so five
+    // tiles fill three rows and none is left alone in half of one.
     <div
-      className="surface p-4 relative overflow-hidden"
+      className={`surface p-4 relative overflow-hidden flex flex-col ${hero ? 'col-span-2 lg:col-span-1' : ''}`}
       data-testid={`kpi-${kpi.key}`}
       style={
         hero
@@ -118,7 +127,7 @@ function KpiTile({ kpi, hero, footNote }: { kpi: Kpi; hero?: boolean; footNote?:
       }
     >
       <div className="text-[0.75rem] font-semibold tracking-[0.12em] uppercase text-content/50">{t(kpi.labelKey)}</div>
-      <div className="text-[clamp(1.6rem,3vw,2.05rem)] font-extrabold tracking-tight leading-none mt-2 text-content">
+      <div className="text-[clamp(1.6rem,3vw,2.05rem)] font-extrabold tracking-tight leading-none mt-auto pt-2 text-content">
         {renderKpiValue(kpi.display)}
         {kpi.unit && (
           <small className="text-[0.5em] font-bold text-content/50 ml-1">
@@ -128,10 +137,13 @@ function KpiTile({ kpi, hero, footNote }: { kpi: Kpi; hero?: boolean; footNote?:
           </small>
         )}
       </div>
-      <div className="flex items-center justify-between mt-2 min-h-[26px]">
+      <div className="flex items-center justify-between gap-2 mt-2 min-h-[26px]">
         {showPill ? (
+          // One line, always: wrapped, "▲ +10,3 / Pp" became a 36px blob. The
+          // sparkline beside it gives way instead.
           <span
-            className="text-xs font-bold inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full"
+            className="text-xs font-bold inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0"
+            data-testid="kpi-pill"
             style={{ color: pillColor, background: `color-mix(in srgb, ${pillColor} 14%, transparent)` }}
           >
             {kpi.deltaDisplay
@@ -141,7 +153,9 @@ function KpiTile({ kpi, hero, footNote }: { kpi: Kpi; hero?: boolean; footNote?:
         ) : (
           <span />
         )}
-        <Sparkline data={kpi.spark} />
+        <span className="min-w-0 flex-1 flex justify-end">
+          <Sparkline data={kpi.spark} />
+        </span>
       </div>
     </div>
   )
@@ -275,6 +289,9 @@ export function AnalyticsDashboard() {
   const getTrainingStreak = useStatsStore(s => s.getTrainingStreak)
   const resetAllStats = useStatsStore(s => s.resetAllStats)
   const [resetError, setResetError] = useState<string | null>(null)
+  const [resetAsk, setResetAsk] = useState(false)
+  const [resetBusy, setResetBusy] = useState(false)
+  const [resetDone, setResetDone] = useState(false)
   const setMode = useAppStore(s => s.setMode)
   const setFlashFocus = useAppStore(s => s.setFlashFocus)
   const isPro = useIsPro()
@@ -298,9 +315,32 @@ export function AnalyticsDashboard() {
       modes: buildModeAccuracy(sessions, range, now),
       radar: buildSkillRadar(sessions, range, now),
       edge: buildEdge(sessions, range, now),
-      weakest: buildWeakestHands(sessions, range, now),
+      // Only hands that are actually weak; `anyHand` tells "nothing weak"
+      // from "no deviation practised yet", which get different words.
+      weakest: buildWeakestHands(sessions, range, now, 5, WEAK_HAND_RULE),
+      anyHand: buildWeakestHands(sessions, range, now, 1).length > 0,
+      // From the whole history, not the range: a record is a record.
+      dayRecord: longestDayStreak(sessions),
     }
   }, [sessions, range, streak, now])
+
+  /** Runs the deletion the dialog confirmed, and says how it ended. */
+  async function deleteHistory() {
+    setResetError(null)
+    setResetBusy(true)
+    try {
+      await resetAllStats()
+      setResetDone(true)
+    } catch (e) {
+      // Previously fire-and-forget: a failed clear left the old data on
+      // screen with nothing said, after the user had confirmed.
+      logFailure('data-reset', e)
+      setResetError(t('errors.reset'))
+    } finally {
+      setResetBusy(false)
+      setResetAsk(false)
+    }
+  }
 
   if (isLoading) {
     // A placeholder shaped like the page, not a sentence in the middle of an
@@ -328,7 +368,10 @@ export function AnalyticsDashboard() {
   }
 
   const hasData = (lifetimeStats?.totalSessions ?? 0) > 0
-  const bestStreak = lifetimeStats?.bestStreak ?? 0
+  // The record is in days, like the streak above it, and never below it: the
+  // stored history can be shorter than the streak it once produced.
+  const dayRecord = Math.max(derived.dayRecord, streak)
+  const insight = insightSentence(derived.insight, t)
   const radarSorted = [...derived.radar].sort((a, b) => (b.value ?? -1) - (a.value ?? -1))
   const radarColor = (v: number) =>
     v >= 85 ? 'var(--color-success)' : v >= 75 ? 'var(--color-gold)' : 'var(--color-warning)'
@@ -348,12 +391,15 @@ export function AnalyticsDashboard() {
               {t('analytics.subhead')}
             </p>
           </div>
-          <div className="inline-flex p-1 gap-0.5 rounded-[10px] bg-surface-2 border border-contrast/10" role="group" aria-label={t('analytics.timeRange')}>
+          {/* Only with something to range over: on the empty page the four
+              chips were clickable and changed nothing. */}
+          {hasData && <div className="inline-flex p-1 gap-0.5 rounded-[10px] bg-surface-2 border border-contrast/10" role="group" aria-label={t('analytics.timeRange')}>
             {RANGE_ORDER.map(r => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={`text-xs px-2.5 py-1.5 rounded-[7px] transition-colors cursor-pointer ${
+                // 28px to the eye, 40px to a finger.
+                className={`relative after:absolute after:inset-x-0 after:-inset-y-1.5 text-xs px-2.5 py-1.5 rounded-[7px] transition-colors cursor-pointer ${
                   range === r ? 'text-gold-bright font-semibold' : 'text-content/50 hover:text-content/80'
                 }`}
                 style={range === r ? { background: 'color-mix(in srgb, var(--color-gold) 16%, transparent)' } : undefined}
@@ -362,7 +408,7 @@ export function AnalyticsDashboard() {
                 {t(RANGE_LABEL_KEY[r])}
               </button>
             ))}
-          </div>
+          </div>}
         </header>
 
         {!hasData ? (
@@ -401,18 +447,7 @@ export function AnalyticsDashboard() {
               </div>
               <div className="text-[13.5px] leading-snug text-content/90">
                 <span className="block text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-content/50">{t('analytics.insight')}</span>
-                {/* The hand's name is translated on the way in, and its
-                    highlight with it, or the bold would look for "Insurance"
-                    in a sentence that says "Versicherung". */}
-                {renderInsight(
-                  t(derived.insight.textKey, {
-                    ...derived.insight.values,
-                    ...(typeof derived.insight.values?.name === 'string'
-                      ? { name: handLabel(derived.insight.values.name, t) }
-                      : {}),
-                  }),
-                  derived.insight.highlights.map(h => handLabel(h, t)),
-                )}
+                {renderInsight(insight.text, insight.highlights)}
               </div>
             </div>
 
@@ -423,7 +458,7 @@ export function AnalyticsDashboard() {
                   key={kpi.key}
                   kpi={kpi}
                   hero={kpi.key === 'accuracy'}
-                  footNote={kpi.key === 'streak' && bestStreak > 0 ? t('analytics.bestStreak', { n: bestStreak }) : undefined}
+                  footNote={kpi.key === 'streak' && dayRecord > 0 ? t('analytics.recordDays', { count: dayRecord }) : undefined}
                 />
               ))}
             </section>
@@ -454,7 +489,7 @@ export function AnalyticsDashboard() {
                 <Heatmap columns={derived.heatmap.cells} />
                 <div className="flex items-center justify-between mt-3.5 text-xs text-content/50">
                   <span className="inline-flex items-center gap-1.5 font-bold text-gold-bright">
-                    {streak > 0 ? <><Flame size={14} aria-hidden />{t('analytics.streakDaysShort', { n: streak })}</> : t('analytics.noStreak')}
+                    {streak > 0 ? <><Flame size={14} aria-hidden />{t('analytics.streakDaysShort', { n: streak, count: streak })}</> : t('analytics.noStreak')}
                   </span>
                   <HeatLegend />
                 </div>
@@ -490,7 +525,9 @@ export function AnalyticsDashboard() {
                         {derived.edge.net >= 0 ? '+' : '−'}${Math.abs(Math.round(derived.edge.net)).toLocaleString(i18n.language)}
                       </span>
                       <span className="text-xs font-bold text-content/50">
-                        {t('analytics.edgeStats', { sessions: derived.edge.sessions, hands: derived.edge.handsPlayed.toLocaleString(i18n.language) })}
+                        {t('analytics.edgeSessions', { n: derived.edge.sessions.toLocaleString(i18n.language), count: derived.edge.sessions })}
+                        {' · '}
+                        {t('analytics.edgeHands', { n: derived.edge.handsPlayed.toLocaleString(i18n.language), count: derived.edge.handsPlayed })}
                       </span>
                     </div>
                     <p className="text-xs text-content/40 mb-1.5 mt-0.5">{t('analytics.edgeCaption')}</p>
@@ -541,8 +578,8 @@ export function AnalyticsDashboard() {
                     </button>
                   </>
                 ) : (
-                  <div className="h-24 grid place-items-center px-4">
-                    <EmptyState compact icon={Target} title={t('analytics.weakEmpty')} />
+                  <div className="h-24 grid place-items-center px-4" data-testid={derived.anyHand ? 'weakest-none' : 'weakest-empty'}>
+                    <EmptyState compact icon={Target} title={t(derived.anyHand ? 'analytics.weakNone' : 'analytics.weakEmpty')} />
                   </div>
                 )}
               </Panel>
@@ -555,7 +592,9 @@ export function AnalyticsDashboard() {
               <ScrollFade>
                 <table className="w-full text-[0.85rem] border-collapse tabular-nums whitespace-nowrap">
                   <thead>
-                    <tr className="text-[0.6875rem] tracking-[0.1em] uppercase text-content/40">
+                    {/* Tight on a phone: with the letter-spacing, "TREFFERQUOTE"
+                        made the table 16px wider than its card. */}
+                    <tr className="text-[0.6875rem] tracking-normal sm:tracking-[0.1em] uppercase text-content/40">
                       <th className="text-left font-semibold px-1.5 sm:px-2.5 pb-2.5">{t('analytics.col.when')}</th>
                       <th className="text-left font-semibold px-1.5 sm:px-2.5 pb-2.5">{t('analytics.col.mode')}</th>
                       <th className="text-right font-semibold px-1.5 sm:px-2.5 pb-2.5">{t('analytics.col.accuracy')}</th>
@@ -611,22 +650,11 @@ export function AnalyticsDashboard() {
           than a relabelling, and belongs in a deliberate "delete everything"
           feature, not here.
         */}
+        {/* Offered only while there is a history to delete; what remains
+            afterwards is the line saying it is gone. */}
         <section className="pt-2 pb-8 flex flex-col items-start gap-2">
-          <button
-            onClick={async () => {
-              // Translated: this confirms an irreversible deletion, which is
-              // the last place an English sentence belongs on a German UI.
-              if (!window.confirm(t('errors.resetConfirm'))) return
-              setResetError(null)
-              try {
-                await resetAllStats()
-              } catch (e) {
-                // Previously fire-and-forget: a failed clear left the old data on
-                // screen with nothing said, after the user had confirmed.
-                logFailure('data-reset', e)
-                setResetError(t('errors.reset'))
-              }
-            }}
+          {hasData && <button
+            onClick={() => { setResetDone(false); setResetAsk(true) }}
             // Full strength, not 60%. This is the control that deletes a
             // training history, and at `text-error/60` it read 3.12:1 on the
             // light theme — quiet is the right tone for a destructive action,
@@ -635,11 +663,21 @@ export function AnalyticsDashboard() {
             data-testid="reset-all-stats"
           >
             {t('analytics.deleteHistory')}
-          </button>
+          </button>}
           {resetError && (
             <p className="text-sm text-error" role="alert">{resetError}</p>
           )}
+          {resetDone && (
+            <p className="text-sm text-content/60" role="status" data-testid="reset-done">{t('analytics.resetDialog.done')}</p>
+          )}
         </section>
+        <ModalPresence open={resetAsk}>
+          <ConfirmDeleteHistoryDialog
+            busy={resetBusy}
+            onKeep={() => setResetAsk(false)}
+            onDelete={() => void deleteHistory()}
+          />
+        </ModalPresence>
       </div>
     </div>
   )

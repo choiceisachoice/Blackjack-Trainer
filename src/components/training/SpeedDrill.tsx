@@ -7,6 +7,7 @@ import { getSystemById } from '../../engine/counting/counting-systems'
 import { CountingSystemId } from '../../types'
 import { useAppStore } from '../../store/app-store'
 import { useStatsStore } from '../../store/stats-store'
+import { useLevelStore } from '../../store/level-store'
 import { useIsPro } from '../../store/entitlement-store'
 import { CURRICULUM, stageIndex, deriveStageProgress, getReadStages, claimedStageIds } from '../../services/curriculum'
 import { useSessionSave } from '../../hooks/useSessionSave'
@@ -16,13 +17,14 @@ import { preloadCardImages } from '../cards/card-suits'
 import type { SpeedDrillDetails } from '../../services/stats-types'
 import { TrainingBackdrop } from './TrainingBackdrop'
 import { Panel, Segmented, Button } from '../common/ui'
-import { CARD_COUNTS, SPEED_OPTIONS, cardTags, missHint, nextStep, parseCount, quickPicks, secondsPerCard, speedBest } from './speed-drill-model'
+import { modalOpen } from '../common/modal-open'
+import { CARD_COUNTS, SPEED_MIN_ROUNDS, SPEED_OPTIONS, cardTags, missHint, nextStep, parseCount, quickPicks, secondsPerCard, speedBest } from './speed-drill-model'
 import { SpeedFelt, SpeedRunStage } from './SpeedFelt'
 import { SpeedCountEntry } from './SpeedCountEntry'
 import { SpeedReview } from './SpeedReview'
-import { HiLoLegend, SpeedBestBlock, SpeedBestLine, SpeedHint, SpeedNext, SpeedProgress, SpeedRoundInfo, SpeedSitting, SpeedVerdict } from './SpeedPanel'
+import { HiLoLegend, SpeedBestBlock, SpeedBestLine, SpeedHint, SpeedNext, SpeedPaused, SpeedProgress, SpeedRoundInfo, SpeedSitting, SpeedVerdict } from './SpeedPanel'
 
-type Phase = 'settings' | 'drill' | 'input' | 'result'
+type Phase = 'settings' | 'drill' | 'paused' | 'input' | 'result'
 
 /**
  * The three Hi-Lo values, on the screen that asks you to use them.
@@ -98,10 +100,15 @@ function HiLoPrimer() {
  * ## One session, one setting
  *
  * The attempts of a sitting accumulate until the player steps out — back to
- * the setup, or one notch harder with "Faster". Both end the session, because
- * a session records one speed and one round size (`SpeedDrillDetails`), and
- * the awards read that speed: rounds at two speeds in one record would credit
- * the slow ones at the fast speed.
+ * the setup, or one notch on with "Faster", "More cards" or "Slower". Each of
+ * those ends the session, because a session records one speed and one round
+ * size (`SpeedDrillDetails`), and the awards read that speed: rounds at two
+ * speeds in one record would credit the slow ones at the fast speed.
+ *
+ * So a session here is recorded from its **first** answered round
+ * ({@link SPEED_MIN_ROUNDS}). The drill's own ladder — an exact round, a step
+ * on, an exact round — is a row of one-round sessions, and with the shared
+ * three-answer minimum none of them was recorded.
  */
 export function SpeedDrill() {
   // The faces are fetched while the setup is on screen, so the first card of
@@ -148,8 +155,6 @@ export function SpeedDrill() {
   // Session stats (persist across attempts)
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
-  const [totalCorrect, setTotalCorrect] = useState(0)
-  const [totalAttempts, setTotalAttempts] = useState(0)
   /** Every round of the session: right or wrong, and the count error. */
   const [sittingResults, setSittingResults] = useState<boolean[]>([])
   const [sittingErrors, setSittingErrors] = useState<number[]>([])
@@ -166,7 +171,7 @@ export function SpeedDrill() {
     cardsPerRound: cardCount,
     speedMs,
     rcErrors: [...rcErrorsRef.current],
-  }))
+  }), SPEED_MIN_ROUNDS)
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) {
@@ -203,8 +208,12 @@ export function SpeedDrill() {
   // Drill timer: advance cards
   // Only play card sounds at slow (2s) and normal (1s) speeds — fast/blitz is too rapid
   const playCardSound = speedMs >= 1000
+  // A step on records the session, and its XP can open the level-up popup in
+  // the same click. The round waits for it: its first card is dealt when the
+  // popup is gone, not behind it.
+  const waiting = useLevelStore(s => s.showLevelUp)
   useEffect(() => {
-    if (phase !== 'drill') return
+    if (phase !== 'drill' || waiting) return
 
     if (playCardSound) soundEngine.cardDeal()
     currentIndexRef.current = 0
@@ -223,7 +232,22 @@ export function SpeedDrill() {
     }, speedMs)
 
     return stopTimer
-  }, [phase, cards.length, speedMs, stopTimer, playCardSound])
+  }, [phase, waiting, cards.length, speedMs, stopTimer, playCardSound])
+
+  // Leaving the tab or the app while the cards run: the rest of the round
+  // would be dealt unseen and the question asked about cards nobody saw. The
+  // round is dropped — not counted, and the session stays open — and the
+  // felt says so on return, with the way back in (`SpeedPaused`).
+  useEffect(() => {
+    if (phase !== 'drill') return
+    const onVisibility = () => {
+      if (!document.hidden) return
+      stopTimer()
+      setPhase('paused')
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [phase, stopTimer])
 
   /**
    * The countdown, driven off the interval's own schedule.
@@ -247,7 +271,7 @@ export function SpeedDrill() {
    * before the first frame reads it.
    */
   useEffect(() => {
-    if (phase !== 'drill') return
+    if (phase !== 'drill' || waiting) return
     let raf = 0
     const frame = (now: number) => {
       const dueAt = drillStartedAt.current + (currentIndexRef.current + 1) * speedMs
@@ -259,7 +283,7 @@ export function SpeedDrill() {
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [phase, speedMs])
+  }, [phase, waiting, speedMs])
 
   const handleSubmit = useCallback(() => {
     const given = parseCount(draft)
@@ -267,16 +291,18 @@ export function SpeedDrill() {
     const correct = error <= tolerance
     setAnswer(given)
     setIsCorrect(correct)
-    setTotalAttempts(prev => prev + 1)
     setSittingResults(prev => [...prev, correct])
     setSittingErrors(prev => [...prev, error])
 
-    // Track RC error for session save
+    // Track RC error for session save. With nothing unsaved in the ref, a
+    // session was recorded meanwhile (the app was put away and came back from
+    // the browser's cache): its rounds must not be recorded a second time.
+    const unsaved = statsRef.current
+    if (unsaved.totalQuestions === 0) rcErrorsRef.current = []
     rcErrorsRef.current.push(error)
 
     if (correct) {
       soundEngine.correct()
-      setTotalCorrect(prev => prev + 1)
       setStreak(prev => {
         const next = prev + 1
         setBestStreak(best => Math.max(best, next))
@@ -289,13 +315,13 @@ export function SpeedDrill() {
 
     // Sync stats ref for session save
     statsRef.current = {
-      totalQuestions: totalAttempts + 1,
-      correctAnswers: totalCorrect + (correct ? 1 : 0),
-      bestStreak: correct ? Math.max(bestStreak, streak + 1) : bestStreak,
+      totalQuestions: unsaved.totalQuestions + 1,
+      correctAnswers: unsaved.correctAnswers + (correct ? 1 : 0),
+      bestStreak: correct ? Math.max(unsaved.bestStreak, streak + 1) : unsaved.bestStreak,
     }
 
     setPhase('result')
-  }, [draft, correctRC, tolerance, totalAttempts, totalCorrect, bestStreak, streak, statsRef])
+  }, [draft, correctRC, tolerance, streak, statsRef])
 
   /**
    * The session boundary: record what was played and clear the totals.
@@ -305,15 +331,19 @@ export function SpeedDrill() {
    * then 4/4, then 5/5 — three "sessions" from five shoes, a curriculum
    * stage closed and its XP paid on work that was counted three times.
    *
-   * The stats ref is cleared too: a session below the three-round minimum is
-   * not recorded, and its figures must not be the start of the next one.
+   * Every answered round is recorded here (`SPEED_MIN_ROUNDS`), so a step
+   * button never throws away what was just played. The stats ref is cleared
+   * as well: a session with no answered round is not recorded, and nothing
+   * of it may be the start of the next one.
+   *
+   * `finish()` closes the double-save guard; the `startDrill` that follows a
+   * step re-arms it through `begin()`, so the next configuration's rounds
+   * are a session of their own.
    */
   const closeSession = useCallback(() => {
     stopTimer()
     finish()
     statsRef.current = { totalQuestions: 0, correctAnswers: 0, bestStreak: 0 }
-    setTotalAttempts(0)
-    setTotalCorrect(0)
     setStreak(0)
     setBestStreak(0)
     setSittingResults([])
@@ -352,12 +382,17 @@ export function SpeedDrill() {
   // starts the next round.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (modalOpen()) return
       if (e.key === 'Escape') {
-        if (phase === 'drill') handleAbort()
+        if (phase === 'drill' || phase === 'paused') handleAbort()
         return
       }
       if (e.key !== 'Enter' || e.repeat) return
-      if (phase === 'input') {
+      if (phase === 'paused') {
+        if (e.target instanceof Element && e.target.closest('button')) return
+        e.preventDefault()
+        startDrill()
+      } else if (phase === 'input') {
         // From the field, a chip or a step button alike: the press answers
         // with what is in the field, and does not also press the button.
         e.preventDefault()
@@ -394,7 +429,7 @@ export function SpeedDrill() {
       // held sideways): `safe` centring never pushes the title off the top.
       <div className="relative isolate overflow-x-hidden overflow-y-auto flex-1 min-h-0 flex flex-col items-center justify-center-safe px-4 py-4">
         <TrainingBackdrop mode="speedDrill" showRails />
-        <Panel icon={Zap} title={t('training.speed.title')} subtitle={t('training.speed.sub')} className="w-full max-w-xl">
+        <Panel icon={Zap} heading="h2" title={t('training.speed.title')} subtitle={t('training.speed.sub')} className="w-full max-w-xl">
           <HiLoPrimer />
 
           {/* Card count */}
@@ -478,6 +513,7 @@ export function SpeedDrill() {
             {phase === 'drill' && cards[currentIndex] && (
               <SpeedRunStage card={cards[currentIndex]} index={currentIndex} countdownRef={countdownRef} />
             )}
+            {phase === 'paused' && <SpeedPaused onRestart={() => startDrill()} />}
             {phase === 'input' && (
               <div className="relative flex-1 min-h-0">
                 <SpeedCountEntry
@@ -500,7 +536,7 @@ export function SpeedDrill() {
                 index={currentIndex}
                 total={cards.length}
                 done={phase === 'input'}
-                onStop={phase === 'drill' ? handleAbort : undefined}
+                onStop={phase === 'drill' || phase === 'paused' ? handleAbort : undefined}
                 className="[grid-area:prog] shrink-0 max-lg:px-1"
               />
               <SpeedRoundInfo speedMs={speedMs} cards={cards.length} className="[grid-area:info] shrink-0 hidden lg:block max-lg:short:block" />
@@ -509,10 +545,14 @@ export function SpeedDrill() {
                   where it will show — in the room the round does not need. */}
               <SpeedSitting results={sittingResults} streak={streak} bestStreak={bestStreak} className="shrink-0 hidden lg:block" />
               {/* The rule at the foot of the panel in both phases, so the
-                  panel stays put when the cards end; only Stop leaves. */}
+                  panel stays put when the cards end. Stop keeps its place at
+                  the count entry too — unseen, unreachable — or the legend
+                  above it dropped 62 px at the moment the question appeared. */}
               <div className="hidden lg:flex flex-col gap-4 mt-auto">
                 <HiLoLegend />
-                {phase === 'drill' && (
+                {phase === 'input' ? (
+                  <div aria-hidden className="min-h-10 rounded-xl border border-transparent" data-testid="stop-drill-slot" />
+                ) : (
                   <button
                     type="button"
                     onClick={handleAbort}

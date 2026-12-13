@@ -7,6 +7,7 @@ import { useGuardedSignOut } from '../../hooks/use-guarded-sign-out'
 import { UnsavedSignOutDialog } from '../common/UnsavedSignOutDialog'
 import { useAppStore } from '../../store/app-store'
 import { ModalBackdrop } from '../common/ModalBackdrop'
+import { ModalPresence } from '../common/ModalPresence'
 
 /**
  * The question asked before a running session is left behind.
@@ -33,35 +34,12 @@ import { ModalBackdrop } from '../common/ModalBackdrop'
  * paused hand with it.
  */
 export function LeaveSessionDialog() {
-  const { t } = useTranslation()
   const pending = useLiveSessionStore(s => s.pending)
   const confirmLeave = useLiveSessionStore(s => s.confirmLeave)
   const cancelLeave = useLiveSessionStore(s => s.cancelLeave)
   const setMode = useAppStore(s => s.setMode)
   const navigate = useNavigate()
-  const stayRef = useRef<HTMLButtonElement>(null)
   const guardedSignOut = useGuardedSignOut(() => void navigate('/'))
-
-  // Escape closes it the safe way, and the focus starts on "stay".
-  useEffect(() => {
-    if (!pending) return
-    stayRef.current?.focus()
-    // Escape is handled by ModalBackdrop now.
-    return undefined
-  }, [pending, cancelLeave])
-
-  // Outlives this dialog: answering "leave" closes it, and the sign-out it
-  // started may come back with sessions that could not be uploaded.
-  const unsavedDialog = guardedSignOut.unsavedCount !== null ? (
-    <UnsavedSignOutDialog
-      count={guardedSignOut.unsavedCount}
-      busy={guardedSignOut.busy}
-      onStay={guardedSignOut.stay}
-      onSignOut={() => void guardedSignOut.signOutAnyway()}
-    />
-  ) : null
-
-  if (!pending) return unsavedDialog
 
   const leave = () => {
     const target = confirmLeave()
@@ -74,9 +52,34 @@ export function LeaveSessionDialog() {
   }
 
   return (
+    <>
+      <ModalPresence open={pending !== null}>
+        <LeaveQuestion onStay={cancelLeave} onLeave={leave} />
+      </ModalPresence>
+      {/* Outlives the question: answering "leave" closes it, and the sign-out it
+          started may come back with sessions that could not be uploaded. */}
+      <ModalPresence open={guardedSignOut.unsavedCount !== null}>
+        <UnsavedSignOutDialog
+          count={guardedSignOut.unsavedCount ?? 0}
+          busy={guardedSignOut.busy}
+          onStay={guardedSignOut.stay}
+          onSignOut={() => void guardedSignOut.signOutAnyway()}
+        />
+      </ModalPresence>
+    </>
+  )
+}
+
+/** The question itself. Escape is the backdrop's; the focus starts on "stay". */
+function LeaveQuestion({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
+  const { t } = useTranslation()
+  const stayRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => { stayRef.current?.focus() }, [])
+
+  return (
     // A click on the backdrop is the same as Escape: the harmless answer. Both
     // now come from ModalBackdrop, which also holds the page still underneath.
-    <ModalBackdrop onClose={cancelLeave} z="z-[60]" testId="leave-session-backdrop">
+    <ModalBackdrop onClose={onStay} z="z-[60]" testId="leave-session-backdrop">
       <div
         role="alertdialog"
         aria-modal="true"
@@ -103,7 +106,7 @@ export function LeaveSessionDialog() {
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
           <button
             ref={stayRef}
-            onClick={cancelLeave}
+            onClick={onStay}
             data-testid="leave-session-stay"
             className="px-4 py-2.5 rounded-xl font-semibold cursor-pointer
               bg-gradient-to-b from-gold-bright to-gold text-on-gold"
@@ -111,7 +114,7 @@ export function LeaveSessionDialog() {
             {t('session.leave.stay')}
           </button>
           <button
-            onClick={leave}
+            onClick={onLeave}
             data-testid="leave-session-leave"
             className="px-4 py-2.5 rounded-xl font-semibold cursor-pointer
               border border-white/12 text-content hover:border-gold/55 transition-colors"

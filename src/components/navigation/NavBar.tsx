@@ -4,7 +4,7 @@ import {
   Lock, Crown, Settings, Loader2,
   type LucideIcon, Menu, ChevronDown,
 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../store/app-store'
@@ -18,6 +18,7 @@ import { isModeLocked } from '../../services/pro-features'
 import { useTrialOpen } from '../../store/casino-trial-store'
 import { useGuardedSignOut } from '../../hooks/use-guarded-sign-out'
 import { UnsavedSignOutDialog } from '../common/UnsavedSignOutDialog'
+import { ModalPresence } from '../common/ModalPresence'
 import { LevelBadge } from './LevelBadge'
 import { Avatar } from '../common/Avatar'
 import { avatarOf } from '../../services/supabase/profile-avatar'
@@ -56,6 +57,18 @@ const TOOL_ITEMS: NavItem[] = [
   { mode: 'strategyChart', icon: Grid3x3 },
   { mode: 'achievements', icon: Trophy },
 ]
+
+
+/**
+ * An invisible hit area around a 32px header control: 44px high, 40px wide.
+ *
+ * The icon buttons stay 32px to the eye — the bar measures its own controls
+ * to decide whether the tabs fit, and the language switcher is sized to match
+ * them — but a finger gets the 44px a touch target should have. Four pixels
+ * to each side and no more: the controls sit 8px apart, so two neighbouring
+ * areas meet and never overlap.
+ */
+const HIT = 'relative after:absolute after:-inset-x-1 after:-inset-y-1.5'
 
 /**
  * Global top navigation bar. Shown on every screen (home + all modes).
@@ -122,12 +135,19 @@ export function NavBar() {
    */
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!menuOpen) return
     const onDown = (e: PointerEvent) => {
       if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false)
     }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    // Back to the button: the row that had the focus goes with the menu, and
+    // the next Tab would start again at the top of the page.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
+    }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
@@ -196,6 +216,39 @@ export function NavBar() {
     if (box.left + shift < margin) shift = margin - box.left
     panel.style.setProperty('--shift', `${Math.round(shift)}px`)
   }, [menuOpen, tabsFit])
+
+  /**
+   * The arrow keys of a `role="menu"`: up and down go round its rows, Home
+   * and End to its ends; down on the closed button opens it on the first row.
+   */
+  const focusRow = (to: 'first' | 'last' | 'next' | 'prev') => {
+    const rows = Array.from(menuPanelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+      // The training modes are in the list but not drawn while the bar shows them.
+      .filter(el => typeof el.checkVisibility !== 'function' || el.checkVisibility())
+    if (rows.length === 0) return
+    const at = rows.indexOf(document.activeElement as HTMLElement)
+    const i = to === 'first' ? 0 : to === 'last' ? rows.length - 1
+      : to === 'next' ? (at + 1) % rows.length
+      : at <= 0 ? rows.length - 1 : at - 1
+    rows[i].focus()
+  }
+  const openedByKey = useRef(false)
+  const onMenuKey = (e: ReactKeyboardEvent) => {
+    const to = ({ ArrowDown: 'next', ArrowUp: 'prev', Home: 'first', End: 'last' } as const)[e.key]
+    if (!to) return
+    if (menuOpen) {
+      e.preventDefault()
+      focusRow(to)
+    } else if (to === 'next') {
+      e.preventDefault()
+      openedByKey.current = true
+      setMenuOpen(true)
+    }
+  }
+  useEffect(() => {
+    if (menuOpen && openedByKey.current) focusRow('first')
+    openedByKey.current = false
+  }, [menuOpen])
 
   /** One row of the menu: icon, name, lock. 44px tall — it is the touch target. */
   const renderMenuRow = ({ mode, icon: Icon }: NavItem, testId: string) => {
@@ -308,7 +361,7 @@ export function NavBar() {
           data-testid="nav-home"
           aria-label={t('nav.home')}
           title={t('nav.home')}
-          className="group flex items-center gap-2.5 shrink-0 cursor-pointer"
+          className={`group flex items-center gap-2.5 shrink-0 cursor-pointer ${HIT}`}
         >
           <span className="grid place-items-center w-8 h-8 rounded-lg bg-gold/15 border border-gold/30 text-gold
             transition-shadow duration-200 group-hover:shadow-[0_0_18px_-4px_var(--color-gold)]">
@@ -337,8 +390,9 @@ export function NavBar() {
           {TRAIN_ITEMS.map(item => renderItem(item))}
         </nav>
 
-        <div ref={menuRef} className="order-2 md:order-3 relative shrink-0">
+        <div ref={menuRef} onKeyDown={onMenuKey} className="order-2 md:order-3 relative shrink-0">
           <button
+            ref={menuButtonRef}
             onClick={() => setMenuOpen(open => !open)}
             data-testid="nav-more"
             aria-haspopup="menu"
@@ -360,8 +414,9 @@ export function NavBar() {
               role="menu"
               data-testid="nav-menu"
               ref={menuPanelRef}
-              className="absolute left-0 top-full mt-2 w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto p-1.5 rounded-xl border border-contrast/12 shadow-[0_18px_50px_-12px_rgba(0,0,0,.8)] z-50"
-              style={{ backgroundColor: 'var(--color-surface-2)', transform: 'translateX(var(--shift, 0px))' }}
+              className="popover-in absolute left-0 top-full mt-2 w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto p-1.5 rounded-xl border border-contrast/12 shadow-[0_18px_50px_-12px_rgba(0,0,0,.8)] z-50"
+              // `translate`, not `transform`: the entrance animates the transform and ends on none.
+              style={{ backgroundColor: 'var(--color-surface-2)', translate: 'var(--shift, 0px)' }}
             >
               {/* The training modes, for the width at which the strip beside
                   this button cannot show all five. */}
@@ -393,12 +448,12 @@ export function NavBar() {
               data-testid="account"
               aria-label={t('nav.accountAndBilling')}
               title={t('nav.accountAndBilling')}
-              className="grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer"
+              className={`grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer ${HIT}`}
             >
               {avatar ? <Avatar id={avatar} initial="" size={22} className="rounded-md" /> : <Settings size={17} />}
             </button>
           )}
-          <LanguageSwitcher />
+          <LanguageSwitcher triggerClassName={HIT} />
           <button
             onClick={toggleSound}
             data-testid="sound-toggle"
@@ -410,7 +465,7 @@ export function NavBar() {
             aria-label={t('nav.sound')}
             aria-pressed={soundEnabled}
             title={soundEnabled ? t('nav.soundOn') : t('nav.soundOff')}
-            className="grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer"
+            className={`grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer ${HIT}`}
           >
             {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
@@ -421,7 +476,7 @@ export function NavBar() {
               data-testid="sign-out"
               aria-label={t('nav.signOut')}
               title={t('nav.signOut')}
-              className="grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
+              className={`grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${HIT}`}
             >
               {signingOut ? <Loader2 size={17} className="animate-spin" /> : <LogOut size={17} />}
             </button>
@@ -444,14 +499,14 @@ export function NavBar() {
         </div>
       </div>
       <div className="hairline" />
-      {guardedSignOut.unsavedCount !== null && (
+      <ModalPresence open={guardedSignOut.unsavedCount !== null}>
         <UnsavedSignOutDialog
-          count={guardedSignOut.unsavedCount}
+          count={guardedSignOut.unsavedCount ?? 0}
           busy={guardedSignOut.busy}
           onStay={guardedSignOut.stay}
           onSignOut={() => void guardedSignOut.signOutAnyway()}
         />
-      )}
+      </ModalPresence>
     </header>
   )
 }

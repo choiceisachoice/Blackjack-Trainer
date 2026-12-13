@@ -27,6 +27,8 @@ import {
 import { getAchievementById, achievementName } from '../services/achievements/achievement-list'
 import { Avatar } from '../components/common/Avatar'
 import { ModalBackdrop } from '../components/common/ModalBackdrop'
+import { ModalPresence } from '../components/common/ModalPresence'
+import { ConfirmDeleteHistoryDialog } from '../components/account/ConfirmDeleteHistoryDialog'
 import { downloadAccountData, type DataFormat } from '../services/report/download-report'
 import { ALL_ACHIEVEMENTS } from '../services/achievements/achievement-list'
 import { casinoAmbient } from '../services/casino-ambient'
@@ -40,6 +42,9 @@ import { usePageMeta } from '../hooks/use-page-meta'
 import { LEGAL_META } from './legal/legal-meta'
 import { activeLocale } from '../i18n'
 import { WithdrawalSection, WITHDRAW_ANCHOR } from '../components/account/WithdrawalSection'
+
+/** An invisible area around a 20px line of text that is a button or a link: 40px to a finger. */
+const TEXT_HIT = 'relative after:absolute after:-inset-x-2 after:-inset-y-2.5'
 
 /**
  * Human-readable label + tone for a subscription status.
@@ -89,7 +94,7 @@ function OperatorLink() {
     <Link
       to="/admin/analytics"
       data-testid="account-admin-analytics"
-      className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-bright"
+      className={`mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-bright ${TEXT_HIT}`}
     >
       <BarChart3 size={15} /> {t('account.adminAnalytics')}
     </Link>
@@ -207,7 +212,7 @@ export function AccountPage() {
   return (
     <div className="app-canvas min-h-screen text-content">
       <div className="max-w-4xl mx-auto px-6 py-14">
-        <Link to="/app" className="inline-flex items-center gap-2 text-sm text-content/60 hover:text-content">
+        <Link to="/app" className={`inline-flex items-center gap-2 text-sm text-content/60 hover:text-content ${TEXT_HIT}`}>
           <ArrowLeft size={16} /> {t('account.backToApp')}
         </Link>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{t('account.title')}</h1>
@@ -225,7 +230,7 @@ export function AccountPage() {
                 <>
                   <div className="flex items-center justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-3">
-                      <span className={`w-10 h-10 rounded-xl grid place-items-center ${plan.tone === 'gold' ? 'bg-gold/12 border border-gold/25 text-gold' : plan.tone === 'warn' ? 'bg-warning/12 border border-warning/25 text-warning' : 'bg-white/5 border border-white/10 text-content/60'}`}>
+                      <span className={`w-10 h-10 shrink-0 rounded-xl grid place-items-center ${plan.tone === 'gold' ? 'bg-gold/12 border border-gold/25 text-gold' : plan.tone === 'warn' ? 'bg-warning/12 border border-warning/25 text-warning' : 'bg-white/5 border border-white/10 text-content/60'}`}>
                         <Crown size={20} />
                       </span>
                       <div>
@@ -290,7 +295,7 @@ export function AccountPage() {
                     <p className="mt-4 text-sm text-error" role="alert">{billingError}</p>
                   )}
                   {!isPro && (
-                    <Link to="/#pricing" className="inline-block mt-4 text-sm text-gold hover:text-gold-bright">{t('account.comparePlans')}</Link>
+                    <Link to="/#pricing" className={`inline-block mt-4 text-sm text-gold hover:text-gold-bright ${TEXT_HIT}`}>{t('account.comparePlans')}</Link>
                   )}
                 </>
               )}
@@ -398,7 +403,7 @@ function ProfileHeader({ onSignOut }: { onSignOut: () => void }) {
           onClick={handleSignOut}
           disabled={signingOut}
           data-testid="account-sign-out"
-          className="inline-flex items-center gap-2 text-sm text-content/60 hover:text-error transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
+          className={`inline-flex items-center gap-2 text-sm text-content/60 hover:text-error transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${TEXT_HIT}`}
         >
           {signingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />} {t('nav.signOut')}
         </button>
@@ -410,14 +415,14 @@ function ProfileHeader({ onSignOut }: { onSignOut: () => void }) {
         <Stat label={t('account.sessions')} value={sessionCount.toLocaleString(activeLocale())} />
         <Stat label={t('account.achievements')} value={`${unlocked} / ${ALL_ACHIEVEMENTS.length}`} />
       </dl>
-      {guardedSignOut.unsavedCount !== null && (
+      <ModalPresence open={guardedSignOut.unsavedCount !== null}>
         <UnsavedSignOutDialog
-          count={guardedSignOut.unsavedCount}
+          count={guardedSignOut.unsavedCount ?? 0}
           busy={guardedSignOut.busy}
           onStay={guardedSignOut.stay}
           onSignOut={() => void guardedSignOut.signOutAnyway()}
         />
-      )}
+      </ModalPresence>
     </section>
   )
 }
@@ -517,7 +522,7 @@ function AvatarPicker({ current, shown, progress, initial, editable }: {
       {saved && !open && (
         <span role="status" className="sr-only" data-testid="account-picture-saved">{t('account.pictureSaved')}</span>
       )}
-      {open && (
+      <ModalPresence open={open}>
         <ModalBackdrop onClose={() => setOpen(false)} z="z-50" scroll testId="account-avatar-backdrop">
           <div
             role="dialog"
@@ -541,7 +546,7 @@ function AvatarPicker({ current, shown, progress, initial, editable }: {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t('common.close')}
-                className="grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-content hover:bg-contrast/5 cursor-pointer"
+                className="relative after:absolute after:-inset-1 grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-content hover:bg-contrast/5 cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -591,7 +596,7 @@ function AvatarPicker({ current, shown, progress, initial, editable }: {
             {problem && <p role="alert" className="mt-4 text-sm text-error">{problem}</p>}
           </div>
         </ModalBackdrop>
-      )}
+      </ModalPresence>
     </div>
   )
 }
@@ -602,7 +607,9 @@ function Stat({ label, value, sub, accent = false }: { label: string; value: str
     <div className="rounded-xl px-4 py-3 bg-contrast/5 border border-contrast/10">
       <dt className="text-xs text-content/50">{label}</dt>
       <dd className={`text-xl font-bold tabular-nums ${accent ? 'text-gold' : 'text-content'}`}>{value}</dd>
-      {sub && <dd className="text-xs text-content/50 truncate">{sub}</dd>}
+      {/* Two lines before anything is cut: "Chercheur de fortune" lost its
+          last word to an ellipsis with a free line under it. */}
+      {sub && <dd className="text-xs text-content/50 line-clamp-2 break-words">{sub}</dd>}
     </div>
   )
 }
@@ -664,7 +671,7 @@ function NameEditor({ current, editable }: { current: string | null; editable: b
             onClick={begin}
             aria-label={t('account.displayName')}
             data-testid="account-edit-name"
-            className="grid place-items-center w-7 h-7 rounded-lg text-content/40 hover:text-gold hover:bg-contrast/5 cursor-pointer transition-colors"
+            className="relative after:absolute after:-inset-1.5 grid place-items-center w-7 h-7 rounded-lg text-content/40 hover:text-gold hover:bg-contrast/5 cursor-pointer transition-colors"
           >
             <Pencil size={14} />
           </button>
@@ -698,7 +705,7 @@ function NameEditor({ current, editable }: { current: string | null; editable: b
       <button
         type="button"
         onClick={() => setEditing(false)}
-        className="text-sm text-content/60 hover:text-content cursor-pointer"
+        className={`text-sm text-content/60 hover:text-content cursor-pointer ${TEXT_HIT}`}
       >
         {t('common.cancel')}
       </button>
@@ -799,6 +806,9 @@ function DataSection() {
   const email = useAuthStore(s => s.user?.email ?? null)
   const resetAllStats = useStatsStore(s => s.resetAllStats)
   const [resetError, setResetError] = useState<string | null>(null)
+  const [resetAsk, setResetAsk] = useState(false)
+  const [resetBusy, setResetBusy] = useState(false)
+  const [resetDone, setResetDone] = useState(false)
   const [busy, setBusy] = useState<DataFormat | null>(null)
   const [exportError, setExportError] = useState(false)
 
@@ -815,15 +825,23 @@ function DataSection() {
     }
   }
 
+  /**
+   * Runs the deletion the dialog confirmed and says how it ended. It used to
+   * end in silence: only "Sessions 34" turning into 0 further up the page
+   * showed that anything had happened.
+   */
   async function deleteHistory() {
-    // Translated: this confirms an irreversible deletion.
-    if (!window.confirm(t('errors.resetConfirm'))) return
     setResetError(null)
+    setResetBusy(true)
     try {
       await resetAllStats()
+      setResetDone(true)
     } catch (e) {
       logFailure('data-reset', e)
       setResetError(t('errors.reset'))
+    } finally {
+      setResetBusy(false)
+      setResetAsk(false)
     }
   }
 
@@ -854,14 +872,22 @@ function DataSection() {
       </div>
       <div className="border-t border-contrast/10 pt-4">
         <button
-          onClick={deleteHistory}
+          onClick={() => { setResetDone(false); setResetAsk(true) }}
           data-testid="account-delete-history"
-          className="text-sm font-semibold text-error hover:underline cursor-pointer"
+          className={`text-sm font-semibold text-error hover:underline cursor-pointer ${TEXT_HIT}`}
         >
           {t('analytics.deleteHistory')}
         </button>
         <p className="mt-1 text-sm text-content/50">{t('account.deleteHistoryHint')}</p>
         {resetError && <p role="alert" className="mt-2 text-sm text-error">{resetError}</p>}
+        {resetDone && <p role="status" className="mt-2 text-sm text-content/70" data-testid="account-history-deleted">{t('analytics.resetDialog.done')}</p>}
+        <ModalPresence open={resetAsk}>
+          <ConfirmDeleteHistoryDialog
+            busy={resetBusy}
+            onKeep={() => setResetAsk(false)}
+            onDelete={() => void deleteHistory()}
+          />
+        </ModalPresence>
       </div>
       <div className="border-t border-contrast/10 pt-4">
         <div className="text-sm font-semibold">{t('account.deleteAccount')}</div>
@@ -871,7 +897,7 @@ function DataSection() {
         <a
           href={`mailto:${LEGAL_META.contactEmail}`}
           data-testid="account-delete-account"
-          className="inline-block mt-2 text-sm text-gold hover:text-gold-bright"
+          className={`inline-block mt-2 text-sm text-gold hover:text-gold-bright ${TEXT_HIT}`}
         >
           {LEGAL_META.contactEmail}
         </a>

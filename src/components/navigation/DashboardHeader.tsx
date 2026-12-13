@@ -55,7 +55,10 @@ export function DashboardHeader({ week }: {
   const fmt = (n: number) => n.toLocaleString(i18n.language)
 
   return (
-    <section className="@container surface rounded-2xl p-5" data-testid="progress-card">
+    // A column, so that when the card is stretched to the height of the one
+    // beside it (768–1279px) the spare room sits between the figures and the
+    // week instead of as ~80px of empty card under its last line.
+    <section className="@container surface rounded-2xl p-5 flex flex-col" data-testid="progress-card">
       <div className="flex items-center gap-4">
         <LevelRing
           level={level.level}
@@ -80,7 +83,15 @@ export function DashboardHeader({ week }: {
 
       <div className="mt-5 pt-4 border-t border-contrast/8">
         {played && lifetimeStats ? (
-          <div className="grid grid-cols-1 @xs:grid-cols-2 gap-x-4 gap-y-2.5 text-[0.8125rem]">
+          // Four figures make two tidy pairs. Three (no streak yet) left the
+          // last alone on a second row beside an empty cell: those run in one
+          // line where the card is wide enough, and wrap where it is not.
+          <div
+            data-testid="stats"
+            className={`text-[0.8125rem] ${streak > 0
+              ? 'grid grid-cols-1 @xs:grid-cols-2 gap-x-4 gap-y-2.5'
+              : 'flex flex-wrap gap-x-6 gap-y-2.5'}`}
+          >
             {streak > 0 && <Stat icon={Flame} label={t('home.stat.streak', { count: streak })} />}
             <Stat icon={Target} label={t('home.stat.accuracy', { pct: Math.round(lifetimeStats.overallAccuracy * 100) })} />
             <Stat icon={Clock} label={formatDuration(lifetimeStats.totalPracticeSeconds)} note={t('home.stat.timeLabel')} />
@@ -102,7 +113,11 @@ export function DashboardHeader({ week }: {
         )}
       </div>
 
-      {week && <div className="mt-5 pt-4 border-t border-contrast/8">{week}</div>}
+      {week && (
+        <div className="mt-auto" data-testid="progress-week">
+          <div className="mt-5 pt-4 border-t border-contrast/8">{week}</div>
+        </div>
+      )}
     </section>
   )
 }

@@ -192,6 +192,19 @@ describe('AchievementEngine', () => {
       accuracy: 0.85,
       details: { type: 'speedDrill', cardsPerRound: 10, speedMs: 500, rcErrors: [] },
     })
+    // One exact round is a recorded session (the Speed Drill saves from one
+    // round), but not a sample: no speed award for it.
+    const oneRound = makeSession({
+      mode: 'speedDrill',
+      totalQuestions: 1,
+      correctAnswers: 1,
+      accuracy: 1,
+      details: { type: 'speedDrill', cardsPerRound: 10, speedMs: 500, rcErrors: [0] },
+    })
+    unlocked = engine.checkAfterSession(oneRound, stats, 0, [oneRound])
+    expect(unlocked.some(a => a.id === 'lightning_fast' || a.id === 'quick_counter')).toBe(false)
+    expect(unlocked.some(a => a.requirement.type === 'speed_drill_perfect')).toBe(false)
+
     unlocked = engine.checkAfterSession(highAcc, stats, 0, [highAcc])
     expect(unlocked.some(a => a.id === 'lightning_fast')).toBe(true)
   })
@@ -749,6 +762,8 @@ describe('AchievementEngine — balance-pass requirement types', () => {
     const normal = makeSession({ mode: 'speedDrill', accuracy: 0.96, details: { type: 'speedDrill', cardsPerRound: 20, speedMs: 1000, rcErrors: [] } })
     expect(unlock(fast)).toContain('blur')
     expect(unlock(normal)).not.toContain('blur')
+    // One round, however clean, is not a result.
+    expect(unlock({ ...fast, totalQuestions: 1, correctAnswers: 1, accuracy: 1 })).not.toContain('blur')
   })
 
   it('casino_deviation_accuracy: Deviation Ace needs 95%+ deviation accuracy', () => {

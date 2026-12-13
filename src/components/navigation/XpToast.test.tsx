@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
-import { XpToast } from './XpToast'
+import { XpToast, TOAST_EXIT_MS } from './XpToast'
 import { useLevelStore } from '../../store/level-store'
 import { LEVELS } from '../../services/level-system'
 
@@ -73,6 +73,33 @@ describe('XpToast', () => {
 
     act(() => { vi.advanceTimersByTime(3000) })
     expect(useLevelStore.getState().lastAward).toBeNull()
+  })
+
+  it('leaves with an exit, as the award toast beside it does, and not in one frame', () => {
+    vi.useFakeTimers()
+    award(40)
+    render(<XpToast />)
+    expect(screen.getByTestId('xp-toast').className).toContain('drop-in')
+
+    act(() => { vi.advanceTimersByTime(2800 - TOAST_EXIT_MS) })
+    const leaving = screen.getByTestId('xp-toast')
+    expect(leaving.className).toContain('drop-out')
+    expect(leaving.className).not.toContain('drop-in')
+
+    act(() => { vi.advanceTimersByTime(TOAST_EXIT_MS) })
+    expect(useLevelStore.getState().lastAward).toBeNull()
+  })
+
+  it('an award that lands while another is leaving arrives, it does not leave', () => {
+    vi.useFakeTimers()
+    award(40, 'xp.source.session', 1)
+    render(<XpToast />)
+    act(() => { vi.advanceTimersByTime(2800 - TOAST_EXIT_MS + 50) })
+    act(() => award(60, 'xp.source.session', 2))
+    expect(screen.getByTestId('xp-toast').className).toContain('drop-in')
+    // And it gets its full time.
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(useLevelStore.getState().lastAward?.id).toBe(2)
   })
 
   it('is polite, not assertive — a reward must not interrupt a screen reader', () => {

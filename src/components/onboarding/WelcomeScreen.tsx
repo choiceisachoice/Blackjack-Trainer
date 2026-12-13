@@ -4,6 +4,7 @@ import { buildWelcomeCopy } from './welcome-content'
 import { PathStrip } from '../plan/PlanToday'
 import { ExampleTag } from '../common/ExampleTag'
 import { CURRICULUM, deriveCurriculum } from '../../services/curriculum'
+import { useScrollParentToTop } from '../../hooks/use-scroll-parent-to-top'
 
 /**
  * Staggered entrance, done in CSS rather than with an animation library.
@@ -32,10 +33,19 @@ const rise = (delay: number, className = '') => ({
 export function WelcomeScreen({ isPro, onStart }: { isPro: boolean; onStart: () => void }) {
   const { t } = useTranslation()
   const copy = buildWelcomeCopy(isPro, t)
+  const rootRef = useScrollParentToTop<HTMLDivElement>()
 
   return (
+    // Not a scroller of its own. It was `overflow-y-auto` while being exactly
+    // as high as its content, so it never scrolled — the shell did — and two
+    // things written against it did nothing: the sticky button (an element
+    // sticks inside its nearest overflow ancestor, and that one had nowhere
+    // to move) and `items-center`, which had no spare height to centre in.
+    // Now the shell's scroller is the only one, and `flex-1` takes the height
+    // the home screen hands down.
     <div
-      className="app-canvas settle-in flex-1 min-h-0 overflow-y-auto flex items-center justify-center"
+      ref={rootRef}
+      className="app-canvas settle-in w-full flex-1 flex items-center justify-center"
       data-testid="welcome-screen"
     >
       {/*
@@ -111,9 +121,17 @@ export function WelcomeScreen({ isPro, onStart }: { isPro: boolean; onStart: () 
           ))}
         </ol>
 
-        {/* On a phone the one button of this screen stays in reach: it was
-            cut by the fold at 390x844 and entirely below it at 360x640. */}
-        <div {...rise(0.58, 'mt-[clamp(1.75rem,4vh,3rem)] max-sm:sticky max-sm:bottom-[calc(0.75rem+var(--cookie-bar,0px))] max-sm:z-10')}>
+        {/* The one button of this screen stays in reach: it was cut by the
+            fold at 390x844, entirely below it at 360x640, and cut again in a
+            short desktop window (1280x600). Sticky at every size — where the
+            screen fits, it has nothing to do. The button alone sticks: the
+            footnote under it is text, and text floating over the steps would
+            be unreadable twice. Behind the button the canvas fades in, so
+            the line of a step it comes to lie over is dimmed out under it
+            and not cut in half by its edge. */}
+        <div {...rise(0.58, `mt-[clamp(1.75rem,4vh,3rem)] sticky bottom-[calc(0.75rem+var(--cookie-bar,0px))] z-10
+          before:absolute before:-z-10 before:-inset-x-5 before:-top-7 before:-bottom-3 before:pointer-events-none
+          before:bg-gradient-to-t before:from-casino-bg before:from-65% before:to-transparent`)}>
           <button
             onClick={onStart}
             data-testid="welcome-start"
@@ -125,13 +143,13 @@ export function WelcomeScreen({ isPro, onStart }: { isPro: boolean; onStart: () 
             {copy.cta}
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
           </button>
-
-          {copy.footnote && (
-            <p className="mt-4 text-sm text-content/40 max-w-[52ch]" data-testid="welcome-footnote">
-              {copy.footnote}
-            </p>
-          )}
         </div>
+
+        {copy.footnote && (
+          <p {...rise(0.62, 'mt-4 text-sm text-content/40 max-w-[52ch]')} data-testid="welcome-footnote">
+            {copy.footnote}
+          </p>
+        )}
         </div>
 
         {/* What the three steps lead to, on a screen wide enough to show it:

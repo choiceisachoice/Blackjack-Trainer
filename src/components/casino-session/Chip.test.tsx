@@ -74,4 +74,18 @@ describe('ChipStack', () => {
     expect(screen.getByTestId('bet-stack')).toHaveAttribute('data-outcome', 'loss')
     expect(screen.queryByTestId('payout-stack')).not.toBeInTheDocument()
   })
+
+  it('a surrendered bet is cut in two: half stays in the circle, half is taken', () => {
+    const { container } = render(<ChipStack amount={50} outcome="half" />)
+    expect(screen.getByTestId('bet-stack')).toHaveAttribute('data-outcome', 'half')
+    expect(screen.getByTestId('surrender-stack')).toBeInTheDocument()
+    // Both halves are $25, and only the one that stays says so twice over: one label each.
+    expect([...container.querySelectorAll('text')].map(t => t.textContent)).toEqual(['$25', '$25'])
+    expect(screen.queryByTestId('payout-stack')).not.toBeInTheDocument()
+  })
+
+  it('half of an odd bet is shown to the cent', () => {
+    const { container } = render(<ChipStack amount={25} outcome="half" />)
+    expect(container.querySelector('text')?.textContent).toBe('$12.50')
+  })
 })

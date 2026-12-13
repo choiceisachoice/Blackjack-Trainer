@@ -17,7 +17,7 @@ export function ToolHeader({ title, intro }: ToolHeaderProps) {
   const { t } = useTranslation()
   return (
     <header data-testid="tool-header">
-      <p className="text-[0.6875rem] sm:text-xs font-semibold tracking-[0.18em] uppercase text-gold">{t('tools.free')}</p>
+      <p data-tool-eyebrow className="text-[0.6875rem] sm:text-xs font-semibold tracking-[0.18em] uppercase text-gold">{t('tools.free')}</p>
       <h1 className="mt-2 text-[1.75rem] sm:text-3xl lg:text-[2rem] font-extrabold tracking-tight leading-tight text-balance text-gold-gradient">{title}</h1>
       <p data-tool-intro className="mt-2.5 text-[0.95rem] text-content/65 leading-relaxed max-w-[60ch]">{intro}</p>
     </header>

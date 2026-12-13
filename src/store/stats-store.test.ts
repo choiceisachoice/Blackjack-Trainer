@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { useStatsStore } from './stats-store'
+import { forgetHistory, useStatsStore } from './stats-store'
 import { useLevelStore } from './level-store'
 import { useAchievementStore } from './achievement-store'
 import { useChallengeStore } from './challenge-store'
@@ -437,5 +437,17 @@ describe('recording a session that ended earlier', () => {
     expect(daily).not.toHaveBeenCalled()
     await useStatsStore.getState().recordSession({ ...base, startTime: now - 60_000 })
     expect(weekly).toHaveBeenCalledOnce()
+  })
+})
+
+describe('forgetHistory', () => {
+  it('disowns a read that comes back after the account left', async () => {
+    let answer: (s: TrainingSessionResult[]) => void = () => {}
+    mockedStorage.getAllSessionResults.mockImplementationOnce(() => new Promise(resolve => { answer = resolve }))
+    const reading = useStatsStore.getState().loadStats()
+    forgetHistory()
+    answer([makeSession()])
+    await reading
+    expect(useStatsStore.getState()).toMatchObject({ sessions: [], lifetimeStats: null, loaded: false, isLoading: false })
   })
 })

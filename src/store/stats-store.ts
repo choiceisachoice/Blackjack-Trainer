@@ -25,6 +25,15 @@ export interface StatsStoreState {
   lifetimeStats: LifetimeStats | null
   /** Whether initial load is in progress. */
   isLoading: boolean
+  /**
+   * Whether a load has been tried and has ended, well or badly.
+   *
+   * Not the same as "there are sessions": a new account has none, and a load
+   * that failed with nothing to fall back to leaves `lifetimeStats` null. The
+   * plan waits for this before it paints (`PlanGate`), so it is drawn once,
+   * from the history, and not first as a stranger's and then again.
+   */
+  loaded: boolean
 }
 
 /** Actions for the stats store. */
@@ -89,6 +98,21 @@ export interface StatsStoreActions {
 
 export type StatsStore = StatsStoreState & StatsStoreActions
 
+/** Moves on with every account that leaves; a read remembers the one it was for. */
+let account = 0
+
+/**
+ * Empties the history in memory because the account it belongs to is gone.
+ *
+ * A read still on its way is disowned with it: a screen that was mounted
+ * during a sign-out asks for the history once more, and that answer arrived
+ * after the wipe and stood there, marked as loaded, for whoever signed in next.
+ */
+export function forgetHistory(): void {
+  account++
+  useStatsStore.setState({ sessions: [], lifetimeStats: null, isLoading: false, loaded: false })
+}
+
 /**
  * Zustand store for training statistics and session history.
  *
@@ -98,19 +122,22 @@ export const useStatsStore = create<StatsStore>((set, get) => ({
   sessions: [],
   lifetimeStats: null,
   isLoading: false,
+  loaded: false,
 
   async loadStats() {
+    const readFor = account
     set({ isLoading: true })
     try {
       // One read. The lifetime figures are derived from the same list rather
       // than asked for separately, which fetched the whole history a second
       // time — and could answer from a different moment than the list.
       const sessions = await storage.getAllSessionResults()
+      if (readFor !== account) return
       // Sort newest first
       sessions.sort(
         (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
       )
-      set({ sessions, lifetimeStats: computeLifetimeStats(sessions), isLoading: false })
+      set({ sessions, lifetimeStats: computeLifetimeStats(sessions), isLoading: false, loaded: true })
     } catch (e) {
       /*
        * The cloud could not be read: no network, or a request that never
@@ -129,14 +156,15 @@ export const useStatsStore = create<StatsStore>((set, get) => ({
           fallback = await getDeviceSessionResults()
         } catch { /* storage unavailable: nothing to fall back to */ }
       }
+      if (readFor !== account) return
       // Checked again after the await: a session finished meanwhile wins.
       if (fallback.length > 0 && get().sessions.length === 0) {
         fallback.sort(
           (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
         )
-        set({ sessions: fallback, lifetimeStats: computeLifetimeStats(fallback), isLoading: false })
+        set({ sessions: fallback, lifetimeStats: computeLifetimeStats(fallback), isLoading: false, loaded: true })
       } else {
-        set({ isLoading: false })
+        set({ isLoading: false, loaded: true })
       }
     }
   },

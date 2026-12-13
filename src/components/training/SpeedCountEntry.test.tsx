@@ -71,6 +71,21 @@ describe('the count entry', () => {
     expect(input.value).toBe('1')
   })
 
+  it('turns the sign for a keypad without a minus key', () => {
+    render(<Harness />)
+    const input = screen.getByTestId('count-input') as HTMLInputElement
+    // Empty: the minus is set, and the digits typed after it are negative.
+    fireEvent.click(screen.getByTestId('flip-sign'))
+    expect(input.value).toBe('−')
+    fireEvent.change(input, { target: { value: '−4' } })
+    expect(input.value).toBe('−4')
+    fireEvent.click(screen.getByTestId('flip-sign'))
+    expect(input.value).toBe('4')
+    fireEvent.click(screen.getByTestId('flip-sign'))
+    expect(input.value).toBe('−4')
+    expect(screen.getByRole('button', { name: 'Change the sign' })).toBeInTheDocument()
+  })
+
   it('steps with the arrow keys in the field', () => {
     render(<Harness />)
     const input = screen.getByTestId('count-input') as HTMLInputElement
@@ -86,6 +101,11 @@ describe('the count entry', () => {
     const input = screen.getByTestId('count-input') as HTMLInputElement
     fireEvent.change(input, { target: { value: '4x' } })
     expect(input.value).toBe('4')
+    // Hi-Lo has no half points, and no count has six digits.
+    fireEvent.change(input, { target: { value: '4,5' } })
+    expect(input.value).toBe('4')
+    fireEvent.change(input, { target: { value: '-123456' } })
+    expect(input.value).toBe('−123')
   })
 
   it('prints the chips signed, as the app prints counts', () => {
@@ -98,6 +118,13 @@ describe('the count entry', () => {
   it('asks the question on the felt', () => {
     render(<Harness />)
     expect(screen.getByTestId('count-question')).toHaveTextContent('What is the Running Count?')
+  })
+
+  it('keeps a half point where half points are accepted', () => {
+    const onDraft = vi.fn()
+    render(<SpeedCountEntry draft="" onDraft={onDraft} onSubmit={() => {}} picks={[0]} fractional />)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '-1.5' } })
+    expect(onDraft).toHaveBeenCalledWith('−1.5')
   })
 
   it('says when half points are accepted', () => {

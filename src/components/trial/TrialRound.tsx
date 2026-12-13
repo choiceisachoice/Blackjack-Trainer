@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { modalOpen } from '../common/modal-open'
 import { useTranslation } from 'react-i18next'
 import { Check, X } from 'lucide-react'
 import { useGameLoop, type TableHouse } from '../casino-session/useGameLoop'
 import { CasinoTable } from '../casino-session/CasinoTable'
 import { ActionButtons, InsurancePrompt } from '../casino-session/ActionButtons'
 import { turnOptions, useAutoStand } from '../casino-session/table-turn'
+import { withoutKeyHintOnTouch } from '../casino-session/helpers'
 import { guestTableConfig } from '../casino-session/trial-table'
 import { ACTION_KEY } from '../training/deviation-utils'
 import { Action } from '../../engine/rules/types'
@@ -156,7 +158,7 @@ function GuestTable({ onAgain }: { onAgain: () => void }) {
   const step = state.gameStep
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || modalOpen()) return
       const target = e.target instanceof HTMLElement ? e.target : null
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
       const box = frame.current?.getBoundingClientRect()
@@ -222,6 +224,7 @@ function GuestTable({ onAgain }: { onAgain: () => void }) {
           boxes={state.boxes}
           surrenderedHands={state.surrenderedHands}
           humanBoxSettlements={state.humanBoxSettlements}
+          humanHandSettlements={state.humanHandSettlements}
           humanVisibleCards={state.humanVisibleCards}
           activeHandIndex={state.activeHandIndex}
           currentBet={state.currentBet}
@@ -250,12 +253,6 @@ function GuestTable({ onAgain }: { onAgain: () => void }) {
       controls={controls}
     />
   )
-}
-
-/** "Next Hand (Enter)" on a keyboard; on a touch screen there is no Enter to name. */
-function withoutKeyHintOnTouch(label: string): string {
-  const touch = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
-  return touch ? label.replace(/\s*\([^)]*\)\s*$/, '') : label
 }
 
 /**

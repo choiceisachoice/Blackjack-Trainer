@@ -1,6 +1,7 @@
 import { ArrowRight, Spade } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ENTRY_OPTIONS, type EntryOption } from '../../services/starting-point'
+import { useScrollParentToTop } from '../../hooks/use-scroll-parent-to-top'
 
 /**
  * Staggered entrance in CSS. See WelcomeScreen for why this is not a JS
@@ -38,8 +39,11 @@ export function StartingPoint({
   onSkip?: () => void
 }) {
   const { t } = useTranslation()
+  // Opens at its heading, whatever the welcome screen was scrolled to.
+  const rootRef = useScrollParentToTop<HTMLDivElement>()
   return (
-    <div className="app-canvas flex-1 overflow-y-auto" data-testid="starting-point">
+    // The shell scrolls; this is as high as its content (see WelcomeScreen).
+    <div ref={rootRef} className="app-canvas w-full flex-1" data-testid="starting-point">
       <div className="max-w-2xl mx-auto px-4 md:px-6 py-10 md:py-14">
         <header>
           <span className="grid place-items-center w-11 h-11 rounded-xl text-gold bg-gold/10 border border-gold/20 mb-5">

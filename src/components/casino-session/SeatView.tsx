@@ -17,10 +17,49 @@ const SETTLEMENT_KEY: Record<HandOutcome, string> = {
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Card } from '../../engine/shoe/types'
 import type { BotPlayer, BotRoundResult, BotTurnHandView } from '../../engine/casino-session/types'
-import { AnimatedTableCard, BotStatusBadge } from './CardComponents'
+import { AnimatedTableCard, BotStatusBadge, DealScaled } from './CardComponents'
 import { ChipStack, type ChipOutcome } from './Chip'
-import { formatDollar, handValueStr, TABLE_CARD } from './helpers'
+import { formatDollar, handValueStr, isSettledStep, TABLE_CARD } from './helpers'
 import type { BotStatus, GameStep } from './helpers'
+import { useLandedCount } from './useLandedCount'
+
+/** How one hand ended and what it paid. */
+export interface HandSettlement {
+  result: HandOutcome
+  profit: number
+}
+
+/**
+ * The word in front of the player's figure.
+ *
+ * Three results are not what their name says once the insurance is in the
+ * figure: a hand lost to a dealer blackjack and made whole by its insurance is
+ * not a "loss of $0", it was insured; a blackjack that pushed against the
+ * dealer's and was paid by its insurance is not a "push +$25", it took even
+ * money. And a surrender is spelled out where the line has the room.
+ *
+ * @param settlement - The box's result and figure
+ * @param fullWords - The seat is wide enough for a whole word
+ */
+function settlementKey(settlement: HandSettlement, fullWords: boolean): string {
+  if (settlement.result === 'loss' && settlement.profit === 0) return 'casino.table.resultInsured'
+  if (settlement.result === 'push' && settlement.profit > 0) return 'casino.table.resultEvenMoney'
+  if (settlement.result === 'surrender' && fullWords) return 'casino.table.resultSurrenderFull'
+  return SETTLEMENT_KEY[settlement.result]
+}
+
+/** The largest a label is drawn back up inside a row of hands that was scaled down. */
+const LABEL_BOOST_MAX = 1.6
+
+/** How far a label is drawn back up in a group scaled to `scale`: to its own size, within reason. */
+function labelBoost(scale: number): number {
+  return scale < 1 ? Math.min(LABEL_BOOST_MAX, 1 / scale) : 1
+}
+
+/** A label's zoom: the row's own (`--label-zoom`, set by the table), times the hand's. */
+function labelZoom(boost: number): string {
+  return boost > 1 ? `calc(var(--label-zoom, 1) * ${boost.toFixed(3)})` : 'var(--label-zoom, 1)'
+}
 
 const CARD_W = TABLE_CARD.width
 const CARD_STEP = TABLE_CARD.step
@@ -40,8 +79,13 @@ const SPLIT_GAP = 10
  * `reach` is how far to the right the fan may extend (a single hand may run
  * over its box into the free part of its seat). Only a hand too long for its
  * reach tightens its step, and a box narrower than one card scales the hand.
+ *
+ * **The total waits for the card.** It is worked out from the cards that have
+ * landed (`useLandedCount`), not from the ones dealt: the number used to be on
+ * the felt 0.6 s before the card that made it, and a bust was announced over a
+ * hand that did not show it yet.
  */
-function Hand({ cards, animateFrom = 0, totalClass = 'text-sm', width = HAND_BASE, reach = width, moment = null }: {
+function Hand({ cards, animateFrom = 0, totalClass = 'text-sm', width = HAND_BASE, reach = width, moment = null, boost = 1 }: {
   cards: Card[]; animateFrom?: number; totalClass?: string
   /** A blackjack or a win, from the seat; a bust the hand sees for itself. */
   moment?: HandMoment | null
@@ -49,14 +93,20 @@ function Hand({ cards, animateFrom = 0, totalClass = 'text-sm', width = HAND_BAS
   width?: number
   /** How far from the box's left edge the last card may end. */
   reach?: number
+  /** How far the total is drawn back up when the hand stands in a scaled-down group. */
+  boost?: number
 }) {
   const scale = Math.min(1, width / (CARD_W + 10))
   const room = Math.max(CARD_W, reach / scale)
   const step = cards.length > 1 ? Math.min(CARD_STEP, (room - CARD_W) / (cards.length - 1)) : CARD_STEP
+  // What is on the felt: a card in the air is not part of the total yet.
+  const landed = useLandedCount(cards.length)
+  const down = landed < cards.length ? cards.slice(0, landed) : cards
   // A bust is on the table the moment the card that causes it is: no seat has
   // to tell the hand. It outranks anything the seat says.
-  const bust = cards.length > 2 && Number(handValueStr(cards)) > 21
-  const shown: HandMoment | null = bust ? 'bust' : moment
+  const bust = down.length > 2 && Number(handValueStr(down)) > 21
+  // A blackjack is one when its second card is down, not while it flies.
+  const shown: HandMoment | null = bust ? 'bust' : landed >= cards.length ? moment : null
   const fan = CARD_W + step * Math.max(0, cards.length - 1)
   return (
     <div
@@ -74,12 +124,16 @@ function Hand({ cards, animateFrom = 0, totalClass = 'text-sm', width = HAND_BAS
             className="absolute top-0 transition-[filter] duration-500"
             style={{ zIndex: ci, left: ci * step, filter: bust ? 'grayscale(0.7) brightness(0.62)' : undefined }}
           >
-            <AnimatedTableCard card={c} animateIn={ci >= animateFrom} size="player" />
+            <DealScaled scale={scale}><AnimatedTableCard card={c} animateIn={ci >= animateFrom} size="player" /></DealScaled>
           </div>
         ))}
         {shown && <HandBanner key={shown} moment={shown} left={fan / 2} />}
       </div>
-      <span className={`${totalClass} text-white/90 font-bold ${cards.length === 0 ? 'invisible' : ''}`} style={{ zoom: 'var(--label-zoom, 1)' }}>{cards.length === 0 ? '0' : handValueStr(cards)}</span>
+      <span
+        className={`${totalClass} text-white/90 font-bold ${boost > 1 ? 'leading-none' : ''} ${down.length === 0 ? 'invisible' : ''}`}
+        style={{ zoom: labelZoom(boost) }}
+        data-testid="hand-total"
+      >{down.length === 0 ? '0' : handValueStr(down)}</span>
     </div>
   )
 }
@@ -99,6 +153,14 @@ const MOMENT_STYLE: Record<HandMoment, { key: string; className: string }> = {
 }
 
 /**
+ * The small result tag on one hand of a split. Solid, in the plates' colours:
+ * red letters on a see-through black ran into the pips underneath.
+ */
+function splitTagClass(profit: number): string {
+  return profit > 0 ? 'bg-[#15803d] text-white' : profit < 0 ? 'bg-[#c8102e] text-white' : 'bg-[#26282e] text-white'
+}
+
+/**
  * What happened to a hand, said on the hand.
  *
  * A blackjack, a bust and a win used to be a word in small type under the
@@ -109,7 +171,11 @@ const MOMENT_STYLE: Record<HandMoment, { key: string; className: string }> = {
  * It enters by scale, never by opacity: a result must be readable even if an
  * animation frame is dropped (the rule this table follows for every result).
  */
-function HandBanner({ moment, left }: { moment: HandMoment; left: number }) {
+export function HandBanner({ moment, left }: {
+  moment: HandMoment
+  /** The centre of the hand's fan, from the left edge of its box. */
+  left: number
+}) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
   const style = MOMENT_STYLE[moment]
@@ -175,12 +241,25 @@ const SPLIT_ROW_GAP = 8
  * row costs width, which it does not. Then the whole group is scaled to the
  * seat's width, and to a height that stops short of the dealer.
  *
+ * On an upright phone the player's own row has no neighbour — the other
+ * players sit in a row of their own above it — and there the hands had the
+ * height against them instead: four hands in two rows were scaled to 0.67,
+ * cards 34px wide and totals in 6px type, with the felt free on both sides.
+ * A seat that is told it has the row to itself (`wide`) lays its hands in one
+ * row across that room.
+ *
  * @param slotWidth - The seat's width, in table units
  * @param hands - How many hands the seat holds
+ * @param wide - Room the hands may take instead of the seat's own width, when
+ *   nobody sits beside it; they then stand in one row
  */
-function splitLayout(slotWidth: number, hands: number): {
+function splitLayout(slotWidth: number, hands: number, wide?: number): {
   perRow: number; rows: number; width: number; height: number; scale: number
 } {
+  if (wide !== undefined && wide > slotWidth && hands > 2) {
+    const width = hands * HAND_BASE + (hands - 1) * SPLIT_GAP
+    return { perRow: hands, rows: 1, width, height: SPLIT_HAND_HEIGHT, scale: Math.min(1, (wide - 8) / width) }
+  }
   const perRow = hands <= 2 ? hands : Math.ceil(hands / 2)
   const rows = Math.ceil(hands / perRow)
   const width = perRow * HAND_BASE + (perRow - 1) * SPLIT_GAP
@@ -216,7 +295,9 @@ function NamePlate({ name, bankroll, you }: { name: string; bankroll: number; yo
       >
         {you ? `★ ${t('casino.table.you')}` : name}
       </span>
-      <span className="text-[0.6875rem] text-white/40 tabular-nums [.stacked-bots_&]:hidden">{formatDollar(bankroll)}</span>
+      {/* 60%, not 40%: on the felt's darker lower half the figure measured 3.8:1.
+          Drawn back up with the name wherever the table is drawn small. */}
+      <span className="text-[0.6875rem] text-white/60 tabular-nums [.stacked-bots_&]:hidden" style={{ zoom: 'var(--label-zoom, 1)' }}>{formatDollar(bankroll)}</span>
     </div>
   )
 }
@@ -426,6 +507,26 @@ interface HumanSeatProps {
    * taken off the table, and — on the player's last hand — joined by another.
    */
   pick?: SeatPick
+  /**
+   * How each of this seat's hands ended, in the order of `humanHands`; read
+   * after a split, where the seat's one figure cannot say which hand won.
+   */
+  handResults?: (HandSettlement | undefined)[]
+  /** Room split hands may take when nobody sits beside this seat (see `splitLayout`). */
+  splitWidth?: number
+  /**
+   * This box's number, from 1, when the player holds several: the label under
+   * its circle for the whole round, not only while bets are placed.
+   */
+  handNumber?: number
+  /**
+   * Whether this box carries the player's name and bankroll. With several
+   * boxes only one does: three "★ YOU $5,212.50" in a row read as three
+   * players with the same stack.
+   */
+  plate?: boolean
+  /** The seat has room for whole words ("Surrender", not "Surr"). */
+  fullWords?: boolean
 }
 
 /** What a hand on the felt offers while bets are placed. */
@@ -455,6 +556,11 @@ export function HumanSeat({
   isDimmed,
   slotWidth = 200,
   pick,
+  handResults,
+  splitWidth,
+  handNumber,
+  plate = true,
+  fullWords = true,
 }: HumanSeatProps) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
@@ -464,10 +570,13 @@ export function HumanSeat({
   // used to show the opening bet only, so doubling $20 still read $20.
   const stake = currentBet * humanHands.reduce((n, _, i) => n + (handDoubled.has(i) ? 2 : 1), 0)
   const box = handBoxes(slotWidth, humanHands.length)
-  const split = splitLayout(slotWidth, humanHands.length)
-  // Where the chips go once the hand is settled. A surrender loses (half) the bet.
-  const humanOutcome: ChipOutcome = gameStep !== 'settlement' || !humanSettlement ? null
-    : humanSettlement.result === 'surrender' ? 'loss'
+  const split = splitLayout(slotWidth, humanHands.length, splitWidth)
+  const boost = labelBoost(split.scale)
+  // Settled, and on the felt as settled until the next bet.
+  const settled = isSettledStep(gameStep)
+  // Where the chips go once the hand is settled. A surrender loses half the bet.
+  const humanOutcome: ChipOutcome = !settled || !humanSettlement ? null
+    : humanSettlement.result === 'surrender' ? 'half'
     : humanSettlement.result
   // A natural shows as soon as both cards are down, not at settlement.
   const shownCards = humanCards.slice(0, humanVisibleCards)
@@ -496,9 +605,13 @@ export function HumanSeat({
           data-testid="split-hands"
           data-rows={split.rows}
         >
+          <DealScaled scale={split.scale}>
           {humanHands.map((hand, i) => {
             const playing = gameStep === 'human_playing'
             const isActive = playing && i === activeHandIndex
+            // How this hand ended. The seat's line gives the box's net figure;
+            // which hand won and which lost was nowhere.
+            const ended = settled ? handResults?.[i] : undefined
             return (
               <motion.div
                 key={`hand-${i}`}
@@ -514,7 +627,8 @@ export function HumanSeat({
                 data-active={isActive}
                 aria-label={t('casino.table.handNo', { n: i + 1 })}
               >
-                <Hand cards={hand} animateFrom={1} totalClass="text-[0.8125rem]" width={box.width} reach={box.reach} />
+                <Hand cards={hand} animateFrom={1} totalClass="text-[0.8125rem]" width={box.width} reach={box.reach} boost={boost}
+                  moment={ended?.result === 'win' ? 'win' : null} />
                 {/* Which hand is being played: a line of light under it. A
                     frame round the cards was a box inside the seat's own
                     highlight, and at the edge of a seat it lay on the
@@ -522,14 +636,28 @@ export function HumanSeat({
                 {isActive && (
                   <span aria-hidden className="absolute -bottom-0.5 left-2 right-2 h-[3px] rounded-full bg-gold shadow-[0_0_10px_rgba(212,168,71,.9)]" />
                 )}
-                {handDoubled.has(i) && (
-                  <span className="absolute top-1 right-1 z-30 rounded px-1 text-[0.625rem] font-bold bg-gold text-on-gold">
-                    {t('casino.table.doubled')}
-                  </span>
-                )}
+                {/* One corner, one under the other: "Doubled" and the result
+                    side by side are wider than a hand in German. */}
+                <span className="absolute top-1 right-1 z-30 flex flex-col items-end gap-0.5" style={{ zoom: boost > 1 ? boost : undefined }}>
+                  {handDoubled.has(i) && (
+                    <span className="rounded px-1 text-[0.625rem] font-bold bg-gold text-on-gold" data-testid="hand-doubled">
+                      {t('casino.table.doubled')}
+                    </span>
+                  )}
+                  {/* A win has its plate across the cards; the word again in
+                      the corner was the same thing twice on one hand. */}
+                  {ended && ended.result !== 'win' && (
+                    <span
+                      className={`rounded px-1 text-[0.625rem] font-bold ${splitTagClass(ended.profit)}`}
+                      data-testid="split-hand-result"
+                      data-result={ended.result}
+                    >{t(SETTLEMENT_KEY[ended.result])}</span>
+                  )}
+                </span>
               </motion.div>
             )
           })}
+          </DealScaled>
         </div>
       ) : (
         <Hand cards={shownCards} totalClass="text-sm" width={box.width} reach={box.reach} moment={humanMoment} />
@@ -541,25 +669,24 @@ export function HumanSeat({
         Transform only — a frozen frame loop must leave it small-then-settling,
         never absent.
       */
-      result={humanSettlement && gameStep === 'settlement' ? (
+      result={humanSettlement && settled ? (
         <motion.div
           initial={reduced ? false : { scale: 0.8 }}
           animate={{ scale: 1 }}
           className={resultClass(humanSettlement.result, humanSettlement.profit)}
           data-testid="human-settlement"
         >
-          {/* A hand lost to a dealer blackjack and made whole by its insurance
-              is not a "loss of $0": it was insured, and came out even. */}
-          {t(humanSettlement.result === 'loss' && humanSettlement.profit === 0
-            ? 'casino.table.resultInsured'
-            : SETTLEMENT_KEY[humanSettlement.result])} {humanSettlement.profit > 0 ? '+' : ''}{formatDollar(humanSettlement.profit)}
+          {/* The word is not always the result's own: see `settlementKey`. */}
+          {t(settlementKey(humanSettlement, fullWords))} {humanSettlement.profit > 0 ? '+' : ''}{formatDollar(humanSettlement.profit)}
         </motion.div>
-      ) : pick?.numbered ? (
-        <span className={`text-[0.75rem] font-semibold uppercase tracking-wide ${pick.selected ? 'text-gold-bright' : 'text-white/55'}`}>
-          {t('casino.table.handNo', { n: pick.index + 1 })}
+      ) : isSurrendered ? null : pick?.numbered || handNumber !== undefined ? (
+        // With several boxes each is "Hand n" for the whole round: only one
+        // of them carries the player's name.
+        <span className={`text-[0.75rem] font-semibold uppercase tracking-wide ${pick?.selected ? 'text-gold-bright' : 'text-white/55'}`} data-testid="hand-number">
+          {t('casino.table.handNo', { n: handNumber ?? (pick ? pick.index + 1 : 1) })}
         </span>
       ) : null}
-      name={<NamePlate name={t('casino.table.you')} bankroll={bankroll} you />}
+      name={plate ? <NamePlate name={t('casino.table.you')} bankroll={bankroll} you /> : null}
       status={isSurrendered ? <span className="text-[0.65rem] text-warning font-semibold">{t('casino.table.surrendered')}</span> : null}
     />
   )
@@ -580,6 +707,8 @@ interface BotSeatProps {
   splitHands?: BotTurnHandView[]
   /** Width of this seat's slot on the table, in table units. */
   slotWidth?: number
+  /** The seat has room for whole words ("Surrender", not "Surr"). */
+  fullWords?: boolean
 }
 
 export function BotSeat({
@@ -593,6 +722,7 @@ export function BotSeat({
   activeSplitHand,
   splitHands,
   slotWidth = 200,
+  fullWords = true,
 }: BotSeatProps) {
   const { t } = useTranslation()
   const reducedBot = useReducedMotion()
@@ -603,12 +733,15 @@ export function BotSeat({
   // whole round, so a bot that doubled $25 kept one chip and was then paid
   // $50 — right money, wrong picture. The engine plays a bot's turn in one go
   // and the table replays it, so the extra chips appear once the bot has acted.
-  const acted = gameStep === 'settlement' || gameStep === 'dealer_playing' || (botStatus !== 'wait' && botStatus !== 'thinking')
+  // Settled, and on the felt as settled until the next bet.
+  const settled = isSettledStep(gameStep)
+  const acted = settled || gameStep === 'dealer_playing' || (botStatus !== 'wait' && botStatus !== 'thinking')
   const botStake = acted && bot.hands.length > 0 ? bot.hands.reduce((sum, h) => sum + h.bet, 0) : bot.currentBet
   const single = handBoxes(slotWidth, 1)
   const split = handBoxes(slotWidth, showSplitHands ? splitHands.filter(v => v.cards.length > 0).length : 1)
 
-  const botOutcome: ChipOutcome = gameStep !== 'settlement' || !botSettlement ? null
+  const botOutcome: ChipOutcome = !settled || !botSettlement ? null
+    : botSettlement.result === 'surrender' && !hasSplit ? 'half'
     : botSettlement.profit > 0 ? 'win' : botSettlement.profit < 0 ? 'loss' : 'push'
 
   // What lies in front of the bot. Three cases: the split hands as the replay
@@ -621,6 +754,7 @@ export function BotSeat({
       // The same layout as the player's split hands: inside the seat, two
       // rows from the third hand on.
       const fit = splitLayout(slotWidth, splitHands.length)
+      const boost = labelBoost(fit.scale)
       cards = (
         <div
           className="shrink-0 flex flex-wrap content-end justify-center"
@@ -633,6 +767,7 @@ export function BotSeat({
           }}
           data-testid="split-hands"
         >
+          <DealScaled scale={fit.scale}>
           {splitHands.map((view, hi) => {
             const shownCards = view.cards
             if (shownCards.length === 0) return null
@@ -657,19 +792,19 @@ export function BotSeat({
                 style={{ transition: 'opacity 0.4s ease', width: HAND_BASE, height: SPLIT_HAND_HEIGHT }}
                 data-testid="split-hand"
                 aria-label={t('casino.table.handShort', { n: hi + 1 })}>
-                <Hand cards={shownCards} animateFrom={1} totalClass="text-[0.8125rem]" width={split.width} reach={split.reach}
-                  moment={gameStep === 'settlement' && hand?.result === 'win' ? 'win' : null} />
+                <Hand cards={shownCards} animateFrom={1} totalClass="text-[0.8125rem]" width={split.width} reach={split.reach} boost={boost}
+                  moment={settled && hand?.result === 'win' ? 'win' : null} />
                 {hasActiveHand && isHandActive && (
                   <span aria-hidden className="absolute -bottom-0.5 left-2 right-2 h-[3px] rounded-full bg-gold shadow-[0_0_10px_rgba(212,168,71,.9)]" />
                 )}
-                {resultLabel && gameStep === 'settlement' && (
-                  <span className={`absolute top-1 right-1 z-30 rounded px-1 text-[0.625rem] font-bold bg-black/70 ${
-                    (hand?.profit ?? 0) > 0 ? 'text-success' : (hand?.profit ?? 0) < 0 ? 'text-error' : 'text-white/70'
-                  }`}>{resultLabel}</span>
+                {/* A win has its plate across the cards; the corner said it a second time. */}
+                {resultLabel && settled && hand?.result !== 'win' && (
+                  <span className={`absolute top-1 right-1 z-30 rounded px-1 text-[0.625rem] font-bold ${splitTagClass(hand?.profit ?? 0)}`} style={{ zoom: boost > 1 ? boost : undefined }} data-testid="split-hand-result">{resultLabel}</span>
                 )}
               </motion.div>
             )
           })}
+          </DealScaled>
         </div>
       )
     } else if (hasSplit) {
@@ -680,7 +815,7 @@ export function BotSeat({
       const hand = bot.hands[0]
       const visibleCards = hand && visibleLimit !== undefined ? hand.cards.slice(0, visibleLimit) : hand?.cards ?? []
       const moment: HandMoment | null = isNatural(visibleCards, false) ? 'blackjack'
-        : gameStep === 'settlement' && (botSettlement?.profit ?? 0) > 0 ? 'win' : null
+        : settled && (botSettlement?.profit ?? 0) > 0 ? 'win' : null
       cards = <Hand cards={visibleCards} totalClass="text-sm" width={single.width} reach={single.reach} moment={moment} />
     }
   }
@@ -693,9 +828,9 @@ export function BotSeat({
       active={isActivePlayer}
       cards={cards}
       spot={<BetSpot amount={botStake} outcome={botOutcome} payout={botSettlement?.profit} />}
-      result={botSettlement && gameStep === 'settlement' ? (
+      result={botSettlement && settled ? (
         <span className={resultClass(hasSplit || botSettlement.result !== 'blackjack' ? 'win' : 'blackjack', botSettlement.profit)} data-testid="bot-settlement">
-          {hasSplit ? `${t('casino.table.total')}: ` : `${botSettlement.result === 'blackjack' ? t('casino.table.resultBlackjack') : botSettlement.result === 'win' ? t('casino.table.resultWin') : botSettlement.result === 'push' ? t('casino.table.resultPush') : botSettlement.result === 'surrender' ? t('casino.table.resultSurrender') : t('casino.table.resultLoss')} `}
+          {hasSplit ? `${t('casino.table.total')}: ` : `${botSettlement.result === 'blackjack' ? t('casino.table.resultBlackjack') : botSettlement.result === 'win' ? t('casino.table.resultWin') : botSettlement.result === 'push' ? t('casino.table.resultPush') : botSettlement.result === 'surrender' ? t(fullWords ? 'casino.table.resultSurrenderFull' : 'casino.table.resultSurrender') : t('casino.table.resultLoss')} `}
           {botSettlement.profit > 0 ? '+' : ''}{formatDollar(botSettlement.profit)}
         </span>
       ) : null}

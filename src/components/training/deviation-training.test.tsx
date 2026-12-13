@@ -139,9 +139,9 @@ describe('DeviationTraining (Flashcards)', () => {
     fireEvent.click(within(screen.getByRole('group', { name: 'Number of questions' })).getByText('10'))
     fireEvent.click(screen.getByTestId('start-training'))
 
-    // Answer four deviation questions (Stand is always an available button).
+    // Answer four deviation questions: Stand, or "No insurance" on the insurance card.
     for (let i = 0; i < 4; i++) {
-      fireEvent.click(screen.getByTestId('action-stand'))
+      fireEvent.click(screen.queryByTestId('action-stand') ?? screen.getByTestId('action-noinsurance'))
       fireEvent.click(screen.getByTestId('next-question'))
     }
 
@@ -165,7 +165,7 @@ describe('DeviationTraining (Flashcards)', () => {
 
     let wrong = 0
     for (let i = 0; i < 10; i++) {
-      fireEvent.click(screen.getByTestId('action-stand'))
+      fireEvent.click(screen.queryByTestId('action-stand') ?? screen.getByTestId('action-noinsurance'))
       if (screen.getByTestId('feedback-result').textContent === 'Wrong!') wrong++
       fireEvent.click(screen.getByTestId('next-question'))
     }
@@ -228,7 +228,15 @@ describe('DeviationTraining (Flashcards)', () => {
         // "16 vs 10" or Insurance ("Any" vs A) — nothing else.
         expect(`${hand} vs ${dealer}`).toMatch(/^(16 vs 10|Any vs A)$/)
         expect(screen.getByTestId('true-count')).toBeInTheDocument()
-        fireEvent.click(screen.getByTestId('action-stand'))
+        // The insurance card has its own two answers and no play among them.
+        const insurance = hand === 'Any'
+        expect(screen.queryByTestId('action-hit') === null).toBe(insurance)
+        fireEvent.click(screen.getByTestId(insurance ? 'action-noinsurance' : 'action-stand'))
+        if (insurance) {
+          const tc = Number(screen.getByTestId('true-count').textContent)
+          expect(screen.getByTestId('feedback-result')).toHaveTextContent(tc >= 3 ? 'Wrong!' : 'Correct!')
+          expect(screen.getByTestId('right-play')).toHaveTextContent(tc >= 3 ? 'Insurance' : 'No insurance')
+        }
         fireEvent.click(screen.getByTestId('next-question'))
       }
 
@@ -332,5 +340,47 @@ describe('DeviationTraining — marks a running drill for the sideways-phone lay
     fireEvent.click(container.querySelector('button[data-testid^="action-"]:not([disabled])')!)
     expect(screen.getByTestId('next-question')).toBeInTheDocument()
     expect(container.querySelector('[data-drill-run]')).not.toBeNull()
+  })
+})
+
+describe('DeviationTraining — the setup screen can always reach its start button', () => {
+  it('puts the panel in its own scrolling box inside a frame that may shrink', () => {
+    useAppStore.setState({ flashFocus: null })
+    render(<DeviationTraining />)
+    const scroller = screen.getByTestId('flash-settings-scroller')
+    expect(scroller.className).toContain('overflow-y-auto')
+    expect(scroller.className).toContain('min-h-0')
+    expect(scroller.parentElement?.className).toContain('min-h-0')
+    expect(scroller.contains(screen.getByTestId('start-training'))).toBe(true)
+    // Centred by its own margin, not by the frame: a centred child that is
+    // taller than the frame has its top cut off with nothing to scroll to.
+    expect(scroller.className).not.toContain('justify-center')
+  })
+})
+
+describe('DeviationTraining — names and rules that used to get lost', () => {
+  beforeEach(() => {
+    useAppStore.setState({ selectedRules: { ...DEFAULT_RULES, dealerHitsSoft17: false }, flashFocus: null })
+  })
+
+  it('shows the focus hands through the same label as Analytics', () => {
+    useAppStore.setState({ flashFocus: ['15 vs 10 (surrender)', 'Insurance'] })
+    render(<DeviationTraining />)
+    const hands = screen.getByTestId('focus-hands')
+    // The bracket is the translated play ("Surrender" in English), not the stored "(surrender)".
+    expect(within(hands).getByText('15 vs 10 (Surrender)')).toBeInTheDocument()
+  })
+
+  it('the summary says which missed hands were asked at a no-surrender table', () => {
+    useAppStore.setState({ flashFocus: ['16 vs 10'] })
+    render(<DeviationTraining />)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Number of questions' })).getByText('10'))
+    fireEvent.click(screen.getByTestId('start-training'))
+    for (let i = 0; i < 10; i++) {
+      // Double is never right for 16 v 10: ten misses.
+      fireEvent.click(screen.getByTestId('action-double'))
+      fireEvent.click(screen.getByTestId('next-question'))
+    }
+    expect(screen.getByTestId('round-summary')).toHaveTextContent(/TC [+−-]\d+ · no surrender/)
   })
 })

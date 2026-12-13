@@ -1,7 +1,8 @@
 import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Action } from '../../engine/rules/types'
-import { ACTION_KEY, ACTION_SHORTCUT, ALL_ACTIONS } from './deviation-utils'
+import { NO_INSURANCE, type FlashAnswer } from '../../engine/strategy/flashcards'
+import { ACTION_KEY, ACTION_SHORTCUT, ALL_ACTIONS, INSURANCE_ANSWERS } from './deviation-utils'
 
 /**
  * The six answers of a flashcard, as buttons in the casino table's colours.
@@ -15,36 +16,58 @@ import { ACTION_KEY, ACTION_SHORTCUT, ALL_ACTIONS } from './deviation-utils'
  *
  * The keys are the table's too (H, S, D, P, R), plus I for insurance, and the
  * key is shown only where there is a keyboard to press it (`hover: hover`).
+ *
+ * The insurance card is the one question that is not about a play: it shows
+ * its two answers — insurance, no insurance (I and N) — in place of the six.
+ * Offered the six, "Hit" was the right answer for two face-down cards and a
+ * learner who declined by pressing Stand was marked wrong (12 Dec 2026).
  */
 
 /** Fill and ink of an available button. The ink belongs to the fill. */
-const FILL: Record<Action, string> = {
+const FILL: Record<FlashAnswer, string> = {
   [Action.Hit]: 'bg-chip-green hover:bg-chip-green/85 text-white',
   [Action.Stand]: 'bg-chip-red hover:bg-chip-red/85 text-white',
   [Action.Double]: 'bg-gold hover:bg-gold/85 text-on-gold',
   [Action.Split]: 'bg-chip-blue hover:bg-chip-blue/85 text-white',
   [Action.Surrender]: 'bg-contrast/12 hover:bg-contrast/18 text-content',
   [Action.Insurance]: 'bg-contrast/12 hover:bg-contrast/18 text-content',
+  [NO_INSURANCE]: 'bg-contrast/12 hover:bg-contrast/18 text-content',
 }
 
 /** Props of {@link FlashActionPad}. */
 export interface FlashActionPadProps {
-  /** Which plays the question offers. */
-  enabled: Record<Action, boolean>
-  /** Called with the chosen play while the question is open. */
-  onAnswer: (action: Action) => void
+  /** Which answers the question offers. With "no insurance" among them, the pad is the insurance card's two buttons. */
+  enabled: Record<FlashAnswer, boolean>
+  /** Called with the chosen answer while the question is open. */
+  onAnswer: (action: FlashAnswer) => void
   /** Once answered: what was chosen and what was right. The pad then shows both and takes no more answers. */
-  answered: { chosen: Action; correct: Action } | null
+  answered: { chosen: FlashAnswer; correct: FlashAnswer } | null
 }
 
 /** The answer buttons of a flashcard. */
 export function FlashActionPad({ enabled, onAnswer, answered }: FlashActionPadProps) {
   const { t } = useTranslation()
+  const insurance = enabled[NO_INSURANCE]
+  const answers: readonly FlashAnswer[] = insurance ? INSURANCE_ANSWERS : ALL_ACTIONS
   return (
     // Six in a row where the column is wide enough, three by two below that.
-    <div className="@container">
-      <div className="grid grid-cols-3 gap-2 sm:gap-2.5 @3xl:grid-cols-6" data-testid="flash-actions">
-        {ALL_ACTIONS.map(action => {
+    // The insurance card's two lie centred over an empty copy of that grid, so
+    // the pad is as tall as on every other question and the felt above it —
+    // and with it the cards — keeps its size through a mixed round.
+    <div className="@container relative">
+      {insurance && (
+        <div aria-hidden className="invisible grid grid-cols-3 gap-2 sm:gap-2.5 @3xl:grid-cols-6">
+          {ALL_ACTIONS.map(a => <span key={a} className="h-12 sm:h-14" />)}
+        </div>
+      )}
+      <div
+        className={insurance
+          ? 'absolute inset-0 grid grid-cols-2 place-content-center gap-2 sm:gap-2.5 mx-auto w-full max-w-2xl'
+          : 'grid grid-cols-3 gap-2 sm:gap-2.5 @3xl:grid-cols-6'}
+        data-testid="flash-actions"
+        data-insurance={insurance ? 'true' : undefined}
+      >
+        {answers.map(action => {
           const on = enabled[action]
           const isRight = answered?.correct === action
           const isWrongPick = answered !== null && answered.chosen === action && !isRight

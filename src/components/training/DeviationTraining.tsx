@@ -1,12 +1,14 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { GraduationCap, Target } from 'lucide-react'
 import { Panel, Segmented, Button } from '../common/ui'
-import { Action } from '../../engine/rules/types'
+import { modalOpen } from '../common/modal-open'
 import {
   buildFlashSession,
   buildFocusFlashSession,
   drillableDeviationNames,
   enabledActions,
+  isInsuranceQuestion,
+  type FlashAnswer,
   type FlashLevel,
   type FlashQuestion,
 } from '../../engine/strategy/flashcards'
@@ -17,6 +19,7 @@ import { chartRowFor } from './flash-teach'
 import { FlashFelt } from './FlashFelt'
 import { FlashActionPad } from './FlashActionPad'
 import { ACTION_KEY, actionForKey, formatPercent } from './deviation-utils'
+import { handLabel } from '../analytics/analytics-derive'
 import { FlashChartRow, FlashHistory, FlashNext, FlashProgress, FlashSituation, FlashVerdict, type AnsweredHand } from './FlashPanel'
 import { formatTC } from '../strategy-chart/chart-primitives'
 import { RoundSummary, type SummaryMiss } from './RoundSummary'
@@ -104,7 +107,7 @@ export function DeviationTraining() {
   const [qIndex, setQIndex] = useState(0)
   const question = session[qIndex] ?? null
 
-  const [selectedAction, setSelectedAction] = useState<Action | null>(null)
+  const [selectedAction, setSelectedAction] = useState<FlashAnswer | null>(null)
   const [isCorrect, setIsCorrect] = useState(false)
 
   const [totalCorrect, setTotalCorrect] = useState(0)
@@ -136,9 +139,13 @@ export function DeviationTraining() {
   const startSession = useCallback((hands: string[] | null = focus) => {
     begin()
     perDeviationRef.current = {}
-    const questions = hands
-      ? buildFocusFlashSession(hands, numQuestions, dealerHitsSoft17)
-      : buildFlashSession(level, numQuestions, dealerHitsSoft17)
+    // A focus round can come back empty: every named index may be one that
+    // does not hold on an H17 table (see `deviationHoldsOn`). Then the round
+    // is the ordinary deviation drill rather than a screen with nothing on it.
+    const focused = hands ? buildFocusFlashSession(hands, numQuestions, dealerHitsSoft17) : []
+    const questions = focused.length > 0
+      ? focused
+      : buildFlashSession(hands ? 'deviations' : level, numQuestions, dealerHitsSoft17)
     setSession(questions)
     setHands(questions.map(q => dealQuestionCards(q)))
     setQIndex(0)
@@ -153,7 +160,7 @@ export function DeviationTraining() {
     setPhase('question')
   }, [focus, level, numQuestions, dealerHitsSoft17, begin])
 
-  const handleAnswer = useCallback((action: Action) => {
+  const handleAnswer = useCallback((action: FlashAnswer) => {
     if (!question) return
     const correct = action === question.correctAction
     setSelectedAction(action)
@@ -209,12 +216,14 @@ export function DeviationTraining() {
     setPhase('question')
   }, [qIndex, session.length, finish])
 
-  // Keyboard: the table's keys answer (H S D P R, and I for insurance);
+  // Keyboard: the table's keys answer (H S D P R; on the insurance card I
+  // takes it and N declines);
   // Enter goes on once answered.
   useEffect(() => {
     if (phase !== 'question' && phase !== 'feedback') return
     const offered = question ? enabledActions(question) : null
     const handler = (e: KeyboardEvent) => {
+      if (modalOpen()) return
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (phase === 'feedback') {
         // The Next button presses itself on Enter when it has the focus; a
@@ -235,14 +244,21 @@ export function DeviationTraining() {
 
   // ── Settings Phase ──
   if (phase === 'settings') {
+    // The same frame as the Bet Spread setup: the backdrop on a frame that
+    // may shrink, the panel in its own scrolling box, centred by `my-auto`
+    // while it fits. Centred with `justify-center` inside `overflow-hidden`,
+    // a phone held sideways had the title under the back bar and the start
+    // button below the screen, with nothing to scroll.
     return (
-      <div className="relative isolate overflow-hidden flex-1 flex flex-col items-center justify-center px-4">
+      <div className="relative isolate overflow-hidden flex-1 min-h-0 flex flex-col">
         <TrainingBackdrop mode="deviationFlashCards" showRails railVariant={level === 'basic' ? 'flashBasic' : undefined} />
+        <div className="relative flex-1 min-h-0 overflow-y-auto flex flex-col items-center px-4 py-4" data-testid="flash-settings-scroller">
         <Panel
           icon={focus ? Target : GraduationCap}
+          heading="h2"
           title={focus ? t('training.flash.focusTitle') : t('training.flash.title')}
           subtitle={focus ? t('training.flash.focusSub', { count: focus.length }) : t('training.flash.sub')}
-          className="w-full max-w-xl"
+          className="w-full max-w-xl my-auto"
         >
           {focus ? (
             /* The hands themselves, so the person sees what they are about to
@@ -252,7 +268,7 @@ export function DeviationTraining() {
               <ul className="flex flex-wrap gap-2">
                 {focus.map(name => (
                   <li key={name} className="px-3 py-1.5 rounded-lg bg-gold/10 border border-gold/25 text-sm font-semibold text-gold tabular-nums">
-                    {name}
+                    {handLabel(name, t)}
                   </li>
                 ))}
               </ul>
@@ -301,6 +317,7 @@ export function DeviationTraining() {
             </button>
           )}
         </Panel>
+        </div>
       </div>
     )
   }
@@ -322,7 +339,11 @@ export function DeviationTraining() {
       return [{
         id: String(i),
         spot: t('try.end.hand', { hand: t(name.key, name.values), dealer: a.question.dealer }),
-        tag: a.question.trueCount !== null ? `TC ${formatTC(a.question.trueCount)}` : undefined,
+        // A stand index of a no-surrender table says so: "15 vs. 10 · TC 0 →
+        // Surrender" above "15 vs. 10 · TC +6 → Stand" read as a contradiction.
+        tag: a.question.trueCount !== null
+          ? `TC ${formatTC(a.question.trueCount)}${a.question.noSurrender ? ` · ${t('training.flash.noSurrenderShort')}` : ''}`
+          : undefined,
         chosen: t(ACTION_KEY[a.chosen]),
         right: t(ACTION_KEY[a.question.correctAction]),
       }]
@@ -346,7 +367,7 @@ export function DeviationTraining() {
             <ul className="divide-y divide-contrast/8 rounded-xl border border-contrast/10 overflow-hidden">
               {perHand.map(h => (
                 <li key={h.name} className="flex items-center justify-between px-3 py-2 text-sm tabular-nums">
-                  <span className="font-semibold text-content">{h.name}</span>
+                  <span className="font-semibold text-content">{handLabel(h.name, t)}</span>
                   <span className="flex items-center gap-3">
                     <span className="text-content/50">{h.correct}/{h.total}</span>
                     <span className={`font-bold ${h.pct >= 80 ? 'text-success' : h.pct >= 50 ? 'text-gold' : 'text-error'}`}>{formatPercent(h.pct / 100, i18n.language)}</span>
@@ -376,7 +397,12 @@ export function DeviationTraining() {
   const enabled = enabledActions(question)
   const answered = phase === 'feedback' && selectedAction !== null
   const chartRow = chartRowFor(question, dealerHitsSoft17)
-  const prompt = t('training.flash.whatDoYouDo')
+  const prompt = isInsuranceQuestion(question) ? t('training.flash.insurancePrompt') : t('training.flash.whatDoYouDo')
+  // Decided once per round, not per question, so the cards keep one size and
+  // one arrangement through it: room for the count chip when any question of
+  // the round has a count, for the table rule when any is a no-surrender one.
+  const reserveCount = session.some(q => q.trueCount !== null)
+  const reserveRule = session.some(q => q.noSurrender)
 
   // ── Question and feedback ──
   //
@@ -411,7 +437,14 @@ export function DeviationTraining() {
           lg:[grid-template-areas:'felt_panel'_'acts_panel'] lg:gap-x-6 lg:gap-y-5`}
       >
         <section className="[grid-area:felt] min-h-0 min-w-0">
-          <FlashFelt question={question} cards={cards} deal={qIndex} verdict={answered ? isCorrect : null} />
+          <FlashFelt
+            question={question}
+            cards={cards}
+            deal={qIndex}
+            verdict={answered ? isCorrect : null}
+            reserveCount={reserveCount}
+            reserveRule={reserveRule}
+          />
         </section>
 
         {/* The answers. On a phone the verdict takes their place once given;
@@ -454,7 +487,11 @@ export function DeviationTraining() {
                 question={question}
                 isCorrect={isCorrect}
                 selected={selectedAction}
-                className="[grid-area:verdict] shrink-0 lg:mt-auto"
+                // Sideways on a phone the verdict's row is what is left
+                // between the round and the chart row. It is cut to fit there
+                // (see `FlashVerdict`); the scroll is only the net under it,
+                // so a long translation can never paint over the chart row.
+                className="[grid-area:verdict] shrink-0 lg:mt-auto max-lg:short:min-h-0 max-lg:short:overflow-y-auto"
               />
               <FlashNext onNext={handleNext} last={qIndex + 1 >= session.length} className="[grid-area:next] shrink-0 max-lg:short:self-end" />
             </>

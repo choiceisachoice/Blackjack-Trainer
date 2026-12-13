@@ -230,3 +230,55 @@ describe('the search-result descriptions', () => {
     },
   )
 })
+
+/**
+ * One word for one thing, and one way to address the reader.
+ *
+ * The files were written by many hands over months: French said "votre" and
+ * "ton" on one screen, Spanish had three words for the shoe, German spelled
+ * "Schliessen" beside "heißt". Each word below is one that was replaced. The
+ * withdrawal and consent texts are legal wording and are not judged here.
+ */
+describe('the wording inside one language', () => {
+  const LEGAL = /^(account\.withdrawal|legal|consent)\b/
+  const word = (list: string) => new RegExp(`(?<!\\p{L})(?:${list})(?!\\p{L})`, 'u')
+
+  const RETIRED: Record<string, RegExp> = {
+    // Swiss spelling, as in the legal pages: ss, never the sharp s.
+    de: word('\\p{L}*ß\\p{L}*|Einsatzspanne'),
+    // The app says "vous".
+    fr: word('tu|toi|ton|tes|ta|compte courant d\\p{L}*|écart de mise|cartes mémoire'),
+    es: word('sabot|mazos?|usted|cuenta corriente|[Cc]artas mnemotécnicas'),
+    // "pedire" is not Italian for taking a card.
+    it: word('shoe|ped(?:ire|isci|i)|carte mnemoniche|allenatore|abbandon\\p{L}*'),
+    // The app says "você", in European Portuguese.
+    pt: word('[Tt]u|[Tt]eus?|[Tt]uas?|contigo|shoe|sapato|rodadas?|rendição|desviaç\\p{L}*|cadastro'),
+    // The app says "siz".
+    tr: word('[Ss]en|[Ss]enin|[Ss]ana|[Ss]eni|eğitmen\\p{L}*|kumarhane\\p{L}*|sabot\\p{L}*|shoe|koşan|atık'),
+  }
+
+  it.each(Object.entries(RETIRED))('uses none of the retired words, in %s', (locale, retired) => {
+    // A word in brackets is the explanation on first use: "running count (cuenta corriente)".
+    const hits = Object.entries(flatten(BUNDLES[locale as keyof typeof BUNDLES]))
+      .map(([key, text]) => [key, text.replace(/\([^)]*\)/g, '')] as const)
+      .filter(([key, text]) => !LEGAL.test(key) && retired.test(text))
+      .map(([key, text]) => `${key}: ${retired.exec(text)?.[0]}`)
+    expect(hits).toEqual([])
+  })
+
+  // An ordinary space there lets the browser break before the mark: "?" stood
+  // alone on the second line of a heading on a phone.
+  it('keeps French punctuation on the line of its word', () => {
+    const loose = Object.entries(flatten(frMessages)).filter(([, text]) => / [?!;:»]|« /.test(text)).map(([key]) => key)
+    expect(loose).toEqual([])
+  })
+
+  it('calls the product by one name in every tab title', () => {
+    for (const [locale, bundle] of Object.entries(BUNDLES)) {
+      const flat = flatten(bundle)
+      for (const key of ['notFound.metaTitle', ...['login', 'app', 'account', 'terms', 'privacy', 'contact'].map(p => `meta.pages.${p}.title`)]) {
+        expect(flat[key], `${locale} ${key}`).toContain('Blackjack Trainer')
+      }
+    }
+  })
+})

@@ -84,6 +84,8 @@ describe('AuthPage with the captcha configured', () => {
     fireEvent.click(screen.getByTestId('fake-expire'))
     expect(screen.getByTestId('auth-submit')).toBeDisabled()
     expect(screen.getByTestId('auth-captcha-error')).toBeInTheDocument()
+    // Announced, not only drawn.
+    expect(screen.getByRole('alert')).toBe(screen.getByTestId('auth-captcha-error'))
     // A widget that has not produced a token yet is not a failure.
     cleanup()
     render(<AuthPage />)

@@ -53,7 +53,7 @@ const casinoSessions = () => useStatsStore.getState().sessions.filter(s => s.mod
 beforeEach(() => {
   localStorage.clear()
   useAppStore.setState({ currentMode: 'home' })
-  useStatsStore.setState({ sessions: [], lifetimeStats: null, isLoading: false })
+  useStatsStore.setState({ sessions: [], lifetimeStats: null, isLoading: false, loaded: true })
   useCasinoSessionTrackerStore.setState({ sessions: [], startingBankroll: 0 })
   useLiveSessionStore.setState({ activeMode: null, pending: null, saved: null, resumeRequested: false })
 })

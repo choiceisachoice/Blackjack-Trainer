@@ -117,6 +117,12 @@ export interface VisibleState {
   surrenderedHands: Set<number>
   /** How each box ended and what it paid; empty until the round is settled. */
   humanBoxSettlements: { result: HandOutcome; profit: number }[]
+  /**
+   * How each of `humanHands` ended, hand by hand and without the insurance
+   * (that is the box's); empty until the round is settled. After a split it
+   * says which hand won — the box's figure is only their sum.
+   */
+  humanHandSettlements: { result: HandOutcome; profit: number }[]
   activeHandIndex: number
   dealerCards: Card[]
   dealerHoleRevealed: boolean
@@ -145,6 +151,8 @@ export interface VisibleState {
   selectedBox: number | null
   /** The hand insurance is being offered on, or -1 when it is not. */
   insuranceBox: number
+  /** What insuring that hand costs, after the hands already insured; 0 when nothing is left to pay it with. */
+  insuranceCost: number
   /**
    * How the player's own hand ended, and what it paid.
    *
@@ -387,6 +395,7 @@ export function useGameLoop(
   const [handInfo, setHandInfo] = useState<HandInfo[]>([{ box: 0, split: false }])
   const [boxes, setBoxesState] = useState(1)
   const [boxSettlements, setBoxSettlements] = useState<{ result: HandOutcome; profit: number }[]>([])
+  const [handSettlements, setHandSettlements] = useState<{ result: HandOutcome; profit: number }[]>([])
 
   const [rcInput, setRcInput] = useState('')
   const [tcInput, setTcInput] = useState('')
@@ -480,6 +489,7 @@ export function useGameLoop(
     setHandInfo([{ box: 0, split: false }])
     handInfoRef.current = [{ box: 0, split: false }]
     setBoxSettlements([])
+    setHandSettlements([])
     setHandDoubled(new Set())
     setCountFeedback(null)
     setHandReview(null)
@@ -870,6 +880,9 @@ export function useGameLoop(
       runningCountAtBet: handRecordRef.current.runningCountAtBet ?? 0,
       remainingDecks: handRecordRef.current.remainingDecks ?? 0,
       playerBet: handRecordRef.current.playerBet ?? 0,
+      playerBets: handRecordRef.current.playerBets,
+      playerBetsCorrect: handRecordRef.current.playerBetsCorrect,
+      playerHandBoxes: handInfoRef.current.map(h => h.box),
       correctBet: handRecordRef.current.correctBet ?? 0,
       betCorrect: handRecordRef.current.betCorrect ?? false,
       betError: handRecordRef.current.betError ?? 0,
@@ -928,6 +941,7 @@ export function useGameLoop(
     // Per box: what its hands made together, how many there were, and the
     // result of the last one (which is the box's result when it was not split).
     const perBox: { profit: number; hands: number; result: string }[] = []
+    const perHand: { result: HandOutcome; profit: number }[] = []
     for (let i = 0; i < hands.length; i++) {
       const hCards = hands[i]
       const isD = doubled.has(i)
@@ -944,6 +958,7 @@ export function useGameLoop(
       )
       totalProfit += profit
       lastResult = handResult
+      perHand.push({ result: asOutcome(handResult), profit })
       const box = info[i]?.box ?? 0
       const entry = perBox[box] ?? (perBox[box] = { profit: 0, hands: 0, result: 'push' })
       entry.profit += profit
@@ -989,6 +1004,7 @@ export function useGameLoop(
     // What each box shows. Insurance is decided hand by hand, so each box
     // carries its own side bet.
     const insuranceNets = insuranceNetsRef.current
+    setHandSettlements(perHand)
     setBoxSettlements(perBox.map((b, k) => {
       const profit = b.profit + (insuranceNets[k] ?? 0)
       const result = b.hands === 1 ? asOutcome(b.result) : profit > 0 ? 'win' : profit < 0 ? 'loss' : 'push'
@@ -1475,6 +1491,10 @@ export function useGameLoop(
       runningCountAtBet: rc,
       remainingDecks: engine.getRemainingDecks(),
       playerBet: clampedBet,
+      // Several boxes: the bets as they were put down, for the review. The
+      // average above is what is graded, and nobody bet it.
+      playerBets: handCount > 1 ? bets : undefined,
+      playerBetsCorrect: handCount > 1 ? bets.map(b => basic || engine.isBetCorrect(b, correctBet)) : undefined,
       correctBet,
       betCorrect,
       betError: clampedBet - correctBet,
@@ -1512,6 +1532,7 @@ export function useGameLoop(
     setHandInfo(dealtInfo)
     handInfoRef.current = dealtInfo
     setBoxSettlements([])
+    setHandSettlements([])
     setActive(0)
     advancedFromRef.current = new Set()
     postHumanRanRef.current = false
@@ -1697,8 +1718,16 @@ export function useGameLoop(
     const asked = insuranceBoxRef.current
     if (asked < 0) return
 
+    const boxCount = humanHandsRef.current.length
+    const bets = Array.from({ length: boxCount }, (_, b) => boxBetsRef.current[b] ?? 0)
+    // A hand there is no money left to insure can only be declined, and
+    // declining it is right whatever the count says.
+    const payable = (box: number) => engine.insuranceCost(bets, insuranceTakenRef.current, box) > 0
+    if (take && !payable(asked)) return
+
     const tc = engine.getTrueCount()
-    const correctInsurance = engine.getCorrectInsurance(tc)
+    const indexSaysTake = engine.getCorrectInsurance(tc)
+    const correctInsurance = indexSaysTake && payable(asked)
     recorder?.recordInsurance(take, tc, take === correctInsurance, engine.getCurrentHandNumber())
 
     // Insurance is a side bet on one hand, so it is asked hand by hand: each
@@ -1706,7 +1735,6 @@ export function useGameLoop(
     const taken = [...insuranceTakenRef.current]
     taken[asked] = take
     insuranceTakenRef.current = taken
-    const boxCount = humanHandsRef.current.length
     if (asked + 1 < boxCount) {
       applyInsuranceBox(asked + 1)
       return
@@ -1715,7 +1743,7 @@ export function useGameLoop(
 
     handRecordRef.current.insuranceOffered = true
     handRecordRef.current.playerTookInsurance = taken.some(Boolean)
-    handRecordRef.current.correctInsuranceDecision = taken.every(x => x === correctInsurance)
+    handRecordRef.current.correctInsuranceDecision = taken.every((x, box) => x === (indexSaysTake && payable(box)))
     handRecordRef.current.trueCountAtInsurance = tc
 
     setShowInsurance(false)
@@ -1728,8 +1756,8 @@ export function useGameLoop(
     // All stakes come out of the bankroll as it is now, then all are booked:
     // one hand's insurance win never pays for the next hand's stake.
     const nets = engine.settleInsurances(
-      Array.from({ length: boxCount }, (_, b) => boxBetsRef.current[b] ?? 0),
-      Array.from({ length: boxCount }, (_, b) => taken[b] ?? false),
+      bets,
+      bets.map((_, b) => taken[b] ?? false),
       dealerHasBJ,
     )
     for (const net of nets) engine.updateHumanBankroll(net)
@@ -2229,6 +2257,7 @@ export function useGameLoop(
     boxes,
     surrenderedHands,
     humanBoxSettlements: boxSettlements,
+    humanHandSettlements: handSettlements,
     activeHandIndex,
     dealerCards,
     dealerHoleRevealed,
@@ -2244,6 +2273,7 @@ export function useGameLoop(
     freeSeats: engineRef.current?.getFreeSeats() ?? [config.playerSeatIndex],
     selectedBox,
     insuranceBox,
+    insuranceCost: insuranceBox >= 0 ? (engineRef.current?.insuranceCost(boxBets, insuranceTakenRef.current, insuranceBox) ?? 0) : 0,
     humanSettlement,
     showInsurance,
     isSurrendered: surrenderedHands.size > 0,
@@ -2294,6 +2324,12 @@ export function useGameLoop(
     cardsDealt,
     totalCards,
     bankroll: engineRef.current?.getHumanBankroll() ?? 0,
+    /**
+     * What lies on the felt and is not decided yet: the bets, and every double
+     * and split since. It has left the bankroll and is not lost — the session's
+     * figure counts it back in until the hand is settled.
+     */
+    openWager: openWagerRef.current,
     handNum: engineRef.current?.getCurrentHandNumber() ?? 0,
     /** Every hand settled at this table so far, oldest first (a resumed table's included). */
     handHistory: engineRef.current?.getHandHistory() ?? [],

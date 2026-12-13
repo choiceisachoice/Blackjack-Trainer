@@ -169,7 +169,7 @@ describe('CasinoSessionTracker', () => {
     render(<CasinoSessionTracker />)
 
     expect(screen.getByTestId('session-s1')).toHaveTextContent('+$800')
-    expect(screen.getByTestId('session-s2')).toHaveTextContent('-$200')
+    expect(screen.getByTestId('session-s2')).toHaveTextContent('−$200')
   })
 
   it('session shows grade and accuracy details', () => {
@@ -258,7 +258,7 @@ describe('CasinoSessionTracker', () => {
     render(<CasinoSessionTracker />)
 
     expect(screen.getByTestId('best-session-result')).toHaveTextContent('+$800')
-    expect(screen.getByTestId('worst-session-result')).toHaveTextContent('-$200')
+    expect(screen.getByTestId('worst-session-result')).toHaveTextContent('−$200')
   })
 
   it('shows winning and losing streaks', () => {

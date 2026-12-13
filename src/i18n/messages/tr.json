@@ -18,6 +18,18 @@
     "dismiss": "Kapat",
     "example": "Örnek"
   },
+  "units": {
+    "day": "{{n}} g",
+    "hour": "{{n}} sa",
+    "minute": "{{n}} dk"
+  },
+  "cards": {
+    "Hearts": "Kupa {{rank}}",
+    "Diamonds": "Karo {{rank}}",
+    "Clubs": "Sinek {{rank}}",
+    "Spades": "Maça {{rank}}",
+    "faceDown": "Kapalı kart"
+  },
   "nav": {
     "home": "Ana sayfa",
     "backToApp": "Uygulamaya dön",
@@ -26,7 +38,7 @@
       "deviationTraining": "Kartlar",
       "betSpread": "Bahis",
       "deckEstimation": "Desteler",
-      "casinoSession": "Kumarhane",
+      "casinoSession": "Casino",
       "plan": "Plan",
       "learn": "Öğren",
       "analytics": "Analizler",
@@ -79,8 +91,8 @@
     "accessEndsOn": "Erişimin bitiş tarihi",
     "trialEnds": "Deneme bitişi",
     "paymentDueBy": "Son ödeme tarihi",
-    "upgradeHint": "Kumarhane masasını, sapmaları ve tam analizi açmak için Pro'ya geçin.",
-    "proEndsNotice": "Erişim sona erdiğinde Pro modları kapanır — kumarhane masası, bahis aralığı, deste tahmini ve kasa araçları. Daha sonra bitirmek için duraklattığınız bir oturuma o tarihten sonra ulaşamazsınız.",
+    "upgradeHint": "Casino masasını, sapmaları ve tam analizi açmak için Pro'ya geçin.",
+    "proEndsNotice": "Erişim sona erdiğinde Pro modları kapanır — casino masası, bet spread, deste tahmini ve kasa araçları. Daha sonra bitirmek için duraklattığınız bir oturuma o tarihten sonra ulaşamazsınız.",
     "manageSubscription": "Aboneliği iptal et veya değiştir",
     "comparePlans": "Planları karşılaştır →",
     "sectionAccount": "HESAP",
@@ -89,31 +101,31 @@
     "sectionProfile": "PROFİL",
     "memberSince": "Üyelik başlangıcı",
     "sectionPreferences": "TERCİHLER",
-    "devicePrefsHint": "Bu cihazda saklanır — oturumu kapattığında da kalır.",
+    "devicePrefsHint": "Bu cihazda saklanır — oturumu kapattığınızda da kalır.",
     "language": "Dil",
     "sounds": "Ses efektleri",
     "soundVolume": "Efekt ses düzeyi",
     "dealingSpeed": "Dağıtma hızı",
     "ambientVolume": "Casino ortam sesi düzeyi",
-    "sectionData": "VERİLERİN",
-    "deleteHistoryHint": "Oturumlarını ve onlardan oluşturulan analizleri kaldırır. Seviye, XP ve başarılar kalır.",
+    "sectionData": "VERİLERİNİZ",
+    "deleteHistoryHint": "Oturumlarınızı ve onlardan oluşturulan analizleri kaldırır. Seviye, XP ve başarılar kalır.",
     "deleteAccount": "Hesabı sil",
-    "deleteAccountHint": "Hesabını ve onunla birlikte saklanan her şeyi silmek için kayıt olduğun adresten {{email}} adresine yaz.",
+    "deleteAccountHint": "Hesabınızı ve onunla birlikte saklanan her şeyi silmek için kayıt olduğunuz adresten {{email}} adresine yazın.",
     "displayName": "Görünen ad",
     "saveName": "Adı kaydet",
     "nameSaved": "Ad kaydedildi.",
-    "nameInvalid": "{{min}} ile {{max}} karakter arasında kullan.",
-    "nameSaveFailed": "Adın kaydedilemedi. Hiçbir şey değişmedi — lütfen tekrar dene.",
+    "nameInvalid": "{{min}} ile {{max}} karakter arasında kullanın.",
+    "nameSaveFailed": "Adınız kaydedilemedi. Hiçbir şey değişmedi — lütfen tekrar deneyin.",
     "xp": "XP",
     "sessions": "Oturumlar",
     "achievements": "Başarılar",
     "downloadData": "Verilerimi indir",
-    "downloadDataHint": "Hesabının PDF, Word veya Excel olarak düzenli bir özeti — ya da tüm ham veriler JSON olarak.",
+    "downloadDataHint": "Hesabınızın PDF, Word veya Excel olarak düzenli bir özeti — ya da tüm ham veriler JSON olarak.",
     "changePicture": "Resmi değiştir",
     "pictureSaved": "Resim kaydedildi.",
-    "pictureSaveFailed": "Resmin kaydedilemedi. Hiçbir şey değişmedi — lütfen tekrar dene.",
+    "pictureSaveFailed": "Resminiz kaydedilemedi. Hiçbir şey değişmedi — lütfen tekrar deneyin.",
     "avatar": {
-      "initial": "Baş harfin",
+      "initial": "Baş harfiniz",
       "spade": "Maça",
       "heart": "Kupa",
       "diamond": "Karo",
@@ -130,7 +142,7 @@
     "avatarLevel": "Seviye {{level}}",
     "avatarLockedLevel": "Seviye {{level}}’de açılır",
     "avatarLockedAchievement": "Şu başarıyla açılır: {{name}}",
-    "avatarGroupBase": "Baştan itibaren senin",
+    "avatarGroupBase": "Baştan itibaren sizin",
     "avatarGroupLevels": "Her seviyeye bir tane",
     "avatarGroupAchievements": "En zor başarılar için",
     "avatarUnlockedCount": "{{total}} resimden {{n}} tanesi açık",
@@ -142,7 +154,7 @@
       "json": "JSON (ham veri)"
     },
     "downloadPreparing": "Hazırlanıyor…",
-    "downloadError": "Dosya oluşturulamadı. Lütfen tekrar dene.",
+    "downloadError": "Dosya oluşturulamadı. Lütfen tekrar deneyin.",
     "withdrawal": {
       "section": "Cayma hakkı (AB/AEA müşterileri)",
       "button": "Sözleşmeden cay",
@@ -199,7 +211,7 @@
     "goProPrice": "Pro'ya geç — {{price}}",
     "atCheckout": "Fiyat ödeme adımında gösterilir",
     "perMonthEquiv": "= ayda {{amount}} · aylıktan %{{percent}} daha ucuz",
-    "cancelInAccount": "Hesabından istediğin zaman iptal et. Faturalandıran: Blackjack Trainer’ın arkasındaki şirket Impact Trading & Consulting GmbH (İsviçre).",
+    "cancelInAccount": "Hesabınızdan istediğiniz zaman iptal edebilirsiniz. Faturalandıran: Blackjack Trainer’ın arkasındaki şirket Impact Trading & Consulting GmbH (İsviçre).",
     "youSave": "{{amount}} tasarruf",
     "compareLabel": "aylık ödemede",
     "perMonthShort": "= ayda {{amount}}",
@@ -213,11 +225,13 @@
       "signIn": "Giriş yap",
       "openApp": "Uygulamayı aç →",
       "startFree": "Ücretsiz başla",
+      "openShort": "Uygulama →",
+      "startShort": "Başla",
       "learn": "Öğren",
       "menu": "Menü"
     },
     "hero": {
-      "subtitle": "Alıştırmalar, sapmalar, tam bir kumarhane masası ve avantajınızın tam olarak nereden sızdığını gösteren analiz — sayımın kendiliğinden gelmesi için gereken her şey.",
+      "subtitle": "Alıştırmalar, sapmalar, tam bir casino masası ve avantajınızın tam olarak nereden sızdığını gösteren analiz — sayımın kendiliğinden gelmesi için gereken her şey.",
       "ctaStart": "Ücretsiz başla →",
       "ctaOpen": "Uygulamayı aç →",
       "ctaSeePro": "Pro neleri açıyor",
@@ -232,13 +246,13 @@
       "ctaTry": "Bir tur dene — hesap gerekmez"
     },
     "steps": {
-      "heading": "Öğren. Çalış. Oyna.",
+      "heading": "Öğrenin. Çalışın. Oynayın.",
       "s1title": "Sistemi öğrenin",
-      "s1body": "Hi-Lo değerleri, gerçek sayıma çevirme, temel strateji ve önemli sapmalar — jargon duvarı olmadan.",
+      "s1body": "Hi-Lo değerleri, true count’a çevirme, temel strateji ve önemli sapmalar — jargon duvarı olmadan.",
       "s2title": "Refleks olana kadar çalışın",
       "s2body": "Süreli sayım, bilgi kartları ve deste tahmini; sayılar düşünmeden gelene kadar.",
       "s3title": "Masada oynayın",
-      "s3body": "Tam bir kumarhane oturumuna oturun, bahis aralığını oynayın, sapmaları kullanın — ve analizin açıklarınızı bulmasına izin verin."
+      "s3body": "Tam bir casino oturumuna oturun, bet spread’inizi oynayın, sapmaları kullanın — ve analizin açıklarınızı bulmasına izin verin."
     },
     "pricingIntro": {
       "eyebrow": "FİYATLAR",
@@ -251,9 +265,9 @@
       "q1": "Başlamak için ödeme yapmam gerekir mi?",
       "a1": "Hayır. Bir hesap açın; ücretsiz plan size Hız, bilgi kartlarını, strateji tablosunun temellerini ve kendi analizinizi verir — sayımı gerçekten öğrenmeye yeter. Canlı masayı ve sapmaları isteyince Pro’ya geçin.",
       "q2": "Kart saymak yasal mı?",
-      "a2": "Kafadan saymak yasaldır — bu sadece düşünmektir. Bu, o beceriyi keskinleştirmek için bir alıştırma aracıdır. Kumarhaneler özel işletmelerdir ve kendi kurallarını koyar; sorumlu oynayın.",
+      "a2": "Kafadan saymak yasaldır — bu sadece düşünmektir. Bu, o beceriyi keskinleştirmek için bir alıştırma aracıdır. Casinolar özel işletmelerdir ve kendi kurallarını koyar; sorumlu oynayın.",
       "q3": "Hangi sayım sistemini öğretiyor?",
-      "a3": "Hi-Lo — gerçek sayıcıların kullandığı dengeli, birinci seviye sistem. Motor diğerlerini de bilir ama eğitmen sizi işe yarayanda tutar.",
+      "a3": "Hi-Lo — gerçek sayıcıların kullandığı dengeli, birinci seviye sistem. Motor diğerlerini de bilir ama antrenör sizi işe yarayanda tutar.",
       "q4": "İstediğim zaman iptal edebilir miyim?",
       "a4": "Evet. Aboneliğinizi hesabınızdan istediğiniz zaman kendiniz yönetir ya da iptal edersiniz — ödediğiniz dönemin sonuna kadar Pro sizde kalır."
     },
@@ -266,14 +280,14 @@
       "privacy": "Gizlilik",
       "terms": "Koşullar",
       "contact": "İletişim",
-      "note": "Alıştırma aracı — hiçbir kumarhaneyle bağlantılı değildir.",
+      "note": "Alıştırma aracı — hiçbir casinoyla bağlantılı değildir.",
       "social": "Bizi takip edin",
       "socialLink": "{{network}} üzerinde Blackjack Trainer (yeni sekmede açılır)",
       "strategyChart": "Strateji tablosu",
       "try": "10 el ücretsiz oyna"
     },
     "sections": {
-      "featuresEyebrow": "Hepsi tek bir eğitmende",
+      "featuresEyebrow": "Hepsi tek bir antrenörde",
       "featuresTitle": "<1>Gerçekten iyi olmak</1> için gereken her şey.",
       "howEyebrow": "Nasıl çalışır",
       "featuresSub": "Boşlukta bilgi kartları değil — sayımı tutmaktan gerçek bir masaya oturmaya ve kendi açıklarınızı okumaya kadar eksiksiz bir yol."
@@ -291,22 +305,22 @@
       "t2body": "Doğruluğunuz ve oturum sonuçlarınız, olduğu gibi — Pro buna doğruluk eğrisini, ısı haritasını ve en zayıf ellerinizi ekler.",
       "t3title": "Seviyeler & başarımlar",
       "t3body": "100’e yakın hedef ve sizi ilk elden gerçek avantaj oyununa taşıyan 25 seviyelik bir yol.",
-      "t4title": "Tam kumarhane oturumu",
-      "t4body": "Çok koltuklu gerçek bir çuha masa — botlar, bölmeler, katılar, ödemeler ve soft 17 kuralı. Pit’e en yakın hâli.",
+      "t4title": "Tam casino oturumu",
+      "t4body": "Çok koltuklu gerçek bir masa — botlar, bölmeler, çiftlemeler, ödemeler ve yumuşak 17 kuralı. Gerçeğine en yakın hâli.",
       "t5title": "Tabloda sapmalar",
-      "t5body": "Illustrious 18 ve Fab 4, strateji tablosunun üzerine bindirilmiş; her oyun için gerçek sayım eşiğiyle.",
+      "t5body": "Illustrious 18 ve Fab 4, strateji tablosunun üzerine bindirilmiş; her oyun için true count eşiğiyle.",
       "t6title": "Kasa araçları",
       "t6body": "Gerçek parayla oynadığınız oturumları kaydedin ve oyununuzun zaman içinde gerçekte ne kazandırıp kaybettirdiğini görün."
     },
     "photos": {
-      "casinoAlt": "Yeşil çuhalı bir kumarhane masasında kartları açan bir krupiyenin elleri; masada oyuncuların kartları ve fişleri.",
-      "casinoCaption": "Asıl örnek: gerçek bir kumarhane masası."
+      "casinoAlt": "Yeşil çuhalı bir casino masasında kartları açan bir krupiyenin elleri; masada oyuncuların kartları ve fişleri.",
+      "casinoCaption": "Asıl örnek: gerçek bir casino masası."
     },
     "manifesto": {
       "eyebrow": "Sayıcılar neden kazanır",
-      "p1": "Sayım gizli bir sistem değil, kumarhanelerin gözden kaçırdığı bir numara da değil. Küçük ve ölçülebilir bir avantaj — yüzde bir iki — ve ancak yüzlerce el sonunda, o da mükemmel oynarsanız ortaya çıkar.",
+      "p1": "Sayım gizli bir sistem değil, casinoların gözden kaçırdığı bir numara da değil. Küçük ve ölçülebilir bir avantaj — yüzde bir iki — ve ancak yüzlerce el sonunda, o da mükemmel oynarsanız ortaya çıkar.",
       "p2": "Bu; masa konuşurken sayımı tutmak, yorgunken bile temel stratejiyi tam uygulamak ve bahislerinizi kart kutusunun gerçekten söylediğine göre ayarlamak demek. Bunların hiçbiri bir kez okunup geçilecek bilgi değil. Bu bir reflekstir ve refleksler çalışılarak kazanılır.",
-      "p3": "Bu eğitmenin bütün amacı tam olarak bu.",
+      "p3": "Bu antrenörün bütün amacı tam olarak bu.",
       "phrases": [
         "Olasılıkları lehinize çevirin.",
         "Kartları sayın. Kasayı yenin.",
@@ -350,9 +364,9 @@
     },
     "brand": "Blackjack Trainer",
     "play": {
-      "eyebrow": "Eğitmeni dene",
-      "title": "Masada on el oyna — <1>hemen burada</1>.",
-      "sub": "Gerçek kartlar, oyun parası, hesap yok. Her kararı sen verirsin; her elden sonra temel stratejinin ne oynadığını görürsün."
+      "eyebrow": "Antrenörü deneyin",
+      "title": "Masada on el oynayın — <1>hemen burada</1>.",
+      "sub": "Gerçek kartlar, oyun parası, hesap yok. Her kararı siz verirsiniz; her elden sonra temel stratejinin ne oynadığını görürsünüz."
     }
   },
   "auth": {
@@ -374,6 +388,7 @@
     "resetSent": "Bu adrese ait bir hesap varsa, bağlantı yolda.",
     "accountCreated": "Hesap oluşturuldu. Onay bağlantısı için e-postanıza bakın, sonra giriş yapın.",
     "checkInbox": "gelen kutunuza bakın",
+    "resetMetaTitle": "Yeni parola — Kart Sayma Antrenörü",
     "newPasswordTitle": "Yeni bir parola seçin",
     "saving": "Kaydediliyor…",
     "saveAndContinue": "Kaydet ve devam et",
@@ -399,9 +414,9 @@
     "g3": "Avantajınız",
     "g4": "İlerleme",
     "r1": "Hız & bilgi kartları",
-    "r2": "Bahis aralığı alıştırması",
+    "r2": "Bet spread alıştırması",
     "r3": "Deste tahmini",
-    "r4": "Tam kumarhane oturumu — botlar, bölmeler, ödemeler",
+    "r4": "Tam casino oturumu — botlar, bölmeler, ödemeler",
     "r5": "Strateji tablosu",
     "r6": "Illustrious 18 & Fab 4 sapmaları",
     "r7": "Analiz — eğri, ısı haritası, beceri radarı, en zayıf eller",
@@ -419,11 +434,11 @@
     "personalLaterIsPro": "Planınızın ilerisindeki “{{stage}}” aşaması Pro kapsamındadır.",
     "trialLead_one": "Masada bir el oynadınız; temel stratejiye uygun kararlar: %{{pct}}.",
     "trialLead_other": "Masada {{count}} el oynadınız; temel stratejiye uygun kararlar: %{{pct}}.",
-    "trialSupport": "Pro ile masa açık kalır: istediğiniz kadar el, count ve kendi kurallarınızla.",
+    "trialSupport": "Pro ile masa açık kalır: istediğiniz kadar el, sayım ve kendi kurallarınızla.",
     "addsHeading": "Pro’nun kattıkları",
-    "addTableTitle": "Tam kumarhane masası",
-    "addTableBody": "Botlar, bölmeler ve ödemeler; count ve kendi kurallarınızla.",
-    "addDeviationsBody": "Illustrious 18 ve Fab 4: count’un temel stratejinin önüne geçtiği anlar.",
+    "addTableTitle": "Tam casino masası",
+    "addTableBody": "Botlar, bölmeler ve ödemeler; sayım ve kendi kurallarınızla.",
+    "addDeviationsBody": "Illustrious 18 ve Fab 4: sayımın temel stratejinin önüne geçtiği anlar.",
     "addDrillsTitle": "Bet spread ve deste tahmini",
     "addDrillsBody": "Bahsinizi true count’a göre ayarlayın ve kart kutusunda kalan desteleri tahmin edin.",
     "compareAll": "Ücretsiz ve Pro’yu karşılaştır",
@@ -447,7 +462,8 @@
     "double": "Çiftle",
     "split": "Böl",
     "surrender": "Teslim Ol",
-    "insurance": "Sigorta"
+    "insurance": "Sigorta",
+    "noInsurance": "Sigorta Yok"
   },
   "training": {
     "common": {
@@ -481,8 +497,8 @@
       "stopEsc": "Durdur (ESC)",
       "cardProgress": "Kart {{n}} / {{total}}",
       "question": "Running count kaç?",
-      "decrease": "Count’u azalt",
-      "increase": "Count’u artır",
+      "decrease": "Sayımı azalt",
+      "increase": "Sayımı artır",
       "wongHalves": "Wong Halves: yanıt ±0,5 aralığında kabul edilir",
       "submit": "Gönder",
       "correctRc": "Doğru! RC = {{rc}}",
@@ -504,12 +520,12 @@
       "bestOnSetup": "Bu hızdaki rekorunuz: hatasız sayılan {{n}} kart.",
       "entryHint": "Sayıyı yazın ya da seçin. Enter gönderir.",
       "quickPicks": "Hızlı seçim",
-      "reviewTitle": "Her karttan sonraki count",
+      "reviewTitle": "Her karttan sonraki sayım",
       "tooHigh": "{{n}} fazla",
       "tooLow": "{{n}} eksik",
       "hint": {
-        "exact": "Son count’unuz doğru.",
-        "lastCard": "Sayınız son karttan önceki count ({{card}}, {{tag}}). Son kart en kolay kaçan karttır; masada işaretlendi.",
+        "exact": "Son sayımınız doğru.",
+        "lastCard": "Sayınız son karttan önceki sayım ({{card}}, {{tag}}). Son kart en kolay kaçan karttır; masada işaretlendi.",
         "oneHigh": "Çoğu zaman 10’dan asa kadar bir kart −1’ini almamıştır ya da düşük bir kart iki kez eklenmiştir. Bulmak için sırayı yeniden sayın.",
         "oneLow": "Çoğu zaman düşük bir kart (2–6) +1’ini almamıştır ya da bir onlu iki kez çıkarılmıştır. Bulmak için sırayı yeniden sayın.",
         "twoHigh": "Çoğu zaman 10’dan asa kadar bir kart −1 yerine +1 sayılmıştır ya da iki kart kaçmıştır. Bulmak için sırayı yeniden sayın.",
@@ -521,7 +537,11 @@
       "sitting": "Bu oturum",
       "slower": "Daha yavaş",
       "stop": "Durdur",
-      "sittingEmpty": "Turlarınız burada görünür."
+      "sittingEmpty": "Turlarınız burada görünür.",
+      "flipSign": "İşareti değiştir",
+      "pausedTitle": "Tur duraklatıldı",
+      "pausedBody": "Kartlar akarken sayfadan ayrıldınız, bu yüzden bu tur sayılmıyor. Yeni kartlarla baştan başlar.",
+      "pausedRestart": "Turu yeniden başlat"
     },
     "primer": {
       "title": "Hi-Lo değerleri",
@@ -537,8 +557,8 @@
       "levelDeviations": "Sapmalar",
       "levelMixed": "Karışık",
       "helpBasic": "Her elde ne yapacağınızı öğrenin — henüz sayım yok.",
-      "helpDeviations": "Daha zor: count yüksek ya da düşük — oyununuzu değiştirir misiniz?",
-      "helpMixed": "İkisinin karışımı — temel eller ve count temelli kararlar.",
+      "helpDeviations": "Daha zor: sayım yüksek ya da düşük — oyununuzu değiştirir misiniz?",
+      "helpMixed": "İkisinin karışımı — temel eller ve sayıma dayalı kararlar.",
       "numQuestionsAria": "Soru sayısı",
       "start": "Antrenmanı başlat",
       "yourHand": "Eliniz",
@@ -546,12 +566,17 @@
       "trueCount": "True count",
       "noSurrender": "Bu masada teslim yok",
       "whatDoYouDo": "Ne yaparsınız?",
+      "insurancePrompt": "Sigorta alır mısınız?",
+      "insuranceYes": "TC {{tc}} iken <h>sigorta alın</h> — {{index}} ve üzerinde, yan bahsin kazandırmasına yetecek kadar onluk kalır.",
+      "insuranceNo": "TC {{tc}} iken <h>sigorta yok</h> — yan bahis ancak {{index}} ve üzerinde kazandırır.",
+      "noSurrenderShort": "teslim yok",
+      "chartNoSurrender": "Satır geç teslim olmadan gösterilir",
       "youChose": "<w>{{chosen}}</w> seçtiniz, doğrusu <r>{{right}}</r> idi.",
       "basicIs": "Temel strateji: <h>{{action}}</h>.",
       "deviation": "TC {{tc}} iken <h>{{action}}</h> — temel oyundan bir sapma ({{basic}}).",
       "noDeviation": "TC {{tc}} iken temel stratejide kalın: <h>{{action}}</h> (burada sapma yok).",
       "focusTitle": "Odak: en zayıf elleriniz",
-      "focusSub": "Analytics'ten {{count}} el. Her soru bunlardan biri; count indeksin üstünde ve altında olabilir.",
+      "focusSub": "Analizler’den {{count}} el. Her soru bunlardan biri; sayım indeksin üstünde ve altında olabilir.",
       "focusHands": "Bu eller",
       "focusClear": "Bunun yerine tüm elleri çalış",
       "focusResults": "El başına",
@@ -605,6 +630,8 @@
       "whatIsTc": "True count kaç?",
       "decreaseTc": "True count’u azalt",
       "increaseTc": "True count’u artır",
+      "flipSign": "İşareti değiştir",
+      "tcHalves": "Yarıma yuvarlanır, ör. +2,5",
       "whatIsBet": "En uygun bahsiniz nedir?",
       "tcYouSaid": "TC: {{said}} dediniz, doğrusu <h>{{right}}</h> idi (RC {{rc}} / {{decks}} deste)",
       "betExplain": "TC {{tc}} → {{mult}}× × ${{min}} minimum = <h>${{bet}}</h>",
@@ -657,6 +684,8 @@
       "offBy_one": "{{v}} deste sapma",
       "offBy": "{{v}} deste sapma",
       "numRoundsAria": "Tur sayısı",
+      "numRounds": "Turlar",
+      "keysHint": "Seçmek için ← →, ya da sayıyı yazın. Enter yanıtlar.",
       "markTrue": "Kalan {{v}}",
       "markYou": "Siz {{v}}",
       "rulerCaption": "Kalan deste",
@@ -672,7 +701,7 @@
         "s1": "Kartlar kısa süre görünür.",
         "s2": "Geçerken running count’u tutun.",
         "s3": "Sonunda toplamınızı girin.",
-        "tip": "Kart kart yerine çiftler hâlinde sayın (+2 / 0 / −2) — kumarhane hızında çok daha çabuk."
+        "tip": "Kart kart yerine çiftler hâlinde sayın (+2 / 0 / −2) — casino hızında çok daha çabuk."
       },
       "flashBasic": {
         "s1": "Bir el + krupiye kartı.",
@@ -692,16 +721,16 @@
         "tip": "True count +1’e kadar bir birim, sonra her puanda ikiye katlayın: 2, 4, 8, 16."
       },
       "deckEstimation": {
-        "s1": "Atık tepsisinin kalınlığına bakın.",
+        "s1": "Iskarta tepsisinin kalınlığına bakın.",
         "s2": "Kalan desteyi tahmin edin.",
-        "s3": "Ne kadar yakınsanız puanınız o kadar yüksek.",
-        "tip": "Kartla değil desteyle sayın — tam bir deste atık tepsisinde ~19 mm’dir."
+        "s3": "Yarım desteye kadar fark doğru sayılır.",
+        "tip": "Kartla değil desteyle sayın — tam bir deste ıskarta tepsisinde ~19 mm’dir."
       },
       "casinoSession": {
         "s1": "Yerinize oturun ve sessizce sayın.",
         "s2": "Her bahsi true count’a göre ayarlayın.",
         "s3": "Her eli oynayın — sapmalar dâhil.",
-        "tip": "Yalnızca count sizin lehinizeyken bahsi artırın — gerisinde sabit bahis oynayıp dikkat çekmeyin."
+        "tip": "Yalnızca sayım sizin lehinizeyken bahsi artırın — gerisinde sabit bahis oynayıp dikkat çekmeyin."
       },
       "howItWorks": "Nasıl çalışır",
       "yourLastRun": "Son turunuz",
@@ -728,11 +757,11 @@
       "best": {
         "new_one": "Yeni kişisel rekor — {{previous}} rekorundan {{gain}} yüzde puan yukarıda",
         "new_other": "Yeni kişisel rekor — {{previous}} rekorundan {{gain}} yüzde puan yukarıda",
-        "equal": "Rekorunla aynı",
-        "below_one": "Rekoruna {{count}} yüzde puan kaldı",
-        "below_other": "Rekoruna {{count}} yüzde puan kaldı",
-        "first": "Puanlanan ilk turun. Geçilecek çıta bu.",
-        "short": "{{previous}} rekorunla karşılaştırmak için çok az cevap",
+        "equal": "Rekorunuzla aynı",
+        "below_one": "Rekorunuza {{count}} yüzde puan kaldı",
+        "below_other": "Rekorunuza {{count}} yüzde puan kaldı",
+        "first": "Puanlanan ilk turunuz. Geçilecek çıta bu.",
+        "short": "{{previous}} rekorunuzla karşılaştırmak için çok az cevap",
         "shortNone": "Puanlamak için çok az cevap"
       },
       "earned": "Bu turda kazanılan",
@@ -766,7 +795,7 @@
       "drillMisses_one": "Bu sapmayı çalış",
       "drillMisses_other": "Bu {{count}} sapmayı çalış",
       "thisRound": "Bu tur",
-      "yourBest": "Rekorun",
+      "yourBest": "Rekorunuz",
       "unlocked_one": "{{count}} ödül açıldı",
       "unlocked_other": "{{count}} ödül açıldı",
       "moreUnlocked_one": "ve {{count}} tane daha",
@@ -791,7 +820,7 @@
       "startingBankroll": "Başlangıç bankroll’u",
       "minBet": "Min. bahis",
       "maxBet": "Maks. bahis",
-      "casinoRules": "Kumarhane kuralları",
+      "casinoRules": "Casino kuralları",
       "decks": "Deste",
       "penetration": "Penetrasyon",
       "blackjackPays": "Blackjack ödemesi",
@@ -799,21 +828,21 @@
       "das": "Bölmeden sonra çiftleme",
       "lateSurrender": "Geç teslim",
       "trainingOptions": "Antrenman seçenekleri",
-      "countCheck": "Count kontrolü",
+      "countCheck": "Sayım kontrolü",
       "every": "Her",
       "off": "Kapalı",
       "showFeedback": "Her elden sonra geri bildirim göster",
       "showHints": "Sapma ipuçlarını göster",
       "sound": "Ses",
-      "ambience": "Kumarhane atmosferi",
+      "ambience": "Casino atmosferi",
       "playStyle": "Oyun tarzı",
       "styleCounting": "Kart sayma",
       "styleBasic": "Sadece Blackjack",
-      "styleBasicHint": "Running count yok, true count yok — sadece oyna. Yalnızca temel strateji değerlendirilir ve yine de XP kazanırsın.",
+      "styleBasicHint": "Running count yok, true count yok — sadece oynayın. Yalnızca temel strateji değerlendirilir ve yine de XP kazanırsınız.",
       "unlimited": "Sınırsız",
-      "unlimitedHint": "İstediğin kadar oyna, istediğin zaman kasadan çık. Oturum masa geçmişine kaydedilir.",
+      "unlimitedHint": "İstediğiniz kadar oynayın, istediğiniz zaman kasadan çıkın. Oturum masa geçmişine kaydedilir.",
       "multiHand": "Birden fazla el oyna",
-      "multiHandHint": "Masadaki her boş yer bir + gösterir. En fazla {{count}} el açabilirsin.",
+      "multiHandHint": "Masadaki her boş yer bir + gösterir. En fazla {{count}} el açabilirsiniz.",
       "lineHands_one": "{{count}} el",
       "lineHands_other": "{{count}} el",
       "lineMinutes_one": "{{count}} dakika",
@@ -842,7 +871,7 @@
       "resultPush": "Berabere",
       "resultLoss": "Kayıp",
       "resultBlackjack": "BJ!",
-      "resultSurrender": "Çekil.",
+      "resultSurrender": "Teslim.",
       "total": "Toplam",
       "deal": "Dağıt — {{amount}}",
       "hands": "El",
@@ -850,7 +879,9 @@
       "addHand": "El ekle",
       "removeHand": "{{n}}. eli kaldır",
       "decisionClock": "Karar süresi",
-      "resultInsured": "Sigortalı"
+      "resultInsured": "Sigortalı",
+      "resultSurrenderFull": "Teslim",
+      "resultEvenMoney": "1:1 ödeme"
     },
     "act": {
       "hit": "Kart Al (H)",
@@ -869,7 +900,7 @@
       "ambientVolume": "Ortam sesi",
       "insuranceAsk": "Sigorta? (krupiye as gösteriyor)",
       "yes": "Evet (Y)",
-      "countAsk": "Count’unuz kaç?",
+      "countAsk": "Sayımınız kaç?",
       "submitEnter": "Gönder (Enter)",
       "nextHand": "Sonraki el (Enter)",
       "no": "Hayır (N)",
@@ -882,7 +913,8 @@
       "timeUp_other": "{{count}} dakika oynandı — bu eli bitir",
       "speedFast": "Hızlı",
       "insuranceAskHand": "{{n}}. el sigortalansın mı? (Krupiye as gösteriyor)",
-      "continue": "Devam (Enter)"
+      "continue": "Devam (Enter)",
+      "yesStake": "Evet — {{amount}} (Y)"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -906,13 +938,13 @@
       "anomalies": "Oturum sırasında saptanan anormallik: {{count}}",
       "basicMode": "Sadece Blackjack · temel stratejiye göre değerlendirildi",
       "eyebrow": "Oturum bitti",
-      "countingMode": "Kart sayma · bahis, oyun ve count değerlendirildi",
+      "countingMode": "Kart sayma · bahis, oyun ve sayım değerlendirildi",
       "overall": "Genel puan",
       "noGrade": "Not, {{min}} elden itibaren verilir",
       "noGradeHands_one": "Bu oturum: {{count}} el.",
       "noGradeHands_other": "Bu oturum: {{count}} el.",
       "ofTotal": "{{total}} içinde {{n}}",
-      "emptyCount": "Bu oturumda count kontrolü yok",
+      "emptyCount": "Bu oturumda sayım kontrolü yok",
       "emptyDeviations": "Hiç sapma durumu çıkmadı",
       "emptyInsurance": "Bu oturumda teklif edilmedi"
     },
@@ -924,7 +956,7 @@
       "mistakes_one": "{{count}} hata",
       "mistakes_other": "{{count}} hata",
       "nothingGraded": "Değerlendirilecek bir şey yok",
-      "you": "Sen",
+      "you": "Siz",
       "deviation": "Sapma",
       "chartSays": "Temel strateji: {{action}}",
       "betAt": "TC {{tc}} iken bahis",
@@ -945,9 +977,9 @@
       "thinking": "Düşünüyor…",
       "hit": "Kart",
       "stand": "Durdu",
-      "double": "İkiye katladı",
+      "double": "Çiftledi",
       "split": "Böldü",
-      "surrender": "Pes etti",
+      "surrender": "Teslim oldu",
       "bust": "BATTI!",
       "blackjack": "Blackjack!",
       "twentyone": "21!",
@@ -957,34 +989,34 @@
     },
     "end": {
       "handsTitle": "{{hands}} el oynandı",
-      "body": "Sonucunu görmek ve oturumu kaydetmek için kasadan çık — ya da oynamaya devam et. Kart kutusu olduğu gibi kalır.",
+      "body": "Sonucunuzu görmek ve oturumu kaydetmek için kasadan çıkın — ya da oynamaya devam edin. Kart kutusu olduğu gibi kalır.",
       "keepPlaying": "Oynamaya devam et",
-      "keepNote": "Bundan sonra sınır yok — istediğin zaman kasadan çık.",
-      "timeTitle_one": "1 dakikan doldu",
-      "timeTitle_other": "{{count}} dakikan doldu",
+      "keepNote": "Bundan sonra sınır yok — istediğiniz zaman kasadan çıkın.",
+      "timeTitle_one": "1 dakikanız doldu",
+      "timeTitle_other": "{{count}} dakikanız doldu",
       "elsewhere": "Bu masada başka bir sekmede kasadan çıkıldı, bu yüzden burada da kapandı."
     },
     "resume": {
-      "title": "Devam eden bir oturumun var",
+      "title": "Devam eden bir oturumunuz var",
       "status": "El {{hand}} · Bankroll {{bankroll}}",
       "continue": "Devam et",
       "cashOut": "Şimdi kasadan çık",
-      "proOnly": "Masa Pro’ya dahil. Bu oturum için yine de kasadan çıkabilirsin."
+      "proOnly": "Masa Pro’ya dahil. Bu oturum için yine de kasadan çıkabilirsiniz."
     },
     "trial": {
       "entry_one": "{{count}} eli ücretsiz dene",
       "entry_other": "{{count}} eli ücretsiz dene",
       "introTitle_one": "Masada {{count}} ücretsiz el",
       "introTitle_other": "Masada {{count}} ücretsiz el",
-      "introBody": "İki oyuncuyla birlikte tam masa. Her elden sonra, eli temel stratejiye göre oynayıp oynamadığını görürsün.",
+      "introBody": "İki oyuncuyla birlikte tam masa. Her elden sonra, eli temel stratejiye göre oynayıp oynamadığınızı görürsünüz.",
       "introNote": "Hesap başına bir kez. Sonrasında masa Pro’ya dahil.",
       "start": "Masaya otur",
       "left_one": "Deneme: {{count}} el kaldı",
       "left_other": "Deneme: {{count}} el kaldı",
       "lastPlayed": "Deneme: son el",
-      "summaryDone": "{{hands}} ücretsiz elin bunlardı.",
-      "summaryLeft_one": "{{count}} ücretsiz elin kaldı.",
-      "summaryLeft_other": "{{count}} ücretsiz elin kaldı.",
+      "summaryDone": "{{hands}} ücretsiz eliniz bunlardı.",
+      "summaryLeft_one": "{{count}} ücretsiz eliniz kaldı.",
+      "summaryLeft_other": "{{count}} ücretsiz eliniz kaldı.",
       "toPro": "Pro ile devam et"
     }
   },
@@ -1017,8 +1049,10 @@
     "mostHands": "En çok el",
     "bestGrade": "En iyi not",
     "personalRecords": "Kişisel rekorlar",
-    "nSessions": "{{n}} oturum",
-    "nHands": "{{n}} el",
+    "nSessions_one": "{{n}} oturum",
+    "nSessions_other": "{{n}} oturum",
+    "nHands_one": "{{n}} el",
+    "nHands_other": "{{n}} el",
     "roi": "ROI:",
     "gradeScore": "Not: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
@@ -1221,7 +1255,7 @@
     "stagesComplete_one": "{{count}} aşamadan {{done}} tamamlandı",
     "stagesComplete_other": "{{count}} aşamadan {{done}} tamamlandı",
     "today": {
-      "title": "Bugünkü antrenmanın",
+      "title": "Bugünkü antrenmanınız",
       "minutes": "{{n}} dk",
       "doneOf": "{{total}} dakikanın {{done}} dakikası",
       "kind": {
@@ -1233,10 +1267,10 @@
       "start": "Başla: {{block}}",
       "next": "Sırada: {{block}}",
       "complete": "Bugünkü antrenman tamam.",
-      "completeSub": "Bugün yapacağın her şey artık fazladan. Aşama başka günler de ister: bir sonraki için geri gel.",
+      "completeSub": "Bugün yapacağınız her şey artık fazladan. Aşama başka günler de ister: bir sonraki için geri gelin.",
       "again": "Biraz daha çalış",
-      "lockedFocus": "{{stage}} Pro’ya dahil. Bugün, sana açık olanlardan oluşturuldu.",
-      "empty": "Henüz çalışılacak bir şey yok: aşağıdaki okumayla başla."
+      "lockedFocus": "{{stage}} Pro’ya dahil. Bugün, size açık olanlardan oluşturuldu.",
+      "empty": "Henüz çalışılacak bir şey yok: aşağıdaki okumayla başlayın."
     },
     "week": {
       "label": "Bu hafta",
@@ -1252,35 +1286,35 @@
         "P"
       ]
     },
-    "forecast_one": "Bu tempoyla hedefine yaklaşık {{count}} hafta",
-    "forecast_other": "Bu tempoyla hedefine yaklaşık {{count}} hafta",
+    "forecast_one": "Bu tempoyla hedefinize yaklaşık {{count}} hafta",
+    "forecast_other": "Bu tempoyla hedefinize yaklaşık {{count}} hafta",
     "time": {
-      "label": "Zamanın",
+      "label": "Zamanınız",
       "value_one": "Haftada {{count}} gün · {{minutes}} dk",
       "value_other": "Haftada {{count}} gün · {{minutes}} dk",
       "daysHeading": "Haftada antrenman günü",
       "minutesHeading": "Bir antrenman gününde dakika"
     },
     "timeQuestion": {
-      "heading": "Ne kadar zamanın var?",
+      "heading": "Ne kadar zamanınız var?",
       "sub": "Plan her antrenman gününü buna göre ayarlar. Yol herkes için aynı, XP de öyle: daha az zamanla yalnızca daha uzun sürer.",
       "continue": "Planımı oluştur"
     },
     "daysProgress": "{{days}}/{{target}} gün",
     "path": {
-      "title": "Yolun",
+      "title": "Yolunuz",
       "open": "Planın tamamını aç",
       "stageOf": "Aşama {{n}}/{{total}}"
     },
     "how": {
       "title": "Nasıl işliyor",
-      "s1": "Her antrenman gününde sana göre kısa bir program var: ısınma, bugünün işi ve saymayı öğrenince masa.",
+      "s1": "Her antrenman gününde size göre kısa bir program var: ısınma, bugünün işi ve saymayı öğrendiğinizde masa.",
       "s2": "Bir aşama, birkaç farklı günde yapılan iyi oturumlarla biter. Kimse tek oturuşta bitiremez.",
       "s3": "Her doğru cevap XP kazandırır. Seviyeler, ödüller ve görevler antrenmanın kendisinden doğar.",
       "dismiss": "Anladım"
     },
     "loading": "Planın yükleniyor",
-    "formPreview": "Son turların burada görünecek",
+    "formPreview": "Son turlarınız burada görünecek",
     "formBar": "eşik %{{pct}}"
   },
   "recommend": {
@@ -1294,7 +1328,7 @@
     "aheadMany": "İlk {{n}} aşamayı çoktan geride bıraktınız."
   },
   "rhythm": {
-    "returning": "Tekrar hoş geldiniz — {{days}} gün geçti. Kaldığınız yerden devam.",
+    "returning": "{{days}} gün ara verdiniz — kaldığınız yerden devam.",
     "rustyWithRefresh": "{{days}} gün geçti. Sayım bir hız becerisidir, bıraktığınızdan daha yavaş gelecektir — genelde bir ısınma turu yeter.",
     "rustyPlain": "{{days}} gün geçti. Hiçbir şey kaybolmadı; nereden isterseniz başlayın."
   },
@@ -1342,7 +1376,8 @@
     },
     "part2": {
       "title": "Bölüm 2 — Kart sayma",
-      "sub": "Avantajın kendisi. Açmak için bir konuya dokunun."
+      "sub": "Avantajın kendisi. Açmak için bir konuya dokunun.",
+      "subHub": "Avantajın kendisi, her konuya bir bölüm."
     },
     "sections": {
       "basics": "Temeller",
@@ -1354,8 +1389,8 @@
         "title": "Kart sayma nedir?",
         "body": "Kartlar çıktıkça basit bir sayım tutarsınız. Yüksek kartların çoğu hâlâ gelecekse olasılıklar sizin lehinize döner — o zaman daha çok yatırır ve birkaç hamlenizi değiştirirsiniz. Bu bir dikkat ve matematik becerisidir, hile değildir ve tamamen yasaldır.",
         "more": {
-          "p1": "Kart saymak tek bir şeyi takip etmektir: kart kutusunda hâlâ kalan yüksek kartların düşük kartlara oranı. Dağıtılan her kart kalanı değiştirir ve sayım tüm bunları aklında taşıyabileceğin tek bir sayıya sıkıştırır.",
-          "p2": "İşe yaramasının nedeni destenin iki yarısının eşit olmamasıdır. Yüksek kartlar — <c>onluklar ve aslar</c> — senin lehinedir: <g>3:2</g> ödenen daha çok blackjack, daha güçlü katlamalar ve zayıf bir elle çekmek zorunda kaldığında daha sık batan bir krupiye. Düşük kartlar krupiyenin lehinedir. Gelecek kartlar onluk açısından zenginse avantaj sessizce kasadan sana geçer.",
+          "p1": "Kart saymak tek bir şeyi takip etmektir: kart kutusunda hâlâ kalan yüksek kartların düşük kartlara oranı. Dağıtılan her kart kalanı değiştirir ve sayım tüm bunları aklınızda taşıyabileceğiniz tek bir sayıya sıkıştırır.",
+          "p2": "İşe yaramasının nedeni destenin iki yarısının eşit olmamasıdır. Yüksek kartlar — <c>onluklar ve aslar</c> — sizin lehinizedir: <g>3:2</g> ödenen daha çok blackjack, daha güçlü çiftlemeler ve zayıf bir elle çekmek zorunda kaldığınızda daha sık batan bir krupiye. Düşük kartlar krupiyenin lehinedir. Gelecek kartlar onluk açısından zenginse avantaj sessizce kasadan size geçer.",
           "p3": "Ne olmadığı: her kartı ezberlemek ya da herhangi bir hile. Hi-Lo sayımı <g>+1</g> ve <g>−1</g>’lerden oluşan bir toplamdır ve arkasındaki matematiği Edward Thorp 1962’de yayımladı. Her yerde yasaldır; bir casino kazanan bir sayıcıdan yine de ayrılmasını isteyebilir, çünkü orası onun evidir.",
           "p4": "Masada iş dört alışkanlığa iner: sayımı tutmak, true count’a çevirmek, pozitifken daha çok bahis yapmak ve bir avuç oyunu değiştirmek. Geri kalan her şey düz temel stratejidir. Bu antrenördeki <c>Speed Drill</c> bu alışkanlıkların ilkini kendi kendine işleyene kadar inşa eder."
         }
@@ -1365,8 +1400,8 @@
         "body": "Her kartın bir değeri vardır: düşük kartlar <g>2–6 = +1</g>, orta kartlar <g>7–9 = 0</g>, yüksek kartlar <g>10, J, Q, K, A = −1</g>. Kartlar geldikçe toplayın — bu toplam sizin <c>running count</c>’unuzdur. Yüksek pozitif bir sayım, çok sayıda yüksek kartın kaldığı anlamına gelir; bu sizin lehinizedir.",
         "more": {
           "p1": "Hi-Lo <c>dengeli</c> bir sayımdır: tam bir deste tam olarak sıfır eder. Yirmi düşük kart (2–6) <g>+20</g> katar, yirmi yüksek kart (10, J, Q, K, A) <g>−20</g> katar ve on iki orta kart (7, 8, 9) hiçbir şey katmaz. Bu yüzden pozitif bir sayım, kart kutusunun başlangıca göre yüksek kart açısından daha zengin olduğu anlamına gelir.",
-          "p2": "Çözülmüş bir tur. Kartlar 5, K, 2, 9, A, 7, 4 olarak gelir. Adım adım: <g>+1, −1, +1, 0, −1, 0, +1</g>. Bu yedi karttan sonra running count <g>+1</g>’dir. Kafanda kart kart bu toplamadan başka bir şey olmaz.",
-          "p3": "Hızlandıran hile çiftler halinde silmektir: bir yüksek ve bir düşük kart birlikte sıfırdır, bu yüzden <g>K + 5 = 0</g>’ı tek birim olarak görüp atlamayı öğrenirsin. Evde tek deste ile çalış — hepsini dağıt ve tam sıfırda bitmelisin; bu sana kaçırıp kaçırmadığını söyler.",
+          "p2": "Çözülmüş bir tur. Kartlar 5, K, 2, 9, A, 7, 4 olarak gelir. Adım adım: <g>+1, −1, +1, 0, −1, 0, +1</g>. Bu yedi karttan sonra running count <g>+1</g>’dir. Kafanızda kart kart bu toplamadan başka bir şey olmaz.",
+          "p3": "Hızlandıran hile çiftler halinde silmektir: bir yüksek ve bir düşük kart birlikte sıfırdır, bu yüzden <g>K + 5 = 0</g>’ı tek birim olarak görüp atlamayı öğrenirsiniz. Evde tek deste ile çalışın — hepsini dağıtın; tam sıfırda bitirmelisiniz. Bu, kaçırıp kaçırmadığınızı size söyler.",
           "p4": "Neden Hi-Lo, neden düzine kadar başka sistemden biri değil? Çünkü mevcut avantajın neredeyse tamamını yakalar — bahis korelasyonu yaklaşık <g>0,97</g> — ve casino gürültüsünde tutulacak kadar basittir. Omega II gibi çok seviyeli sistemler yüzde birin bir kesrini kazandırır ve çok daha fazla dikkat ister. Profesyonel ekipler Hi-Lo kullanır, bu antrenördeki her mod da öyle."
         }
       },
@@ -1375,59 +1410,59 @@
         "body": "Running count tek başına yetmez — altı deste kalmışken +6 zayıf, bir deste kalmışken +6 güçlüdür. Bu yüzden bölersiniz: <g>true count = running count ÷ kalan deste</g>. Gerçek avantajınız true count’tur; hem bahsinizi hem sapmalarınızı o belirler.",
         "more": {
           "p1": "Running count kaç fazla yüksek kart kaldığını söyler ama ne kadar yoğun olduklarını söylemez. Dağıtılacak altı deste varken <g>+6</g>, deste başına bir fazla yüksek karttır — neredeyse hiç. Bir deste kalmışken aynı <g>+6</g>, sonraki elli iki kartta altı fazla yüksek karttır. Bu çok farklı bir kart kutusudur.",
-          "p2": "O yüzden bölersin. <g>True Count = Running Count ÷ kalan deste</g>. Dört deste kalmışken <g>+8</g> running count, <g>+2</g> true count verir; iki deste kalmışken aynı <g>+8</g>, <g>+4</g> verir. Çoğu sayıcı bahis kararlarında sıfıra doğru yuvarlar, yani +2,7 +2 sayılır — temkinli taraf.",
-          "p3": "Sayının para olarak anlamı: her true count puanı avantajı yaklaşık <g>yarım puan</g> kaydırır. True count sıfırda kasa, kusursuz temel strateji oynayan birine karşı yaklaşık %0,5 tutar. <g>+1</g>’de oyun neredeyse başa baştır, <g>+2</g>’de yaklaşık yarım puan sendedir, <g>+3</g>’te yaklaşık bir puan. Bütün iş modeli budur: +1’in altında küçük, üstünde büyük oyna.",
-          "p4": "True count yöntemin iki yarısını da yönetir — ne kadar bahis yaptığını ve hangi oyunları değiştirdiğini. Masadan okuyamadığın tek girdi kalan deste sayısıdır; onu gözle tahmin etmen gerekir. O becerinin kendi bölümü ve kendi antrenman modu var."
+          "p2": "O yüzden bölersiniz. <g>true count = running count ÷ kalan deste</g>. Dört deste kalmışken <g>+8</g> running count, <g>+2</g> true count verir; iki deste kalmışken aynı <g>+8</g>, <g>+4</g> verir. Çoğu sayıcı bahis kararlarında sıfıra doğru yuvarlar, yani +2,7 +2 sayılır — temkinli taraf.",
+          "p3": "Sayının para olarak anlamı: her true count puanı avantajı yaklaşık <g>yarım puan</g> kaydırır. True count sıfırda kasa, kusursuz temel strateji oynayan birine karşı yaklaşık %0,5 tutar. <g>+1</g>’de oyun neredeyse başa baştır, <g>+2</g>’de yaklaşık yarım puan sizdedir, <g>+3</g>’te yaklaşık bir puan. Bütün iş modeli budur: +1’in altında küçük, üstünde büyük oynayın.",
+          "p4": "True count yöntemin iki yarısını da yönetir — ne kadar bahis yaptığınızı ve hangi oyunları değiştirdiğinizi. Masadan okuyamadığınız tek girdi kalan deste sayısıdır; onu gözle tahmin etmeniz gerekir. O becerinin kendi bölümü ve kendi antrenman modu var."
         }
       },
       "basic-strategy": {
         "title": "Temel strateji",
         "body": "Her el için matematiksel olarak en iyi hamle — kart al, dur, çiftle, böl ya da teslim ol — sayım <c>yapmadığınız</c> varsayımıyla. Önce bunu öğrenin: temel budur ve kasa avantajını neredeyse sıfıra indirir. <c>Bilgi kartları</c> modu bunu el el çalıştırır.",
         "more": {
-          "p1": "Temel strateji, elinle krupiyenin açık kartının her kombinasyonu için matematiksel olarak en iyi karardır; kalan kartlar hakkında hiçbir şey bilmediğin varsayılır. Milyonlarca eli bilgisayardan geçirerek çözülmüştür ve kurallara bağlıdır: kaç deste, krupiye yumuşak 17’de çeker mi, bölmeden sonra katlayabilir misin, teslim var mı.",
-          "p2": "Gerisini çalışmadan önce birkaç temel direğini ezbere bilmeye değer: <c>asları ve sekizleri</c> her zaman böl, onlukları veya beşleri asla bölme. Sert <g>11</g>’i as dışında her şeye karşı katla. Sert <g>17</g> ve üstünde dur. Zayıf bir elle — sert 12’den 16’ya — krupiyenin 2–6’sına karşı dur, 7 ve üstüne karşı çek; tek istisna 2 ve 3’e karşı çeken 12’dir.",
+          "p1": "Temel strateji, elinizle krupiyenin açık kartının her kombinasyonu için matematiksel olarak en iyi karardır; kalan kartlar hakkında hiçbir şey bilmediğiniz varsayılır. Milyonlarca eli bilgisayardan geçirerek çözülmüştür ve kurallara bağlıdır: kaç deste, krupiye yumuşak 17’de çeker mi, bölmeden sonra çiftleyebilir misiniz, teslim var mı.",
+          "p2": "Gerisini çalışmadan önce birkaç temel direğini ezbere bilmeye değer: <c>asları ve sekizleri</c> her zaman bölün, onlukları veya beşleri asla bölmeyin. Sert <g>11</g>’i as dışında her şeye karşı çiftleyin. Sert <g>17</g> ve üstünde durun. Zayıf bir elle — sert 12’den 16’ya — krupiyenin 2–6’sına karşı durun, 7 ve üstüne karşı çekin; tek istisna 2 ve 3’e karşı çeken 12’dir.",
           "p3": "İyi kurallarla kusursuz oynandığında temel strateji kasa avantajını yaklaşık <g>%0,5</g>’e indirir. Ortalama oyuncu tahminle %2 veya daha fazlasını verir. Sayım daha hiçbir şey eklemeden, tek başına temel strateji sıradan bir oyuncunun kaybettiği paranın çoğunu geri alır — bu yüzden önce gelir.",
-          "p4": "Otomatik hale gelmesi gerekir. Saymak dikkat ister ve o dikkatin bir kısmı hâlâ 9’a karşı 15’i çekip çekmemeye harcanıyorsa sayım kayar. <c>Kartlar</c> modu, doğru oyun sorudan önce gelene kadar var olan her eli sana gösterir."
+          "p4": "Otomatik hale gelmesi gerekir. Saymak dikkat ister ve o dikkatin bir kısmı hâlâ 9’a karşı 15’i çekip çekmemeye harcanıyorsa sayım kayar. <c>Bilgi kartları</c> modu, doğru oyun sorudan önce gelene kadar var olan her eli size gösterir."
         }
       },
       "deviations": {
         "title": "Sapmalar",
         "body": "Sayım yükseldiğinde ya da düştüğünde bir avuç hamle temel stratejiden ayrılır. Klasik örnek: krupiyenin 10’una karşı sert 16’da normalde <c>kart alırsınız</c> — ama true count 0 ve üzerindeyse <c>durursunuz</c>. Ek avantaj işte bu sayıma dayalı değişikliklerden gelir.",
         "more": {
-          "p1": "Temel strateji nötr bir kart kutusu varsayar. Sayım kart kutusunun onluk açısından zengin olduğunu söylediğinde bazı oyunları artık en iyi değildir: daha sık durursun, çünkü krupiye daha sık batar; daha sık katlarsın, çünkü tek kartının onluk olma olasılığı artar; ve sigorta alırsın, çünkü krupiyenin kapalı kartının onluk olma olasılığı artar. Sayım düşükken tersi — normalde duracağın ellerde çekersin.",
-          "p2": "Klasik örnek <g>10’a karşı sert 16</g>’dır. Temel strateji çeker ve çoğu zaman zaten kaybeder. <g>0 veya üstü</g> true count’ta bunun yerine durursun, çünkü seni batıracak onluk artık en olası karttır. Tüm sapmaların en değerlisi <g>+3</g> true count’ta sigortadır: sigorta krupiyenin blackjack’i olduğuna dair yan bahistir ve kalan kartların üçte birinden fazlası onlukken kazandırır.",
-          "p3": "Her sapmanın bir <c>indeksi</c> vardır: daha iyi oyunun değiştiği true count. İndekste veya üstünde sapmayı yaparsın; altında temel strateji oynarsın. Bazı indeksler negatiftir — bunlar sayım düşükken değiştirdiğin oyunlardır, örneğin −1 veya daha kötü true count’ta 2’ye karşı 13 çekmek.",
-          "p4": "Sapmalar bir sayıcının beklenen kârına yaklaşık <g>%10–20</g> ekler; gerisini bahis aralığı üretir. O yüzden onları en son, sayım ve temel strateji otomatikleştiğinde öğren ve önce değerli olanları öğren — sonraki bölüm o listedir."
+          "p1": "Temel strateji nötr bir kart kutusu varsayar. Sayım kart kutusunun onluk açısından zengin olduğunu söylediğinde bazı oyunları artık en iyi değildir: daha sık durursunuz, çünkü krupiye daha sık batar; daha sık çiftlersiniz, çünkü tek kartınızın onluk olma olasılığı artar; ve sigorta alırsınız, çünkü krupiyenin kapalı kartının onluk olma olasılığı artar. Sayım düşükken tersi — normalde duracağınız ellerde çekersiniz.",
+          "p2": "Klasik örnek <g>10’a karşı sert 16</g>’dır. Temel strateji çeker ve çoğu zaman zaten kaybeder. <g>0 veya üstü</g> true count’ta bunun yerine durursunuz, çünkü sizi batıracak onluk artık en olası karttır. Tüm sapmaların en değerlisi <g>+3</g> true count’ta sigortadır: sigorta krupiyenin blackjack’i olduğuna dair yan bahistir ve kalan kartların üçte birinden fazlası onlukken kazandırır.",
+          "p3": "Her sapmanın bir <c>indeksi</c> vardır: daha iyi oyunun değiştiği true count. İndekste veya üstünde yüksek sayımın oyununu oynarsınız; altında diğerini. Bazı indeksler negatiftir: 2’ye karşı 13 ile true count −1’e kadar durursunuz, ancak onun altında çekersiniz.",
+          "p4": "Sapmalar bir sayıcının beklenen kârına yaklaşık <g>%10–20</g> ekler; gerisini bet spread üretir. O yüzden onları en son, sayım ve temel strateji otomatikleştiğinde öğrenin ve önce değerli olanları öğrenin — sonraki bölüm o listedir."
         }
       },
       "i18-fab4": {
         "title": "Illustrious 18 ve Fab 4",
         "body": "Olası tüm sapmalar içinde değerin çoğu küçük bir kümede toplanır: <g>Illustrious 18</g> (en değerli 18 oyun sapması) ve <g>Fab 4</g> (en değerli 4 teslim sapması). İsimleri ezberlemeniz gerekmez — bilgi kartlarının “Sapmalar” seviyesi bunları doğrudan durum olarak öğretir.",
         "more": {
-          "p1": "Yüzlerce olası sapma vardır ve çoğu neredeyse hiçbir şey etmez. 1986’da Don Schlesinger değerin büyük çoğunluğunu taşıyan on sekizini — <c>Illustrious 18</c> — ve sonra geç teslim sunulduğunda önemli olan dört teslim oyununu, <c>Fab 4</c>’ü belirledi. Birlikte sapmaların sana verebileceği her şeyin yaklaşık <g>%80–90</g>’ını yakalarlar.",
-          "p2": "Liste en çok önem taşıyan dördüyle başlar: <g>+3</g>’te sigorta, <g>0</g>’da 10’a karşı 16 ile durmak, <g>+4</g>’te 10’a karşı 15 ile durmak ve <g>+5</g>’te 5’e karşı onluk çiftini bölmek. Başka hiçbir şey öğrenmesen bile bunları öğren.",
-          "p3": "Negatif indeksli oyunlar yeni başlayanların unuttuklarıdır: düşük sayımda temel stratejinin durduğu ellerde <c>çekersin</c>, örneğin 4, 5 veya 6’ya karşı 12 ve 2 veya 3’e karşı 13. Sürekli çıkarlar, çünkü düşük sayımlar yüksekler kadar yaygındır.",
-          "p4": "Aşağıdaki tablolar bu antrenörün kendi motorundan üretilir — casino masasının seni değerlendirdiği aynı sayılar, yani ayrışamazlar. İndeksler krupiyenin yumuşak 17’de durduğu altı desteli oyun içindir. <c>Kartlar</c>’ın sapma seviyesi her birini listedeki bir satır olarak değil, bir durum olarak öğretir."
+          "p1": "Yüzlerce olası sapma vardır ve çoğu neredeyse hiçbir şey etmez. 1986’da Don Schlesinger değerin büyük çoğunluğunu taşıyan on sekizini — <c>Illustrious 18</c> — ve sonra geç teslim sunulduğunda önemli olan dört teslim oyununu, <c>Fab 4</c>’ü belirledi. Birlikte sapmaların size verebileceği her şeyin yaklaşık <g>%80–90</g>’ını yakalarlar.",
+          "p2": "Liste en çok önem taşıyan dördüyle başlar: <g>+3</g>’te sigorta, <g>0</g>’da 10’a karşı 16 ile durmak, <g>+4</g>’te 10’a karşı 15 ile durmak ve <g>+5</g>’te 5’e karşı onluk çiftini bölmek. Başka hiçbir şey öğrenmeseniz bile bunları öğrenin.",
+          "p3": "Negatif indeksli oyunlar yeni başlayanların unuttuklarıdır: düşük sayımda temel stratejinin durduğu ellerde <c>çekersiniz</c>, örneğin 4, 5 veya 6’ya karşı 12 ve 2 veya 3’e karşı 13. Sürekli çıkarlar, çünkü düşük sayımlar yüksekler kadar yaygındır.",
+          "p4": "Aşağıdaki tablolar bu antrenörün kendi motorundan üretilir — casino masasının sizi değerlendirdiği aynı sayılar, yani ayrışamazlar. İndeksler krupiyenin yumuşak 17’de durduğu altı desteli oyun içindir. <c>Bilgi kartları</c> modunun sapma seviyesi her birini listedeki bir satır olarak değil, bir durum olarak öğretir."
         }
       },
       "bet-spread": {
         "title": "Bet spread",
         "body": "Sayım düşükken az, yüksekken çok yatırırsınız — bu fark sizin <c>bet spread</c>’inizdir. Bir sayıcının kârının neredeyse tamamı, olasılıklar lehineyken masaya daha çok para koymaktan gelir. <g>1–16</g> aralığı yaygın bir profesyonel standarttır.",
         "more": {
-          "p1": "Bir sayıcının kârının neredeyse tamamı tek bir şeyden gelir: true count yüksekken masada düşükken olduğundan daha fazla para olması. En küçük ve en büyük bahsin arasındaki oran senin <c>bahis aralığındır</c>. 25’lik bir masada <g>1–8</g> aralığı, nötr sayımda 25 ve tepede 200 demektir.",
-          "p2": "Altı deste için yaygın bir rampa: <g>+1 veya altı</g> true count’ta bir birim, <g>+2</g>’de iki birim, <g>+3</g>’te dört, <g>+4</g>’te sekiz ve orada durmak ya da +5’te on iki veya on altıya çıkmak. Arkasındaki pratik kural Kelly’dir: kasanın yüzdesi olarak yaklaşık avantajın kadar bahis yap — yüzde bir avantajda sahip olduğunun yüzde biri.",
-          "p3": "Aralığı hayatta kalınabilir yapan kasadır. Avantajla bile dalgalanmalar acımasızdır; yaygın bir kılavuz en az <g>100 ila 200</g> maksimum bahistir ve kasa küçüldükçe avantaj kendini göstermeden her şeyi kaybetme riski artar.",
-          "p4": "Bir de kamuflaj meselesi var: sayım yükselir yükselmez bir birimden on altıya sıçramak bir sayıcının yapabileceği en görünür şeydir. Kademeli yükselmek ve sayım düştüğü an minimuma inmemek biraz avantaja mal olur ve masada çok zaman kazandırır. <c>Bahis aralığı</c> modu rampayı çalıştırır; casino oturumu yaptığın her bahsi ona göre puanlar."
+          "p1": "Bir sayıcının kârının neredeyse tamamı tek bir şeyden gelir: true count yüksekken masada düşükken olduğundan daha fazla para olması. En küçük ve en büyük bahsiniz arasındaki oran sizin <c>bet spread</c>’inizdir. 25’lik bir masada <g>1–8</g> spread, nötr sayımda 25 ve tepede 200 demektir.",
+          "p2": "Altı deste için yaygın bir rampa: <g>+1 veya altı</g> true count’ta bir birim, <g>+2</g>’de iki birim, <g>+3</g>’te dört, <g>+4</g>’te sekiz ve orada durmak ya da +5’te on iki veya on altıya çıkmak. Arkasındaki pratik kural Kelly’dir: kasanın yüzdesi olarak yaklaşık avantajınız kadar bahis yapın — yüzde bir avantajda sahip olduğunuzun yüzde biri.",
+          "p3": "Spread’i hayatta kalınabilir yapan kasadır. Avantajla bile dalgalanmalar acımasızdır; yaygın bir kılavuz en az <g>100 ila 200</g> maksimum bahistir ve kasa küçüldükçe avantaj kendini göstermeden her şeyi kaybetme riski artar.",
+          "p4": "Bir de kamuflaj meselesi var: sayım yükselir yükselmez bir birimden on altıya sıçramak bir sayıcının yapabileceği en görünür şeydir. Kademeli yükselmek ve sayım düştüğü an minimuma inmemek biraz avantaja mal olur ve masada çok zaman kazandırır. <c>Bet spread</c> modu rampayı çalıştırır; casino oturumu yaptığınız her bahsi ona göre puanlar."
         }
       },
       "deck-estimation": {
         "title": "Deste tahmini",
-        "body": "Running count’u true count’a çevirmek için kaç deste kaldığını kestirmeniz gerekir — gözle, atık tepsisinin kalınlığından, tıpkı gerçek bir masadaki gibi. Zor gibi görünür ama alıştırmayla hızlanır. <c>Deste tahmini</c> modunun çalıştırdığı tam da budur.",
+        "body": "Running count’u true count’a çevirmek için kaç deste kaldığını kestirmeniz gerekir — gözle, ıskarta tepsisinin kalınlığından, tıpkı gerçek bir masadaki gibi. Zor gibi görünür ama alıştırmayla hızlanır. <c>Deste tahmini</c> modunun çalıştırdığı tam da budur.",
         "more": {
-          "p1": "True count’un masanın sana göstermediği bir sayıya ihtiyacı var: dağıtılacak kaç deste kaldığı. Onu ıskarta yığınından okursun. 52 kartlık bir deste yaklaşık <g>1,5 cm</g> (0,6 inç) yüksekliğindedir, yani altı desteli bir kart kutusu yaklaşık 9 cm’dir ve 3 cm kart tutan bir ıskarta iki destenin gittiği, dördün kaldığı anlamına gelir.",
-          "p2": "Kart değil, yarım deste olarak tahmin et. Iskartaya bak, atılan kartları tahmin et, kart kutusundan çıkar. Iskartada yaklaşık <g>2,5 deste</g> olan altı desteli bir kart kutusunda <g>3,5</g> kalır. Kesme kartının genellikle %75 penetrasyon civarında olduğunu unutma; son bir buçuk deste asla dağıtılmaz — önemli olan, gerçekten oynanacak olana karşı sayımdır.",
-          "p3": "Yarım deste hassasiyeti yeter, daha azı yetmez. Üç deste kalmışken +6 running count <g>+2</g> true count’tur; ıskartayı bir deste yanlış tahmin edersen <g>+3</g> dersin, yanlış miktarı oynarsın ve yapmaman gereken bir sapma yaparsın. Gerçek masalardaki sayım hatalarının çoğu toplama değil, tahmin hatasıdır.",
-          "p4": "Tekrarla hızlanır, bir bardağı yarı dolu diye değerlendirmek gibi. <c>Deste tahmini</c> modu sana rastgele boyutta ıskarta yığınları gösterir ve tahminini puanlar; her seferinde yarım deste içinde kalmayı hedefle, sonra aynı anda sayım çalışırken yap."
+          "p1": "True count’un masanın size göstermediği bir sayıya ihtiyacı var: dağıtılacak kaç deste kaldığı. Onu ıskarta yığınından okursunuz. 52 kartlık bir deste yaklaşık <g>1,5 cm</g> (0,6 inç) yüksekliğindedir, yani altı desteli bir kart kutusu yaklaşık 9 cm’dir ve 3 cm kart tutan bir ıskarta iki destenin gittiği, dördün kaldığı anlamına gelir.",
+          "p2": "Kart değil, yarım deste olarak tahmin edin. Iskartaya bakın, atılan kartları tahmin edin, kart kutusundan çıkarın. Iskartada yaklaşık <g>2,5 deste</g> olan altı desteli bir kart kutusunda <g>3,5</g> kalır. Kesme kartının genellikle %75 penetrasyon civarında olduğunu unutmayın; son bir buçuk deste asla dağıtılmaz — ama o kartlar da görülmemiştir, bu yüzden böldüğünüz sayının içinde kalırlar.",
+          "p3": "Yarım deste hassasiyeti yeter, daha azı yetmez. Üç deste kalmışken +6 running count <g>+2</g> true count’tur; ıskartayı bir deste yanlış tahmin ederseniz <g>+3</g> dersiniz, yanlış miktarı oynarsınız ve yapmamanız gereken bir sapma yaparsınız. Gerçek masalardaki sayım hatalarının çoğu toplama değil, tahmin hatasıdır.",
+          "p4": "Tekrarla hızlanır, bir bardağı yarı dolu diye değerlendirmek gibi. <c>Deste tahmini</c> modu size rastgele boyutta ıskarta yığınları gösterir ve tahmininizi puanlar; her seferinde yarım deste içinde kalmayı hedefleyin, sonra aynı anda sayım çalışırken yapın."
         }
       }
     },
@@ -1436,39 +1471,40 @@
       "speed": "Kartlar hızla geçerken running count’u tutun — saf hız için.",
       "flash": "Her el için doğru hamleye karar verin, sayıma dayalı sapmalar dâhil.",
       "bet": "Gerçekçi masalarda sayıma uygun bahsi seçin.",
-      "deck": "Atık tepsisinden kalan desteyi kestirin.",
+      "deck": "Iskarta tepsisinden kalan desteyi kestirin.",
       "casino": "Hepsini gerçekçi, çok kişilik bir oturumda birleştirin."
     },
     "cta": {
-      "title": "Sayımı otomatik hale getirmeye hazır mısın?",
-      "body": "Yukarıdakilerin hepsi pratikle refleks olur. Ücretsiz alıştırmalarla başla — kart gerekmez."
+      "title": "Sayımı otomatik hale getirmeye hazır mısınız?",
+      "body": "Yukarıdakilerin hepsi pratikle refleks olur. Ücretsiz alıştırmalarla başlayın — kart gerekmez."
     },
     "table": {
       "i18Title": "Illustrious 18",
       "fab4Title": "Fab 4",
-      "hand": "Senin elin",
+      "hand": "Sizin eliniz",
       "dealer": "Krupiye gösteriyor",
       "index": "True count’tan itibaren",
       "play": "Oyun",
       "otherwise": "Altında",
       "any": "Herhangi bir el",
       "insurance": "Sigorta al",
-      "note": "Bu antrenörün kendi motorundan üretildi — casino masasının seni değerlendirdiği aynı sayılar. Altı deste, krupiye yumuşak 17’de durur, Fab 4 için geç teslim."
+      "noInsurance": "Sigorta yok",
+      "note": "Bu antrenörün kendi motorundan üretildi — casino masasının sizi değerlendirdiği aynı sayılar. Altı deste, krupiye yumuşak 17’de durur, Fab 4 için geç teslim."
     },
     "faq": {
       "title": "Sık sorulan sorular",
       "q1": "Kart saymak yasa dışı mı?",
-      "a1": "Hayır. Kart saymak gördüğün kartlar üzerine düşünmektir ve hiçbir yerde hiçbir yasa bunu yasaklamaz. Casinoların yapabileceği şey seni oynatmamaktır — casino özel mülktür. Bir cihaz veya gizli bir yardımcı kullanmak başka bir konudur ve çoğu yerde yasa dışıdır. Bu antrenör yalnızca zihinsel beceriyi öğretir.",
+      "a1": "Hayır. Kart saymak gördüğünüz kartlar üzerine düşünmektir ve hiçbir yerde hiçbir yasa bunu yasaklamaz. Casinoların yapabileceği şey sizi oynatmamaktır — casino özel mülktür. Bir cihaz veya gizli bir yardımcı kullanmak başka bir konudur ve çoğu yerde yasa dışıdır. Bu antrenör yalnızca zihinsel beceriyi öğretir.",
       "q2": "Hi-Lo öğrenmek ne kadar sürer?",
       "a2": "Çoğu insan bir hafta günlük pratikle tek destede doğru bir running count tutabilir ve masa hızına — saniyede bir kart veya daha hızlı, yanında true count dönüşümü ve temel strateji ile — bir ila üç ayda ulaşır. Zor olan saymak değil; her şey olup biterken saymaktır.",
       "q3": "Yeni başlayan hangi sayma sistemini kullanmalı?",
       "a3": "Hi-Lo. Kusursuz bir sistemin verebileceği değerin yaklaşık %97’sini alır, +1 ve −1’den oluşan tek seviyedir ve her ciddi ekip onu kullanır. Çok seviyeli sistemler çok daha fazla çaba ve daha fazla hata karşılığında yüzde birin bir kesrini ekler.",
       "q4": "Bir kart sayıcının avantajı ne kadar?",
-      "a4": "Küçük. Sağlam bir bahis aralığı ve makul kurallarla iyi bir sayıcı, oyunun tamamında ortalama yüzde 0,5 ila 1,5 avantaja sahiptir — kısa vadede acımasız dalgalanmalarla. Bu, binlerce el üzerinden ölçülen bir uğraştır, bir casinoyu bir akşamda yenmenin yolu değil.",
+      "a4": "Küçük. Sağlam bir bet spread ve makul kurallarla iyi bir sayıcı, oyunun tamamında ortalama yüzde 0,5 ila 1,5 avantaja sahiptir — kısa vadede acımasız dalgalanmalarla. Bu, binlerce el üzerinden ölçülen bir uğraştır, bir casinoyu bir akşamda yenmenin yolu değil.",
       "q5": "Oynanan her kartı ezberlemem mi gerekiyor?",
-      "a5": "Hayır. Sayım birer birer inip çıkan tek bir sayıdır. Tek tek kartları asla hatırlamazsın, yalnızca o anki toplamı ve kabaca kaç deste kaldığını.",
-      "q6": "Hangi bahis aralığını kullanmalıyım?",
-      "a6": "Altı destede 1–8 ile 1–16 arası aralık profesyonel standarttır: +1 veya altı true count’ta bir birim, her puanda ikiye katlanır, sekiz ila on altı birimde tavan yapar. Daha dar olan avantajın çoğunu verir; daha geniş olan dikkat çeker.",
+      "a5": "Hayır. Sayım birer birer inip çıkan tek bir sayıdır. Tek tek kartları asla hatırlamazsınız, yalnızca o anki toplamı ve kabaca kaç deste kaldığını.",
+      "q6": "Hangi bet spread’i kullanmalıyım?",
+      "a6": "Altı destede 1–8 ile 1–16 arası bir spread profesyonel standarttır: +1 veya altı true count’ta bir birim, her puanda ikiye katlanır, sekiz ila on altı birimde tavan yapar. Daha dar olan avantajın çoğunu verir; daha geniş olan dikkat çeker.",
       "q7": "Bu antrenörde gerçek para var mı?",
       "a7": "Hayır. Her el simülasyondur. Antrenör, temel strateji ve Hi-Lo kart sayımı için bir eğitim aracıdır; kumar, para yatırma ve ödeme yoktur."
     },
@@ -1478,23 +1514,29 @@
     "chapterOf": "Bölüm {{n}} / {{total}}",
     "hand": {
       "soft": "yumuşak {{n}}",
-      "bust": "{{n}} — battı"
+      "bust": "{{n}} — battı",
+      "card": "{{suit}} {{rank}}",
+      "faceDown": "kapalı kart",
+      "hearts": "kupa",
+      "diamonds": "karo",
+      "clubs": "sinek",
+      "spades": "maça"
     },
     "hub": {
-      "sub": "Oyunun kurallarından bahis aralığına dokuz bölüm. Birini okuyun, sonra pratik yapın.",
+      "sub": "Oyunun kurallarından bet spread’e dokuz bölüm. Birini okuyun, sonra pratik yapın.",
       "colStart": "Buradan başlayın",
       "colCount": "Sayma",
       "basicsTitle": "Blackjack nasıl oynanır",
       "sum": {
         "basics": "Kurallar, kart değerleri, yumuşak ve sert eller: geri kalan her şeyin temeli.",
-        "what-is-counting": "Kutuda kalan kartlar avantajın kimde olduğunu neden belirler.",
+        "what-is-counting": "Kart kutusunda kalan kartlar avantajın kimde olduğunu neden belirler.",
         "hi-lo": "Her kart için +1, 0 ya da −1: tek kuralla running count.",
-        "true-count": "Kalan desteye bölün; sayım her kutuda aynı anlama gelsin.",
+        "true-count": "Kalan desteye bölün; sayım her kart kutusunda aynı anlama gelsin.",
         "basic-strategy": "Krupiyenin her kartına karşı her elin doğru hamlesi.",
         "deviations": "Sayım tablodan ne zaman ve hangi sayıda sapmanızı söyler.",
         "i18-fab4": "Öğrenmeye değer 22 sayım hamlesi, her biri kendi sayısıyla.",
-        "bet-spread": "Sayım yüksekken daha çok bahis ve aralığın ne kadar geniş olması gerektiği.",
-        "deck-estimation": "Kaç deste kaldığını atılan kart kutusundan okuyun.",
+        "bet-spread": "Sayım yüksekken daha çok bahis ve spread’in ne kadar geniş olması gerektiği.",
+        "deck-estimation": "Kaç deste kaldığını ıskarta tepsisinden okuyun.",
         "faq": "Yasal mı, ne kadar sürer, avantaj ne kadar büyük?",
         "modes": "Her antrenman modunun neyi geliştirdiği ve ne zaman kullanılacağı."
       },
@@ -1520,7 +1562,7 @@
       "title": "Amaç 21 değil",
       "fig": "19, 17’yi yener. İki el de 21’e yakın değil.",
       "p1": "<c>Krupiyeye</c> karşı oynarsınız, diğer oyunculara değil. Krupiyeden daha yüksek bir toplamla bitirirseniz kazanırsınız — 21’i geçmeden.",
-      "p2": "21’i geçmeye <c>batmak</c> denir ve hemen kaybedersiniz — krupiye sonradan batsa bile. Kumarhanenin avantajı tam da bu tek kuraldan doğar."
+      "p2": "21’i geçmeye <c>batmak</c> denir ve hemen kaybedersiniz — krupiye sonradan batsa bile. Casinonun avantajı tam da bu tek kuraldan doğar."
     },
     "b2": {
       "title": "Kartların değeri",
@@ -1549,7 +1591,7 @@
       "stand": "Elinizdekiyle kalın.",
       "double": "Bahsi ikiye katlayın, tam olarak bir kart alın.",
       "split": "İki aynı kart → iki el, ikinci bahis.",
-      "surrender": "Çekilin ve bahsin yarısını alın.",
+      "surrender": "Teslim olun ve bahsin yarısını alın.",
       "p1": "Her el bu beşe iner. Kârlı olanlar <c>çiftlemek</c> ve <c>bölmek</c>tir — lehinize olan durumlarda masaya daha çok para koyarlar, bir sayıcının aradığı tam da budur.",
       "p2": "Hangi seçimin doğru olduğu bir his meselesi değildir. Çözülmüş matematiktir ve adı <c>temel stratejidir</c>."
     },
@@ -2029,7 +2071,7 @@
     "bankrollTracker": "Gerçek casino günlüğü",
     "learn": "Öğren",
     "analytics": "Analizler",
-    "strategyChart": "Temel strateji tablosu",
+    "strategyChart": "Strateji tablosu",
     "achievements": "Ödüller",
     "deviationTraining": "Sapma antrenmanı",
     "casinoSessionTracker": "Masa geçmişi"
@@ -2054,11 +2096,12 @@
     "nothingTracked": "Henüz kayıt yok. Bir tur ya da alıştırma yapın — sonrasında seriniz, isabetiniz ve avantajınızın nerede sızdığı burada görünür.",
     "tagline": "Hi-Lo — sayım kendiliğinden gelene kadar çalışılmış.",
     "stat": {
-      "streak": "{{count}} günlük seri",
+      "streak_one": "{{count}} günlük seri",
+      "streak_other": "{{count}} günlük seri",
       "accuracy": "%{{pct}} isabet",
       "timeLabel": "antrenman"
     },
-    "statsPreview": "İlk turundan sonra kendi rakamların"
+    "statsPreview": "İlk turunuzdan sonra kendi rakamlarınız"
   },
   "startLevel": {
     "never": {
@@ -2087,7 +2130,7 @@
     },
     "pro": {
       "label": "Bunların hepsini gerçek masada parayla yaptım",
-      "hint": "Baskı altında bahis yelpazesini açmak tanıdık bir alan."
+      "hint": "Baskı altında bet spread’i açmak tanıdık bir alan."
     },
     "heading": "Nereden başlıyorsunuz?",
     "sub": "Tek bir soru, ve tek soru bu. Doğru olan en üst satırı seçin — planınızın nerede başlayacağını belirler ve size hiçbir kapıyı kapatmaz.",
@@ -2136,7 +2179,7 @@
     "jumped": "Bir seferde {{n}} seviye",
     "total": "Toplam",
     "abbr": "Sv.{{n}}",
-    "levelUp": "Seviye atladın",
+    "levelUp": "Seviye atladınız",
     "hideExplainer": "Anladım — bir daha gösterme",
     "newPicture": "Yeni profil resmi açıldı",
     "newPictures": "{{n}} yeni profil resmi açıldı",
@@ -2238,7 +2281,7 @@
     },
     "lightning_speed": {
       "title": "Şimşek hızı",
-      "desc": "Ortalama 500 ms altında bir Speed Drill tamamlayın"
+      "desc": "Kart başına 0,5 sn hızında, her sayımı doğru vererek bir Speed Drill tamamlayın (en az 3 tur)"
     },
     "high_roller": {
       "title": "Yüksek oyuncu",
@@ -2249,10 +2292,13 @@
     "comeBack": "Yarın tekrar gelin",
     "nextMonday": "Yeni görev pazartesi",
     "remaining": "{{time}} kaldı",
-    "dayStreak": "{{n}} günlük seri",
-    "weekStreak": "{{n}} haftalık seri",
+    "dayStreak_one": "{{n}} günlük seri",
+    "dayStreak_other": "{{n}} günlük seri",
+    "weekStreak_one": "{{n}} haftalık seri",
+    "weekStreak_other": "{{n}} haftalık seri",
     "xpEarned": "+{{xp}} XP kazanıldı!",
     "msTarget": "{{done}} / hedef {{target}} ms",
+    "ms": "{{v}} ms",
     "complete": "Tamamlandı",
     "toGo_one": "{{v}} kaldı",
     "toGo_other": "{{v}} kaldı"
@@ -2312,7 +2358,7 @@
     },
     "all_rounder": {
       "title": "Her işi yapan",
-      "desc": "6 antrenman modunun tamamını ve casino oturumunu oynayın"
+      "desc": "4 antrenman modunun tamamını ve bir casino oturumu oynayın"
     },
     "high_roller_week": {
       "title": "Yüksek oyuncu haftası",
@@ -2375,11 +2421,14 @@
       "up": "İsabetiniz önceki döneme göre {{delta}} arttı — momentum sizden yana.",
       "down": "Bu dönemde isabet {{delta}} düştü — bir iki odaklı tur bunu toparlar.",
       "streak": "{{streak}} üzerindesiniz — bir sayıcının asıl avantajı düzenliliktir. Bunu sürdürün.",
-      "steady": "{{n}} turda {{acc}} isabet tutuyorsunuz — sağlam iş. Sırada zayıf bir modu zorlayın."
+      "steady_one": "{{n}} turda {{acc}} isabet tutuyorsunuz — sağlam iş. Sırada zayıf bir modu zorlayın.",
+      "steady_other": "{{n}} turda {{acc}} isabet tutuyorsunuz — sağlam iş. Sırada zayıf bir modu zorlayın."
     },
-    "streakDays": "{{n}} günlük seri",
+    "streakDays_one": "{{n}} günlük seri",
+    "streakDays_other": "{{n}} günlük seri",
     "loading": "İstatistikler yükleniyor…",
-    "streakDaysShort": "{{n}} günlük seri",
+    "streakDaysShort_one": "{{n}} günlük seri",
+    "streakDaysShort_other": "{{n}} günlük seri",
     "noStreak": "Etkin seri yok",
     "col": {
       "when": "Ne zaman",
@@ -2388,7 +2437,10 @@
       "hands": "El"
     },
     "planStrip": "Antrenman planı · {{total}} aşamadan {{done}}",
-    "edgeStats": "{{sessions}} tur · {{hands}} el",
+    "edgeSessions_one": "{{n}} tur",
+    "edgeSessions_other": "{{n}} tur",
+    "edgeHands_one": "{{n}} el",
+    "edgeHands_other": "{{n}} el",
     "noAchievements": "Henüz açılmış ödül yok. Devam edin!",
     "heatLess": "az",
     "heatMore": "çok",
@@ -2406,7 +2458,18 @@
     "deltaPoints": "{{v}} puan",
     "streakUnit_one": "gün",
     "streakUnit_other": "gün",
-    "bestStreak": "En iyi {{n}}",
+    "recordDays_one": "En iyi {{count}} gün",
+    "recordDays_other": "En iyi {{count}} gün",
+    "weakNone": "Bu dönemde zayıf el yok — çalıştığınız elleri iyi oynuyorsunuz.",
+    "heatCell": "{{date}} · {{minutes}} dk",
+    "heatCellNone": "{{date}} · antrenman yok",
+    "resetDialog": {
+      "title": "Antrenman geçmişi silinsin mi?",
+      "body": "Oturumlarınız ve onlardan oluşan analizler kalıcı olarak gider. Seviyeniz, XP’niz ve başarılarınız kalır.",
+      "confirm": "Geçmişi sil",
+      "keep": "Vazgeç",
+      "done": "Antrenman geçmişi silindi."
+    },
     "tagStrong": "Güçlü",
     "tagFocus": "Odak",
     "recentAchievements": "Son ödüller",
@@ -2457,7 +2520,12 @@
     "winPlus": "Kazanç +",
     "hoursShort": "{{n}} sa",
     "emptySessions": "Henüz oturum yok. İlk casino ziyaretinizi ekleyin!",
-    "nSessions": "{{n}} tur",
+    "nSessions_one": "{{n}} tur",
+    "nSessions_other": "{{n}} tur",
+    "perHourSuffix": "{{v}}/sa",
+    "casinoPlaceholder": "örn. Bellagio",
+    "lossStreak": "Mağlubiyet serisi",
+    "deleteSession": "Oturumu sil",
     "intro": {
       "title": "Gerçek paralı oturumlarınız ve bankroll’unuzun durumu",
       "body": "Gerçek bir casinoda geçen bir akşamdan sonra bir satır ekleyin: nerede, ne kadar, kazanç ya da kayıp. Gerisini günlük yapar.",
@@ -2471,7 +2539,7 @@
     }
   },
   "chart": {
-    "title": "Temel strateji tablosu",
+    "title": "Strateji tablosu",
     "sub": "Eksiksiz temel strateji — ayrıntı için bir hücre seçin.",
     "dealerRule": "Krupiye kuralı",
     "proHeadline": "Sapmalar bir Pro özelliğidir — sayımın temel stratejiyi ne zaman geçersiz kıldığını tam olarak görün.",
@@ -2482,12 +2550,11 @@
     "countDeviation": "Sayım sapması",
     "atTrueCount": "True count",
     "deviationsToggle": "Sapmalar (Illustrious 18)",
-    "rulesLine": "{{rules}} · 6 deste · DAS · Late Surrender · Ayrıntı için bir hücre seçin",
     "handHeader": "El",
     "yourHand": "Eliniz:",
     "vsDealer": "krupiyeye karşı:",
     "deviationRule": "True Count <b>{{tc}}</b> ve üzerinde → <b>{{action}}</b>",
-    "withoutSurrender": "Late Surrender yoksa:",
+    "withoutSurrender": "Geç teslim yoksa:",
     "belowThat": "(altında: {{action}})",
     "action": {
       "H": "Kart Al",
@@ -2501,7 +2568,7 @@
       "S": "Elinizi koruyun, başka kart almayın.",
       "D": "Bahsinizi ikiye katlayın ve yalnızca bir kart daha alın.",
       "SP": "Çifti, her biri kendi bahsiyle iki ele bölün.",
-      "SU": "Elden çekilin ve bahsinizin yarısını geri alın."
+      "SU": "Teslim olun ve bahsinizin yarısını geri alın."
     }
   },
   "onboardingSteps": {
@@ -2539,39 +2606,39 @@
   },
   "meta": {
     "title": "Blackjack antrenörü — Hi-Lo kart sayma ve temel strateji",
-    "description": "Hi-Lo kart saymayı doğru çalış: süreli alıştırmalar, her temel strateji eli, Illustrious 18, tam bir casino masası ve zayıf noktalarını bulan analizler.",
+    "description": "Hi-Lo kart saymayı doğru çalışın: süreli alıştırmalar, her temel strateji eli, Illustrious 18, tam casino masası ve zayıf noktalarınızı bulan analizler.",
     "pages": {
       "learn": {
-        "title": "Kart Saymayı Öğren — Hi-Lo, True Count, Temel Strateji",
-        "description": "Yeni başlayanlar için Hi-Lo kart sayma: running count, true count, temel strateji, Illustrious 18 ve Fab 4, bahis aralığı ve deste tahmini."
+        "title": "Kart Saymayı Öğrenin — Hi-Lo, True Count, Temel Strateji",
+        "description": "Yeni başlayanlar için Hi-Lo kart sayma: running count, true count, temel strateji, Illustrious 18 ve Fab 4, bet spread ve deste tahmini."
       },
       "login": {
-        "title": "Giriş — Kart Sayma Antrenörü",
-        "description": "Hi-Lo kart saymayı çalışmak ve ilerlemeni tüm cihazlarında korumak için giriş yap veya ücretsiz hesap oluştur."
+        "title": "Giriş — Blackjack Trainer, kart sayma",
+        "description": "Hi-Lo kart saymayı çalışmak ve ilerlemenizi tüm cihazlarınızda korumak için giriş yapın veya ücretsiz hesap oluşturun."
       },
       "app": {
-        "title": "Antrenman — Kart Sayma Antrenörü",
-        "description": "Antrenman planın, alıştırmalar, kartlar, bahis aralığı, deste tahmini ve casino masası."
+        "title": "Antrenman — Blackjack Trainer",
+        "description": "Antrenman planınız, alıştırmalar, bilgi kartları, bet spread, deste tahmini ve casino masası."
       },
       "account": {
-        "title": "Hesap — Kart Sayma Antrenörü",
-        "description": "Planın, profil resmin, tercihlerin ve verilerin."
+        "title": "Hesap — Blackjack Trainer",
+        "description": "Planınız, profil resminiz, tercihleriniz ve verileriniz."
       },
       "terms": {
-        "title": "Kullanım Koşulları — Kart Sayma Antrenörü",
-        "description": "Blackjack Card Counting Trainer kullanım koşulları: hizmetin ne olduğu ve ne olmadığı, abonelikler, KDV dâhil fiyatlar, iptal ve sorumluluk."
+        "title": "Kullanım Koşulları — Blackjack Trainer, kart sayma",
+        "description": "Kart sayma antrenörü Blackjack Trainer’ın kullanım koşulları: hizmetin ne olduğu ve ne olmadığı, abonelikler, KDV dâhil fiyatlar, iptal ve sorumluluk."
       },
       "privacy": {
-        "title": "Gizlilik — Kart Sayma Antrenörü",
-        "description": "Hizmetin hangi verileri sakladığı, nerede ve ne kadar süre işlendiği ve İsviçre ile AB hukukuna göre hakların."
+        "title": "Gizlilik — Blackjack Trainer, kart sayma",
+        "description": "Hizmetin hangi verileri sakladığı, nerede ve ne kadar süre işlendiği ve İsviçre ile AB hukukuna göre haklarınız."
       },
       "contact": {
-        "title": "İletişim ve Künye — Kart Sayma Antrenörü",
-        "description": "Hizmeti kimin işlettiği ve destek, faturalama ve veri talepleri için bize nasıl ulaşacağın."
+        "title": "İletişim ve Künye — Blackjack Trainer",
+        "description": "Hizmeti kimin işlettiği ve destek, faturalama ve veri talepleri için bize nasıl ulaşacağınız."
       },
       "learn-card-counting": {
         "title": "Kart sayma nedir? Blackjack’te nasıl çalışır",
-        "description": "Kart sayma açıklandı: shoe neden kayar, koşan sayım neyi izler ve saymak neden yasal ama istenmez. Sayısal örneklerle başlangıç bölümü."
+        "description": "Kart sayma açıklandı: kart kutusu neden kayar, running count neyi izler ve saymak neden yasal ama istenmez. Sayısal örneklerle başlangıç bölümü."
       },
       "learn-hi-lo-system": {
         "title": "Hi-Lo sistemi — değerler, running count, pratik",
@@ -2594,32 +2661,32 @@
         "description": "Illustrious 18 ve Fab 4 tablo halinde: her el, true count indeksi ve üstündeki ve altındaki hamle — değerin çoğunu taşıyan sapmalar."
       },
       "learn-bet-spread": {
-        "title": "Bahis aralığı — bahsi true count’a göre ayarlamak",
-        "description": "Bahisleri sayıma göre boyutlandırmak: birimler, rampalar, 1–8 aralık ve daha geniş açmanın getirdiği risk. Avantajın arkasındaki matematikle."
+        "title": "Bet spread (bahis aralığı) — true count’a göre bahis",
+        "description": "Bahisleri sayıma göre boyutlandırmak: birimler, rampalar, 1–8 spread ve daha geniş açmanın getirdiği risk. Avantajın arkasındaki matematikle."
       },
       "learn-deck-estimation": {
-        "title": "Deste tahmini — atılan kartları okumak",
-        "description": "Atılan kart tepsisinden kalan desteleri tahmin etmek, yarım deste hassasiyetinin true count için neden önemli olduğu ve nasıl çalışılacağı."
+        "title": "Deste tahmini — ıskarta tepsisini okumak",
+        "description": "Iskarta tepsisinden kalan desteleri tahmin etmek, yarım deste hassasiyetinin true count için neden önemli olduğu ve nasıl çalışılacağı."
       },
       "strategy-chart": {
         "title": "Blackjack strateji tablosu — yazdırılabilir temel strateji",
         "description": "6 deste, S17 ve H17 için ücretsiz blackjack temel strateji tablosu: sert ve yumuşak eller ile çiftler, krupiyenin her kartına karşı. Yazdırılabilir."
       },
       "admin-analytics": {
-        "title": "Site istatistikleri — Blackjack Card Counting Trainer",
+        "title": "Site istatistikleri — Blackjack Trainer",
         "description": "Ziyaretçiler, sayfa görüntülemeleri, oturum süresi, kayıtlar ve ödeme yapan müşteriler."
       },
       "try": {
-        "title": "Blackjack temel stratejisini masada oyna — ücretsiz",
-        "description": "Gerçek bir masada on el blackjack, ücretsiz ve hesapsız. Her eli sen kararlaştırırsın; ardından temel stratejinin hamlesini, sonunda puanını görürsün."
+        "title": "Blackjack temel stratejisini masada oynayın — ücretsiz",
+        "description": "Gerçek bir masada on el blackjack, ücretsiz ve hesapsız. Her eli siz kararlaştırırsınız; ardından temel stratejinin hamlesini, sonunda puanınızı görürsünüz."
       },
       "card-counting-practice": {
         "title": "Blackjack kart sayma alıştırması — ücretsiz Hi-Lo",
-        "description": "Ücretsiz ve üyeliksiz kart sayma alıştırması: kartlar tek tek açılır, Hi-Lo running count’u aklında tutar, her kartın altındaki sayımla kontrol edersin."
+        "description": "Ücretsiz ve üyeliksiz kart sayma alıştırması: kartlar tek tek açılır, Hi-Lo running count’u tutar, her kartın altındaki sayımla kontrol edersiniz."
       },
       "true-count-calculator": {
         "title": "Blackjack true count hesaplayıcı — ücretsiz",
-        "description": "Ücretsiz blackjack true count hesaplayıcı: running count’u ve kalan desteleri ya da görülen kartları gir; Hi-Lo true count’u ve bahsini hemen gör."
+        "description": "Ücretsiz blackjack true count hesaplayıcı: running count’u ve kalan desteleri ya da görülen kartları girin; Hi-Lo true count’u ve bahsinizi hemen görün."
       }
     }
   },
@@ -2643,7 +2710,7 @@
   },
   "xp": {
     "source": {
-      "session": "Antrenman seansı",
+      "session": "Antrenman oturumu",
       "challenge": "Meydan okuma",
       "achievement": "Başarım",
       "achievements": "Başarımlar",
@@ -2663,7 +2730,7 @@
     "weekStreak": {
       "label_one": "{{count}} hafta",
       "label_other": "{{count}} hafta",
-      "hint": "Planladığın antrenman günlerini tutturduğun üst üste haftalar"
+      "hint": "Planladığınız antrenman günlerini tutturduğunuz üst üste haftalar"
     }
   },
   "simulator": {
@@ -2699,7 +2766,8 @@
       "payingNow": "şu an itibarıyla, aralığa göre değil"
     },
     "sessions": "Oturum",
-    "sessionsCount": "{{count}} oturum",
+    "sessionsCount_one": "{{count}} oturum",
+    "sessionsCount_other": "{{count}} oturum",
     "perDay": "Günlük",
     "topPages": "En çok görüntülenen sayfalar",
     "referrers": "Kaynak",
@@ -2752,7 +2820,7 @@
     }
   },
   "report": {
-    "title": "Blackjack Trainer hesabın",
+    "title": "Blackjack Trainer hesabınız",
     "subtitle": "Hesap özeti",
     "generated": "{{date}} tarihinde oluşturuldu",
     "duration": "{{h}} sa {{m}} dk",
@@ -2764,7 +2832,7 @@
       "profile": "Profil",
       "training": "Bir bakışta antrenman",
       "byMode": "Antrenman moduna göre",
-      "casino": "Kumarhane oturumları",
+      "casino": "Casino oturumları",
       "recent": "Son {{count}} oturum",
       "achievements": "Açılan başarımlar",
       "bankroll": "Gerçek para bankroll kaydı",
@@ -2782,7 +2850,7 @@
       "accuracy": "Genel doğruluk",
       "bestStreak": "En iyi seri",
       "activeDays": "Antrenman günleri",
-      "casinoSessions": "Kumarhane oturumları",
+      "casinoSessions": "Casino oturumları",
       "hands": "Oynanan eller",
       "netResult": "Net sonuç",
       "avgScore": "Ortalama puan",
@@ -2805,34 +2873,34 @@
       "grade": "Not",
       "achievement": "Başarım",
       "description": "Açıklama",
-      "casino": "Kumarhane",
+      "casino": "Casino",
       "hours": "Saat",
       "notes": "Notlar"
     },
     "empty": {
       "sessions": "Henüz antrenman oturumu yok.",
-      "casino": "Henüz kumarhane oturumu yok.",
+      "casino": "Henüz casino oturumu yok.",
       "achievements": "Henüz açılmış başarım yok.",
       "bankroll": "Bankroll kaydında giriş yok."
     },
-    "aboutText": "Bu özet, hesabınla ilgili en önemli bilgileri gösterir. Uygulamanın senin hakkında sakladığı her şeyin eksiksiz, makine tarafından okunabilir kaydı, hesap sayfanda JSON dosyası olarak mevcuttur.",
+    "aboutText": "Bu özet, hesabınızla ilgili en önemli bilgileri gösterir. Uygulamanın sizin hakkınızda sakladığı her şeyin eksiksiz, makine tarafından okunabilir kaydı, hesap sayfanızda JSON dosyası olarak mevcuttur.",
     "durationMinutes": "{{m}} dk"
   },
   "qrReward": {
-    "eyebrow": "Taradığın için teşekkürler",
-    "title": "İşte ödülün",
+    "eyebrow": "Taradığınız için teşekkürler",
+    "title": "İşte ödülünüz",
     "percent": "%{{percent}}",
-    "noNumber": "İndirimin",
+    "noNumber": "İndiriminiz",
     "offPro": "Pro'da, yıllık planla",
     "howMuch": "Aylık ödemede {{monthlyTotal}} yerine yılda {{yearly}}.",
     "howMuchPlain": "Yıllık plan, aylık ödemekten daha ucuz.",
     "claim": "Ödülümü al",
     "claimSignUp": "Ücretsiz hesap aç ve al",
-    "noCode": "Kod girmene gerek yok. İndirim, ödemede yıllık fiyatın içinde.",
+    "noCode": "Kod girmenize gerek yok. İndirim, ödemede yıllık fiyatın içinde.",
     "later": "Önce bir göz at",
     "close": "Kapat",
     "loading": "Fiyat yükleniyor",
-    "badge": "QR ödülün"
+    "badge": "QR ödülünüz"
   },
   "consent": {
     "title": "Çerezleri kabul ediyor musun?",
@@ -2844,37 +2912,37 @@
     "short": "Yalnızca kendi ziyaret istatistiğimiz için. Reklam yok, üçüncü taraf yok."
   },
   "offline": {
-    "notice": "Bağlantı yok — antrenmanın bu cihaza kaydedildi ve tekrar çevrimiçi olduğunda yüklenecek.",
+    "notice": "Bağlantı yok — antrenmanınız bu cihaza kaydedildi ve tekrar çevrimiçi olduğunuzda yüklenecek.",
     "restored": "Tekrar çevrimiçi — her şey kaydedildi.",
     "signOut": {
       "title": "Henüz her şey yüklenmedi",
-      "body_one": "{{count}} antrenman henüz yüklenmedi. Şimdi çıkış yaparsan bu cihazdan silinir.",
-      "body_other": "{{count}} antrenman henüz yüklenmedi. Şimdi çıkış yaparsan bu cihazdan silinir.",
+      "body_one": "{{count}} antrenman henüz yüklenmedi. Şimdi çıkış yaparsanız bu cihazdan silinir.",
+      "body_other": "{{count}} antrenman henüz yüklenmedi. Şimdi çıkış yaparsanız bu cihazdan silinir.",
       "stay": "Oturumu açık bırak",
       "anyway": "Yine de çıkış yap"
     }
   },
   "install": {
     "button": "Uygulamayı yükle",
-    "description": "Antrenörü ana ekranına ekle ve bir uygulama gibi aç. Başlaması için yine de bağlantı gerekir."
+    "description": "Antrenörü ana ekranınıza ekleyin ve bir uygulama gibi açın. Başlaması için yine de bağlantı gerekir."
   },
   "try": {
     "eyebrow": "Ücretsiz · hesap gerekmez",
-    "title": "Masada on el blackjack oyna",
-    "intro": "Gerçek kartlar, oyun parası, hesap yok. Her kararı sen verirsin: her elden sonra temel stratejinin hamlesini, sonunda da puanını görürsün.",
+    "title": "Masada on el blackjack oynayın",
+    "intro": "Gerçek kartlar, oyun parası, hesap yok. Her kararı siz verirsiniz: her elden sonra temel stratejinin hamlesini, sonunda da puanınızı görürsünüz.",
     "start": "İlk eli dağıt",
     "end": {
       "eyebrow": "Tur tamamlandı",
       "perfect": "Tek bir hata yok — her el kitabına uygun oynandı.",
-      "missedTitle": "Yanlış oynadığın eller",
+      "missedTitle": "Yanlış oynadığınız eller",
       "colHand": "El · krupiye",
-      "colYou": "Senin hamlen",
+      "colYou": "Sizin hamleniz",
       "colRight": "Doğru hamle",
       "hand": "{{hand}} · krupiye {{dealer}}",
       "cta": "Ücretsiz hesap oluştur"
     },
     "table": {
-      "introNote": "Oyun parası, el başına {{bet}}. Her elden sonra doğru hamleyi görürsün.",
+      "introNote": "Oyun parası, el başına {{bet}}. Her elden sonra doğru hamleyi görürsünüz.",
       "hand": "El {{n}} / {{total}}",
       "playMoney": "Oyun parası",
       "right": "Doğru hamle — temel strateji bu.",
@@ -2883,7 +2951,7 @@
       "noneBlackjack": "Blackjack — karar verilecek bir şey yok.",
       "noneDealer": "Krupiyenin blackjack’i var — karar verilecek bir şey yok.",
       "none": "Bu elde karar verilecek bir şey yoktu.",
-      "toResult": "Sonucunu gör",
+      "toResult": "Sonucunuzu görün",
       "score_one": "{{count}} karardan {{correct}} tanesi doğru",
       "score_other": "{{count}} karardan {{correct}} tanesi doğru",
       "noDecisions": "Bu ellerde karar verilecek bir şey çıkmadı.",
@@ -2892,8 +2960,8 @@
       "noInsurance": "Sigorta yok",
       "endedEarly_one": "Oyun parası {{count}} elden sonra bitti.",
       "endedEarly_other": "Oyun parası {{count}} elden sonra bitti.",
-      "proAfterSignup": "Önce hesabını oluşturursun — ödeme hemen ardından açılır.",
-      "freeLine": "Ücretsiz: antrenman planın, temel strateji, sayım alıştırmaları.",
+      "proAfterSignup": "Önce hesabınızı oluşturursunuz — ödeme hemen ardından açılır.",
+      "freeLine": "Ücretsiz: antrenman planınız, temel strateji, sayım alıştırmaları.",
       "again": "Bir tur daha oyna",
       "moreMisses_one": "Ve {{count}} tane daha.",
       "moreMisses_other": "Ve {{count}} tane daha."
@@ -2915,20 +2983,20 @@
       "skip": "Bilmiyorum — göster",
       "revealEyebrow": "Sayım",
       "rcLabel": "{{cards}} kartın running count’u",
-      "exact": "{{answer}} dedin — tam isabet.",
-      "youSaid": "{{answer}} dedin.",
+      "exact": "{{answer}} dediniz — tam isabet.",
+      "youSaid": "{{answer}} dediniz.",
       "skipped": "Cevap yok — işte böyle sayılır.",
       "trueCount_one": "True count: {{rc}} ÷ kalan {{decks}} deste ≈ {{tc}}",
       "trueCount": "True count: {{rc}} ÷ kalan {{decks}} deste ≈ {{tc}}",
       "edge": {
         "house": "{{tc}} iken kalan kartlar kasanın lehine: bir sayıcı minimum bahis koyar.",
         "even": "{{tc}} iken oyun aşağı yukarı başa baş: bir sayıcı yine minimum bahis koyar.",
-        "player": "{{tc}} iken kalan kartlar senin lehine: bir sayıcı bahsi {{units}} birime çıkarır."
+        "player": "{{tc}} iken kalan kartlar sizin lehinize: bir sayıcı bahsi {{units}} birime çıkarır."
       },
       "pro": {
         "title": "Pro: sayımla oyna",
         "countTitle": "Masada sayım",
-        "countText": "sen sayarsın, masa kontrol eder.",
+        "countText": "siz sayarsınız, masa kontrol eder.",
         "deviationsTitle": "Sapmalar",
         "deviationsText": "Illustrious 18: sayımın tabloyu yendiği yerler.",
         "spreadTitle": "Bet spread",
@@ -2939,15 +3007,15 @@
   "signupPanel": {
     "proEyebrow": "Pro · {{plan}}",
     "step": "Adım 1 / 2",
-    "stepAccount": "Hesabını oluştur",
+    "stepAccount": "Hesabınızı oluşturun",
     "stepCheckout": "Stripe ile güvenli ödeme",
-    "stripLine": "Adım 1 / 2 — ardından Stripe ile güvenli ödeme. İstediğin zaman iptal et.",
+    "stripLine": "Adım 1 / 2 — ardından Stripe ile güvenli ödeme. İstediğiniz zaman iptal edebilirsiniz.",
     "freeEyebrow": "Ücretsiz hesap",
     "freeTitle": "Ücretsiz hesap neleri saklar",
-    "free1": "Antrenman planın ve ne kadar ilerlediğin",
-    "free2": "Her alıştırmadaki istatistiklerin, her cihazda",
+    "free1": "Antrenman planınız ve ne kadar ilerlediğiniz",
+    "free2": "Her alıştırmadaki istatistikleriniz, her cihazda",
     "free3": "Tam casino masasında on el",
-    "freeStrip": "Ücretsiz: planın, istatistiklerin ve tam masada on el. Kart gerekmez."
+    "freeStrip": "Ücretsiz: planınız, istatistikleriniz ve tam masada on el. Kart gerekmez."
   },
   "trackerIntro": {
     "example": "Örnek",
@@ -2959,7 +3027,7 @@
     "sub": "Altı deste, S17 ve H17 için temel strateji — ayrıntı için bir hücre seçin.",
     "print": "Tabloyu yazdır",
     "printFooter": "Ücretsiz blackjack strateji tablosu: {{url}}",
-    "printRules": "{{rules}} · 6 deste · bölmeden sonra çiftleme (DAS) · late surrender · blackjack 3:2 öder",
+    "printRules": "{{rules}} · 6 deste · bölmeden sonra çiftleme (DAS) · geç teslim · blackjack 3:2 öder",
     "captionHint": "Satırlar: sizin eliniz. Sütunlar: krupiyenin açık kartı.",
     "dealerColumn": "Krupiye {{card}}",
     "cellLabel": "{{hand}}, krupiye {{dealer}}: {{action}}",
@@ -2973,8 +3041,8 @@
       "p1": "Elinizi soldaki sütunda, krupiyenin açık kartını üst satırda bulun. Satır ile sütunun kesiştiği hücre oynamanız gereken hamledir. Sert toplamlar as içermeyen ya da ası 1 sayılmak zorunda olan ellerdir. Yumuşak ellerde as hâlâ 11 sayılır: A,7 yumuşak 18'dir. Çiftler tablosu yalnızca ilk iki kartınız için geçerlidir.",
       "p2": "<b>H</b> Kart Al: bir kart daha alın. <b>S</b> Dur: başka kart almayın. <b>D</b> Çiftle: bahsi ikiye katlayın ve tam bir kart alın. Masa çiftlemeye izin vermiyorsa kart alın; yalnızca yumuşak 18 ve yumuşak 19'da durun. <b>SP</b> Böl: çifti, her biri kendi bahsiyle iki ele ayırın. <b>SU</b> Teslim Ol: eli bırakın ve bahsin yarısını geri alın. Teslim olma sunulmuyorsa kart alın; H17'de asa karşı 17'de durun ve 8,8'i bölün.",
       "p3": "S17 mi H17 mi: tablonun üstündeki seçici tabloyu değiştirir. S17, krupiyenin yumuşak 17'de durduğu; H17, kart çektiği anlamına gelir. Genellikle masa örtüsünde yazar. Altı hücre değişir. H17'de 11'i asa, yumuşak 18'i 2'ye ve yumuşak 19'u 6'ya karşı çiftlersiniz; 15, 17 ve 8,8 ile asa karşı teslim olursunuz. H17 oyuncuya yaklaşık yüzde 0,2'ye mal olur.",
-      "p4": "Tablonun varsaydığı diğer kurallar: altı deste, bölmeden sonra çiftleme (DAS), late surrender ve blackjack için 3:2. Dört ya da sekiz destede de pratikte doğrudur. Blackjack'e 6:5 ödeyen masalardan uzak durun: bu yaklaşık yüzde 1,4'e mal olur, hiçbir tablonun geri kazanabileceğinden fazla.",
-      "p5": "Ne zaman sapmalı: temel strateji, sabotta kalan kartlar hakkında hiçbir şey bilmediğinizde en iyi hamledir. Kart sayan biri bir şey bilir ve belirli true count değerlerinde başka bir hamle daha iyidir: true count 0'dan itibaren 10'a karşı 16'da durmak, +3'ten itibaren sigorta almak. Bunların en değerlileri <dev>Illustrious 18 ve Fab 4</dev>'tür. <pro>Pro</pro> ile bu tabloda numaralı işaretler olarak görünürler."
+      "p4": "Tablonun varsaydığı diğer kurallar: altı deste, bölmeden sonra çiftleme (DAS), geç teslim (late surrender) ve blackjack için 3:2. Dört ya da sekiz destede de pratikte doğrudur. Blackjack'e 6:5 ödeyen masalardan uzak durun: bu yaklaşık yüzde 1,4'e mal olur, hiçbir tablonun geri kazanabileceğinden fazla.",
+      "p5": "Ne zaman sapmalı: temel strateji, kart kutusunda kalan kartlar hakkında hiçbir şey bilmediğinizde en iyi hamledir. Kart sayan biri bir şey bilir ve belirli true count değerlerinde başka bir hamle daha iyidir: true count 0'dan itibaren 10'a karşı 16'da durmak, +3'ten itibaren sigorta almak. Bunların en değerlileri <dev>Illustrious 18 ve Fab 4</dev>'tür. <pro>Pro</pro> ile bu tabloda numaralı işaretler olarak görünürler."
     },
     "summary": {
       "title": "Yedi satırda tablo (S17)",
@@ -2984,17 +3052,22 @@
       "i4": "Sert 12–16: 2–6'ya karşı durun (12 yalnızca 4–6'ya karşı), 7–asa karşı kart alın.",
       "i5": "16 ile 9, 10 ve asa, 15 ile 10'a karşı teslim olun.",
       "i6": "Yumuşak 17 ve altı: kart alın ya da tablonun gösterdiği küçük kartlara karşı çiftleyin.",
-      "i7": "Sert 17 ve üstü, yumuşak 19 ve üstü: durun."
+      "i7": "Sert 17 ve üstü, yumuşak 19 ve üstü: durun.",
+      "titleH17": "Yedi satırda tablo (H17)",
+      "i1H17": "Asları her zaman bölün. Sekizleri de, as hariç: asa karşı teslim olun.",
+      "i3H17": "11'i her karta, 10'u 2–9'a karşı çiftleyin.",
+      "i5H17": "16 ile 9, 10 ve asa, 15 ile 10 ve asa, 17 ve 8,8 ile asa karşı teslim olun.",
+      "i7H17": "Sert 17 ve üstü, yumuşak 19 ve üstü: durun. Yalnızca yumuşak 19'u 6'ya karşı çiftleyin."
     },
     "faq": {
       "title": "Strateji tablosu hakkında sorular",
       "q1": "Temel strateji blackjack'te kazandırır mı?",
       "a1": "Hayır. En az kaybettiren oyun biçimidir. Bu tablonun kurallarıyla kasa S17'de yaklaşık yüzde 0,4, H17'de yüzde 0,6 avantaj korur; bu, yatırılan her 100 dolar için 40–60 sent demektir. Hisle oynayan biri genellikle yüzde 2 ya da daha fazlasını verir. Avantajı kendi tarafınıza geçirmek için kart saymanız, sayım yüksekken bahsi artırmanız ve sapmaları oynamanız gerekir.",
       "q2": "Tek destede tablo farklı mı?",
-      "a2": "Biraz. Bu tablo altı deste, yani olağan sabot içindir; dört ya da sekiz destede farklar önemsenmeyecek kadar küçüktür. Bir ya da iki destede birkaç hücre değişir: örneğin asa karşı 11 ve 2'ye karşı 9 çiftlenir. Daha büyük fark ödemededir: birçok tek desteli masa blackjack'e 6:5 öder ve bu onları 3:2 ödeyen altı desteli bir sabottan daha kötü yapar.",
-      "q3": "Tabloyu kumarhanede kullanabilir miyim?",
-      "a3": "Çoğu fiziksel kumarhanede evet: masada basılı bir strateji kartı genellikle hoş görülür, bazı kumarhaneler bunları satar bile. Önce krupiyeye sorun ve oyunu yavaşlatmayın. Masada telefon genellikle yasaktır, bu yüzden tabloyu yazdırın; yukarıdaki düğme dört tablonun hepsini tek sayfaya koyar. Daha da iyisi: artık ihtiyaç duymayana kadar pratik yapın.",
-      "q4": "Kumarhane teslim olmayı sunmuyorsa?",
+      "a2": "Biraz. Bu tablo altı deste, yani olağan kart kutusu içindir; dört ya da sekiz destede farklar önemsenmeyecek kadar küçüktür. Bir ya da iki destede birkaç hücre değişir: örneğin asa karşı 11 ve 2'ye karşı 9 çiftlenir. Daha büyük fark ödemededir: birçok tek desteli masa blackjack'e 6:5 öder ve bu onları 3:2 ödeyen altı desteli bir kart kutusundan daha kötü yapar.",
+      "q3": "Tabloyu casinoda kullanabilir miyim?",
+      "a3": "Çoğu fiziksel casinoda evet: masada basılı bir strateji kartı genellikle hoş görülür, bazı casinolar bunları satar bile. Önce krupiyeye sorun ve oyunu yavaşlatmayın. Masada telefon genellikle yasaktır, bu yüzden tabloyu yazdırın; yukarıdaki düğme dört tablonun hepsini tek sayfaya koyar. Daha da iyisi: artık ihtiyaç duymayana kadar pratik yapın.",
+      "q4": "Casino teslim olmayı sunmuyorsa?",
       "a4": "O zaman her SU hücresi teslim olmadan oynanan hamleye dönüşür: 15 ve 16'da kart alın; H17'de asa karşı 17'de durun ve 8,8'i bölün. Teslim olma vardır, çünkü bahsin yarısını geri vermek 10'a karşı 16 gibi elleri oynamaktan daha az kaybettirir. Altı desteli masalar sunduğunda bu neredeyse her zaman late surrender'dır, krupiye blackjack kontrolünü yaptıktan sonra."
     }
   },
@@ -3004,39 +3077,39 @@
       "calculator": "True count hesaplayıcı"
     },
     "learnLink": {
-      "practice": "Hemen dene: ücretsiz running count alıştırması",
-      "calculator": "Hemen hesapla: ücretsiz true count hesaplayıcı"
+      "practice": "Hemen deneyin: ücretsiz running count alıştırması",
+      "calculator": "Hemen hesaplayın: ücretsiz true count hesaplayıcı"
     },
     "free": "Ücretsiz · hesapsız · hiçbir şey kaydedilmez",
     "practice": {
       "title": "Kart sayma alıştırması",
-      "intro": "Kartlar tek tek açılır. Hi-Lo running count’u aklında tut, son karttan sonra gir ve her kartın altında doğru sayımın ne olduğunu gör.",
+      "intro": "Kartlar tek tek açılır. Hi-Lo running count’u aklınızda tutun, son karttan sonra girin ve her kartın altında doğru sayımın ne olduğunu görün.",
       "start": "{{n}} kart dağıt",
       "sampleTitle": "Her kart sayımı değiştirir",
-      "ready": "Kartlar akarken hiçbir yerde sayım görünmez — o kısım senin.",
+      "ready": "Kartlar akarken hiçbir yerde sayım görünmez — o kısım sizin.",
       "again": "Bir tur daha",
       "settings": "Hızı veya kart sayısını değiştir",
       "ctaTitle": "Sırada: true count, sapmalar ve bet spread",
-      "ctaBody": "Trainer running count’u true count’a çevirir, ona göre değişen Illustrious 18’i çalıştırır ve bahsini altı desteli gerçek bir masada değerlendirir.",
-      "ctaButton": "Trainer’da ücretsiz çalış",
-      "ctaApp": "Trainer’ı aç",
+      "ctaBody": "Antrenör running count’u true count’a çevirir, ona göre değişen Illustrious 18’i çalıştırır ve bahsinizi altı desteli gerçek bir masada değerlendirir.",
+      "ctaButton": "Antrenörde ücretsiz çalış",
+      "ctaApp": "Antrenörü aç",
       "howTo": {
         "title": "Running count nasıl çalışılır",
         "p1": "Hi-Lo her karta üç değerden birini verir. <g>2, 3, 4, 5 ve 6 +1 sayılır</g>: küçük kartlar kart kutusundan çıktıkça geriye daha çok onlu ve as kalır, bu da oyuncuya yarar. <g>7, 8 ve 9 0 sayılır</g>. <g>Onlular, resimli kartlar ve aslar −1 sayılır</g>. Tam bir deste sıfıra eşittir, bu yüzden karıştırmadan sonra sayım 0’dan başlar.",
-        "p2": "Running count, şimdiye kadar görülen tüm kartların bu değerlerinin toplamıdır. Kartların kendisini değil, yalnızca değerlerini topla: bir 5, bir papaz ve bir 6 +1, −1, +1 eder, yani sayım +1’dir. Bir küçük ve bir büyük kart birlikte 0 eder: bu çifti atlayabilirsin.",
-        "p3": "Yavaş başla, kart başına iki saniyeyle, üst üste üç tur tam doğru bilene kadar; sonra hızlan. Masada sayım, elini oynarken saniyede yaklaşık bir kartla tutulur.",
-        "p4": "Değerlerin neden böyle olduğu <hilo>Hi-Lo bölümünde</hilo> anlatılıyor. Sayımı gerçek bir masada kullanmak için <try>on ücretsiz el</try> oyna."
+        "p2": "Running count, şimdiye kadar görülen tüm kartların bu değerlerinin toplamıdır. Kartların kendisini değil, yalnızca değerlerini toplayın: bir 5, bir papaz ve bir 6 +1, −1, +1 eder, yani sayım +1’dir. Bir küçük ve bir büyük kart birlikte 0 eder: bu çifti atlayabilirsiniz.",
+        "p3": "Yavaş başlayın, kart başına iki saniyeyle, üst üste üç tur tam doğru bulana kadar; sonra hızlanın. Masada sayım, elinizi oynarken saniyede yaklaşık bir kartla tutulur.",
+        "p4": "Değerlerin neden böyle olduğu <hilo>Hi-Lo bölümünde</hilo> anlatılıyor. Sayımı gerçek bir masada kullanmak için <try>on ücretsiz el</try> oynayın."
       }
     },
     "tc": {
       "title": "True count hesaplayıcı",
-      "intro": "Running count’u ve kalan desteleri — ya da karıştırmadan beri dağıtılan kartları — gir; en yakın yarıma yuvarlanmış true count’u ve gerektirdiği bahsi gör.",
-      "mode": "Ne biliyorsun?",
+      "intro": "Running count’u ve kalan desteleri — ya da karıştırmadan beri dağıtılan kartları — girin; en yakın yarıma yuvarlanmış true count’u ve gerektirdiği bahsi görün.",
+      "mode": "Ne biliyorsunuz?",
       "modeDecks": "Kalan desteler",
       "modeCards": "Dağıtılan kartlar",
       "runningCount": "Running count",
       "decksRemaining": "Kalan desteler",
-      "decksHint": "Iskarta kutusuna bakarak yarım deste hassasiyetle tahmin et.",
+      "decksHint": "Iskarta tepsisine bakarak yarım deste hassasiyetle tahmin edin.",
       "decksInShoe": "Kart kutusundaki desteler",
       "cardsSeen": "Karıştırmadan beri dağıtılan kartlar",
       "decksLeft_one": "Geriye {{decks}} deste kalıyor.",
@@ -3045,28 +3118,29 @@
       "increase": "Artır",
       "result": "True count",
       "explain": "Running count’un daha dağıtılacak destelere bölümü, en yakın yarıma yuvarlanmış hâli.",
-      "bet": "Bahsin",
+      "bet": "Bahsiniz",
       "betValue": "{{units}} × minimum",
       "edge": "Oyuncu avantajı yaklaşık %{{edge}}",
       "meaning": {
-        "low": "Avantaj hâlâ kasada: masa minimumunu oyna.",
-        "up": "Avantaj artık sende: {{units}} birim oyna.",
+        "low": "Avantaj hâlâ kasada: masa minimumunu oynayın.",
+        "even": "Aşağı yukarı başa baş: artırmaya henüz değmez, masa minimumunu oynayın.",
+        "up": "Avantaj artık sizde: {{units}} birim oynayın.",
         "top": "Spread’in tepesi: sayım ne kadar yükselirse yükselsin {{units}} birim."
       },
       "ladder": "Bahis merdiveni (Hi-Lo, altı deste)",
       "toBetSpread": "Bahis neden böyle artıyor",
-      "prompt": "True count’u görmek için bir running count gir.",
+      "prompt": "True count’u görmek için bir running count girin.",
       "errors": {
-        "runningCount": "Running count’u gir: −200 ile +200 arasında bir sayı.",
-        "decksRemaining": "Kalan desteler: 0’dan fazla ve en çok 8, örneğin 2,5.",
+        "runningCount": "Running count’u girin: −200 ile +200 arasında bir sayı.",
+        "decksRemaining": "Kalan desteler: en az 0,25 ve en çok 8, örneğin 2,5.",
         "decksInShoe": "Kart kutusundaki desteler: 1 ile 8 arasında tam sayı.",
         "cardsSeen": "Dağıtılan kartlar: 0 ile {{max}} arasında tam sayı."
       },
       "howTo": {
         "title": "True count nedir ve neden bölünür",
         "p1": "Running count, kart kutusundan büyük kartlardan kaç tane fazla küçük kart çıktığını söyler. Ne kadar az kart kalırsa o kadar ağır basar: bir deste kalmışken +6 zengin bir destedir, altı deste kalmışken +6 neredeyse hiçtir. <g>True count</g>, daha dağıtılacak deste başına running count’tur: <g>running count ÷ kalan desteler</g>.",
-        "p2": "Masada kalan desteler ıskarta kutusuna bakılarak yarım deste hassasiyetle tahmin edilir. Hesaplayıcı true count’u trainer gibi en yakın yarıma yuvarlar; bahis için yarım aşağı yuvarlanır, yani +2,5 tıpkı +2 gibi oynanır.",
-        "p3": "True count’un her puanı oyuncuya yaklaşık yarım yüzde kazandırır ve kasa yaklaşık yarım yüzde önde başlar. +2’nin altında minimum oynarsın; oradan sonra bahis her puanda ikiye katlanır: 2, 4, 8, sonra 16 birim. Gerekçesi <bet>bet spread bölümünde</bet>, bölme işlemi <tc>true count bölümünde</tc>. Running count’un kendisinde hızlanmak için <practice>kart sayma alıştırmasını</practice> kullan."
+        "p2": "Masada kalan desteler ıskarta tepsisine bakılarak yarım deste hassasiyetle tahmin edilir. Hesaplayıcı true count’u antrenör gibi en yakın yarıma yuvarlar; bahis için yarım aşağı yuvarlanır, yani +2,5 tıpkı +2 gibi oynanır.",
+        "p3": "True count’un her puanı oyuncuya yaklaşık yarım yüzde kazandırır ve kasa yaklaşık yarım yüzde önde başlar. +2’nin altında minimum oynarsınız; oradan sonra bahis her puanda ikiye katlanır: 2, 4, 8, sonra 16 birim. Gerekçesi <bet>bet spread bölümünde</bet>, bölme işlemi <tc>true count bölümünde</tc>. Running count’un kendisinde hızlanmak için <practice>kart sayma alıştırmasını</practice> kullanın."
       }
     }
   },
@@ -3078,12 +3152,12 @@
     "close": "Kapat"
   },
   "notFound": {
-    "metaTitle": "Sayfa bulunamadı — Blackjack Card Counting Trainer",
+    "metaTitle": "Sayfa bulunamadı — Blackjack Trainer",
     "title": "Bu sayfa mevcut değil",
     "body": "Bağlantı eski ya da yanlış yazılmış olabilir. Çoğu ziyaretçinin aradığı yerler:",
     "home": "Ana sayfa",
     "learn": "Kart saymayı öğren",
-    "chart": "Temel strateji tablosu",
-    "app": "Eğitmeni aç"
+    "chart": "Strateji tablosu",
+    "app": "Antrenörü aç"
   }
 }

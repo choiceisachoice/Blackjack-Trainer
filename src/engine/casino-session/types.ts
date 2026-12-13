@@ -230,6 +230,17 @@ export interface PlayerHandRecord {
   remainingDecks: number
   /** The bet the player placed. */
   playerBet: number
+  /**
+   * The bet on each of the player's boxes, when several were played. `playerBet`
+   * is their rounded average — the figure the round is graded on, and one the
+   * player never put down when the boxes carried different bets. Absent on
+   * records written before this existed.
+   */
+  playerBets?: number[]
+  /** For each of `playerBets`: whether it was the bet the count asked for. */
+  playerBetsCorrect?: boolean[]
+  /** For each of `playerHands`: the box it belongs to (a split adds hands to one box). */
+  playerHandBoxes?: number[]
   /** The correct bet based on the true count. */
   correctBet: number
   /** Whether the player's bet was correct (within tolerance). */

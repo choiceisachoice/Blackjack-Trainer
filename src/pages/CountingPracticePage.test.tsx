@@ -4,6 +4,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { CountingPracticePage } from './CountingPracticePage'
 import { LOCALES } from '../i18n/locales'
 
+// The signed-out bar: a build without a cloud counts as signed in (see `PublicHeader`).
+vi.mock('../store/auth-store', async importOriginal => ({
+  ...(await importOriginal<typeof import('../store/auth-store')>()),
+  isSupabaseConfigured: true,
+}))
+
 vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {

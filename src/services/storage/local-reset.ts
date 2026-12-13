@@ -2,7 +2,7 @@ import { achievementEngine } from '../achievements/achievement-engine'
 import { levelSystem } from '../level-system'
 import { dailyChallengeEngine } from '../challenges/daily-challenge'
 import { weeklyChallengeEngine } from '../challenges/weekly-challenge'
-import { useStatsStore } from '../../store/stats-store'
+import { forgetHistory } from '../../store/stats-store'
 import { useAchievementStore } from '../../store/achievement-store'
 import { useLevelStore } from '../../store/level-store'
 import { useBankrollTrackerStore } from '../../store/bankroll-tracker-store'
@@ -79,7 +79,9 @@ export function clearLocalAppData(): void {
   // 3. Zustand stores mirroring the above. Note: we deliberately do NOT call
   //    stats-store.resetAllStats() or achievement-store.resetAchievements() —
   //    those clear the *cloud* too, which would delete the signed-out user's data.
-  useStatsStore.setState({ sessions: [], lifetimeStats: null })
+  //    `loaded` goes back too: the next account's history has not been read yet,
+  //    and the plan would otherwise be drawn for a stranger first (`PlanGate`).
+  forgetHistory()
   useAchievementStore.setState({ unlockedIds: [], newlyUnlocked: [], totalUnlocked: 0 })
   useLevelStore.getState().refresh()
   useBankrollTrackerStore.setState({ sessions: [], startingBankroll: 0 })

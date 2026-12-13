@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { useEffect, useRef } from 'react'
-import { render, screen, act, cleanup } from '@testing-library/react'
+import { render, screen, act, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
-import { MODE_SLUGS, modeFromPath, modePath, useModeUrl } from './use-mode-url'
+import { MODE_SLUGS, modeFromPath, modePath, modeTitle, useModeUrl } from './use-mode-url'
 import { useAppStore, type AppMode } from '../store/app-store'
 import { useLiveSessionStore } from '../store/live-session-store'
 
@@ -55,6 +55,27 @@ describe('mode slugs', () => {
     expect(modeFromPath('/app/nope')).toBeNull()
     expect(modeFromPath('/apple')).toBeNull()
     expect(modeFromPath('/learn')).toBeNull()
+  })
+})
+
+describe('modeTitle', () => {
+  const locales = import.meta.glob<{ meta: { pages: { app: { title: string } } }; nav: { modes: Record<string, string> } }>(
+    '../i18n/messages/*.json', { eager: true, import: 'default' },
+  )
+
+  it('puts the screen in front of the product and leaves home alone', () => {
+    expect(modeTitle('Training — Blackjack Card Counting Trainer', 'Speed')).toBe('Speed — Blackjack Card Counting Trainer')
+    expect(modeTitle('Training — Blackjack Card Counting Trainer', null)).toBe('Training — Blackjack Card Counting Trainer')
+  })
+
+  it('has a title pattern and a name for every screen in all seven languages', () => {
+    expect(Object.keys(locales)).toHaveLength(7)
+    for (const [file, m] of Object.entries(locales)) {
+      expect(m.meta.pages.app.title, file).toContain(' — ')
+      for (const screenMode of Object.keys(MODE_SLUGS) as AppMode[]) {
+        if (screenMode !== 'home') expect(m.nav.modes[screenMode], `${file} ${screenMode}`).toBeTruthy()
+      }
+    }
   })
 })
 
@@ -119,6 +140,32 @@ describe('useModeUrl', () => {
     scrollTo.mockClear()
     act(() => useAppStore.getState().setMode('learn'))
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' })
+  })
+
+  it('returns to where home was scrolled on Back, and to the top on a tap', () => {
+    const scrollTo = vi.fn()
+    HTMLElement.prototype.scrollTo = scrollTo
+    renderAt('/app')
+    const scroller = screen.getByTestId('scroller')
+
+    // Scrolled down to the mode cards, then into a drill from there.
+    scroller.scrollTop = 2026
+    fireEvent.scroll(scroller)
+    act(() => useAppStore.getState().setMode('deckEstimation'))
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'auto' })
+    // The drill's own scrolling is not home's position.
+    scroller.scrollTop = 40
+    fireEvent.scroll(scroller)
+
+    act(() => go(-1))
+    expect(mode()).toBe('home')
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2026, left: 0, behavior: 'auto' })
+
+    // Forward again, then home by a tap (the logo): that is a new visit.
+    act(() => go(1))
+    expect(mode()).toBe('deckEstimation')
+    act(() => useAppStore.getState().setMode('home'))
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'auto' })
   })
 
   it('asks the browser to confirm a refresh only while a hand exists', () => {

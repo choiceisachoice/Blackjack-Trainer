@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Action } from '../../engine/rules/types'
-import { lookupBasicAction, type FlashQuestion } from '../../engine/strategy/flashcards'
+import { NO_INSURANCE, lookupBasicAction, type FlashQuestion } from '../../engine/strategy/flashcards'
 import { S17_STRATEGY, H17_STRATEGY } from '../../engine/strategy/basic-strategy-tables'
 import { basicReason, chartRowFor, deviationRuleFor } from './flash-teach'
 import en from '../../i18n/messages/en.json'
@@ -143,12 +143,12 @@ describe('deviationRuleFor', () => {
     expect(deviationRuleFor(q)).toEqual({ threshold: 0, above: Action.Stand, below: Action.Hit })
   })
 
-  it('gives the insurance index', () => {
+  it('gives the insurance index: insurance from +3, no insurance below — never a play', () => {
     const q: FlashQuestion = {
-      handKind: 'hard', hand: '*', dealer: 'A', trueCount: 1, correctAction: Action.Hit,
-      basicAction: Action.Hit, isDeviation: true, deviationName: 'Insurance', noSurrender: false,
+      handKind: 'hard', hand: '*', dealer: 'A', trueCount: 1, correctAction: NO_INSURANCE,
+      basicAction: NO_INSURANCE, isDeviation: true, deviationName: 'Insurance', noSurrender: false,
     }
-    expect(deviationRuleFor(q)).toEqual({ threshold: 3, above: Action.Insurance, below: Action.Hit })
+    expect(deviationRuleFor(q)).toEqual({ threshold: 3, above: Action.Insurance, below: NO_INSURANCE })
   })
 
   it('is null for a basic-strategy question', () => {

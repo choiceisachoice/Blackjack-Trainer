@@ -7,6 +7,12 @@ import { hardNavigate } from '../../utils/hard-navigate'
 
 interface LanguageSwitcherProps {
   className?: string
+  /**
+   * Extra classes on the trigger. The public headers make it 40px tall on a
+   * phone (`max-sm:h-10`), like the buttons beside it there; the app's nav bar
+   * keeps the 32px of its icon buttons.
+   */
+  triggerClassName?: string
 }
 
 /**
@@ -25,17 +31,20 @@ interface LanguageSwitcherProps {
  *
  * The native element used to be the whole argument: keyboard, screen reader and
  * a phone's own picker, all for free. Giving that up means re-earning it by
- * hand, which is what the listbox semantics and key handling below are for —
- * `role="listbox"`, a roving `aria-activedescendant`, arrows, Home/End, Enter,
- * Escape, click-outside, and focus returned to the trigger on close. None of
- * that is optional: this is the one control a visitor may need *before* they
+ * hand, which is what the semantics and key handling below are for — a
+ * select-only combobox: the trigger is `role="combobox"` and keeps the focus,
+ * it names the option the keyboard is on with `aria-activedescendant` (on the
+ * focused element, where a screen reader looks for it — it used to sit on the
+ * list, which never has the focus), the list is `role="listbox"`; arrows,
+ * Home/End, Enter, Escape, click-outside, and focus returned to the trigger
+ * on close. None of that is optional: this is the one control a visitor may need *before* they
  * can read anything else on the page.
  *
  * Each language is named in itself. Someone looking for their own scans for the
  * word they would use, and a list written in English only helps the people who
  * least need it.
  */
-export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ className = '', triggerClassName = '' }: LanguageSwitcherProps) {
   const { t, i18n } = useTranslation()
   const current = resolveLocale(i18n.language)
 
@@ -130,9 +139,11 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
         type="button"
         onClick={() => (open ? setOpen(false) : openWith(current))}
         data-testid="language-switcher"
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
         aria-label={`${t('common.language')}: ${LOCALE_NAMES[current]}`}
         // `h-8` to sit at the same size as the icon buttons beside it in the
         // nav bar; the same height reads as one row of controls, not two.
@@ -141,7 +152,7 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60
           ${open
             ? 'border-gold/60 text-content bg-contrast/5'
-            : 'border-contrast/15 hover:border-gold/45 hover:text-content'}`}
+            : 'border-contrast/15 hover:border-gold/45 hover:text-content'} ${triggerClassName}`}
       >
         <Languages size={15} className="text-content/50" aria-hidden />
         <span className="tracking-wide">{current.toUpperCase()}</span>
@@ -157,11 +168,13 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
           id={listId}
           role="listbox"
           aria-label={t('common.language')}
-          aria-activedescendant={`${listId}-${active}`}
           data-testid="language-list"
-          className="absolute right-0 top-full mt-2 z-50 min-w-[12.5rem] p-1.5 rounded-xl
-            border border-contrast/12 bg-surface/95 backdrop-blur-sm
-            shadow-[0_24px_60px_-28px_rgba(0,0,0,.9)]"
+          // Opaque, like the nav menu beside it: at 95% the page's headline
+          // showed through as ghost letters behind the language names (the
+          // list sits inside a header that has its own backdrop filter, so
+          // its blur had nothing to blur).
+          className="popover-in absolute right-0 top-full mt-2 z-50 min-w-[12.5rem] p-1.5 rounded-xl
+            border border-contrast/10 bg-surface shadow-2xl"
         >
           {LOCALES.map(locale => {
             const selected = locale === current

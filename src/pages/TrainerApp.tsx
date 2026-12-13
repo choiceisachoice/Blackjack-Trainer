@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { useAppStore } from '../store/app-store'
+import { useTranslation } from 'react-i18next'
+import { useAppStore, type AppMode } from '../store/app-store'
 import { usePageMeta } from '../hooks/use-page-meta'
 import { useLiveSessionStore } from '../store/live-session-store'
 import { HomeScreen } from '../components/navigation/HomeScreen'
@@ -17,6 +18,7 @@ import { StrategyChart } from '../components/strategy-chart/StrategyChart'
 import { CasinoSessionTracker } from '../components/training/CasinoSessionTracker'
 import { LearnChapters } from '../components/learn/LearnChapters'
 import { TrainingPlan } from '../components/plan/TrainingPlan'
+import { PlanGate } from '../components/plan/PlanGate'
 import { LeaveSessionDialog } from '../components/navigation/LeaveSessionDialog'
 import { ToastLayer } from '../components/navigation/ToastLayer'
 import { LevelUpPopup } from '../components/navigation/LevelUpPopup'
@@ -27,7 +29,7 @@ import { useIsPro, useEntitlementStore } from '../store/entitlement-store'
 import { useCasinoTrialStore, useTrialOpen } from '../store/casino-trial-store'
 import { useLearnerSync } from '../hooks/use-learner-sync'
 import { isModeLocked } from '../services/pro-features'
-import { useModeUrl } from '../hooks/use-mode-url'
+import { modeTitle, useModeUrl } from '../hooks/use-mode-url'
 import { settleAbandonedSession, settleSavedSession } from '../components/casino-session/record-session'
 import { LIVE_SESSION_KEY } from '../services/casino-live-session'
 
@@ -41,13 +43,33 @@ const SCROLLABLE_MODES = new Set([
 ])
 
 /**
+ * Screens without an `<h1>` of their own, and the message that names them:
+ * the app says it for them (see the `<h1>` below). The full names, where the
+ * navigation's are shortened ("Speed", "Decks").
+ */
+const UNTITLED_MODES: Partial<Record<AppMode, string>> = {
+  speedDrill: 'modes.speedDrill',
+  deviationTraining: 'nav.modes.deviationTraining',
+  betSpread: 'modes.betSpread',
+  deckEstimation: 'modes.deckEstimation',
+  casinoSession: 'modes.casinoSession',
+}
+
+/**
  * The signed-in trainer shell — everything under the `/app` route. Routes to the
  * active training mode based on app-store.currentMode (unchanged mode-switching
  * behaviour); Pro-gated modes show the upgrade paywall when the user isn't Pro.
  */
 export function TrainerApp() {
   usePageMeta('app', '/app')
+  const { t } = useTranslation()
   const currentMode = useAppStore(s => s.currentMode)
+  // Each screen names itself in the tab (see `modeTitle`). Declared after
+  // `usePageMeta`, whose effect writes the shared title first.
+  const title = modeTitle(t('meta.pages.app.title'), currentMode === 'home' ? null : t(`nav.modes.${currentMode}`))
+  useEffect(() => {
+    document.title = title
+  }, [title])
   const setMode = useAppStore(s => s.setMode)
   const isPro = useIsPro()
   /*
@@ -170,6 +192,13 @@ export function TrainerApp() {
             looked for the arrow there and did not find it. One convention on
             every screen beats a second one on the one screen that differs. */}
         {currentMode !== 'home' && <BackToMenu />}
+        {/* Every screen has one `<h1>`. The drills and the table print their
+            title small and only on the setup, and the paywall speaks about
+            the plan, so for them the mode's name is said here, once, in every
+            phase. `top-0`: absolute, so it adds nothing to what scrolls. */}
+        {(locked || UNTITLED_MODES[currentMode]) && (
+          <h1 className="sr-only top-0" data-testid="mode-title">{t(UNTITLED_MODES[currentMode] ?? `nav.modes.${currentMode}`)}</h1>
+        )}
         {/* Persistent, so a mode change does not destroy a running session.
             Hidden rather than unmounted; its own boundary, unkeyed. */}
         {casinoMounted && (
@@ -203,10 +232,10 @@ export function TrainerApp() {
             {/* The Casino Session is not listed here: it is mounted above so it
                 survives a mode change. Putting it back would give it a second,
                 keyed instance — two engines, two shoes, one visible. */}
-            {currentMode === 'strategyChart' && <StrategyChart />}
+            {currentMode === 'strategyChart' && <StrategyChart heading="h1" />}
             {currentMode === 'casinoSessionTracker' && <CasinoSessionTracker />}
             {currentMode === 'learn' && <LearnChapters />}
-            {currentMode === 'plan' && <TrainingPlan />}
+            {currentMode === 'plan' && <PlanGate><TrainingPlan /></PlanGate>}
           </>
         )}
         </ErrorBoundary>

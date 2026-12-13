@@ -34,6 +34,9 @@ function placeBet(amount: number) {
     }
   }
   expect(left).toBe(0)
+  // A type-C question also asks for the true count; any number completes it.
+  const tc = screen.queryByTestId('tc-input') as HTMLInputElement | null
+  if (tc && tc.value === '') fireEvent.change(tc, { target: { value: '0' } })
   fireEvent.click(screen.getByTestId('place-bet'))
 }
 
@@ -329,4 +332,78 @@ describe('BetSpread — building the bet', () => {
     expect(lit?.textContent).toContain(`${expectedMultiplier(tc)}×`)
     expect(ramp.querySelector('[data-chosen="true"]')).not.toBeNull()
   })
+})
+
+describe('BetSpread — Enter after a chip was clicked', () => {
+  it('places the bet instead of adding the chip again', () => {
+    render(<BetSpread />)
+    fireEvent.click(screen.getByText('Bet from TC'))
+    fireEvent.click(screen.getByTestId('start-training'))
+    const chip = screen.getByTestId('chip-5')
+    // A mouse click: the browser focuses the button, then clicks it.
+    chip.focus()
+    fireEvent.click(chip, { detail: 1 })
+    expect(screen.getByTestId('your-bet')).toHaveTextContent('$5')
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter' })
+    // It went to $10 and nothing was placed: the chip had kept the focus.
+    expect(screen.getByTestId('feedback-result')).toBeInTheDocument()
+    expect(screen.getByTestId('your-bet')).toHaveTextContent('$5')
+  })
+})
+
+describe('BetSpread — "TC + bet" (type C)', () => {
+  function startC(count: '20' | '50') {
+    render(<BetSpread />)
+    fireEvent.click(screen.getByText('TC + bet'))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Number of questions' })).getByText(count))
+    fireEvent.click(screen.getByTestId('start-training'))
+  }
+
+  it('only asks counts that the division on the felt gives exactly', () => {
+    startC('20')
+    for (let i = 0; i < 20; i++) {
+      const rc = num('running-count')
+      const decks = parseFloat((screen.getByTestId('remaining-decks').textContent ?? '').replace('~', ''))
+      const exact = rc / decks
+      // A multiple of one half — in fact a whole count — so "RC ÷ decks = TC" is true.
+      expect(Number.isInteger(exact * 2), `RC ${rc} ÷ ${decks}`).toBe(true)
+      fireEvent.change(screen.getByTestId('tc-input'), { target: { value: String(exact) } })
+      fireEvent.click(screen.getByTestId('chip-5'))
+      fireEvent.click(screen.getByTestId('place-bet'))
+      expect(num('tc-revealed')).toBe(exact)
+      fireEvent.click(screen.getByTestId('next-question'))
+    }
+  }, 60_000)
+
+  it('needs the true count before the bet can be placed, by button or by Enter', () => {
+    startC('20')
+    fireEvent.keyDown(window, { key: '1' })
+    expect(screen.getByTestId('place-bet')).toBeDisabled()
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.queryByTestId('feedback-result')).toBeNull()
+    fireEvent.change(screen.getByTestId('tc-input'), { target: { value: '-' } })
+    expect(screen.getByTestId('place-bet')).toBeDisabled()
+    fireEvent.change(screen.getByTestId('tc-input'), { target: { value: '-1' } })
+    expect(screen.getByTestId('place-bet')).toBeEnabled()
+  })
+
+  it('grades a typed negative true count as negative', () => {
+    startC('50')
+    // Go on until a question with a negative count comes (a third of the bottom bracket).
+    for (let i = 0; i < 50; i++) {
+      const rc = num('running-count')
+      const decks = parseFloat((screen.getByTestId('remaining-decks').textContent ?? '').replace('~', ''))
+      const tc = rc / decks
+      fireEvent.change(screen.getByTestId('tc-input'), { target: { value: tc < 0 ? '-' : '' } })
+      fireEvent.change(screen.getByTestId('tc-input'), { target: { value: String(tc) } })
+      placeBet(num('table-min') * expectedMultiplier(tc))
+      expect(screen.getByTestId('feedback-result')).toHaveTextContent('Correct!')
+      if (tc < 0) {
+        expect(screen.getByTestId('tc-result')).toHaveTextContent(`True count ${tc} — right`)
+        return
+      }
+      fireEvent.click(screen.getByTestId('next-question'))
+    }
+    throw new Error('no negative count in 50 questions')
+  }, 60_000)
 })

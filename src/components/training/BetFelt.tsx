@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Trans, useTranslation } from 'react-i18next'
 import { Check, CornerDownLeft, Minus, Plus, RotateCcw, Undo2, X } from 'lucide-react'
 import { Chip, ChipStack } from '../casino-session/Chip'
 import { DiscardTray, ShoeHousing } from '../table/ShoeProgress'
+import { LiveStatus } from '../common/LiveStatus'
 import { SpeedFelt } from './SpeedFelt'
 import { FlashNext } from './FlashPanel'
 import { pluralCount } from '../../services/plural-count'
-import { BET_CHIPS, BET_CAP, betReason, money, num, signed, type BetAnswer, type BetQuestion } from './bet-model'
+import { BET_CHIPS, BET_CAP, betReason, cleanTcInput, money, num, parseTcInput, signed, tcFieldText, type BetAnswer, type BetQuestion } from './bet-model'
 
 /**
  * The Bet Spread question as a table: the shoe and the discard tray, the
@@ -40,9 +41,14 @@ export interface BetFeltProps {
   onUndo: () => void
   onClear: () => void
   onPlace: () => void
-  /** The true count entered (type C). */
-  tcAnswer: number
-  onTcAnswer: (tc: number) => void
+  /**
+   * Whether the answer is complete and the bet can be placed: chips down and,
+   * for type C, a true count entered. Chips alone when left out.
+   */
+  canPlace?: boolean
+  /** The true count entered (type C); null while the field holds no number. */
+  tcAnswer: number | null
+  onTcAnswer: (tc: number | null) => void
   /** The answer, once the bet is placed; null while the question is open. */
   answer: BetAnswer | null
   onNext: () => void
@@ -95,40 +101,77 @@ function BetCircle({ amount, caption, ring = 'plain', testId, children }: {
   )
 }
 
-/** The type-C question on the felt: the true count, typed or stepped in halves. */
-function TcEntry({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+/**
+ * The type-C question on the felt: the true count, typed or stepped in halves.
+ *
+ * The field keeps its own text and reports a number only when the text is
+ * one (`parseTcInput`). It was a controlled `type="number"` that wrote 0 back
+ * for everything that was not a number yet — so a typed minus vanished and
+ * "-1" was graded as +1. It starts empty: a field that opened on 0 answered
+ * every question whose count is 0 by itself.
+ *
+ * A phone's decimal keypad has no minus key (iOS), so the two steppers work
+ * from an empty field (as from 0) and, on touch screens, a third button turns
+ * the sign of what is typed.
+ */
+function TcEntry({ value, onChange }: { value: number | null; onChange: (n: number | null) => void }) {
   const { t } = useTranslation()
+  // The field is mounted per question (`BetFelt` is keyed by it), so the text
+  // starts from what the owner holds — nothing — and never has to follow it.
+  const [text, setText] = useState(value === null ? '' : tcFieldText(value))
+  const write = (next: string) => {
+    setText(next)
+    onChange(parseTcInput(next))
+  }
+  const stepBy = (delta: number) => write(tcFieldText((parseTcInput(text) ?? 0) + delta))
+  const flipSign = () => write(text.startsWith('-') ? text.slice(1) : `-${text.replace(/^\+/, '')}`)
   const step = `grid place-items-center shrink-0 w-10 h-10 sm:w-11 sm:h-11 short:w-9 short:h-9 rounded-full
     bg-black/35 border border-white/15 text-content hover:bg-black/50 hover:border-gold/50 transition-colors duration-150 cursor-pointer`
   return (
     <div className="flex flex-col items-center gap-1.5 short:gap-1" data-testid="tc-entry">
       <p className="text-sm sm:text-base short:text-xs font-semibold text-content/90 text-center text-balance">{t('training.bet.whatIsTc')}</p>
-      <div className="flex items-center gap-2.5">
-        <button type="button" onClick={() => onChange(value - 0.5)} aria-label={t('training.bet.decreaseTc')} className={step}>
+      <div className="flex items-center gap-2.5 short:gap-2">
+        <button type="button" onClick={() => stepBy(-0.5)} aria-label={t('training.bet.decreaseTc')} className={step} data-testid="tc-minus">
           <Minus size={18} aria-hidden />
         </button>
         <input
-          type="number"
-          step="0.5"
+          type="text"
           inputMode="decimal"
-          value={value}
-          onChange={e => onChange(Number(e.target.value) || 0)}
+          autoComplete="off"
+          enterKeyHint="done"
+          maxLength={8}
+          value={text}
+          placeholder={'±'}
+          onChange={e => write(cleanTcInput(e.target.value))}
           aria-label={t('training.bet.whatIsTc')}
+          aria-describedby="tc-rule"
           data-testid="tc-input"
           className="w-20 h-11 short:h-9 rounded-xl text-center text-xl short:text-lg font-extrabold tabular-nums text-content
-            bg-black/40 border-2 border-gold/55 hover:border-gold/80 focus:border-gold-bright focus:outline-none
-            [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            placeholder:text-content/30 placeholder:font-semibold
+            bg-black/40 border-2 border-gold/55 hover:border-gold/80 focus:border-gold-bright focus:outline-none"
         />
-        <button type="button" onClick={() => onChange(value + 0.5)} aria-label={t('training.bet.increaseTc')} className={step}>
+        <button type="button" onClick={() => stepBy(0.5)} aria-label={t('training.bet.increaseTc')} className={step} data-testid="tc-plus">
           <Plus size={18} aria-hidden />
         </button>
+        {/* Touch screens only: where there is a keyboard, the minus key is on it. */}
+        <button
+          type="button"
+          onClick={flipSign}
+          aria-label={t('training.bet.flipSign')}
+          className={`${step} hidden [@media(hover:none)]:grid text-base font-extrabold`}
+          data-testid="tc-sign"
+        >
+          <span aria-hidden>{'+/−'}</span>
+        </button>
       </div>
+      {/* The rule the count is graded by, said where it is asked. */}
+      <p id="tc-rule" className="text-[0.6875rem] short:text-[0.625rem] text-content/55 text-center" data-testid="tc-rule">{t('training.bet.tcHalves')}</p>
     </div>
   )
 }
 
 /** The chip rack, the two corrections and the button that places the bet. */
-function Rack({ bet, placed, onChip, onUndo, onClear, onPlace }: Pick<BetFeltProps, 'bet' | 'placed' | 'onChip' | 'onUndo' | 'onClear' | 'onPlace'>) {
+function Rack({ bet, placed, onChip, onUndo, onClear, onPlace, canPlace = bet > 0 }: Pick<BetFeltProps, 'bet' | 'placed' | 'onChip' | 'onUndo' | 'onClear' | 'onPlace' | 'canPlace'>) {
   const { t } = useTranslation()
   const cap = BET_CAP
   const icon = `grid place-items-center shrink-0 w-10 h-10 sm:w-11 sm:h-11 short:w-9 short:h-9 rounded-xl border border-white/12 bg-black/30
@@ -143,7 +186,15 @@ function Rack({ bet, placed, onChip, onUndo, onClear, onPlace }: Pick<BetFeltPro
           <button
             key={c}
             type="button"
-            onClick={() => onChip(c)}
+            // A chip clicked with the mouse gives the focus back: it kept it,
+            // and Enter — the key the bet button shows — then pressed the chip
+            // again instead of placing the bet. A chip pressed from the
+            // keyboard (`detail` 0) keeps the focus, so Tab + Enter still
+            // puts chips down one after another.
+            onClick={e => {
+              onChip(c)
+              if (e.detail > 0) e.currentTarget.blur()
+            }}
             disabled={bet + c > cap}
             data-testid={`chip-${c}`}
             title={`${money(c)} · ${i + 1}`}
@@ -169,7 +220,7 @@ function Rack({ bet, placed, onChip, onUndo, onClear, onPlace }: Pick<BetFeltPro
         <button
           type="button"
           onClick={onPlace}
-          disabled={bet <= 0}
+          disabled={!canPlace}
           data-testid="place-bet"
           className="lift-glow min-w-[9.5rem] h-11 sm:h-12 short:h-10 px-5 rounded-xl inline-flex items-center justify-center gap-2.5 whitespace-nowrap
             text-base font-bold text-on-gold bg-gradient-to-b from-gold-bright to-gold border border-gold/50
@@ -200,6 +251,8 @@ function Verdict({ answer, onNext, last }: { answer: BetAnswer; onNext: () => vo
       animate={{ y: 0 }}
       transition={{ duration: 0.2, ease: [0, 0, 0.38, 0.9] }}
     >
+      {/* The sentence carries `<h>` marks for the gold; read aloud it has none. */}
+      <LiveStatus text={`${answer.correct ? t('training.common.correctBang') : t('training.common.wrongBang')} ${t(reason.key, reason.values).replace(/<\/?h>/g, '')}`} />
       <div className="flex-1 min-w-0 flex items-start gap-3 rounded-2xl bg-black/35 border border-white/10 px-3 py-2.5 sm:px-4 short:py-1.5">
         <span className={`grid place-items-center w-9 h-9 short:w-7 short:h-7 rounded-full border shrink-0
           ${answer.correct ? 'bg-success/12 border-success/40' : 'bg-error/12 border-error/40'} ${tone}`}>
@@ -252,6 +305,10 @@ export function BetFelt(props: BetFeltProps) {
   const { question: q, bet, tcAnswer, onTcAnswer, answer, onNext, last } = props
   const { t } = useTranslation()
   const answered = answer !== null
+  // The circle answers for the bet alone. With the bet right and only the
+  // true count wrong (type C) it was ringed red beside a green "right bet" of
+  // the same amount; the count's own line says what was wrong there.
+  const betOk = answered && answer.bet === q.correctBet
   const fromRc = q.type !== 'B'
   const totalCards = 312
   const inShoe = Math.round(q.shoeDecks * 52)
@@ -311,15 +368,15 @@ export function BetFelt(props: BetFeltProps) {
           <div className="flex items-end justify-center gap-6 sm:gap-12 short:gap-4">
             <BetCircle
               amount={answered ? answer.bet : bet}
-              ring={answered ? (answer.correct ? 'right' : 'wrong') : 'plain'}
+              ring={answered ? (betOk ? 'right' : 'wrong') : 'plain'}
               testId="your-bet"
               caption={
                 answered || bet > 0
-                  ? <><span className="text-content/70">{t('training.bet.yourBet')}</span> <b className={`text-sm tabular-nums tracking-normal ${answered ? (answer.correct ? 'text-success' : 'text-error') : 'text-content'}`}>{money(answered ? answer.bet : bet)}</b></>
+                  ? <><span className="text-content/70">{t('training.bet.yourBet')}</span> <b className={`text-sm tabular-nums tracking-normal ${answered ? (betOk ? 'text-success' : 'text-error') : 'text-content'}`}>{money(answered ? answer.bet : bet)}</b></>
                   : <span className="text-content/55">{t('training.bet.chipsBelow')}</span>
               }
             />
-            {answered && !answer.correct && (
+            {answered && !betOk && (
               <BetCircle
                 amount={q.correctBet}
                 ring="right"

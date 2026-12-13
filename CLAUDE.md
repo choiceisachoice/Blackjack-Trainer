@@ -152,7 +152,8 @@ decks, and gives the true count with the sum, the bet off the shared ramp
 (+6, three decks) so the first screen already has an answer.
 `services/true-count-calculator.ts` uses the engine's `calculateTrueCount`
 (nearest half, the trainer's rounding; the bet floors) and refuses what is not
-a shoe (no or negative decks, more cards seen than the shoe holds). Both pages
+a shoe (less than a quarter deck left — typed as decks or as cards seen — where
+the table's own true count is zero too). Both pages
 carry `WebApplication` + `BreadcrumbList` JSON-LD (`toolJsonLd`), a 150–250
 word explainer under the tool, and their strings under the `tools` message
 namespace. They are linked from the public footer, the landing (the "Hi-Lo

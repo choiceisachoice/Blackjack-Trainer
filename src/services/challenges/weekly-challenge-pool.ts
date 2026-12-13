@@ -157,7 +157,10 @@ export const WEEKLY_CHALLENGE_POOL: WeeklyChallengeDefinition[] = [
     type: 'unique_modes',
     difficulty: 'very_hard',
     xpReward: 800,
-    target: 7,
+    // Every mode a session can be recorded in (`RECORDED_MODES`). It asked for
+    // seven while the app has recorded five since Flashcards replaced two
+    // screens, so nobody could finish it.
+    target: 5,
   },
   {
     id: 'high_roller_week',

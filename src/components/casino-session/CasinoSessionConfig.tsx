@@ -136,7 +136,9 @@ export function CasinoSessionConfigView({ initialConfig, onStart, notice }: Casi
     setConfig(prev => playableLimits({ ...prev, [key]: val }))
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    // `scroll-pb`: the Start bar is held over the foot of this box, and a
+    // switch reached with Tab was scrolled "into view" underneath it.
+    <div className="flex-1 overflow-y-auto scroll-pb-28">
       {/* inner wrapper grows to the full settings height so the backdrop spans
           all of it — suit watermark reaches the real bottom, rails centre on
           the whole form rather than just the visible fold */}

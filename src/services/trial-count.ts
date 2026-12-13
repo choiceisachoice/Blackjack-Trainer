@@ -102,6 +102,26 @@ export function countRound(hands: readonly DealtHand[], numDecks: number): Round
 }
 
 /**
+ * What the count field keeps of what is typed: one leading sign and up to
+ * three digits — exactly what {@link parseCountAnswer} reads, so the only
+ * text the field can hold that is not an answer is an empty one or a lone
+ * sign. The minus is shown as the real one the reveal prints ("−2"); a plus
+ * stays, because the steppers write "+3".
+ *
+ * The field used to take anything ("abc", "1.5", "1234") and answer with a
+ * dimmed button and no word of why.
+ *
+ * @param raw - The field's text after a keystroke or a paste
+ * @returns The text to show
+ */
+export function cleanCountAnswer(raw: string): string {
+  const text = raw.replace(/\s/g, '')
+  const sign = /^[-−–]/.test(text) ? '−' : text.startsWith('+') ? '+' : ''
+  // A pasted "1.5" is 1, not 15: nothing from a decimal mark on.
+  return sign + text.replace(/[.,].*$/, '').replace(/\D/g, '').slice(0, 3)
+}
+
+/**
  * Read a number a visitor typed as their count: "3", "+3", "-3", "−3"
  * (a typographic minus), with spaces around. Anything else is not an answer.
  *

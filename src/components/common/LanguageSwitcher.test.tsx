@@ -73,11 +73,16 @@ describe('LanguageSwitcher', () => {
     fireEvent.keyDown(trigger, { key: 'ArrowDown' })
     const list = screen.getByRole('listbox')
     // `aria-activedescendant` is how a screen reader follows a roving cursor
-    // in a listbox — the DOM focus stays on the trigger.
-    expect(list).toHaveAttribute('aria-activedescendant', expect.stringContaining('-en'))
+    // — on the trigger, because that is where the DOM focus stays. On the
+    // list (where it was until 12 Dec 2026) nothing announced the option.
+    expect(trigger).toHaveAttribute('role', 'combobox')
+    expect(trigger).toHaveAttribute('aria-controls', list.id)
+    expect(trigger).toHaveAttribute('aria-activedescendant', expect.stringContaining('-en'))
+    expect(list).not.toHaveAttribute('aria-activedescendant')
 
     fireEvent.keyDown(trigger, { key: 'ArrowDown' })
-    expect(list).toHaveAttribute('aria-activedescendant', expect.stringContaining('-de'))
+    expect(trigger).toHaveAttribute('aria-activedescendant', expect.stringContaining('-de'))
+    expect(document.getElementById(trigger.getAttribute('aria-activedescendant')!)).toHaveAttribute('role', 'option')
   })
 
   it('does not change the language while merely arrowing past a option', () => {

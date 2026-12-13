@@ -194,7 +194,7 @@ describe('CasinoSessionEngine', () => {
       const engine = new CasinoSessionEngine(createTestConfig({ numDecks: 6 }))
 
       // With very few remaining cards, TC should not explode
-      // The engine clamps at remainingDecks <= 0.25 → TC = 0
+      // The engine clamps at remainingDecks < 0.25 → TC = 0
       expect(engine.getTrueCount()).toBe(0) // RC=0, so TC=0 regardless
     })
 
@@ -1678,6 +1678,53 @@ describe('CasinoSessionEngine', () => {
       expect(engine.checkDeviation([card(Rank.Ten), card(Rank.Six)], card(Rank.Ten), 1)).toBeNull()
     })
 
+    /** What a two-card hand is graded by at every true count from −6 to +6. */
+    const gradedAcross = (config: CasinoSessionConfig, hand: Rank[], dealer: Rank) => {
+      const engine = new CasinoSessionEngine(config)
+      const out: { tc: number; action: Action; isDeviation: boolean; basicAction: Action }[] = []
+      for (let tc = -6; tc <= 6; tc += 0.5) {
+        const g = engine.getCorrectAction(hand.map(r => card(r)), card(dealer), tc, true, hand.length === 2, config.surrenderAllowed && hand.length === 2)
+        out.push({ tc, action: g.action, isDeviation: g.isDeviation, basicAction: g.basicAction })
+      }
+      return out
+    }
+
+    it('S17: 11 vs A doubles and 15 vs A surrenders from a true count of +1, as before', () => {
+      for (const g of gradedAcross(createTestConfig(), [Rank.Six, Rank.Five], Rank.Ace)) {
+        expect(g.action, `11 vs A at ${g.tc}`).toBe(g.tc >= 1 ? Action.Double : Action.Hit)
+        expect(g.isDeviation).toBe(g.tc >= 1)
+      }
+      for (const g of gradedAcross(createTestConfig(), [Rank.Ten, Rank.Five], Rank.Ace)) {
+        expect(g.action, `15 vs A at ${g.tc}`).toBe(g.tc >= 1 ? Action.Surrender : Action.Hit)
+        expect(g.isDeviation).toBe(g.tc >= 1)
+      }
+    })
+
+    it('H17: 11 vs A and 15 vs A are graded by the H17 chart at every count, not by the S17 index', () => {
+      const h17 = createTestConfig({ dealerHitsSoft17: true })
+      for (const g of gradedAcross(h17, [Rank.Six, Rank.Five], Rank.Ace)) {
+        expect(g, `11 vs A at ${g.tc}`).toMatchObject({ action: Action.Double, basicAction: Action.Double, isDeviation: false })
+      }
+      for (const g of gradedAcross(h17, [Rank.Ten, Rank.Five], Rank.Ace)) {
+        expect(g, `15 vs A at ${g.tc}`).toMatchObject({ action: Action.Surrender, basicAction: Action.Surrender, isDeviation: false })
+      }
+      expect(new CasinoSessionEngine(h17).checkDeviation([card(Rank.Six), card(Rank.Five)], card(Rank.Ace), 0)).toBeNull()
+      // Without surrender at the table, 15 vs A is the hit the chart falls back to.
+      for (const g of gradedAcross(createTestConfig({ dealerHitsSoft17: true, surrenderAllowed: false }), [Rank.Ten, Rank.Five], Rank.Ace)) {
+        expect(g, `15 vs A, no surrender, at ${g.tc}`).toMatchObject({ action: Action.Hit, isDeviation: false })
+      }
+    })
+
+    it('H17: the other indices still apply', () => {
+      const h17 = createTestConfig({ dealerHitsSoft17: true })
+      for (const g of gradedAcross(h17, [Rank.Six, Rank.Four], Rank.Ace)) {
+        expect(g.action, `10 vs A at ${g.tc}`).toBe(g.tc >= 4 ? Action.Double : Action.Hit)
+      }
+      for (const g of gradedAcross(h17, [Rank.Ten, Rank.Two], Rank.Four)) {
+        expect(g.action, `12 vs 4 at ${g.tc}`).toBe(g.tc >= 0 ? Action.Stand : Action.Hit)
+      }
+    })
+
     it('returns null for non-deviation situation: 18 vs 6', () => {
       const engine = new CasinoSessionEngine(createTestConfig())
 
@@ -1919,6 +1966,15 @@ describe('CasinoSessionEngine — insurance settlement', () => {
     expect(engine.settleInsurances([100, 100], [true, true], false)).toEqual([-10, 0])
     // A hand that was not insured takes nothing from the next one's stake.
     expect(engine.settleInsurances([100, 100], [false, true], true)).toEqual([0, 20])
+  })
+
+  it('quotes the price it will book: what the hands insured before left over', () => {
+    const engine = new CasinoSessionEngine(createTestConfig({ startingBankroll: 60 }))
+    expect(engine.insuranceCost([100, 100], [], 0)).toBe(50)
+    expect(engine.insuranceCost([100, 100], [true], 1)).toBe(10)
+    expect(engine.insuranceCost([100, 100], [false], 1)).toBe(50)
+    expect(engine.insuranceCost([150, 150, 150], [true, false], 2)).toBe(0)
+    expect(engine.settleInsurances([100, 100], [true, true], false)).toEqual([-50, -10])
   })
 
   it('insures every hand in full where the bankroll covers it', () => {

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Rank, type Card } from '../engine/shoe/types'
 import {
-  PRACTICE_CARD_COUNTS, PRACTICE_DECKS, PRACTICE_SAMPLE, PRACTICE_DEFAULT_CARDS, dealPracticeRound, gradePracticeAnswer,
+  PRACTICE_ANSWER_DIGITS, PRACTICE_CARD_COUNTS, PRACTICE_DECKS, PRACTICE_SAMPLE, PRACTICE_DEFAULT_CARDS,
+  dealPracticeRound, gradePracticeAnswer, practiceDraft,
 } from './count-practice'
 
 /** Hi-Lo written out independently of the engine, as the learn chapter teaches it. */
@@ -73,5 +74,24 @@ describe('PRACTICE_SAMPLE', () => {
   it('shows one card of each Hi-Lo group, valued as the engine values it', () => {
     expect(PRACTICE_SAMPLE.map(s => s.value)).toEqual([1, 0, -1])
     for (const s of PRACTICE_SAMPLE) expect(s.value).toBe(hiLo(s.card))
+  })
+})
+
+describe('practiceDraft', () => {
+  it('keeps a whole number: a minus and up to three digits', () => {
+    expect(practiceDraft('7')).toBe('7')
+    expect(practiceDraft('−4')).toBe('−4')
+    expect(practiceDraft('-4')).toBe('−4')
+    expect(practiceDraft('')).toBe('')
+    expect(practiceDraft('−')).toBe('−')
+  })
+
+  it('takes no decimal and no six-digit count — Hi-Lo has neither', () => {
+    expect(practiceDraft('1.5')).toBe('1')
+    expect(practiceDraft('1,5')).toBe('1')
+    expect(practiceDraft('−2.5')).toBe('−2')
+    expect(practiceDraft('1.')).toBe('1')
+    expect(practiceDraft('999999')).toBe('999')
+    expect(practiceDraft('999999')).toHaveLength(PRACTICE_ANSWER_DIGITS)
   })
 })

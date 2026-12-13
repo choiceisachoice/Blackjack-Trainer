@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { soundEngine } from '../../services/sound-engine'
 import { formatDollar, getChipDenominations } from './helpers'
 import { Chip } from './Chip'
+import { ClockFill } from './ActionButtons'
 
 interface BettingControlsProps {
   currentBet: number
@@ -189,10 +190,7 @@ export function BettingControls({ currentBet, minBet, maxBet, bankroll, onBetCha
           aria-label={`${secondsLeft}`}
         >
           <span className={`${compact ? 'hidden' : 'block absolute right-full top-1/2 -translate-y-1/2 mr-3'} w-20 h-1.5 rounded-full bg-contrast/15 overflow-hidden`}>
-            <span
-              className={`block h-full rounded-full transition-[width] duration-1000 ease-linear ${secondsLeft <= 5 ? 'bg-error' : 'bg-gold'}`}
-              style={{ width: `${Math.max(0, Math.min(100, (secondsLeft / secondsTotal) * 100))}%` }}
-            />
+            <ClockFill secondsLeft={secondsLeft} secondsTotal={secondsTotal} />
           </span>
           <span className={`${compact ? '' : 'absolute left-full top-1/2 -translate-y-1/2 ml-3'} text-sm font-bold tabular-nums ${secondsLeft <= 5 ? 'text-error' : 'text-content/70'}`}>
             0:{String(Math.max(0, secondsLeft)).padStart(2, '0')}
@@ -200,7 +198,10 @@ export function BettingControls({ currentBet, minBet, maxBet, bankroll, onBetCha
         </div>
       )}
       <button onClick={onConfirm} data-testid="confirm-bet"
-        disabled={currentBet < minBet && bankroll >= minBet}
+        // An empty spot deals the minimum — what the label says, and what Enter
+        // and the clock do. The button was disabled there, under "Deal — $25".
+        // Only an amount that is on the spot and under the minimum holds it.
+        disabled={currentBet > 0 && currentBet < minBet && bankroll >= minBet}
         className={`px-8 ${compact ? 'py-2.5' : 'py-1.5'} bg-gold text-on-gold rounded-xl font-bold hover:bg-gold/90 cursor-pointer
           transition-[background-color,transform,box-shadow,opacity] duration-150 ease-out
           shadow-[0_1px_2px_rgba(0,0,0,0.35)] hover:shadow-[0_3px_12px_-3px_var(--color-gold)]

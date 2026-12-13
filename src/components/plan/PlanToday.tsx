@@ -11,6 +11,7 @@ import {
 } from '../../services/learner-profile'
 import type { BlockKind, DayPlan, PlanBlock, WeekPlan } from '../../services/daily-plan'
 import type { AppMode } from '../../store/app-store'
+import { useScrollParentToTop } from '../../hooks/use-scroll-parent-to-top'
 
 const KIND_ICON: Record<BlockKind, typeof Play> = {
   read: BookOpen,
@@ -105,9 +106,11 @@ export function TimeQuestion({
   const { t } = useTranslation()
   const [budget, setBudget] = useState(initial)
   const n = weeks(budget)
+  // Opens at its heading: the list before it was scrolled to its last option.
+  const rootRef = useScrollParentToTop<HTMLDivElement>()
 
   return (
-    <div className="app-canvas flex-1 overflow-y-auto" data-testid="time-question">
+    <div ref={rootRef} className="app-canvas w-full flex-1" data-testid="time-question">
       <div className="max-w-2xl mx-auto px-4 md:px-6 py-10 md:py-14">
         <span className="grid place-items-center w-11 h-11 rounded-xl text-gold bg-gold/10 border border-gold/20 mb-5">
           <Timer size={20} />
@@ -300,7 +303,12 @@ export function TodayBlocks({
                     {allDone ? <Check size={14} strokeWidth={3} /> : <Icon size={13} className={b.kind === 'table' ? 'fill-current' : ''} />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[0.6875rem] font-semibold tracking-[0.1em] uppercase text-content/40">
+                    {/* One line, always: beside the pips the French eyebrow
+                        broke into "LE TRAVAIL DU / JOUR" on a phone and made
+                        that row taller than its neighbours. It may run on
+                        over the free space of the pips' column instead — the
+                        row's `gap-3` and the title below keep them apart. */}
+                    <span className="block whitespace-nowrap text-[0.6875rem] font-semibold tracking-[0.1em] uppercase text-content/40">
                       {t(`plan.today.kind.${b.kind}`)}
                     </span>
                     <span className={`block text-[0.95rem] font-semibold leading-snug line-clamp-2 ${allDone ? 'text-content/45' : ''}`}>
@@ -319,7 +327,10 @@ export function TodayBlocks({
                       ))}
                     </span>
                   )}
-                  <span className="shrink-0 w-24 text-right text-xs text-content/45 tabular-nums">
+                  {/* As wide as it needs on a phone (it was a fixed 96px, and
+                      with the pips took 130px from a 300px row); the fixed
+                      column returns where the rows have the room to align. */}
+                  <span className="shrink-0 min-[420px]:w-24 text-right text-xs text-content/45 tabular-nums whitespace-nowrap">
                     {blocks.length > 1 && <span className="text-content/70 font-semibold">{doneRuns}/{blocks.length} · </span>}
                     {t('plan.today.minutes', { n: minutes })}
                   </span>
@@ -492,7 +503,8 @@ export function PathStrip({
             <button
               onClick={onOpen}
               data-testid="plan-path-open"
-              className="inline-flex items-center gap-1.5 text-xs text-content/55 hover:text-gold cursor-pointer transition-colors duration-100"
+              // A line of text 16px high: the hit area around it is 40px.
+              className="relative after:absolute after:-inset-x-2 after:-inset-y-3 inline-flex items-center gap-1.5 text-xs text-content/55 hover:text-gold cursor-pointer transition-colors duration-100"
             >
               {t('plan.path.open')} <ArrowRight size={13} />
             </button>
@@ -580,7 +592,7 @@ export function PathStrip({
         <button
           onClick={onOpen}
           data-testid="plan-path-open"
-          className="inline-flex items-center gap-1.5 text-sm text-content/55 hover:text-gold cursor-pointer transition-colors"
+          className="relative after:absolute after:-inset-x-2 after:-inset-y-2.5 inline-flex items-center gap-1.5 text-sm text-content/55 hover:text-gold cursor-pointer transition-colors"
         >
           {t('plan.path.open')} <ArrowRight size={14} />
         </button>
@@ -691,7 +703,7 @@ export function HowItWorks({ onDismiss, onTour, className = 'max-w-3xl mx-auto m
           <button
             onClick={onTour}
             data-testid="how-it-works-tour"
-            className="text-sm text-content/50 hover:text-content cursor-pointer transition-colors"
+            className="relative after:absolute after:-inset-x-2 after:-inset-y-2.5 text-sm text-content/50 hover:text-content cursor-pointer transition-colors"
           >
             {t('startHere.showAround')}
           </button>

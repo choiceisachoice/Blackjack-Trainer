@@ -493,6 +493,10 @@ describe('the same table in two tabs', () => {
     tick(8000)
     const notice = screen.getByTestId('table-closed-elsewhere')
     expect(notice).toHaveTextContent('This table was cashed out in another tab, so it is closed here too.')
+    // It takes the focus, and Tab stays in it: the table behind is dead.
+    expect(notice).toContainElement(document.activeElement as HTMLElement)
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+    expect(notice).toContainElement(document.activeElement as HTMLElement)
     // A session already recorded is not saved again, and nothing more is played.
     expect(localStorage.getItem(LIVE_SESSION_KEY)).toBeNull()
     expect(screen.queryByTestId('action-stand')).toBeNull()

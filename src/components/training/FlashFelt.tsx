@@ -43,6 +43,18 @@ export interface FlashFeltProps {
   deal: number
   /** Null while the question is open; whether the answer was right once it is given. */
   verdict: boolean | null
+  /**
+   * The round has questions with a true count: keep the count chip's corner
+   * free on every question of it, so a basic-strategy hand between two count
+   * questions is laid out like them. Decided per round by the owner.
+   */
+  reserveCount?: boolean
+  /**
+   * The round has no-surrender questions: keep the line of the table rule on
+   * every question of it (blank where it does not apply), so the card area —
+   * and with it the cards' size and arrangement — is the same for all.
+   */
+  reserveRule?: boolean
 }
 
 /**
@@ -129,11 +141,13 @@ function Spot({ label, notation, children, ...data }: { label: string; notation:
 }
 
 /** The felt with the question's hand on it. */
-export function FlashFelt({ question, cards, deal, verdict }: FlashFeltProps) {
+export function FlashFelt({ question, cards, deal, verdict, reserveCount = false, reserveRule = false }: FlashFeltProps) {
   const { t } = useTranslation()
   const zone = useRef<HTMLDivElement>(null)
   const chip = useRef<HTMLDivElement>(null)
-  const hasCount = question.trueCount !== null
+  // The chip is in the layout for the whole round once any question has a
+  // count; on a question without one it is there unseen, holding its corner.
+  const hasCount = question.trueCount !== null || reserveCount
   const [size, setSize] = useState({ w: 0, h: 0, chipRight: 0, chipBottom: 0 })
 
   // The card area's size decides the card size, and the count chip's corner
@@ -162,7 +176,15 @@ export function FlashFelt({ question, cards, deal, verdict }: FlashFeltProps) {
   }, [hasCount])
 
   const corner = hasCount && size.chipBottom > 0 ? { right: size.chipRight, bottom: size.chipBottom } : undefined
-  const { arrangement, cardHeight, offsetTop, gap } = feltLayout(size.w, size.h, corner)
+  // The arrangement the open question was laid in, kept for its answer.
+  const [asked, setAsked] = useState<{ deal: number; arrangement: 'stacked' | 'row' } | null>(null)
+  const keep = verdict !== null && asked?.deal === deal ? asked.arrangement : undefined
+  const { arrangement, cardHeight, offsetTop, gap } = feltLayout(size.w, size.h, corner, keep)
+  // Noted while rendering (React's pattern for keeping a value of an earlier
+  // render): the state only changes when the open question's arrangement does.
+  if (verdict === null && size.w > 0 && !(asked?.deal === deal && asked.arrangement === arrangement)) {
+    setAsked({ deal, arrangement })
+  }
   const cardWidth = Math.round((cardHeight * 5) / 7)
   const step = Math.round(cardWidth * CARD_STEP)
   const anyHand = question.hand === '*'
@@ -195,20 +217,21 @@ export function FlashFelt({ question, cards, deal, verdict }: FlashFeltProps) {
       />
 
       {/* The count, when the right play depends on it: the first thing to read. */}
-      {question.trueCount !== null && (
+      {hasCount && (
         <div
           ref={chip}
+          aria-hidden={question.trueCount === null ? true : undefined}
           // Once answered, a phone gives the felt's room to the verdict, which
           // states the count itself ("At TC +2 …").
-          className={`${verdict !== null ? 'max-lg:hidden' : ''} absolute z-10 left-3 top-3 sm:left-5 sm:top-5 short:left-2.5 short:top-2.5 flex flex-col items-start
+          className={`${verdict !== null ? 'max-lg:hidden' : ''} ${question.trueCount === null ? 'invisible' : ''} absolute z-10 left-3 top-3 sm:left-5 sm:top-5 short:left-2.5 short:top-2.5 flex flex-col items-start
             rounded-xl sm:rounded-2xl bg-black/45 border border-gold/45 px-3 py-1.5 sm:px-4 sm:py-2
             shadow-[0_8px_24px_-10px_rgba(0,0,0,0.8)]`}
         >
           <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-gold-bright/80 whitespace-nowrap">
             {t('training.flash.trueCount')}
           </span>
-          <span className="text-2xl sm:text-4xl short:text-2xl font-extrabold leading-none tabular-nums text-gold-bright" data-testid="true-count">
-            {formatTC(question.trueCount)}
+          <span className="text-2xl sm:text-4xl short:text-2xl font-extrabold leading-none tabular-nums text-gold-bright" data-testid={question.trueCount === null ? undefined : 'true-count'}>
+            {formatTC(question.trueCount ?? 0)}
           </span>
         </div>
       )}
@@ -245,10 +268,11 @@ export function FlashFelt({ question, cards, deal, verdict }: FlashFeltProps) {
       </p>
 
       {/* A table rule, printed on the cloth the way a real felt prints its own. */}
-      {question.noSurrender && (
+      {(question.noSurrender || reserveRule) && (
         <p
-          className={`${verdict !== null ? 'max-lg:hidden' : ''} mt-2 short:mt-1 self-center text-center text-[0.625rem] sm:text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-gold-bright/70`}
-          data-testid="no-surrender"
+          aria-hidden={question.noSurrender ? undefined : true}
+          className={`${verdict !== null ? 'max-lg:hidden' : ''} ${question.noSurrender ? '' : 'invisible'} mt-2 short:mt-1 self-center text-center text-[0.625rem] sm:text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-gold-bright/70`}
+          data-testid={question.noSurrender ? 'no-surrender' : undefined}
         >
           {t('training.flash.noSurrender')}
         </p>

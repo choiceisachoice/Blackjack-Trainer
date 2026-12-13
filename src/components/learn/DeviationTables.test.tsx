@@ -17,8 +17,27 @@ describe('DeviationTables', () => {
     expect(first).toHaveTextContent('Any hand')
     expect(first).toHaveTextContent('+3')
     expect(first).toHaveTextContent('Take insurance')
+    // Below +3 you decline the side bet. The engine's fallback action for the
+    // entry is Hit, and the table used to print it: "Any hand … below that: Hit".
+    expect(first.querySelector('td:last-child')).toHaveTextContent('No insurance')
+    expect(first).not.toHaveTextContent('Hit')
     // 16 vs 10 at 0 — the classic — reads Stand / Hit in the chart's own words.
-    expect(i18).toHaveTextContent(/16\s*10\s*0\s*Stand\s*Hit/)
+    expect(i18).toHaveTextContent(/16\s*10\s*0\s*Stand\s*\(below: Hit\)\s*Hit/)
+  })
+
+  it('carries the play below the index inside the play cell for phones, where the fifth column is hidden', () => {
+    render(<DeviationTables />)
+    const rows = screen.getByTestId('table-i18').querySelectorAll('tbody tr')
+    expect(rows[0].querySelector('[data-testid="below-inline"]')).toHaveTextContent('(below: No insurance)')
+    expect(rows[1].querySelector('[data-testid="below-inline"]')).toHaveTextContent('(below: Hit)')
+    expect(rows[1].querySelector('td:last-child')!.className).toContain('max-sm:hidden')
+  })
+
+  it('gives both tables the same column widths', () => {
+    render(<DeviationTables />)
+    const widths = (id: string) => [...screen.getByTestId(id).querySelectorAll('col')].map(c => c.className)
+    expect(widths('table-i18')).toHaveLength(5)
+    expect(widths('table-fab4')).toEqual(widths('table-i18'))
   })
 
   it('shows a pair as a pair', () => {

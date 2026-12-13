@@ -6,8 +6,13 @@ import type { TrainingMode, SessionDetails } from '../services/stats-types'
 import { getLocalOwner } from '../services/storage/local-owner'
 import { registerBeforeSignOut } from '../services/storage/before-sign-out'
 
-/** Minimum questions required to save a session. */
-const MIN_QUESTIONS = 3
+/**
+ * Answers a session needs before it is saved, unless the mode says otherwise.
+ *
+ * Exported for the modes and their tests; a mode whose single "answer" is a
+ * whole round (the Speed Drill) passes its own, smaller minimum to the hook.
+ */
+export const MIN_QUESTIONS = 3
 
 interface SessionStats {
   totalQuestions: number
@@ -46,12 +51,24 @@ interface SessionStats {
  * round after the first would otherwise have reported a duration measured from
  * the moment the mode was opened.
  *
+ * ## Why the minimum can be set per mode
+ *
+ * Three answers is the bar for a drill of single questions. In the Speed Drill
+ * one answer is a whole round of 10 to 52 cards, and its own result screen
+ * ends the session after a single round ("Faster", "More cards", "Slower" —
+ * a session records one speed and one round size). With the shared minimum
+ * the drill's own ladder recorded nothing: no session, no XP, and a "New best"
+ * that was gone on the next screen. What a short session may *prove* is a
+ * separate rule and stays where it was (`minAnswersFor`).
+ *
  * @param mode - Training mode identifier
  * @param buildDetails - Function that returns the mode-specific details object
+ * @param minQuestions - Answers a session needs to be saved (default {@link MIN_QUESTIONS})
  */
 export function useSessionSave(
   mode: TrainingMode,
-  buildDetails: () => SessionDetails
+  buildDetails: () => SessionDetails,
+  minQuestions: number = MIN_QUESTIONS,
 ): {
   /** Ref to keep in sync with current stats. */
   statsRef: React.RefObject<SessionStats>
@@ -114,7 +131,7 @@ export function useSessionSave(
   // first wins, so a session is neither lost on tab-close nor double-recorded.
   const save = useCallback(() => {
     const stats = statsRef.current
-    if (savedRef.current || stats.totalQuestions < MIN_QUESTIONS) return
+    if (savedRef.current || stats.totalQuestions < Math.max(1, minQuestions)) return
     // `null` at the start is a guest's device, or the app without a cloud:
     // that session is kept. Otherwise the device must still be that account's.
     if (ownerRef.current !== null && getLocalOwner() !== ownerRef.current) return
@@ -140,7 +157,7 @@ export function useSessionSave(
     // (`begin`) over the *previous* session's numbers and recorded it a
     // second time: a new timestamp, full XP, one more session towards a stage.
     statsRef.current = { totalQuestions: 0, correctAnswers: 0, bestStreak: 0 }
-  }, [mode])
+  }, [mode, minQuestions])
 
   useEffect(() => {
     // Reset start time when the hook mounts

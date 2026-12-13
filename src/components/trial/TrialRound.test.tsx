@@ -229,7 +229,7 @@ describe('TrialRound — the end of the ten hands', () => {
     expect(screen.getByTestId('try-score')).toHaveTextContent('0/10')
     expect(summary).toHaveTextContent('0 of 10 decisions played right')
     expect(screen.getByTestId('try-record')).toHaveTextContent('Won 0 · lost 10 · push 0')
-    expect(screen.getByTestId('try-money').textContent).toMatch(/Play money -\$1.000/)
+    expect(screen.getByTestId('try-money').textContent).toMatch(/Play money −\$1.000/)
     const rows = within(screen.getByTestId('try-misses')).getAllByRole('row').slice(1)
     expect(rows).toHaveLength(5)
     expect(rows[0]).toHaveTextContent('16 vs. 10')

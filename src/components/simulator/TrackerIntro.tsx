@@ -93,11 +93,14 @@ export function TrackerIntro({ testId, icon: Icon, kicker, title, body, points, 
   return (
     <div className="flex-1 overflow-y-auto px-4 py-5 md:px-6 lg:px-8 lg:py-6" data-testid={testId}>
       <div
-        className="mx-auto w-full max-w-[96rem] grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:min-h-full"
+        // `grid-cols-1` is `minmax(0, 1fr)`: without a column definition the
+        // single column is `auto` and grows to its widest child, which in
+        // Portuguese pushed the whole intro 19px past the right edge of a phone.
+        className="mx-auto w-full max-w-[96rem] grid grid-cols-1 gap-5 lg:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:min-h-full"
         data-testid="tracker-intro"
       >
         {/* The promise and the way in. */}
-        <section className="flex flex-col gap-5 lg:py-4">
+        <section className="min-w-0 flex flex-col gap-5 lg:py-4">
           <div>
             <p className="inline-flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gold">
               <Icon size={15} aria-hidden />
@@ -127,7 +130,7 @@ export function TrackerIntro({ testId, icon: Icon, kicker, title, body, points, 
             and drawn with plain figures, so nobody mistakes it for their own
             numbers. */}
         <section
-          className="surface relative p-4 md:p-5 flex flex-col gap-3.5"
+          className="surface relative min-w-0 p-4 md:p-5 flex flex-col gap-3.5"
           aria-label={t('trackerIntro.exampleAria')}
           data-testid="tracker-intro-example"
         >
@@ -140,8 +143,9 @@ export function TrackerIntro({ testId, icon: Icon, kicker, title, body, points, 
 
           <dl className="grid grid-cols-3 gap-2.5">
             {sample.stats.map(s => (
-              <div key={s.label} className="rounded-xl bg-contrast/5 border border-contrast/10 px-3 py-2">
-                <dt className="text-[0.6875rem] text-content/50 truncate">{s.label}</dt>
+              <div key={s.label} className="min-w-0 flex flex-col justify-between rounded-xl bg-contrast/5 border border-contrast/10 px-3 py-2">
+                {/* Two lines before anything is cut ("Pontuação m…"). */}
+                <dt className="text-[0.6875rem] leading-tight text-content/50 line-clamp-2 break-words">{s.label}</dt>
                 <dd className={`text-lg md:text-xl font-bold tabular-nums ${TONE_CLASS[s.tone ?? 'plain']}`}>{s.value}</dd>
               </div>
             ))}
@@ -177,8 +181,8 @@ export function TrackerIntro({ testId, icon: Icon, kicker, title, body, points, 
                 className="flex items-center gap-3 rounded-xl bg-contrast/5 border border-contrast/10 px-3 py-1.5"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-content truncate">{r.primary}</p>
-                  <p className="text-xs text-content/50 truncate">{r.secondary}</p>
+                  <p className="text-sm font-medium text-content break-words">{r.primary}</p>
+                  <p className="text-xs text-content/50 break-words">{r.secondary}</p>
                 </div>
                 {r.tag && <span className={`text-sm font-bold shrink-0 ${r.tagClass ?? 'text-green-300'}`}>{r.tag}</span>}
                 <span className={`text-sm font-bold tabular-nums shrink-0 w-16 text-right ${r.amount >= 0 ? 'text-green-400' : 'text-red-400'}`}>

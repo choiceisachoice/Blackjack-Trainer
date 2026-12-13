@@ -276,7 +276,7 @@ function UpgradePanelBody({ headline, atTable = false, subject, toLogin }: Upgra
               onClick={() => setPlan(id)}
               aria-pressed={plan === id}
               data-testid={`billing-${id}`}
-              className={`px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`relative after:absolute after:inset-x-0 after:-inset-y-0.5 px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                 plan === id
                   ? 'bg-gradient-to-b from-gold-bright to-gold text-on-gold'
                   : 'text-content/60 hover:text-content'

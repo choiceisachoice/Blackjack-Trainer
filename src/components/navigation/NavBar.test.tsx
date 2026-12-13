@@ -105,6 +105,40 @@ describe('the nav bar', () => {
     expect(screen.queryByTestId('nav-menu')).toBeNull()
   })
 
+  it('gives the focus back to its button on Escape', () => {
+    renderNav()
+    fireEvent.click(screen.getByTestId('nav-more'))
+    screen.getByTestId('nav-analytics').focus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(document.activeElement).toBe(screen.getByTestId('nav-more'))
+  })
+
+  it('moves through the rows with the arrow keys, Home and End, and wraps', () => {
+    renderNav()
+    const more = screen.getByTestId('nav-more')
+    more.focus()
+    fireEvent.keyDown(more, { key: 'ArrowDown' })
+    const rows = within(screen.getByTestId('nav-menu')).getAllByRole('menuitem')
+    expect(document.activeElement).toBe(rows[0])
+    const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key })
+    press('ArrowDown')
+    expect(document.activeElement).toBe(rows[1])
+    press('End')
+    expect(document.activeElement).toBe(rows[rows.length - 1])
+    press('ArrowDown')
+    expect(document.activeElement).toBe(rows[0])
+    press('ArrowUp')
+    expect(document.activeElement).toBe(rows[rows.length - 1])
+    press('Home')
+    expect(document.activeElement).toBe(rows[0])
+  })
+
+  it('arrives like the other popovers', () => {
+    renderNav()
+    fireEvent.click(screen.getByTestId('nav-more'))
+    expect(screen.getByTestId('nav-menu')).toHaveClass('popover-in')
+  })
+
   it('gives the way home a name', () => {
     renderNav()
     expect(screen.getByTestId('nav-home').getAttribute('aria-label')).toBeTruthy()

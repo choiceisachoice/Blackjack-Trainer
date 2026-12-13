@@ -10,21 +10,24 @@ import {
   Area,
   AreaChart,
 } from 'recharts'
-import { ArrowRight, Clock, LineChart, MapPin, Wallet } from 'lucide-react'
+import {
+  ArrowRight, Clock, Coins, Flame, Landmark, LineChart, MapPin, Pencil, Plus, Timer, Trash2,
+  TrendingDown, TrendingUp, Trophy, Wallet,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useBankrollTrackerStore, type TrackedSession } from '../../store/bankroll-tracker-store'
 import { Input } from '../common/ui'
 import { TrackerIntro } from './TrackerIntro'
-import { axisDollars, introDollars } from './tracker-format'
+import { axisDollars, introDollars, trackerDollars, trackerHours, trackerPercent } from './tracker-format'
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
 function fmtDollar(n: number, showSign = false): string {
-  const sign = showSign && n > 0 ? '+' : n < 0 ? '-' : ''
-  return `${sign}$${Math.abs(n).toLocaleString(activeLocale(), { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+  return trackerDollars(n, { signed: showSign })
 }
 
+/** A stored session date ("2026-03-20") as a short date in the reader's language. */
 function fmtDate(dateStr: string): string {
-  if (dateStr === 'Start') return 'Start'
   const d = new Date(dateStr + 'T12:00:00')
   return d.toLocaleDateString(activeLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -76,8 +79,16 @@ function todayString(): string {
 
 // ── Chart types ─────────────────────────────────────────────────────
 
-interface ChartDataPoint {
+/** One point of the bankroll curve, as the chart and its tooltip read it. */
+export interface ChartDataPoint {
   label: string
+  /**
+   * The chart's origin, before the first session. It has no date: it used to
+   * carry the translated word "Start" in `date`, which only the English and
+   * German spelling survived — "Départ" was parsed as a date and the tooltip
+   * read "Invalid Date".
+   */
+  isStart: boolean
   date: string
   bankroll: number
   casino: string
@@ -86,13 +97,17 @@ interface ChartDataPoint {
 
 // ── Custom Tooltip ──────────────────────────────────────────────────
 
-function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: ChartDataPoint }> }) {
+/**
+ * The bankroll chart's tooltip: the date (or "Start" for the origin), the
+ * casino, the session's result and the bankroll after it.
+ */
+export function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: ChartDataPoint }> }) {
   const { t } = useTranslation()
   if (!active || !payload?.length) return null
   const d = payload[0].payload
   return (
     <div className="bg-casino-bg border border-contrast/20 rounded-lg p-3 text-sm shadow-lg">
-      <p className="text-content/70 text-xs">{fmtDate(d.date)}</p>
+      <p className="text-content/70 text-xs" data-testid="chart-tooltip-date">{d.isStart ? t('tracker.start') : fmtDate(d.date)}</p>
       {d.casino && <p className="text-content font-medium">{d.casino}</p>}
       {d.result !== 0 && (
         <p className={d.result > 0 ? 'text-green-400' : 'text-red-400'}>
@@ -119,11 +134,7 @@ export function BankrollSimulator() {
   const getTotalHours = useBankrollTrackerStore(s => s.getTotalHours)
   const getWinRate = useBankrollTrackerStore(s => s.getWinRate)
   const getAvgPerHour = useBankrollTrackerStore(s => s.getAvgPerHour)
-  const getBestSession = useBankrollTrackerStore(s => s.getBestSession)
-  const getWorstSession = useBankrollTrackerStore(s => s.getWorstSession)
   const getSessionCount = useBankrollTrackerStore(s => s.getSessionCount)
-  const getWinningStreak = useBankrollTrackerStore(s => s.getWinningStreak)
-  const getLosingStreak = useBankrollTrackerStore(s => s.getLosingStreak)
 
   // ── Onboarding state ──
   // Prefilled: the field is the one thing between a newcomer and the log,
@@ -156,11 +167,7 @@ export function BankrollSimulator() {
   const totalHours = getTotalHours()
   const winRate = getWinRate()
   const avgPerHour = getAvgPerHour()
-  const bestSession = getBestSession()
-  const worstSession = getWorstSession()
   const sessionCount = getSessionCount()
-  const winningStreak = getWinningStreak()
-  const losingStreak = getLosingStreak()
   const roi = startingBankroll > 0 ? totalProfit / startingBankroll : 0
 
   // ── Casino autocomplete ──
@@ -189,12 +196,13 @@ export function BankrollSimulator() {
   const chartData = useMemo((): ChartDataPoint[] => {
     const sorted = [...sessions].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
     const data: ChartDataPoint[] = [
-      { label: t('tracker.start'), date: t('tracker.start'), bankroll: startingBankroll, casino: '', result: 0 },
+      { label: t('tracker.start'), isStart: true, date: '', bankroll: startingBankroll, casino: '', result: 0 },
     ]
     sorted.forEach((session, i) => {
       const prevBankroll = data[i].bankroll
       data.push({
         label: `#${i + 1}`,
+        isStart: false,
         date: session.date,
         bankroll: prevBankroll + session.result,
         casino: session.casino,
@@ -293,14 +301,14 @@ export function BankrollSimulator() {
         sample={{
           stats: [
             { label: t('tracker.sessions'), value: '10' },
-            { label: t('tracker.winRate'), value: '60%', tone: 'up' },
+            { label: t('tracker.winRate'), value: trackerPercent(0.6), tone: 'up' },
             { label: t('sim.perHour'), value: introDollars(47, true), tone: 'up' },
           ],
           curve: [5000, 5350, 4930, 5540, 5390, 6270, 5970, 6210, 6730, 6120, 6520],
           rows: [
-            { primary: `${sampleDay(4)} · ${t('sim.intro.venue1')}`, secondary: t('sim.hoursShort', { n: 3 }), amount: 400 },
-            { primary: `${sampleDay(11)} · ${t('sim.intro.venue2')}`, secondary: t('sim.hoursShort', { n: 2 }), amount: -610 },
-            { primary: `${sampleDay(17)} · ${t('sim.intro.venue1')}`, secondary: t('sim.hoursShort', { n: 4 }), amount: 520 },
+            { primary: `${sampleDay(4)} · ${t('sim.intro.venue1')}`, secondary: t('sim.hoursShort', { n: trackerHours(3) }), amount: 400 },
+            { primary: `${sampleDay(11)} · ${t('sim.intro.venue2')}`, secondary: t('sim.hoursShort', { n: trackerHours(2) }), amount: -610 },
+            { primary: `${sampleDay(17)} · ${t('sim.intro.venue1')}`, secondary: t('sim.hoursShort', { n: trackerHours(4) }), amount: 520 },
           ],
         }}
       >
@@ -342,6 +350,7 @@ export function BankrollSimulator() {
   }
 
   // ── Main Tracker View ──
+  const winRateTone = winRate > 0.55 ? 'text-green-400' : winRate >= 0.45 ? 'text-yellow-400' : 'text-red-400'
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:px-8 space-y-6" data-testid="bankroll-tracker">
       {/* Header */}
@@ -352,105 +361,358 @@ export function BankrollSimulator() {
 
       {/* Wide, the log is a dashboard: the figures, the curve and the records
           on the left, the sessions beside them — it used to be one 1,900px-wide
-          stack, every row a date on the far left and a bin on the far right. */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:items-start">
-        <div className="min-w-0 space-y-6">
-    {/* ── Section A: Overview ── */}
-          <section data-testid="overview-section">
-            <div className="text-center mb-4">
-              <p className="text-xs text-content/40 mb-1">{t('tracker.currentBankroll')}</p>
-              <p className={`text-4xl font-bold ${currentBankroll >= startingBankroll ? 'text-green-400' : 'text-red-400'}`}
-                data-testid="current-bankroll">
-                {fmtDollar(currentBankroll)}
+          stack, every row a date on the far left and a bin on the far right.
+          Three children in reading order for a phone — figures, sessions,
+          then curve and records — so adding a session, the one thing done
+          here every visit, is not 1,700px down the page. Wide, the sessions
+          take the second column beside both of the others. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:items-start">
+        {/* ── Section A: Overview ── */}
+        <section className="min-w-0 xl:col-start-1 xl:row-start-1" data-testid="overview-section">
+          <div className="text-center mb-4">
+            <p className="text-xs text-content/40 mb-1">{t('tracker.currentBankroll')}</p>
+            <p className={`text-4xl font-bold tabular-nums ${currentBankroll >= startingBankroll ? 'text-green-400' : 'text-red-400'}`}
+              data-testid="current-bankroll">
+              {fmtDollar(currentBankroll)}
+            </p>
+            <div className="text-sm text-content/50 mt-1 flex items-center justify-center gap-x-3 gap-y-1 flex-wrap" data-testid="overview-summary">
+              {isEditingStart ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{t('tracker.startingPrefix')} $</span>
+                  <Input
+                    type="number"
+                    value={editStartValue}
+                    onChange={e => setEditStartValue(e.target.value)}
+                    data-testid="edit-starting-input"
+                    aria-label={t('tracker.editStarting')}
+                    className="w-24 px-2 py-0.5 text-center"
+                    autoFocus
+                  />
+                  <button
+                    onClick={() => {
+                      const amount = parseFloat(editStartValue)
+                      if (!isNaN(amount) && amount > 0) setStartingBankroll(amount)
+                      setIsEditingStart(false)
+                    }}
+                    data-testid="save-starting-btn"
+                    className="inline-flex items-center min-h-10 px-1 text-xs text-green-400 hover:text-green-300 cursor-pointer font-semibold"
+                  >
+                    {t('tracker.save')}
+                  </button>
+                  <button
+                    onClick={() => setIsEditingStart(false)}
+                    data-testid="cancel-starting-btn"
+                    className="inline-flex items-center min-h-10 px-1 text-xs text-content/40 hover:text-content cursor-pointer"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                </span>
+              ) : (
+                <span className="inline-flex items-center">
+                  {t('tracker.startingPrefix')} {fmtDollar(startingBankroll)}
+                  <button
+                    onClick={() => { setEditStartValue(String(startingBankroll)); setIsEditingStart(true) }}
+                    data-testid="edit-starting-btn"
+                    className="grid place-items-center w-10 h-10 -my-2 -mr-2 rounded-lg text-content/40 hover:text-gold cursor-pointer transition-colors"
+                    title={t('tracker.editStarting')}
+                    aria-label={t('tracker.editStarting')}
+                  >
+                    <Pencil size={14} aria-hidden />
+                  </button>
+                </span>
+              )}
+              <span>
+                {t('tracker.profit')} <span className={`tabular-nums ${totalProfit >= 0 ? 'text-green-400' : 'text-red-400'}`}>{fmtDollar(totalProfit, true)}</span>
+              </span>
+              <span>
+                {t('sim.roi')} <span className={`tabular-nums ${roi >= 0 ? 'text-green-400' : 'text-red-400'}`}>{trackerPercent(roi, { digits: 1, signed: true })}</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="stat-cards">
+            {/* Sessions */}
+            <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center">
+              <p className="text-xs text-content/50">{t('tracker.sessions')}</p>
+              <p className="text-xl font-bold text-content tabular-nums" data-testid="stat-sessions">{sessionCount.toLocaleString(activeLocale())}</p>
+            </div>
+
+            {/* Win Rate */}
+            <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center transition-shadow"
+              style={{ boxShadow: sessionCount > 0 ? winRateGlow(winRate) : 'none' }}>
+              <p className="text-xs text-content/50">{t('tracker.winRate')}</p>
+              <p className={`text-xl font-bold tabular-nums ${winRateTone}`} data-testid="stat-winrate">
+                {sessionCount > 0 ? trackerPercent(winRate) : '—'}
               </p>
-              <div className="text-sm text-content/50 mt-1 flex items-center justify-center gap-1 flex-wrap" data-testid="overview-summary">
-                {isEditingStart ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>{t('tracker.startingPrefix')} $</span>
+            </div>
+
+            {/* $/hr */}
+            <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center transition-shadow"
+              style={{ boxShadow: sessionCount > 0 ? profitGlow(avgPerHour) : 'none' }}>
+              <p className="text-xs text-content/50">{t('sim.perHour')}</p>
+              <p className={`text-xl font-bold tabular-nums ${avgPerHour >= 0 ? 'text-green-400' : 'text-red-400'}`}
+                data-testid="stat-per-hour">
+                {sessionCount > 0 ? trackerDollars(avgPerHour, { digits: 2 }) : '—'}
+              </p>
+            </div>
+
+            {/* Total Hours */}
+            <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center">
+              <p className="text-xs text-content/50">{t('sim.hours')}</p>
+              <p className="text-xl font-bold text-content tabular-nums" data-testid="stat-hours">
+                {totalHours > 0 ? t('sim.hoursShort', { n: trackerHours(totalHours) }) : '—'}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Section C: Session List + Form ── */}
+        <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-0" data-testid="session-column">
+          <section data-testid="session-section">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <h2 className="text-lg font-semibold text-content">{t('sim.sessionsHeading')}</h2>
+              {!showForm && (
+                <button
+                  onClick={openAddForm}
+                  data-testid="add-session-btn"
+                  className="min-h-10 px-4 py-2 rounded-xl bg-gold text-on-gold font-semibold text-sm whitespace-nowrap hover:bg-gold/90 transition-all cursor-pointer"
+                >
+                  {t('sim.addSession')}
+                </button>
+              )}
+            </div>
+
+            {/* ── Session Form ── */}
+            {showForm && (
+              <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 mb-4" data-testid="session-form">
+                <h3 className="text-sm font-semibold text-content mb-3 inline-flex items-center gap-1.5">
+                  {!editingId && <Plus size={15} aria-hidden />}
+                  {editingId ? t('simulator.editSession') : t('simulator.newSession')}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Date */}
+                  <label className="block min-w-0">
+                    <span className="text-xs text-content/60">{t('sim.date')}</span>
+                    <Input
+                      type="date"
+                      value={formDate}
+                      onChange={e => setFormDate(e.target.value)}
+                      data-testid="form-date"
+                      className="w-full mt-1"
+                    />
+                  </label>
+
+                  {/* Casino */}
+                  <label className="block relative min-w-0" ref={casinoInputRef}>
+                    <span className="text-xs text-content/60">{t('sim.casino')}</span>
+                    <Input
+                      type="text"
+                      value={formCasino}
+                      onChange={e => { setFormCasino(e.target.value); setShowCasinoDropdown(true) }}
+                      onFocus={() => setShowCasinoDropdown(true)}
+                      placeholder={t('sim.casinoPlaceholder')}
+                      data-testid="form-casino"
+                      className="w-full mt-1"
+                    />
+                    {showCasinoDropdown && filteredCasinos.length > 0 && (
+                      <div className="absolute z-10 w-full mt-1 bg-casino-bg border border-contrast/20 rounded-lg shadow-lg max-h-32 overflow-y-auto"
+                        data-testid="casino-dropdown">
+                        {filteredCasinos.map(name => (
+                          <button
+                            key={name}
+                            onClick={() => { setFormCasino(name); setShowCasinoDropdown(false) }}
+                            className="w-full text-left px-3 py-2 text-sm text-content/70 hover:bg-contrast/10 cursor-pointer"
+                          >
+                            {name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </label>
+
+                  {/* Result. The whole row, with the amount free to drop under
+                      the two buttons: beside them in half a row it was 46px
+                      wide — six pixels for the digits of the one figure the
+                      form exists for. */}
+                  <div className="sm:col-span-2 min-w-0">
+                    <span className="text-xs text-content/60 block">{t('sim.result')}</span>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      <div className="grid grid-cols-2 gap-2" role="group" aria-label={t('sim.result')}>
+                        <button
+                          type="button"
+                          onClick={() => setFormIsWin(true)}
+                          data-testid="form-win-btn"
+                          aria-pressed={formIsWin}
+                          className={`min-h-10 px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                            formIsWin
+                              ? 'bg-green-500/20 border border-green-500/50 text-green-400'
+                              : 'bg-contrast/5 border border-contrast/20 text-content/50'
+                          }`}
+                        >
+                          {t('sim.winPlus')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormIsWin(false)}
+                          data-testid="form-loss-btn"
+                          aria-pressed={!formIsWin}
+                          className={`min-h-10 px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                            !formIsWin
+                              ? 'bg-red-500/20 border border-red-500/50 text-red-400'
+                              : 'bg-contrast/5 border border-contrast/20 text-content/50'
+                          }`}
+                        >
+                          {t('sim.loss')} -
+                        </button>
+                      </div>
+                      <div className="relative flex-1 min-w-[9rem]">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-content/40">$</span>
+                        <Input
+                          type="number"
+                          inputMode="decimal"
+                          value={formAmount}
+                          onChange={e => setFormAmount(e.target.value)}
+                          placeholder="0"
+                          min="0"
+                          aria-label={t('sim.result')}
+                          data-testid="form-amount"
+                          className={`w-full min-h-10 pl-7 pr-3 tabular-nums ${
+                            formIsWin
+                              ? 'border-green-500/30 focus:border-green-500/60'
+                              : 'border-red-500/30 focus:border-red-500/60'
+                          }`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Hours */}
+                  <label className="block min-w-0">
+                    <span className="text-xs text-content/60">{t('sim.hoursPlayed')}</span>
                     <Input
                       type="number"
-                      value={editStartValue}
-                      onChange={e => setEditStartValue(e.target.value)}
-                      data-testid="edit-starting-input"
-                      className="w-24 px-2 py-0.5 text-center"
-                      autoFocus
+                      inputMode="decimal"
+                      value={formHours}
+                      onChange={e => setFormHours(e.target.value)}
+                      min="0.5"
+                      step="0.5"
+                      data-testid="form-hours"
+                      className="w-full mt-1"
                     />
-                    <button
-                      onClick={() => {
-                        const amount = parseFloat(editStartValue)
-                        if (!isNaN(amount) && amount > 0) setStartingBankroll(amount)
-                        setIsEditingStart(false)
-                      }}
-                      data-testid="save-starting-btn"
-                      className="text-xs text-green-400 hover:text-green-300 cursor-pointer font-semibold"
-                    >
-                      {t('tracker.save')}
-                    </button>
-                    <button
-                      onClick={() => setIsEditingStart(false)}
-                      data-testid="cancel-starting-btn"
-                      className="text-xs text-content/40 hover:text-content cursor-pointer"
-                    >
-                      {t('common.cancel')}
-                    </button>
-                  </span>
-                ) : (
-                  <span>
-                    {t('tracker.startingPrefix')} {fmtDollar(startingBankroll)}
-                    <button
-                      onClick={() => { setEditStartValue(String(startingBankroll)); setIsEditingStart(true) }}
-                      data-testid="edit-starting-btn"
-                      className="ml-1 text-xs text-content/30 hover:text-gold cursor-pointer"
-                      title={t('tracker.editStarting')}
-                    >
-                      {'\u270F\uFE0F'}
-                    </button>
-                  </span>
-                )}
-                {' \u2502 '}
-                {t('tracker.profit')} <span className={totalProfit >= 0 ? 'text-green-400' : 'text-red-400'}>{fmtDollar(totalProfit, true)}</span>
-                {' \u2502 '}
-                {t('sim.roi')} <span className={roi >= 0 ? 'text-green-400' : 'text-red-400'}>{roi >= 0 ? '+' : ''}{(roi * 100).toFixed(1)}%</span>
-              </div>
-            </div>
+                  </label>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="stat-cards">
-              {/* Sessions */}
-              <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center">
-                <p className="text-xs text-content/50">{t('tracker.sessions')}</p>
-                <p className="text-xl font-bold text-content" data-testid="stat-sessions">{sessionCount}</p>
-              </div>
+                  {/* Notes — the field's own box, like every other: it had no
+                      border, ground or padding and read as loose text. */}
+                  <label className="block sm:col-span-2 min-w-0">
+                    <span className="text-xs text-content/60 block">{t('sim.notes')}</span>
+                    <textarea
+                      value={formNotes}
+                      onChange={e => setFormNotes(e.target.value)}
+                      placeholder={t('sim.notesPlaceholder')}
+                      rows={2}
+                      data-testid="form-notes"
+                      className="w-full mt-1 resize-none px-3 py-2 rounded-lg bg-input-bg border border-contrast/20 text-content text-sm
+                        transition-colors duration-150 placeholder:text-content/30 hover:border-gold/40 focus:border-gold/60"
+                    />
+                  </label>
+                </div>
 
-              {/* Win Rate */}
-              <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center transition-shadow"
-                style={{ boxShadow: sessionCount > 0 ? winRateGlow(winRate) : 'none' }}>
-                <p className="text-xs text-content/50">{t('tracker.winRate')}</p>
-                <p className={`text-xl font-bold ${winRate > 0.55 ? 'text-green-400' : winRate >= 0.45 ? 'text-yellow-400' : 'text-red-400'}`}
-                  data-testid="stat-winrate">
-                  {sessionCount > 0 ? `${Math.round(winRate * 100)}%` : '\u2014'}
-                </p>
+                <div className="flex justify-end gap-3 mt-4">
+                  <button
+                    onClick={resetForm}
+                    data-testid="form-cancel"
+                    className="min-h-10 px-4 py-2 rounded-lg text-sm text-content/60 hover:text-content transition-colors cursor-pointer"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    onClick={handleSave}
+                    data-testid="form-save"
+                    disabled={!formAmount || parseFloat(formAmount) < 0 || !formHours || parseFloat(formHours) <= 0}
+                    className="min-h-10 px-6 py-2 rounded-lg bg-gold text-on-gold font-semibold text-sm hover:bg-gold/90 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {editingId ? t('simulator.saveChanges') : t('simulator.saveSession')}
+                  </button>
+                </div>
               </div>
+            )}
 
-              {/* $/hr */}
-              <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center transition-shadow"
-                style={{ boxShadow: sessionCount > 0 ? profitGlow(avgPerHour) : 'none' }}>
-                <p className="text-xs text-content/50">{t('sim.perHour')}</p>
-                <p className={`text-xl font-bold ${avgPerHour >= 0 ? 'text-green-400' : 'text-red-400'}`}
-                  data-testid="stat-per-hour">
-                  {sessionCount > 0 ? `$${avgPerHour.toFixed(2)}` : '\u2014'}
-                </p>
+            {/* ── Session List ── */}
+            {sortedSessions.length > 0 ? (
+              <div className="space-y-2 max-h-[30rem] overflow-y-auto pr-1 xl:max-h-[calc(100dvh-14rem)]" data-testid="session-list">
+                {sortedSessions.map(session => (
+                  // Two lines: where and how much, then when and how long with
+                  // the two actions. On one line the casino got what was left
+                  // — "Gran…", "Cas…", "Swis…" on a phone.
+                  <div key={session.id} className="bg-contrast/5 border border-contrast/10 rounded-xl pl-3 pr-1.5 py-2" data-testid={`session-${session.id}`}>
+                    <div className="flex items-start justify-between gap-3 pr-1.5">
+                      <span className="min-w-0 text-sm font-medium text-content break-words" data-testid={`session-casino-${session.id}`}>{session.casino}</span>
+                      <span className={`text-sm font-bold tabular-nums shrink-0 ${session.result >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        {fmtDollar(session.result, true)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 text-xs text-content/50">
+                        {fmtDate(session.date)}
+                        <span aria-hidden> · </span>
+                        {t('sim.hoursShort', { n: trackerHours(session.hoursPlayed) })}
+                      </span>
+                      <div className="flex items-center shrink-0">
+                        {confirmDeleteId === session.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleDelete(session.id)}
+                              data-testid={`confirm-delete-${session.id}`}
+                              className="min-h-10 px-2 text-xs text-red-400 hover:text-red-300 cursor-pointer font-semibold"
+                            >
+                              {t('common.confirm')}
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="min-h-10 px-2 text-xs text-content/50 hover:text-content cursor-pointer"
+                            >
+                              {t('common.cancel')}
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => openEditForm(session)}
+                              data-testid={`edit-${session.id}`}
+                              aria-label={t('common.edit')}
+                              title={t('common.edit')}
+                              className="grid place-items-center w-10 h-10 rounded-lg text-content/45 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer"
+                            >
+                              <Pencil size={15} aria-hidden />
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteId(session.id)}
+                              data-testid={`delete-${session.id}`}
+                              aria-label={t('sim.deleteSession')}
+                              title={t('sim.deleteSession')}
+                              className="grid place-items-center w-10 h-10 rounded-lg text-content/45 hover:text-red-400 hover:bg-contrast/5 transition-colors cursor-pointer"
+                            >
+                              <Trash2 size={15} aria-hidden />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {session.notes && (
+                      <p className="text-xs text-content/45 pr-1.5 pb-1 line-clamp-2 break-words">{session.notes}</p>
+                    )}
+                  </div>
+                ))}
               </div>
-
-              {/* Total Hours */}
-              <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center">
-                <p className="text-xs text-content/50">{t('sim.hours')}</p>
-                <p className="text-xl font-bold text-content" data-testid="stat-hours">
-                  {totalHours > 0 ? `${totalHours.toFixed(1)}h` : '\u2014'}
-                </p>
+            ) : (
+              <div className="text-center text-content/30 text-sm py-8" data-testid="empty-sessions">
+                {t('sim.emptySessions')}
               </div>
-            </div>
+            )}
           </section>
+        </div>
 
+        <div className="min-w-0 space-y-6 xl:col-start-1 xl:row-start-2">
           {/* ── Section B: Chart ── */}
           <section data-testid="chart-section">
             <h2 className="text-lg font-semibold text-content mb-3">{t('tracker.bankrollHistory')}</h2>
@@ -505,281 +767,6 @@ export function BankrollSimulator() {
 
           {/* ── Section B2: Personal Records ── */}
           {sessionCount > 0 && <PersonalRecordsSection />}
-
-          {/* ── Section D: Additional Stats ── */}
-          {sessionCount > 0 && (
-            <section data-testid="additional-stats">
-              <h2 className="text-lg font-semibold text-content mb-3">{t('tracker.highlights')}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* Best Session */}
-                <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 text-center"
-                  style={{ boxShadow: bestSession ? profitGlow(bestSession.result) : 'none' }}>
-                  <p className="text-xs text-content/50 mb-1">{'\uD83C\uDFC6'} {t('tracker.bestSession')}</p>
-                  {bestSession && (
-                    <>
-                      <p className="text-xl font-bold text-green-400" data-testid="best-session-result">
-                        {fmtDollar(bestSession.result, true)}
-                      </p>
-                      <p className="text-xs text-content/50">{bestSession.casino}</p>
-                      <p className="text-xs text-content/40">{fmtDate(bestSession.date)}</p>
-                    </>
-                  )}
-                </div>
-
-                {/* Worst Session */}
-                <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 text-center"
-                  style={{ boxShadow: worstSession ? profitGlow(worstSession.result) : 'none' }}>
-                  <p className="text-xs text-content/50 mb-1">{'\uD83D\uDE22'} {t('tracker.worstSession')}</p>
-                  {worstSession && (
-                    <>
-                      <p className="text-xl font-bold text-red-400" data-testid="worst-session-result">
-                        {fmtDollar(worstSession.result, true)}
-                      </p>
-                      <p className="text-xs text-content/50">{worstSession.casino}</p>
-                      <p className="text-xs text-content/40">{fmtDate(worstSession.date)}</p>
-                    </>
-                  )}
-                </div>
-
-                {/* Streaks */}
-                <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 text-center">
-                  <p className="text-xs text-content/50 mb-1">{'\uD83D\uDD25'} {t('tracker.streaks')}</p>
-                  <div className="flex justify-center gap-4 mt-1">
-                    <div>
-                      <p className="text-xl font-bold text-green-400" data-testid="winning-streak">{winningStreak}</p>
-                      <p className="text-[0.6875rem] text-content/40">{t('tracker.win')}</p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-bold text-red-400" data-testid="losing-streak">{losingStreak}</p>
-                      <p className="text-[0.6875rem] text-content/40">{t('tracker.loss')}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          )}
-
-      
-        </div>
-        <div className="min-w-0 xl:sticky xl:top-0" data-testid="session-column">
-    {/* ── Section C: Session List + Form ── */}
-          <section data-testid="session-section">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold text-content">{t('sim.sessionsHeading')}</h2>
-              {!showForm && (
-                <button
-                  onClick={openAddForm}
-                  data-testid="add-session-btn"
-                  className="px-4 py-2 rounded-xl bg-gold text-on-gold font-semibold text-sm hover:bg-gold/90 transition-all cursor-pointer"
-                >
-                  {t('sim.addSession')}
-                </button>
-              )}
-            </div>
-
-            {/* ── Session Form ── */}
-            {showForm && (
-              <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4 mb-4" data-testid="session-form">
-                <h3 className="text-sm font-semibold text-content mb-3">
-                  {editingId ? t('simulator.editSession') : `+ ${t('simulator.newSession')}`}
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Date */}
-                  <label className="block">
-                    <span className="text-xs text-content/60">{t('sim.date')}</span>
-                    <Input
-                      type="date"
-                      value={formDate}
-                      onChange={e => setFormDate(e.target.value)}
-                      data-testid="form-date"
-                      className="w-full mt-1"
-                    />
-                  </label>
-
-                  {/* Casino */}
-                  <label className="block relative" ref={casinoInputRef}>
-                    <span className="text-xs text-content/60">{t('sim.casino')}</span>
-                    <Input
-                      type="text"
-                      value={formCasino}
-                      onChange={e => { setFormCasino(e.target.value); setShowCasinoDropdown(true) }}
-                      onFocus={() => setShowCasinoDropdown(true)}
-                      placeholder="e.g. Bellagio"
-                      data-testid="form-casino"
-                      className="w-full mt-1"
-                    />
-                    {showCasinoDropdown && filteredCasinos.length > 0 && (
-                      <div className="absolute z-10 w-full mt-1 bg-casino-bg border border-contrast/20 rounded-lg shadow-lg max-h-32 overflow-y-auto"
-                        data-testid="casino-dropdown">
-                        {filteredCasinos.map(name => (
-                          <button
-                            key={name}
-                            onClick={() => { setFormCasino(name); setShowCasinoDropdown(false) }}
-                            className="w-full text-left px-3 py-2 text-sm text-content/70 hover:bg-contrast/10 cursor-pointer"
-                          >
-                            {name}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </label>
-
-                  {/* Result */}
-                  <div>
-                    <span className="text-xs text-content/60 block">{t('sim.result')}</span>
-                    <div className="flex gap-2 mt-1">
-                      <button
-                        onClick={() => setFormIsWin(true)}
-                        data-testid="form-win-btn"
-                        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-                          formIsWin
-                            ? 'bg-green-500/20 border border-green-500/50 text-green-400'
-                            : 'bg-contrast/5 border border-contrast/20 text-content/50'
-                        }`}
-                      >
-                        {t('sim.winPlus')}
-                      </button>
-                      <button
-                        onClick={() => setFormIsWin(false)}
-                        data-testid="form-loss-btn"
-                        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-                          !formIsWin
-                            ? 'bg-red-500/20 border border-red-500/50 text-red-400'
-                            : 'bg-contrast/5 border border-contrast/20 text-content/50'
-                        }`}
-                      >
-                        {t('sim.loss')} -
-                      </button>
-                      <div className="relative flex-1">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-content/40">$</span>
-                        <Input
-                          type="number"
-                          value={formAmount}
-                          onChange={e => setFormAmount(e.target.value)}
-                          placeholder="0"
-                          min="0"
-                          data-testid="form-amount"
-                          className={`w-full pl-7 pr-3 py-2 rounded-lg bg-input-bg text-content text-sm border ${
-                            formIsWin
-                              ? 'border-green-500/30 focus:border-green-500/60'
-                              : 'border-red-500/30 focus:border-red-500/60'
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Hours */}
-                  <label className="block">
-                    <span className="text-xs text-content/60">{t('sim.hoursPlayed')}</span>
-                    <Input
-                      type="number"
-                      value={formHours}
-                      onChange={e => setFormHours(e.target.value)}
-                      min="0.5"
-                      step="0.5"
-                      data-testid="form-hours"
-                      className="w-full mt-1"
-                    />
-                  </label>
-
-                  {/* Notes */}
-                  <div className="sm:col-span-2">
-                    <span className="text-xs text-content/60 block">{t('sim.notes')}</span>
-                    <textarea
-                      value={formNotes}
-                      onChange={e => setFormNotes(e.target.value)}
-                      placeholder={t('sim.notesPlaceholder')}
-                      rows={2}
-                      data-testid="form-notes"
-                      className="w-full mt-1 resize-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-3 mt-4">
-                  <button
-                    onClick={resetForm}
-                    data-testid="form-cancel"
-                    className="px-4 py-2 rounded-lg text-sm text-content/60 hover:text-content transition-colors cursor-pointer"
-                  >
-                    {t('common.cancel')}
-                  </button>
-                  <button
-                    onClick={handleSave}
-                    data-testid="form-save"
-                    disabled={!formAmount || parseFloat(formAmount) < 0 || !formHours || parseFloat(formHours) <= 0}
-                    className="px-6 py-2 rounded-lg bg-gold text-on-gold font-semibold text-sm hover:bg-gold/90 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    {editingId ? t('simulator.saveChanges') : t('simulator.saveSession')}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* ── Session List ── */}
-            {sortedSessions.length > 0 ? (
-              <div className="space-y-2 xl:max-h-[calc(100dvh-14rem)] xl:overflow-y-auto xl:pr-1" data-testid="session-list">
-                {sortedSessions.map(session => (
-                  <div key={session.id} className="bg-contrast/5 border border-contrast/10 rounded-xl p-3" data-testid={`session-${session.id}`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <span className="text-xs text-content/50 shrink-0">{fmtDate(session.date)}</span>
-                        <span className="text-sm text-content/70 truncate">{session.casino}</span>
-                        <span className={`text-sm font-bold shrink-0 ${session.result >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                          {fmtDollar(session.result, true)}
-                        </span>
-                        <span className="text-xs text-content/40 shrink-0">{t('sim.hoursShort', { n: session.hoursPlayed })}</span>
-                      </div>
-                      <div className="flex items-center gap-2 ml-2 shrink-0">
-                        <button
-                          onClick={() => openEditForm(session)}
-                          data-testid={`edit-${session.id}`}
-                          className="text-xs text-content/40 hover:text-gold transition-colors cursor-pointer"
-                        >
-                          {t('common.edit')}
-                        </button>
-                        {confirmDeleteId === session.id ? (
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => handleDelete(session.id)}
-                              data-testid={`confirm-delete-${session.id}`}
-                              className="text-xs text-red-400 hover:text-red-300 cursor-pointer font-semibold"
-                            >
-                              {t('common.confirm')}
-                            </button>
-                            <button
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="text-xs text-content/40 hover:text-content cursor-pointer"
-                            >
-                              {t('common.cancel')}
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => setConfirmDeleteId(session.id)}
-                            data-testid={`delete-${session.id}`}
-                            className="text-xs text-content/40 hover:text-red-400 transition-colors cursor-pointer"
-                          >
-                            {'\uD83D\uDDD1\uFE0F'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    {session.notes && (
-                      <p className="text-xs text-content/40 mt-1 truncate">{session.notes}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center text-content/30 text-sm py-8" data-testid="empty-sessions">
-                {t('sim.emptySessions')}
-              </div>
-            )}
-          </section>
-
-      
         </div>
       </div>
 
@@ -791,99 +778,131 @@ export function BankrollSimulator() {
 
 // ── Personal Records Component ────────────────────────────────────
 
+/** One tile of the records grid. */
+interface RecordCard {
+  testId: string
+  /** Test id of the figure itself, where a test reads it. */
+  valueTestId?: string
+  label: string
+  icon: LucideIcon
+  value: string
+  /** Lines under the figure: where, then when. Each wraps rather than being cut. */
+  sub?: string[]
+  /** Colours the figure by its sign; a count or a name stays plain. */
+  amount?: number
+}
+
+const GAIN_GLOW = '0 0 20px rgba(34, 197, 94, 0.25), 0 0 40px rgba(34, 197, 94, 0.08)'
+const LOSS_GLOW = '0 0 20px rgba(239, 68, 68, 0.2), 0 0 40px rgba(239, 68, 68, 0.05)'
+
+/**
+ * The log's records: best and worst session, both streaks, the longest
+ * session, the peak, the best hourly rate and the best casino.
+ *
+ * One block. Best and worst session used to stand here and again in a
+ * "Highlights" block directly below, the win rate here and in the figures at
+ * the top; the streaks existed only in the second block and moved up. The
+ * icons are drawn (an emoji is a different glyph on every device), and a
+ * result is green or red by its sign, not by its title — a "worst session"
+ * that was a win was printed red.
+ */
 function PersonalRecordsSection() {
   const { t } = useTranslation()
   const records = useBankrollTrackerStore(s => s.getPersonalRecords)()
-  const winRate = useBankrollTrackerStore(s => s.getWinRate)()
-  const sessionCount = useBankrollTrackerStore(s => s.getSessionCount)()
+  const whereWhen = (s: TrackedSession) => [s.casino, fmtDate(s.date)]
+  const bestRate = records.bestHourlyRate ? records.bestHourlyRate.result / records.bestHourlyRate.hoursPlayed : null
 
-  const cards: { testId: string; label: string; icon: string; value: string; sub?: string; glow?: string }[] = [
+  const cards: RecordCard[] = [
     {
       testId: 'best-session',
+      valueTestId: 'best-session-result',
       label: t('tracker.bestSession'),
-      icon: '\uD83E\uDD47',
-      value: records.bestSession ? fmtDollar(records.bestSession.result, true) : '\u2014',
-      sub: records.bestSession ? `${records.bestSession.casino} \u00B7 ${fmtDate(records.bestSession.date)}` : undefined,
-      glow: records.bestSession && records.bestSession.result > 0
-        ? '0 0 20px rgba(34, 197, 94, 0.25), 0 0 40px rgba(34, 197, 94, 0.08)' : undefined,
+      icon: Trophy,
+      value: records.bestSession ? fmtDollar(records.bestSession.result, true) : '—',
+      sub: records.bestSession ? whereWhen(records.bestSession) : undefined,
+      amount: records.bestSession?.result,
     },
     {
       testId: 'worst-session',
+      valueTestId: 'worst-session-result',
       label: t('tracker.worstSession'),
-      icon: '\uD83D\uDE22',
-      value: records.worstSession ? fmtDollar(records.worstSession.result, true) : '\u2014',
-      sub: records.worstSession ? `${records.worstSession.casino} \u00B7 ${fmtDate(records.worstSession.date)}` : undefined,
-      glow: records.worstSession && records.worstSession.result < 0
-        ? '0 0 20px rgba(239, 68, 68, 0.2), 0 0 40px rgba(239, 68, 68, 0.05)' : undefined,
+      icon: TrendingDown,
+      value: records.worstSession ? fmtDollar(records.worstSession.result, true) : '—',
+      sub: records.worstSession ? whereWhen(records.worstSession) : undefined,
+      amount: records.worstSession?.result,
     },
     {
       testId: 'win-streak',
+      valueTestId: 'winning-streak',
       label: t('tracker.winStreak'),
-      icon: '\uD83D\uDD25',
-      value: records.longestWinStreak > 0 ? t('sim.nSessions', { n: records.longestWinStreak }) : '\u2014',
+      icon: Flame,
+      value: records.longestWinStreak > 0 ? t('sim.nSessions', { n: records.longestWinStreak, count: records.longestWinStreak }) : '—',
+    },
+    {
+      testId: 'loss-streak',
+      valueTestId: 'losing-streak',
+      label: t('sim.lossStreak'),
+      icon: TrendingDown,
+      value: records.longestLossStreak > 0 ? t('sim.nSessions', { n: records.longestLossStreak, count: records.longestLossStreak }) : '—',
     },
     {
       testId: 'longest-session',
       label: t('sim.longestSession'),
-      icon: '\u23F1\uFE0F',
-      value: records.longestSession ? `${records.longestSession.hoursPlayed.toFixed(1)}h` : '\u2014',
-      sub: records.longestSession ? `${records.longestSession.casino} \u00B7 ${fmtDate(records.longestSession.date)}` : undefined,
+      icon: Timer,
+      value: records.longestSession ? t('sim.hoursShort', { n: trackerHours(records.longestSession.hoursPlayed) }) : '—',
+      sub: records.longestSession ? whereWhen(records.longestSession) : undefined,
     },
     {
       testId: 'peak-bankroll',
       label: t('tracker.peakBankroll'),
-      icon: '\uD83D\uDCC8',
-      value: records.highestBankroll > 0 ? fmtDollar(records.highestBankroll) : '\u2014',
+      icon: TrendingUp,
+      value: records.highestBankroll > 0 ? fmtDollar(records.highestBankroll) : '—',
     },
     {
       testId: 'best-$-hr',
       label: t('sim.bestPerHour'),
-      icon: '\uD83D\uDCB0',
-      value: records.bestHourlyRate
-        ? `$${(records.bestHourlyRate.result / records.bestHourlyRate.hoursPlayed).toFixed(0)}/hr`
-        : '\u2014',
-      sub: records.bestHourlyRate ? fmtDate(records.bestHourlyRate.date) : undefined,
+      icon: Coins,
+      value: bestRate !== null ? t('sim.perHourSuffix', { v: fmtDollar(bestRate) }) : '—',
+      sub: records.bestHourlyRate ? [fmtDate(records.bestHourlyRate.date)] : undefined,
     },
     {
       testId: 'best-casino',
       label: t('sim.bestCasino'),
-      icon: '\uD83C\uDFE6',
-      value: records.mostProfitableCasino ?? '\u2014',
-    },
-    {
-      testId: 'win-rate',
-      label: t('tracker.winRate'),
-      icon: '\u2705',
-      value: sessionCount > 0 ? `${Math.round(winRate * 100)}%` : '\u2014',
+      icon: Landmark,
+      value: records.mostProfitableCasino ?? '—',
     },
   ]
 
   return (
     <section data-testid="personal-records">
-      <h2 className="text-lg font-semibold text-content mb-3">{'\uD83C\uDFC6'} {t('tracker.personalRecords')}</h2>
+      <h2 className="text-lg font-semibold text-content mb-3 flex items-center gap-2">
+        <Trophy size={18} className="text-gold" aria-hidden />
+        {t('tracker.personalRecords')}
+      </h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {cards.map(card => (
-          <div
-            key={card.testId}
-            data-testid={`record-${card.testId}`}
-            className="bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center transition-shadow"
-            style={{ boxShadow: card.glow ?? 'none' }}
-          >
-            <p className="text-xs text-content/50 mb-1">
-              {card.icon} {card.label}
-            </p>
-            <p className={`text-lg font-bold ${
-              card.testId === 'best-session' && records.bestSession && records.bestSession.result > 0 ? 'text-green-400' :
-              card.testId === 'worst-session' && records.worstSession && records.worstSession.result < 0 ? 'text-red-400' :
-              'text-content'
-            }`}>
-              {card.value}
-            </p>
-            {card.sub && (
-              <p className="text-[0.6875rem] text-content/40 mt-0.5 truncate">{card.sub}</p>
-            )}
-          </div>
-        ))}
+        {cards.map(card => {
+          const tone = card.amount === undefined || card.amount === 0 ? 'text-content' : card.amount > 0 ? 'text-green-400' : 'text-red-400'
+          const glow = card.amount === undefined || card.amount === 0 ? 'none' : card.amount > 0 ? GAIN_GLOW : LOSS_GLOW
+          return (
+            <div
+              key={card.testId}
+              data-testid={`record-${card.testId}`}
+              className="min-w-0 bg-contrast/5 border border-contrast/10 rounded-xl p-3 text-center transition-shadow"
+              style={{ boxShadow: glow }}
+            >
+              <p className="text-xs text-content/50 mb-1 inline-flex items-center justify-center gap-1.5">
+                <card.icon size={13} className="shrink-0 text-gold/80" aria-hidden />
+                {card.label}
+              </p>
+              <p className={`text-lg font-bold tabular-nums break-words ${tone}`} data-testid={card.valueTestId}>
+                {card.value}
+              </p>
+              {card.sub?.map(line => (
+                <p key={line} className="text-[0.6875rem] leading-snug text-content/45 mt-0.5 break-words">{line}</p>
+              ))}
+            </div>
+          )
+        })}
       </div>
     </section>
   )

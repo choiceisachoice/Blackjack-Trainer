@@ -1,3 +1,4 @@
+import { countSessions, provesAccuracy } from '../accuracy-sample'
 import type { TrainingSessionResult } from '../stats-types'
 import type {
   WeeklyChallengeDefinition,
@@ -8,10 +9,12 @@ import { WEEKLY_CHALLENGE_POOL } from './weekly-challenge-pool'
 import {
   selectChallenge,
   isReachable,
+  isPaceable,
   hashToIndex as hashKeyToIndex,
   type LearnerContext,
 } from './challenge-selection'
-import { weekStartKey, shiftDayKey } from '../date-utils'
+import { correctDeviations, sessionStreak } from './session-metrics'
+import { dayKey, weekStartKey, shiftDayKey } from '../date-utils'
 
 const STORAGE_KEY = 'bjt_weekly_challenges'
 
@@ -54,8 +57,12 @@ export class WeeklyChallengeEngine {
     this.context = context
     this.ensureThisWeeksChallenge()
 
+    // Swapped only while nothing has been earned against it. "Does not fit"
+    // includes the plan: seven daily challenges for someone who trains on
+    // five days is as unwinnable as a locked screen.
     const current = this.getThisWeekChallenge()
-    if (this.storage.current.progress === 0 && !isReachable(current, context)) {
+    const fits = isReachable(current, context) && isPaceable(current, context, 'week')
+    if (this.storage.current.progress === 0 && !this.storage.current.completed && !fits) {
       const replacement = selectChallenge(WEEKLY_CHALLENGE_POOL, this.getWeekId(), context, 'week')
       if (replacement.id !== current.id) {
         this.storage.current = { ...this.storage.current, challengeId: replacement.id }
@@ -227,7 +234,7 @@ export class WeeklyChallengeEngine {
 
     switch (challenge.type) {
       case 'play_sessions':
-        this.storage.current.progress = filtered.length
+        this.storage.current.progress = countSessions(filtered)
         break
 
       case 'play_hands':
@@ -242,15 +249,9 @@ export class WeeklyChallengeEngine {
         )
         break
 
-      case 'deviation_correct': {
-        const devSessions = allWeekSessions.filter(
-          s => s.mode === 'deviationFlashCards' || s.mode === 'deviationAtTable',
-        )
-        this.storage.current.progress = devSessions.reduce(
-          (sum, s) => sum + s.correctAnswers, 0,
-        )
+      case 'deviation_correct':
+        this.storage.current.progress = allWeekSessions.reduce((sum, s) => sum + correctDeviations(s), 0)
         break
-      }
 
       case 'earn_profit': {
         const totalProfit = filtered.reduce((sum, s) => {
@@ -264,8 +265,11 @@ export class WeeklyChallengeEngine {
       }
 
       case 'unique_days': {
+        // The learner's own calendar days. The timestamp is UTC: sliced, an
+        // evening and the next morning in New York were one "day", and two
+        // sessions either side of 19:00 were two.
         const dates = new Set(
-          filtered.map(s => s.timestamp.slice(0, 10)),
+          filtered.map(s => dayKey(s.timestamp)),
         )
         this.storage.current.progress = dates.size
         break
@@ -281,7 +285,7 @@ export class WeeklyChallengeEngine {
 
       case 'sessions_with_accuracy': {
         const minAcc = (challenge.minAccuracy ?? 0) / 100
-        const qualifying = filtered.filter(s => s.accuracy >= minAcc)
+        const qualifying = filtered.filter(s => provesAccuracy(s) && s.accuracy >= minAcc)
         this.storage.current.progress = qualifying.length
         break
       }
@@ -295,7 +299,7 @@ export class WeeklyChallengeEngine {
         // Keep max bestStreak across all qualifying sessions
         if (challenge.requiredMode && session.mode !== challenge.requiredMode) break
         const maxStreak = filtered.reduce(
-          (max, s) => Math.max(max, s.bestStreak), 0,
+          (max, s) => Math.max(max, sessionStreak(s)), 0,
         )
         this.storage.current.progress = Math.max(
           this.storage.current.progress, maxStreak,

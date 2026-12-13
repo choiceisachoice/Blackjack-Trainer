@@ -2,7 +2,8 @@ import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import i18next from 'i18next'
-import { BankrollSimulator } from './BankrollSimulator'
+import { BankrollSimulator, ChartTooltip } from './BankrollSimulator'
+import { setLocale } from '../../i18n'
 import { useBankrollTrackerStore } from '../../store/bankroll-tracker-store'
 import { useAppStore } from '../../store/app-store'
 import { TopBar } from '../navigation/TopBar'
@@ -151,8 +152,8 @@ describe('BankrollTracker', () => {
 
     // s1 is a win (+$800)
     expect(screen.getByTestId('session-s1')).toHaveTextContent('+$800')
-    // s2 is a loss (-$200)
-    expect(screen.getByTestId('session-s2')).toHaveTextContent('-$200')
+    // s2 is a loss (−$200)
+    expect(screen.getByTestId('session-s2')).toHaveTextContent('−$200')
   })
 
   it('shows empty sessions message when no sessions recorded', () => {
@@ -308,7 +309,7 @@ describe('BankrollTracker', () => {
     render(<BankrollSimulator />)
 
     expect(screen.getByTestId('best-session-result')).toHaveTextContent('+$800')
-    expect(screen.getByTestId('worst-session-result')).toHaveTextContent('-$200')
+    expect(screen.getByTestId('worst-session-result')).toHaveTextContent('−$200')
   })
 
   it('shows winning and losing streaks', () => {
@@ -317,6 +318,110 @@ describe('BankrollTracker', () => {
 
     expect(screen.getByTestId('winning-streak')).toBeInTheDocument()
     expect(screen.getByTestId('losing-streak')).toBeInTheDocument()
+    // Both in the records grid now; the "Highlights" block that repeated the
+    // best and worst session under it is gone.
+    expect(screen.queryByTestId('additional-stats')).not.toBeInTheDocument()
+    expect(screen.getByTestId('record-win-streak')).toContainElement(screen.getByTestId('winning-streak'))
+    expect(screen.getByTestId('record-loss-streak')).toContainElement(screen.getByTestId('losing-streak'))
+    expect(screen.getAllByText('Best Session')).toHaveLength(1)
+    expect(screen.getAllByText('Win Rate')).toHaveLength(1)
+  })
+
+  it('colours a result by its sign, not by its title', () => {
+    // A "worst session" that was still a win was printed red.
+    useBankrollTrackerStore.setState({
+      startingBankroll: 10000,
+      sessions: [
+        { id: 'a', date: '2026-03-20', casino: 'Bellagio', result: 800, hoursPlayed: 4, notes: '', createdAt: 1 },
+        { id: 'b', date: '2026-03-22', casino: 'Aria', result: 150, hoursPlayed: 2, notes: '', createdAt: 2 },
+      ],
+    })
+    render(<BankrollSimulator />)
+    expect(screen.getByTestId('worst-session-result')).toHaveTextContent('+$150')
+    expect(screen.getByTestId('worst-session-result').className).toContain('text-green-400')
+    expect(screen.getByTestId('worst-session-result').className).not.toContain('text-red-400')
+  })
+
+  it('draws its icons instead of printing emoji', () => {
+    setupWithSessions()
+    render(<BankrollSimulator />)
+    const page = screen.getByTestId('bankroll-tracker')
+    expect(page.textContent).not.toMatch(/\p{Extended_Pictographic}/u)
+    expect(screen.getByTestId('delete-s1').querySelector('svg')).not.toBeNull()
+    expect(screen.getByTestId('delete-s1')).toHaveAccessibleName('Delete session')
+    expect(screen.getByTestId('edit-s1')).toHaveAccessibleName('Edit')
+    expect(screen.getByTestId('edit-starting-btn')).toHaveAccessibleName('Edit starting bankroll')
+  })
+
+  it('writes every figure in the reader’s language, the minus before the dollar sign', async () => {
+    // German page: "$-58.95", "-22.4%", "19.0h", "33%", "$100/hr", "e.g. Bellagio".
+    useBankrollTrackerStore.setState({
+      startingBankroll: 5000,
+      sessions: [
+        { id: 'a', date: '2026-03-20', casino: 'Grand Casino Luzern', result: -1320, hoursPlayed: 9.5, notes: '', createdAt: 1 },
+        { id: 'b', date: '2026-03-22', casino: 'Casino Zürich', result: 200, hoursPlayed: 2, notes: '', createdAt: 2 },
+        { id: 'c', date: '2026-03-25', casino: 'Casino Zürich', result: -0.2, hoursPlayed: 7.5, notes: '', createdAt: 3 },
+      ],
+    })
+    await setLocale('de')
+    try {
+      render(<BankrollSimulator />)
+      const text = (id: string) => (screen.getByTestId(id).textContent ?? '').replace(/\s/g, ' ')
+      expect(text('stat-per-hour')).toBe('−$58,96')
+      expect(text('overview-summary')).toContain('−22,4 %')
+      expect(text('stat-winrate')).toBe('33 %')
+      expect(text('stat-hours')).toBe('19 Std.')
+      expect(text('record-best-$-hr')).toContain('$100/Std.')
+      expect(text('record-longest-session')).toContain('9,5 Std.')
+      fireEvent.click(screen.getByTestId('add-session-btn'))
+      expect(screen.getByTestId('form-casino')).toHaveAttribute('placeholder', 'z. B. Bellagio')
+    } finally {
+      await setLocale('en')
+    }
+  })
+
+  it('names the start of the chart in every language instead of parsing it as a date', async () => {
+    // "Invalid Date" in fr/es/it/pt/tr: the origin carried the translated
+    // word as its date and only the spelling "Start" was let through.
+    const origin = { label: '', isStart: true, date: '', bankroll: 5000, casino: '', result: 0 }
+    try {
+      for (const lang of ['en', 'de', 'es', 'fr', 'it', 'pt', 'tr'] as const) {
+        await setLocale(lang)
+        const { unmount } = render(<ChartTooltip active payload={[{ payload: origin }]} />)
+        const shown = screen.getByTestId('chart-tooltip-date').textContent ?? ''
+        expect(shown, lang).toBe(i18next.t('tracker.start'))
+        expect(shown, lang).not.toMatch(/invalid/i)
+        unmount()
+      }
+    } finally {
+      await setLocale('en')
+    }
+    const { unmount } = render(<ChartTooltip active payload={[{ payload: { ...origin, isStart: false, date: '2026-03-20', casino: 'Aria', result: -200 } }]} />)
+    expect(screen.getByTestId('chart-tooltip-date')).toHaveTextContent('Mar 20, 2026')
+    unmount()
+  })
+
+  it('gives the amount the whole row, and the notes a field', () => {
+    setupWithSessions()
+    render(<BankrollSimulator />)
+    fireEvent.click(screen.getByTestId('add-session-btn'))
+    // The result block spans both columns and lets the amount wrap under the
+    // buttons with a floor on its width: beside them it was 46px wide.
+    const amount = screen.getByTestId('form-amount')
+    expect(amount.parentElement?.className).toContain('min-w-[9rem]')
+    expect(amount.closest('.sm\\:col-span-2')).not.toBeNull()
+    expect(screen.getByTestId('form-win-btn').className).toContain('whitespace-nowrap')
+    expect(screen.getByTestId('form-win-btn')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('form-notes').className).toMatch(/border/)
+    expect(screen.getByTestId('form-notes').className).toMatch(/bg-input-bg/)
+  })
+
+  it('shows the whole casino name in a session row', () => {
+    setupWithSessions()
+    render(<BankrollSimulator />)
+    const name = screen.getByTestId('session-casino-s2')
+    expect(name).toHaveTextContent('MGM Grand')
+    expect(name.className).not.toContain('truncate')
   })
 
   // ── TopBar ──
@@ -358,7 +463,10 @@ describe('BankrollTracker', () => {
     expect(screen.getByTestId('record-peak-bankroll')).toBeInTheDocument()
     expect(screen.getByTestId('record-best-$-hr')).toBeInTheDocument()
     expect(screen.getByTestId('record-best-casino')).toBeInTheDocument()
-    expect(screen.getByTestId('record-win-rate')).toBeInTheDocument()
+    // The win rate is in the figures at the top; its place went to the
+    // losing streak, which had only been in the removed block.
+    expect(screen.getByTestId('record-loss-streak')).toBeInTheDocument()
+    expect(screen.queryByTestId('record-win-rate')).not.toBeInTheDocument()
   })
 
   it('does not show personal records when no sessions', () => {

@@ -2,12 +2,13 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Coins } from 'lucide-react'
 import { Panel, Segmented, Button } from '../common/ui'
+import { modalOpen } from '../common/modal-open'
 import { calculateTrueCount } from '../../engine/counting/counting-engine'
 import { useSessionSave } from '../../hooks/useSessionSave'
 import { soundEngine } from '../../services/sound-engine'
 import type { BetSpreadDetails } from '../../services/stats-types'
 import { TrainingBackdrop } from './TrainingBackdrop'
-import { BET_SPREAD, rand, getCorrectBet, buildBracketSequence } from './bet-spread-math'
+import { BET_SPREAD, REMAINING_DECKS_OPTIONS, rand, getCorrectBet, buildBracketSequence, decksWithExactCount } from './bet-spread-math'
 import { BET_CAP, chipForKey, money, signed, type BetAnswer, type BetQuestion, type BetQuestionType } from './bet-model'
 import { BetFelt } from './BetFelt'
 import { BetHistory, BetKeys, BetRamp, BetSpot } from './BetPanel'
@@ -22,7 +23,6 @@ type Phase = 'settings' | 'question' | 'feedback' | 'summary'
 /** Realistic table minimums (the "unit"). Varies per question for realism. */
 const TABLE_MINIMUMS = [5, 10, 15, 25, 50, 100]
 
-const REMAINING_DECKS_OPTIONS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
 const QUESTION_COUNTS = [10, 20, 30, 50]
 
 function pick<T>(arr: readonly T[]): T { return arr[Math.floor(rand() * arr.length)] }
@@ -58,8 +58,10 @@ function makeQuestion(bracketIdx: number, type: QuestionType, prev: Question | n
   let tc = targetTC
 
   if (type !== 'B') {
-    // Type A/C: present RC + remaining decks; the engine derives the TC
-    remainingDecks = pick(REMAINING_DECKS_OPTIONS)
+    // Type A/C: present RC + remaining decks; the engine derives the TC.
+    // Only decks at which the division comes out exactly (see
+    // `decksWithExactCount`), so the count asked for is the one on the felt.
+    remainingDecks = pick(decksWithExactCount(targetTC))
     rc = Math.round(targetTC * remainingDecks)
     tc = calculateTrueCount(rc, remainingDecks)
   }
@@ -106,7 +108,8 @@ export function BetSpread() {
   const question = session[qIndex] ?? null
 
   // Answer state: the true count entered (type C) and the chips placed, in order.
-  const [tcAnswer, setTcAnswer] = useState(0)
+  // Null until a number is in the field: an empty field is not an answer of 0.
+  const [tcAnswer, setTcAnswer] = useState<number | null>(null)
   const [placed, setPlaced] = useState<number[]>([])
   const bet = placed.reduce((sum, c) => sum + c, 0)
   /** Every answer of the round, in order — the trail, the list of previous bets, the feedback. */
@@ -140,7 +143,7 @@ export function BetSpread() {
     setCapture(null)
     setSession(buildSession(questionMode, numQuestions))
     setQIndex(0)
-    setTcAnswer(0)
+    setTcAnswer(null)
     setPlaced([])
     setAnswers([])
     setTotalCorrect(0)
@@ -156,6 +159,8 @@ export function BetSpread() {
 
   const handleSubmitBet = useCallback((bet: number) => {
     if (!question || phase !== 'question') return
+    // Type C asks two things; without a true count there is no answer yet.
+    if (question.type === 'C' && tcAnswer === null) return
 
     const betOk = bet === question.correctBet
     let correct = betOk
@@ -208,7 +213,7 @@ export function BetSpread() {
       return
     }
     setQIndex(qIndex + 1)
-    setTcAnswer(0)
+    setTcAnswer(null)
     setPlaced([])
     setPhase('question')
   }, [qIndex, session.length, finish])
@@ -224,9 +229,11 @@ export function BetSpread() {
   }, [question])
   const undoChip = useCallback(() => setPlaced(prev => prev.slice(0, -1)), [])
   const clearBet = useCallback(() => setPlaced([]), [])
+  /** Whether the answer is complete: chips down and, for type C, a true count entered. */
+  const canPlace = bet > 0 && (question?.type !== 'C' || tcAnswer !== null)
   const placeBet = useCallback(() => {
-    if (bet > 0) handleSubmitBet(bet)
-  }, [bet, handleSubmitBet])
+    if (canPlace) handleSubmitBet(bet)
+  }, [canPlace, bet, handleSubmitBet])
 
   // Keyboard: 1–5 put a chip down (smallest to largest), Backspace takes the
   // last one back, Escape clears, Enter places the bet; once answered, Enter
@@ -235,6 +242,7 @@ export function BetSpread() {
   useEffect(() => {
     if (phase !== 'question' && phase !== 'feedback') return
     const handler = (e: KeyboardEvent) => {
+      if (modalOpen()) return
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       const target = e.target instanceof Element ? e.target : null
       if (phase === 'feedback') {
@@ -244,7 +252,9 @@ export function BetSpread() {
         return
       }
       if (e.key === 'Enter') {
-        // A focused chip or button presses itself; only the bet is placed here.
+        // A button that has the focus presses itself — a chip reached with
+        // Tab adds itself, undo undoes. A chip clicked with the mouse gives
+        // its focus back (see `Rack`), so Enter after a click lands here.
         if (target?.closest('button')) return
         e.preventDefault()
         placeBet()
@@ -274,7 +284,7 @@ export function BetSpread() {
       <div className="relative isolate overflow-hidden flex-1 min-h-0 flex flex-col">
         <TrainingBackdrop mode="betSpread" showRails />
         <div className="relative flex-1 min-h-0 overflow-y-auto flex flex-col items-center px-4 py-4" data-testid="bet-settings-scroller">
-        <Panel icon={Coins} title={t('training.bet.title')} subtitle={t('training.bet.sub')} className="w-full max-w-xl my-auto">
+        <Panel icon={Coins} heading="h2" title={t('training.bet.title')} subtitle={t('training.bet.sub')} className="w-full max-w-xl my-auto">
           {/* Bet Spread Reference (multiplier ladder) */}
           <div className="rounded-xl p-4 bg-contrast/5 border border-contrast/10">
             <p className="text-xs font-semibold tracking-widest uppercase text-content/40 mb-3 text-center">{t('training.bet.reference')}</p>
@@ -404,6 +414,7 @@ export function BetSpread() {
             onUndo={undoChip}
             onClear={clearBet}
             onPlace={placeBet}
+            canPlace={canPlace}
             tcAnswer={tcAnswer}
             onTcAnswer={setTcAnswer}
             answer={answered}

@@ -35,6 +35,51 @@ export function formatDecks(n: number, locale: string, fixed = false): string {
   return n.toLocaleString(locale, { minimumFractionDigits: fixed ? 1 : 0, maximumFractionDigits: 1 })
 }
 
+/**
+ * A measured deck count as the screen prints it: one decimal.
+ *
+ * Every figure derived from a printed count is worked out from this value,
+ * not from the exact one. Rounding each figure on its own printed "5.3 decks
+ * left, you said 6, off by 0.8", and "off by 0.0 decks" under a penalty.
+ */
+export function shownDecks(n: number): number {
+  return Math.round(n * 10) / 10
+}
+
+/** What the verdict says about one estimate. */
+export interface DeckVerdictFigures {
+  /** The decks that were left, as printed. */
+  shownActual: number
+  /** The gap between the estimate and the printed truth, one decimal; null when the clock ran out. */
+  shownError: number | null
+  /** The estimate is the nearest value the round offered — the best possible answer. */
+  nearest: boolean
+  /** What the estimate does to a true count, against the printed truth; null when the clock ran out. */
+  skew: TcSkew | null
+}
+
+/**
+ * The verdict's figures for an estimate, all from the values as displayed.
+ *
+ * `nearest` is what earns "Correct!": no better answer was on offer. An
+ * estimate one step further off that the tolerance still lets through is
+ * "close enough". (It used to take the shoe to stand within half a card of
+ * the chip to be called correct, which in sixty rounds happened not once.)
+ *
+ * @param guess - The estimate in decks, or null when the clock ran out
+ * @param actualDecks - Decks that were left, exactly
+ * @param step - The setup's precision in decks (0.5 or 1)
+ */
+export function verdictFigures(guess: number | null, actualDecks: number, step: number): DeckVerdictFigures {
+  const shownActual = shownDecks(actualDecks)
+  if (guess === null) return { shownActual, shownError: null, nearest: false, skew: null }
+  const shownError = shownDecks(Math.abs(guess - shownActual))
+  // The lowest answer is the nearest one for anything below it, however far.
+  const nearest = Math.abs(guess - actualDecks) <= step / 2 + 1e-9 || (guess <= step + 1e-9 && actualDecks < step)
+  const skew: TcSkew = shownError === 0 || shownActual <= 0 ? { kind: 'exact', fraction: 0 } : tcSkew(guess, shownActual)
+  return { shownActual, shownError, nearest, skew }
+}
+
 /** An estimate's difference from the truth, signed: below zero means fewer decks guessed than remain. */
 export function signedError(answer: number, actualDecks: number): number {
   return answer - actualDecks
@@ -125,4 +170,24 @@ export function trayGeometry(w: number, h: number): { height: number; width: num
   const room = w - labelW - TRAY_RULER_W - TRAY_GAP * 2
   const width = Math.max(64, Math.min(Math.round(height * 0.56), 280, room))
   return { height, width, labelW }
+}
+
+/**
+ * How far the tray's block moves left so the tray itself stands in the middle
+ * of the zone, in px.
+ *
+ * The block is label gutter + tray + ruler, and the gutter is wider than the
+ * ruler: centred as a block, the tray stood 30 px right of the felt's centre
+ * and of its own caption. The shift is half the difference, as far as the
+ * zone has spare room on the left — the same before and after the answer, so
+ * the tray does not move when the marks appear.
+ *
+ * @param w - The zone's width in px
+ * @param trayWidth - The tray's inside width (`trayGeometry`)
+ * @param labelW - The label gutter's width (`trayGeometry`)
+ */
+export function trayShift(w: number, trayWidth: number, labelW: number): number {
+  const total = labelW + TRAY_GAP + trayWidth + TRAY_GAP + TRAY_RULER_W
+  const spare = Math.max(0, (w - total) / 2)
+  return Math.round(Math.max(0, Math.min((labelW - TRAY_RULER_W) / 2, spare)))
 }

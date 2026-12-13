@@ -59,7 +59,8 @@ describe('prerender entry', () => {
     const { html, meta } = await entry.render('/learn', 'en')
     expect(html).toMatch(/Illustrious 18/)
     expect(html).toMatch(/true count/i)
-    expect((html.match(/aria-expanded="true"/g) ?? []).length).toBe(8)
+    // Cards now, not an accordion: each with its summary and the way into its chapter.
+    expect((html.match(/data-testid="read-/g) ?? []).length).toBe(8)
     expect(meta.title).toMatch(/learn/i)
   })
 

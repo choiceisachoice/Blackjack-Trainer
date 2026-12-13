@@ -16,7 +16,7 @@ import {
 import { withTimeout } from '../storage/with-timeout'
 import { useCloudSyncStore } from '../../store/cloud-sync-store'
 import { fetchCloudSessions, upsertCloudSessions, normalizeId, mergeById } from './bankroll-sync'
-import { useStatsStore } from '../../store/stats-store'
+import { forgetHistory, useStatsStore } from '../../store/stats-store'
 import { useCasinoSessionTrackerStore } from '../../store/casino-session-tracker-store'
 import { rebuildTrackedSessions, mergeTrackedSessions } from '../casino-tracker-rebuild'
 import { useAchievementStore } from '../../store/achievement-store'
@@ -160,6 +160,9 @@ export async function signOutAndClearLocal(
   } catch (e) {
     console.error('server sign-out failed; the local session is cleared regardless', e)
   }
+  // Between the wipe and here the token was still good: a screen that asked for
+  // the history again in that time may have got the old account's.
+  forgetHistory()
 
   // 3. Make certain the stored session is gone.
   //
@@ -558,7 +561,7 @@ async function runSignInSync(run: number): Promise<void> {
       // As with the entitlement: what just landed in the store is the
       // previous account's history.
       if (useAuthStore.getState().status === 'signedIn') void useStatsStore.getState().loadStats()
-      else useStatsStore.setState({ sessions: [], lifetimeStats: null })
+      else forgetHistory()
       return
     }
 

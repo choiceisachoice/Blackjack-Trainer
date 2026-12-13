@@ -1,5 +1,5 @@
 import { Action } from '../../engine/rules/types'
-import type { FlashQuestion } from '../../engine/strategy/flashcards'
+import { NO_INSURANCE, isInsuranceQuestion, type FlashAnswer, type FlashQuestion } from '../../engine/strategy/flashcards'
 import type { StrategyAction } from '../../engine/strategy/types'
 import { S17_STRATEGY, H17_STRATEGY } from '../../engine/strategy/basic-strategy-tables'
 import { ILLUSTRIOUS_18, FAB_4 } from '../../engine/counting/deviations'
@@ -49,7 +49,7 @@ function withoutSurrender(a: StrategyAction): ChartAction {
  *   same one the question was set from
  */
 export function chartRowFor(q: FlashQuestion, dealerHitsSoft17: boolean): ChartRowExcerpt | null {
-  if (q.hand === '*') return null
+  if (isInsuranceQuestion(q)) return null
   const table = dealerHitsSoft17 ? H17_STRATEGY : S17_STRATEGY
   const sub = q.handKind === 'pair' ? table.pairs : q.handKind === 'soft' ? table.softTotals : table.hardTotals
   const row = sub[q.hand]
@@ -68,21 +68,29 @@ export function chartRowFor(q: FlashQuestion, dealerHitsSoft17: boolean): ChartR
 export interface DeviationRule {
   /** True count from which `above` is played. */
   threshold: number
-  /** The play at or above the threshold. */
-  above: Action
-  /** The play below it. */
-  below: Action
+  /** The answer at or above the threshold. */
+  above: FlashAnswer
+  /** The answer below it. */
+  below: FlashAnswer
 }
 
 /**
  * The index of a deviation question: from which true count the play changes.
  * Null for a basic-strategy question.
+ *
+ * For the insurance card the side below the index is "no insurance": the
+ * engine's table carries a play there (it has to, its `Action` has no "no"),
+ * and that play printed as "(below: Hit)" for a hand nobody can see.
  */
 export function deviationRuleFor(q: FlashQuestion): DeviationRule | null {
   if (!q.isDeviation || !q.deviationName) return null
   const dev = [...ILLUSTRIOUS_18, ...FAB_4].find(d => d.name === q.deviationName)
   if (!dev) return null
-  return { threshold: dev.trueCountThreshold, above: dev.actionAbove, below: dev.actionBelow }
+  return {
+    threshold: dev.trueCountThreshold,
+    above: dev.actionAbove,
+    below: isInsuranceQuestion(q) ? NO_INSURANCE : dev.actionBelow,
+  }
 }
 
 const why = (name: string, values?: Record<string, string | number>): KeyedText =>

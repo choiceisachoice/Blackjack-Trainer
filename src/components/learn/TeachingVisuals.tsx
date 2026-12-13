@@ -23,6 +23,14 @@ const SUIT_SYMBOL: Record<Suit, string> = {
   [Suit.Spades]: '♠',
 }
 
+/** The suit's name for a screen reader, as a message key. */
+const SUIT_NAME_KEY: Record<Suit, string> = {
+  [Suit.Hearts]: 'learn.hand.hearts',
+  [Suit.Diamonds]: 'learn.hand.diamonds',
+  [Suit.Clubs]: 'learn.hand.clubs',
+  [Suit.Spades]: 'learn.hand.spades',
+}
+
 const isRed = (s: Suit) => s === Suit.Hearts || s === Suit.Diamonds
 
 type CardSize = 'xs' | 'sm' | 'md'
@@ -88,6 +96,13 @@ export function HandFigure({ cards, label, size = 'md', hideSecond = false, note
   note?: string
 }) {
   const { t } = useTranslation()
+  // What the figure shows, in words: every card is decoration to a screen
+  // reader, which used to hear "You 19" and never which cards make it.
+  const cardNames = cards
+    .map((card, i) => (hideSecond && i === 1
+      ? t('learn.hand.faceDown')
+      : t('learn.hand.card', { rank: card.rank, suit: t(SUIT_NAME_KEY[card.suit]) })))
+    .join(', ')
   const visible = hideSecond ? cards.slice(0, 1) : cards
   const { best } = getHandValue(visible)
   const soft = isSoft(visible)
@@ -108,14 +123,16 @@ export function HandFigure({ cards, label, size = 'md', hideSecond = false, note
         <span className="text-[0.6875rem] font-bold tracking-[0.16em] uppercase text-content/40">{label}</span>
       )}
       <div className="flex gap-1.5 items-end">
-        {cards.map((card, i) => (
-          <TeachingCard
-            key={`${card.rank}${card.suit}${i}`}
-            card={card}
-            size={size}
-            faceDown={hideSecond && i === 1}
-          />
-        ))}
+        <div role="img" aria-label={cardNames} className="flex gap-1.5 items-end" data-testid="hand-cards">
+          {cards.map((card, i) => (
+            <TeachingCard
+              key={`${card.rank}${card.suit}${i}`}
+              card={card}
+              size={size}
+              faceDown={hideSecond && i === 1}
+            />
+          ))}
+        </div>
         <span className={`ml-2 text-sm font-semibold tabular-nums self-center ${
           bust ? 'text-error' : blackjack ? 'text-gold' : 'text-content/80'
         }`}>

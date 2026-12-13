@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
-import { describe, it, expect, beforeEach } from 'vitest'
+import { render, screen, fireEvent, within, act } from '@testing-library/react'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { StrategyChart } from './StrategyChart'
 import { useAppStore } from '../../store/app-store'
 import { DEFAULT_RULES } from '../../engine/rules/types'
@@ -9,6 +9,17 @@ function ruleButton(name: 'S17' | 'H17') {
   return within(screen.getByRole('group', { name: 'Dealer rule' })).getByRole('button', { name })
 }
 
+/**
+ * One chart cell by its spoken name — by attribute, because a role query
+ * walks the accessibility tree of all 280 buttons and takes seconds.
+ */
+function cellNamed(name: string, exact = false): HTMLElement {
+  const found = [...document.querySelectorAll<HTMLElement>('[data-testid="chart-cell"]')]
+    .filter(el => (exact ? el.getAttribute('aria-label') === name : el.getAttribute('aria-label')?.startsWith(name)))
+  expect(found, name).toHaveLength(1)
+  return found[0]
+}
+
 describe('StrategyChart', () => {
   beforeEach(() => {
     useAppStore.setState({ selectedRules: { ...DEFAULT_RULES, dealerHitsSoft17: false } })
@@ -16,7 +27,7 @@ describe('StrategyChart', () => {
 
   it('renders the chart with the rule controls and deviation toggle', () => {
     render(<StrategyChart />)
-    expect(screen.getByText('Basic Strategy Chart')).toBeInTheDocument()
+    expect(screen.getByText('Strategy Chart')).toBeInTheDocument()
     expect(ruleButton('S17')).toBeInTheDocument()
     expect(ruleButton('H17')).toBeInTheDocument()
     expect(screen.getByText(/Deviations \(Illustrious 18\)/)).toBeInTheDocument()
@@ -53,9 +64,114 @@ describe('StrategyChart', () => {
 
   it('switches the strategy table when H17 is selected', () => {
     render(<StrategyChart />)
-    expect(screen.getByText(/6 Deck/).textContent).toMatch(/S17/)
+    expect(screen.getByText(/6 decks/).textContent).toMatch(/S17/)
     fireEvent.click(ruleButton('H17'))
-    expect(screen.getByText(/6 Deck/).textContent).toMatch(/H17/)
+    expect(screen.getByText(/6 decks/).textContent).toMatch(/H17/)
+  })
+
+  it('says "select a cell" once: the rules line names the table and nothing else', () => {
+    render(<StrategyChart />)
+    expect(screen.getAllByText(/select any cell/i)).toHaveLength(1)
+    expect(screen.getByText(/6 decks/).textContent).toBe('S17 · 6 decks · double after split (DAS) · late surrender · blackjack pays 3:2')
+  })
+
+  it('takes the dealer rule from the page when the page holds it', () => {
+    const seen: boolean[] = []
+    const { rerender } = render(<StrategyChart h17={false} onH17Change={v => seen.push(v)} />)
+    fireEvent.click(ruleButton('H17'))
+    expect(seen).toEqual([true])
+    // Controlled: the table follows the prop, not the click.
+    expect(cellNamed('Hard 11 vs A: Hit')).toBeInTheDocument()
+    rerender(<StrategyChart h17 onH17Change={v => seen.push(v)} />)
+    expect(cellNamed('Hard 11 vs A: Double')).toBeInTheDocument()
+  })
+
+  it('drops the deviation from 11 vs A under H17, where the cell already doubles', () => {
+    render(<StrategyChart />)
+    // S17: a hit with the index on it.
+    fireEvent.click(cellNamed('Hard 11 vs A: Hit · Count Deviation 9', true))
+    expect(screen.getByTestId('chart-detail')).toHaveTextContent(/At True Count \+1 or higher → Double/)
+    fireEvent.click(ruleButton('H17'))
+    // H17: the open panel follows the table, and neither cell nor panel
+    // still says "below: Hit" about a hand the chart doubles.
+    const cell = cellNamed('Hard 11 vs A: Double', true)
+    expect(cell.querySelector('[data-chart-dev]')).toBeNull()
+    expect(screen.getByTestId('chart-detail')).toHaveTextContent('D — Double')
+    expect(screen.getByTestId('chart-detail')).not.toHaveTextContent(/Count Deviation|below/)
+    // The other indices stay.
+    expect(cellNamed('Hard 12 vs 3: Hit · Count Deviation 7', true)).toBeInTheDocument()
+  })
+
+  it('is one Tab stop per table, and the arrow keys move inside and between tables', () => {
+    render(<StrategyChart />)
+    const cells = screen.getAllByTestId('chart-cell')
+    expect(cells.filter(c => c.tabIndex === 0)).toHaveLength(4)
+    const first = cellNamed('Hard 17 vs 2: Stand', true)
+    expect(first.tabIndex).toBe(0)
+    act(() => first.focus())
+    fireEvent.keyDown(first, { key: 'ArrowRight' })
+    const next = cellNamed('Hard 17 vs 3: Stand', true)
+    expect(document.activeElement).toBe(next)
+    // The table's Tab stop follows the keyboard.
+    expect(next.tabIndex).toBe(0)
+    expect(first.tabIndex).toBe(-1)
+    fireEvent.keyDown(next, { key: 'End' })
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Hard 17 vs A: Stand')
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' })
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Hard 16 vs 2: Stand/)
+    // Past the last row of a table: on into the next one.
+    const lastRow = cellNamed('Hard 12 vs 2: Hit')
+    act(() => lastRow.focus())
+    fireEvent.keyDown(lastRow, { key: 'ArrowDown' })
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Hard 11 vs 2: Double/)
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(lastRow)
+  })
+
+  it('never hides the focus ring: only the selected cell sets an outline', () => {
+    render(<StrategyChart />)
+    const cell = screen.getAllByTestId('chart-cell')[0]
+    expect(cell.style.outline).toBe('')
+    expect(cell.className).toContain('focus-visible:outline-white!')
+    fireEvent.click(cell)
+    expect(cell.style.outline).toContain('2px solid')
+  })
+
+  it('announces the opened cell and closes the panel on Escape, back on the cell', () => {
+    render(<StrategyChart />)
+    const status = screen.getByTestId('chart-announce')
+    expect(status).toBeEmptyDOMElement()
+    const cell = cellNamed('Hard 16 vs 10: Surrender')
+    act(() => cell.focus())
+    fireEvent.click(cell)
+    expect(status).toHaveTextContent('Hard 16 vs 10: Surrender. Give up the hand and get half your bet back. Count Deviation: Without late surrender: At True Count 0 or higher → Stand (below: Hit)')
+    fireEvent.keyDown(cell, { key: 'Escape' })
+    expect(screen.queryByTestId('chart-detail')).not.toBeInTheDocument()
+    expect(status).toBeEmptyDOMElement()
+    // From the panel's own button the keyboard returns to the cell.
+    fireEvent.click(cell)
+    const dismissButton = screen.getByText('Dismiss')
+    act(() => dismissButton.focus())
+    fireEvent.click(dismissButton)
+    expect(document.activeElement).toBe(cell)
+  })
+
+  it('shows the detail as a sheet on a phone and does not scroll the page there', () => {
+    const scrolled = vi.fn()
+    Element.prototype.scrollIntoView = scrolled
+    const matchMedia = vi.fn().mockReturnValue({ matches: false })
+    vi.stubGlobal('matchMedia', matchMedia)
+    render(<StrategyChart />)
+    fireEvent.click(screen.getAllByTestId('chart-cell')[0])
+    expect(matchMedia).toHaveBeenCalledWith('(min-width: 640px)')
+    expect(scrolled).not.toHaveBeenCalled()
+    expect(screen.getByTestId('chart-detail').className).toContain('max-sm:fixed')
+    // From sm up the panel is under the tables and is brought into view.
+    matchMedia.mockReturnValue({ matches: true })
+    fireEvent.click(screen.getAllByTestId('chart-cell')[1])
+    expect(scrolled).toHaveBeenCalledOnce()
+    vi.unstubAllGlobals()
   })
   it('is a real table per section: caption, dealer columns, hand rows, named cells', () => {
     render(<StrategyChart />)
@@ -71,9 +187,9 @@ describe('StrategyChart', () => {
     expect(headers[10]).toHaveAccessibleName('Dealer A')
     expect(within(tables[0]).getAllByRole('rowheader').map(h => h.textContent)).toEqual(['17', '16', '15', '14', '13', '12'])
     // Each cell is said the way a player would say it.
-    expect(screen.getByRole('button', { name: /^Hard 16 vs 10: Surrender/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Soft A,7 vs 6: Double' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pair 8,8 vs A: Split' })).toBeInTheDocument()
+    expect(cellNamed('Hard 16 vs 10: Surrender')).toBeInTheDocument()
+    expect(cellNamed('Soft A,7 vs 6: Double', true)).toBeInTheDocument()
+    expect(cellNamed('Pair 8,8 vs A: Split', true)).toBeInTheDocument()
   })
 
   it('takes a page title and extra controls, and keeps its own title without them', () => {
@@ -83,7 +199,7 @@ describe('StrategyChart', () => {
     expect(screen.getByRole('button', { name: 'Print chart' })).toBeInTheDocument()
     unmount()
     render(<StrategyChart />)
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Basic Strategy Chart')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Strategy Chart')
   })
 
   it('puts the section titles one level below an h1 title, so the outline does not skip', () => {

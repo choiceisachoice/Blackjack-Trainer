@@ -1,4 +1,4 @@
-import { provesAccuracy } from '../accuracy-sample'
+import { countSessions, provesAccuracy } from '../accuracy-sample'
 import type { Achievement, UnlockedAchievement } from './achievement-types'
 import type { TrainingSessionResult, LifetimeStats, TrainingMode, CasinoSessionDetails } from '../stats-types'
 import { ALL_ACHIEVEMENTS } from './achievement-list'
@@ -176,9 +176,7 @@ export class AchievementEngine {
 
     switch (req.type) {
       case 'sessions': {
-        const count = req.mode
-          ? (stats.byMode[req.mode]?.totalSessions ?? 0)
-          : stats.totalSessions
+        const count = this.sessionsCounted(allSessions, stats, req.mode)
         return Math.min(100, (count / req.value) * 100)
       }
 
@@ -386,9 +384,7 @@ export class AchievementEngine {
       case 'sessions': {
         if (achievement.id === 'card_counter') return false // handled separately
         if (achievement.id === 'master_collector') return false // handled separately
-        const count = req.mode
-          ? (stats.byMode[req.mode]?.totalSessions ?? 0)
-          : stats.totalSessions
+        const count = this.sessionsCounted(allSessions, stats, req.mode)
         return count >= req.value
       }
 
@@ -469,6 +465,7 @@ export class AchievementEngine {
         return session.mode === 'speedDrill' &&
                session.details.type === 'speedDrill' &&
                session.details.speedMs <= SPEED_LEVEL_MS[2] &&
+               provesAccuracy(session) &&
                session.accuracy * 100 >= req.value
 
       case 'session_duration':
@@ -535,6 +532,9 @@ export class AchievementEngine {
    */
   private checkSpeedAchievement(session: TrainingSessionResult, speedLevel: number): boolean {
     if (session.mode !== 'speedDrill') return false
+    // A Speed Drill session is saved from one round; a speed award needs the
+    // sample every accuracy award needs (three rounds in one session).
+    if (!provesAccuracy(session)) return false
     if (session.accuracy < 0.8) return false
 
     const details = session.details
@@ -670,6 +670,20 @@ export class AchievementEngine {
     }
   }
 
+  /**
+   * How many sessions the session awards see: `countSessions`, so single
+   * Speed Drill rounds add up instead of each counting as a session — except
+   * that whoever has played at all has played one.
+   */
+  private sessionsCounted(allSessions: TrainingSessionResult[], stats: LifetimeStats, mode?: TrainingMode): number {
+    const recorded = mode ? (stats.byMode[mode]?.totalSessions ?? 0) : stats.totalSessions
+    const own = mode ? allSessions.filter(s => s.mode === mode) : allSessions
+    // The figures can know more sessions than the list in hand (and tests pass
+    // only the figures): what the list shows as short is taken off them.
+    const counted = recorded - (own.length - countSessions(own))
+    return recorded > 0 ? Math.max(1, counted) : 0
+  }
+
   /** Count how many of the five core modes hit `target`% best accuracy. */
   private coreModesAtAccuracy(stats: LifetimeStats, target: number): number {
     return CORE_MODES.filter(m => (stats.byMode[m]?.bestAccuracy ?? 0) * 100 >= target).length
@@ -678,7 +692,7 @@ export class AchievementEngine {
   /** Average accuracy (0–1) over the most recent `window` sessions of `mode`. */
   private sustainedAccuracy(allSessions: TrainingSessionResult[], mode: TrainingMode, window: number): { count: number; avg: number } {
     const modeSessions = allSessions
-      .filter(s => s.mode === mode)
+      .filter(s => s.mode === mode && provesAccuracy(s))
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
       .slice(0, window)
     if (modeSessions.length === 0) return { count: 0, avg: 0 }
@@ -714,7 +728,7 @@ export class AchievementEngine {
   /** Best accuracy (0–1) in a Fast-speed Speed Drill session. */
   private bestFastSpeedAccuracy(allSessions: TrainingSessionResult[]): number {
     return allSessions.reduce((best, s) =>
-      s.mode === 'speedDrill' && s.details.type === 'speedDrill' && s.details.speedMs <= SPEED_LEVEL_MS[2]
+      s.mode === 'speedDrill' && s.details.type === 'speedDrill' && s.details.speedMs <= SPEED_LEVEL_MS[2] && provesAccuracy(s)
         ? Math.max(best, s.accuracy) : best, 0)
   }
 
@@ -827,6 +841,7 @@ export class AchievementEngine {
   /** Check if current session is a perfect speed drill at the given speed level. */
   private checkSpeedDrillPerfect(session: TrainingSessionResult, speedLevel: number): boolean {
     if (session.mode !== 'speedDrill') return false
+    if (!provesAccuracy(session)) return false
     if (session.accuracy < 1) return false
     if (session.details.type !== 'speedDrill') return false
 

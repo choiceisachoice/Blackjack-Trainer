@@ -5,24 +5,22 @@ import { achievementName, achievementDescription } from '../../services/achievem
 import { useAchievementStore } from '../../store/achievement-store'
 import { useLevelStore } from '../../store/level-store'
 import { soundEngine } from '../../services/sound-engine'
-import type { AchievementTier } from '../../services/achievements/achievement-types'
+import { AWARD_METAL } from './award-metal'
+import { TOAST_EXIT_MS } from '../navigation/XpToast'
 
 /** Auto-dismiss delay in milliseconds. */
 const DISMISS_DELAY = 4000
 
-/** Tier badge emoji and border color. */
-const TIER_CONFIG: Record<AchievementTier, { badge: string; borderColor: string; bgGlow: string }> = {
-  bronze:  { badge: '\uD83E\uDD49', borderColor: 'border-[#CD7F32]', bgGlow: 'shadow-[#CD7F32]/20' },
-  silver:  { badge: '\uD83E\uDD48', borderColor: 'border-[#C0C0C0]', bgGlow: 'shadow-[#C0C0C0]/20' },
-  gold:    { badge: '\uD83E\uDD47', borderColor: 'border-[#FFD700]', bgGlow: 'shadow-[#FFD700]/20' },
-  diamond: { badge: '\uD83D\uDC8E', borderColor: 'border-[#B9F2FF]', bgGlow: 'shadow-[#B9F2FF]/20' },
-}
-
 /**
  * Global toast notification for newly unlocked achievements.
  *
- * Slides down into place with a fade, auto-dismisses after four seconds,
- * queues multiples, and plays the streak sound on each. Positioning belongs to
+ * Drops into place and leaves upward exactly as the XP toast beside it does
+ * (`.drop-in` / `.drop-out`), auto-dismisses after four seconds, queues
+ * multiples, and plays the streak sound on each. It wears the same frame as
+ * that toast too — one pixel of border on the surface, a soft glow — tinted
+ * with the tier's metal from `award-metal.ts`, the one the medal is drawn in.
+ * It used to have a 2px border in literal #FFD700 / #C0C0C0 and end in an OS
+ * emoji medal repeating the tier the drawn medal already shows. Positioning belongs to
  * the shared toast layer (`ToastLayer`, under the header) — this used to place
  * itself on exactly the same coordinates as `XpToast`, and the two fire on the
  * same event.
@@ -45,7 +43,8 @@ export function AchievementToast() {
   const levelUpOpen = useLevelStore(s => s.showLevelUp)
   // The round summary names the awards the round unlocked: no toast over it.
   const inPlace = useAchievementStore(s => s.unlocksInPlace)
-  const [visible, setVisible] = useState(false)
+  /** The award that is on its way out; keyed on the id so the next one in the queue arrives fresh. */
+  const [leavingId, setLeavingId] = useState<string | null>(null)
   /** The post-exit-animation dismissal timer, tracked so it can be cancelled. */
   const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -55,29 +54,19 @@ export function AchievementToast() {
 
   // Animate in when a new achievement appears
   useEffect(() => {
-    if (!current) {
-      // Reset so the next queued toast slides in fresh. Harmless: the component
-      // early-returns null while there's no current achievement.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setVisible(false)
-      return
-    }
+    if (!current) return
 
     // Play sound
     soundEngine.streak()
 
-    // Slide in after a brief delay for animation
-    const showTimer = setTimeout(() => setVisible(true), 50)
-
     // Auto-dismiss
     const dismissTimer = setTimeout(() => {
-      setVisible(false)
+      setLeavingId(current.id)
       // Wait for exit animation before removing from queue
-      exitTimerRef.current = setTimeout(() => dismissNewAchievement(), 300)
+      exitTimerRef.current = setTimeout(() => dismissNewAchievement(), TOAST_EXIT_MS)
     }, DISMISS_DELAY)
 
     return () => {
-      clearTimeout(showTimer)
       clearTimeout(dismissTimer)
       if (exitTimerRef.current) clearTimeout(exitTimerRef.current)
     }
@@ -85,28 +74,29 @@ export function AchievementToast() {
 
   if (!current) return null
 
-  const tier = TIER_CONFIG[current.tier]
+  const metal = AWARD_METAL[current.tier].base
 
   return (
     <div
+      // Keyed, so the next award of a queue replays the entrance.
+      key={current.id}
       data-testid="achievement-toast"
       onClick={() => {
-        setVisible(false)
+        setLeavingId(current.id)
         if (exitTimerRef.current) clearTimeout(exitTimerRef.current)
-        exitTimerRef.current = setTimeout(() => dismissNewAchievement(), 300)
+        exitTimerRef.current = setTimeout(() => dismissNewAchievement(), TOAST_EXIT_MS)
       }}
       className={`
+        ${leavingId === current.id ? 'drop-out' : 'drop-in'}
         pointer-events-auto
-        flex items-center gap-4 px-5 py-4 rounded-xl
-        bg-casino-bg/95 backdrop-blur-sm border-2 ${tier.borderColor}
-        shadow-lg ${tier.bgGlow}
+        flex items-center gap-3.5 pl-3.5 pr-4 py-3 rounded-xl
+        border bg-surface/95 backdrop-blur-sm
         cursor-pointer select-none
-        transition-all duration-300 ease-out
-        ${visible
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 -translate-y-4'
-        }
       `}
+      style={{
+        borderColor: `color-mix(in srgb, ${metal} 45%, transparent)`,
+        boxShadow: `0 14px 40px -16px ${metal}`,
+      }}
     >
       {/* Icon */}
       <AwardMedal icon={current.icon} tier={current.tier} size={48} />
@@ -115,8 +105,8 @@ export function AchievementToast() {
       <div className="flex-1 min-w-0">
         {/* `text-gold`, not a literal #FFD700: the token darkens to #a8801f in
             light mode, which is what keeps this readable on a light card. The
-            tier metals above are deliberately literal — bronze is bronze in
-            both themes. */}
+            tier metal of the frame is deliberately literal — bronze is bronze
+            in both themes. */}
         <p className="text-xs font-semibold text-gold uppercase tracking-wider">
           {t('awards.unlockedBang')}
         </p>
@@ -125,9 +115,6 @@ export function AchievementToast() {
             screen's width, and "90 %+ accuracy in Flashcards" lost its end. */}
         <p className="text-xs text-content/60 line-clamp-2">{achievementDescription(current, t)}</p>
       </div>
-
-      {/* Tier badge */}
-      <span className="text-2xl shrink-0">{tier.badge}</span>
     </div>
   )
 }

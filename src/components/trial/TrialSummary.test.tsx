@@ -92,3 +92,24 @@ describe('TrialSummary — the next step', () => {
     expect(screen.getByTestId('try-pro').textContent).not.toMatch(/CHF|\$|€/)
   })
 })
+
+describe('TrialSummary — how it is written and where the focus goes', () => {
+  it('writes lost play money with the real minus, as the counts are', () => {
+    show(Array.from({ length: 10 }, () => hand()))
+    expect(screen.getByTestId('try-money').textContent).toBe('Play money −$500')
+    expect(screen.getByTestId('try-money').textContent).not.toContain('-')
+  })
+
+  it('writes won play money with a plus and none at zero', () => {
+    show([hand({ profit: 100, result: 'win' })])
+    expect(screen.getByTestId('try-money').textContent).toBe('Play money +$100')
+    cleanup()
+    show([hand({ profit: 0, result: 'push' })])
+    expect(screen.getByTestId('try-money').textContent).toBe('Play money $0')
+  })
+
+  it('takes the focus to the result, so a round played with the keyboard goes on from there', () => {
+    show(Array.from({ length: 10 }, () => hand()))
+    expect(screen.getByRole('region', { name: /10 of 10|10\/10|decisions/i })).toHaveFocus()
+  })
+})

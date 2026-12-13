@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { localizedPath, resolveLocale } from '../../i18n/locales'
 import { useEffect, useState } from 'react'
+import { AUTH_FIELD } from './auth-field'
 import { PasswordInput } from './PasswordInput'
 import { Spade, Loader2 } from 'lucide-react'
 import { useAuthStore } from '../../store/auth-store'
@@ -125,12 +126,14 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
       {aside}
       <div className="surface w-full max-w-sm p-7 [@media(max-height:800px)]:p-6">
         {/* brand — the mark gives way on a short screen (a 720px desktop
-            with the cookie bar open), the form does not. */}
+            with the cookie bar open), the form does not. There the name
+            goes too, for the eye only: the page's header (`LoginPage`)
+            already carries it and takes the height it had. */}
         <div className="flex flex-col items-center text-center mb-6 [@media(max-height:800px)]:mb-5">
           <span className="grid place-items-center w-12 h-12 rounded-xl text-gold bg-gold/10 border border-gold/20 mb-3 [@media(max-height:800px)]:hidden">
             <Spade size={22} className="fill-current" />
           </span>
-          <h1 className="text-2xl font-extrabold text-gold-gradient leading-[1.15] pb-0.5">Blackjack Trainer</h1>
+          <h1 className="text-2xl font-extrabold text-gold-gradient leading-[1.15] pb-0.5 [@media(max-height:800px)]:sr-only">Blackjack Trainer</h1>
           <p className="text-sm text-content/50 mt-1">
             {mode === 'reset' ? t('auth.subReset')
               : mode === 'signin' ? t('auth.subSignIn')
@@ -162,7 +165,7 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
                 autoComplete="username"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
-                className="w-full"
+                className={AUTH_FIELD}
                 placeholder={t('auth.usernamePlaceholder')}
               />
             </Field>
@@ -175,7 +178,7 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
               autoComplete="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              className="w-full"
+              className={AUTH_FIELD}
               placeholder="you@example.com"
               data-testid="auth-email"
             />
@@ -214,18 +217,18 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
             }}
           />
           {captchaFailed && (
-            <p className="text-sm text-error bg-error/10 border border-error/20 rounded-lg px-3 py-2" data-testid="auth-captcha-error">
+            <p className="text-sm text-error bg-error/10 border border-error/20 rounded-lg px-3 py-2" role="alert" data-testid="auth-captcha-error">
               {t('auth.captchaFailed')}
             </p>
           )}
 
           {error && (
-            <p className="text-sm text-error bg-error/10 border border-error/20 rounded-lg px-3 py-2" data-testid="auth-error">
+            <p className="text-sm text-error bg-error/10 border border-error/20 rounded-lg px-3 py-2" role="alert" data-testid="auth-error">
               {t(error)}
             </p>
           )}
           {notice && (
-            <p className="text-sm text-success bg-success/10 border border-success/20 rounded-lg px-3 py-2" data-testid="auth-notice">
+            <p className="text-sm text-success bg-success/10 border border-success/20 rounded-lg px-3 py-2" role="status" data-testid="auth-notice">
               {notice}
             </p>
           )}
