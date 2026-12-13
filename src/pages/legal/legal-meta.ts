@@ -18,7 +18,7 @@
  * formatted from it (`formatLegalDate`), so the seven versions cannot
  * disagree about when the text changed.
  */
-const LAST_UPDATED_ISO = '2026-12-01'
+const LAST_UPDATED_ISO = '2026-12-13'
 
 /**
  * The last-updated date, written out the way a given locale writes dates.
@@ -36,7 +36,7 @@ export function formatLegalDate(tag: string, iso: string = LAST_UPDATED_ISO): st
 
 export const LEGAL_META = {
   /** The product's public name. */
-  productName: 'Blackjack Card Counting Trainer',
+  productName: 'Blackjack Trainer',
 
   /**
    * The person or registered company legally responsible for the service —

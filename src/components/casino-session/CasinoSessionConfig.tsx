@@ -88,7 +88,7 @@ function NumberField({ value, min, max, step = 1, onChange, prefix, label }: {
         // The digits are right-aligned against the spin arrows, which left the
         // last digit touching them; the margin gives it room, the width keeps
         // a five-digit bankroll on one line.
-        className={`w-32 py-1.5 text-right pr-2 [&::-webkit-inner-spin-button]:ml-2 ${prefix ? 'pl-7' : 'pl-3'}`}
+        className={`w-32 py-1.5 [@media(pointer:coarse)]:min-h-10 text-right pr-2 [&::-webkit-inner-spin-button]:ml-2 ${prefix ? 'pl-7' : 'pl-3'}`}
       />
     </div>
   )

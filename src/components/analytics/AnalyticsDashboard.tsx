@@ -567,7 +567,7 @@ export function AnalyticsDashboard() {
                         setMode('deviationTraining')
                       }}
                       data-testid="drill-weakest-hands"
-                      className="mt-4 inline-flex items-center gap-2 text-[0.85rem] font-semibold px-4 py-2 rounded-[10px] cursor-pointer glow-hover"
+                      className="mt-4 min-h-11 inline-flex items-center gap-2 text-[0.85rem] font-semibold px-4 py-2 rounded-[10px] cursor-pointer glow-hover"
                       style={{
                         color: 'var(--color-casino-bg)',
                         background: 'linear-gradient(to bottom, var(--color-gold-bright), var(--color-gold))',

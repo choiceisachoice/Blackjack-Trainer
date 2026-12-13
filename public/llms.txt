@@ -1,4 +1,4 @@
-# Blackjack Card Counting Trainer
+# Blackjack Trainer
 
 > A web trainer for Hi-Lo card counting. It teaches the running count, the
 > true-count conversion, basic strategy and the Illustrious 18 / Fab 4

@@ -21,7 +21,7 @@ export function SocialLinks({ className = '' }: { className?: string }) {
               rel="noopener noreferrer"
               aria-label={t('landing.footer.socialLink', { network: s.network })}
               title={s.network}
-              className="grid place-items-center w-9 h-9 rounded-lg border border-contrast/10 text-content/70 hover:text-gold hover:border-gold/40 transition-colors focus-visible:outline-2 focus-visible:outline-gold"
+              className="relative after:absolute after:-inset-x-0.5 after:-inset-y-1 grid place-items-center w-9 h-9 rounded-lg border border-contrast/10 text-content/70 hover:text-gold hover:border-gold/40 transition-colors focus-visible:outline-2 focus-visible:outline-gold"
             >
               <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
                 {s.icon}

@@ -859,7 +859,7 @@ function DataSection() {
               onClick={() => exportData(format)}
               disabled={busy !== null}
               data-testid={`account-export-${format}`}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border border-contrast/15
+              className="inline-flex items-center gap-2 px-3.5 py-2 [@media(pointer:coarse)]:min-h-10 rounded-lg text-sm font-semibold border border-contrast/15
                 text-content hover:border-gold/55 hover:text-gold cursor-pointer transition-colors
                 disabled:opacity-50 disabled:cursor-wait"
             >

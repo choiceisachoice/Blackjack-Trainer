@@ -84,7 +84,7 @@ export const TERMS_TR: LegalDoc = {
           ],
         },
         '(*) Uygun olmayanı çizin.',
-        'AB/AEA dışındaki müşteriler: AB veya AEA’da ikamet eden bir tüketici değilseniz — özellikle İsviçre’de yaşıyorsanız —, yasal bir cayma hakkınız yoktur. Aboneliğinizi istediğiniz zaman, ödenmiş dönemin sonu itibarıyla iptal edebilirsiniz (bölüm 6); yapılmış ödemeler iade edilmez.',
+        'AB/AEA dışındaki müşteriler: AB veya AEA’da ikamet eden bir tüketici değilseniz — özellikle İsviçre’de yaşıyorsanız — yasal bir cayma hakkınız yoktur. Aboneliğinizi istediğiniz zaman, ödenmiş dönemin sonu itibarıyla iptal edebilirsiniz (bölüm 6); yapılmış ödemeler iade edilmez.',
       ],
     },
     {

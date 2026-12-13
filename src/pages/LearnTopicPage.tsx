@@ -70,7 +70,7 @@ export function LearnTopicPage() {
       <article className="max-w-2xl mx-auto px-4 md:px-6" data-testid={`topic-page-${topic.id}`}>
         <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase text-content/40">
           <BookOpen size={13} className="text-gold" />
-          <Link to="/learn" className="hover:text-content">{t('learn.title')}</Link>
+          <Link to="/learn" className="relative after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-content">{t('learn.title')}</Link>
           <span aria-hidden>·</span>
           {t('learn.chapterOf', { n: index + 1, total: LEARN_TOPICS.length })}
         </p>

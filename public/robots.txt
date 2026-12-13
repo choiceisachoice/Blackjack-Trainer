@@ -1,4 +1,4 @@
-# Blackjack Card Counting Trainer
+# Blackjack Trainer
 # The public pages are prerendered in seven languages (English at the root,
 # the others under /de, /fr, /it, /es, /pt, /tr): the landing, /learn and its
 # eight chapters, /strategy-chart, /try, /card-counting-practice,

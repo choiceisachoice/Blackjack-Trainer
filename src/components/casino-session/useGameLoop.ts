@@ -48,6 +48,7 @@ import { voidOpenHand } from '../../engine/casino-session/session-snapshot'
 import { useLiveSessionStore } from '../../store/live-session-store'
 import { useAuthStore, isSupabaseConfigured } from '../../store/auth-store'
 import { recordCasinoSession, registerOpenTable } from './record-session'
+import type { InsuranceBet } from './InsuranceChip'
 
 /**
  * The table as it is kept on the device: the id it is saved and recorded
@@ -151,6 +152,8 @@ export interface VisibleState {
   selectedBox: number | null
   /** The hand insurance is being offered on, or -1 when it is not. */
   insuranceBox: number
+  /** Each box's side bet this round, as it lies on the felt; empty until one is answered. */
+  insuranceBets: InsuranceBet[]
   /** What insuring that hand costs, after the hands already insured; 0 when nothing is left to pay it with. */
   insuranceCost: number
   /**
@@ -395,6 +398,7 @@ export function useGameLoop(
   const [handInfo, setHandInfo] = useState<HandInfo[]>([{ box: 0, split: false }])
   const [boxes, setBoxesState] = useState(1)
   const [boxSettlements, setBoxSettlements] = useState<{ result: HandOutcome; profit: number }[]>([])
+  const [insuranceBets, setInsuranceBets] = useState<InsuranceBet[]>([])
   const [handSettlements, setHandSettlements] = useState<{ result: HandOutcome; profit: number }[]>([])
 
   const [rcInput, setRcInput] = useState('')
@@ -489,6 +493,7 @@ export function useGameLoop(
     setHandInfo([{ box: 0, split: false }])
     handInfoRef.current = [{ box: 0, split: false }]
     setBoxSettlements([])
+    setInsuranceBets([])
     setHandSettlements([])
     setHandDoubled(new Set())
     setCountFeedback(null)
@@ -1532,6 +1537,7 @@ export function useGameLoop(
     setHandInfo(dealtInfo)
     handInfoRef.current = dealtInfo
     setBoxSettlements([])
+    setInsuranceBets([])
     setHandSettlements([])
     setActive(0)
     advancedFromRef.current = new Set()
@@ -1735,6 +1741,9 @@ export function useGameLoop(
     const taken = [...insuranceTakenRef.current]
     taken[asked] = take
     insuranceTakenRef.current = taken
+    // Read before the books move: what each insured hand has put on the felt.
+    const stakes = bets.map((_, b) => (taken[b] ? engine.insuranceCost(bets, taken, b) : 0))
+    setInsuranceBets(stakes.map(stake => ({ stake, outcome: null })))
     if (asked + 1 < boxCount) {
       applyInsuranceBox(asked + 1)
       return
@@ -1762,6 +1771,7 @@ export function useGameLoop(
     )
     for (const net of nets) engine.updateHumanBankroll(net)
     insuranceNetsRef.current = nets
+    setInsuranceBets(stakes.map(stake => ({ stake, outcome: dealerHasBJ ? 'win' : 'loss' })))
     // A side bet is settled the moment the dealer checks, and stays settled
     // if the hand is then lost to a reload.
     persist()
@@ -2273,6 +2283,7 @@ export function useGameLoop(
     freeSeats: engineRef.current?.getFreeSeats() ?? [config.playerSeatIndex],
     selectedBox,
     insuranceBox,
+    insuranceBets,
     insuranceCost: insuranceBox >= 0 ? (engineRef.current?.insuranceCost(boxBets, insuranceTakenRef.current, insuranceBox) ?? 0) : 0,
     humanSettlement,
     showInsurance,

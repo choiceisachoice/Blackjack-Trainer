@@ -306,14 +306,14 @@ export function LandingPage() {
           {/* Like the chart beside it: the claim, and the free drill that
               lets a visitor try it before signing up. */}
           <Link to="/card-counting-practice" data-testid="strip-practice"
-            className="underline decoration-gold/40 underline-offset-4 hover:text-content hover:decoration-gold">
+            className="relative after:absolute after:inset-x-0 after:-inset-y-2.5 underline decoration-gold/40 underline-offset-4 hover:text-content hover:decoration-gold">
             <b className="text-content font-semibold">Hi-Lo</b> {t('landing.tag.counting')}
           </Link>
           {/* The one item in the strip that is also a free tool: it opens
               the public chart, so a visitor can check the claim before
               signing up — and the chart page gets a link from the front. */}
           <Link to="/strategy-chart" data-testid="strip-strategy-chart"
-            className="underline decoration-gold/40 underline-offset-4 hover:text-content hover:decoration-gold">
+            className="relative after:absolute after:inset-x-0 after:-inset-y-2.5 underline decoration-gold/40 underline-offset-4 hover:text-content hover:decoration-gold">
             <b className="text-content font-semibold">{t('landing.hero.chipStrategy')}</b> · {t('landing.tag.freeChart')}
           </Link>
           <span><b className="text-content font-semibold">Illustrious 18</b> + Fab 4</span>

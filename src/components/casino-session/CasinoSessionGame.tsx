@@ -664,6 +664,7 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
         boxBets={state.boxBets}
         selectedBox={state.selectedBox}
         insuranceBox={state.insuranceBox}
+        insuranceBets={state.insuranceBets}
         boxSeats={state.boxSeats}
         onSelectBox={multiHand ? actions.selectBox : undefined}
         onCloseBox={actions.closeBox}

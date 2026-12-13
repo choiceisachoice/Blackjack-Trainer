@@ -283,14 +283,14 @@ export function CasinoSessionTracker() {
                 onChange={e => setOnboardingBankroll(e.target.value)}
                 placeholder={exampleBankroll()}
                 data-testid="onboarding-bankroll-input"
-                className="w-28 h-9 pl-6 pr-2 tabular-nums"
+                className="w-28 h-9 [@media(pointer:coarse)]:h-11 pl-6 pr-2 tabular-nums"
               />
             </span>
             <button
               type="submit"
               data-testid="start-tracking-btn"
               disabled={!valid}
-              className="h-9 px-3 rounded-lg text-xs font-semibold text-content/80 bg-contrast/8 border border-contrast/15 hover:bg-contrast/12 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-9 [@media(pointer:coarse)]:h-11 px-3 rounded-lg text-xs font-semibold text-content/80 bg-contrast/8 border border-contrast/15 hover:bg-contrast/12 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {t('tracker.intro.setBankroll')}
             </button>

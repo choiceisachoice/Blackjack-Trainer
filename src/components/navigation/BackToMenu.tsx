@@ -41,7 +41,7 @@ export function BackToMenu() {
       <button
         onClick={() => { if (requestLeave('home')) setMode('home') }}
         data-testid="back-to-menu"
-        className="glow-hover group inline-flex items-center gap-2 pl-2.5 pr-3.5 h-9 rounded-lg
+        className="glow-hover group relative after:absolute after:inset-x-0 after:-inset-y-1 inline-flex items-center gap-2 pl-2.5 pr-3.5 h-9 rounded-lg
           border border-contrast/15 bg-contrast/5 text-sm font-medium text-content/80
           hover:text-gold hover:border-gold/40 hover:bg-gold/10 transition-colors cursor-pointer"
       >

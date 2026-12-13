@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Trans, useTranslation } from 'react-i18next'
 import { Check, CornerDownLeft, Minus, Plus, RotateCcw, Undo2, X } from 'lucide-react'
-import { Chip, ChipStack } from '../casino-session/Chip'
+import { Chip } from '../casino-session/Chip'
+import { chipBreakdown, chipColor } from '../casino-session/helpers'
 import { DiscardTray, ShoeHousing } from '../table/ShoeProgress'
 import { LiveStatus } from '../common/LiveStatus'
 import { SpeedFelt } from './SpeedFelt'
@@ -12,8 +13,9 @@ import { BET_CHIPS, BET_CAP, betReason, cleanTcInput, money, num, parseTcInput, 
 
 /**
  * The Bet Spread question as a table: the shoe and the discard tray, the
- * count the question gives, the table minimum printed on the cloth, the
- * betting circle and a rack of chips to build the bet with.
+ * count the question gives, the table's limit sign, the betting circle and a
+ * rack of chips to build the bet with. The circle takes all the room the felt
+ * has left: the bet is the one thing this drill is about.
  *
  * Once the bet is placed the same felt answers: the bet stays in its circle,
  * the right bet is put down beside it when it differs, and one line under
@@ -23,8 +25,7 @@ import { BET_CHIPS, BET_CAP, betReason, cleanTcInput, money, num, parseTcInput, 
  *
  * Productive throughout: a question every few seconds, chips clicked dozens
  * of times a round. A chip placed simply joins the stack (its sound says it
- * landed); the right bet rises into its circle with the casino table's own
- * stack entrance (`ChipStack`, 280 ms); the verdict rises 8 px over 200 ms
+ * landed); the right bet is simply put down in its circle; the verdict rises 8 px over 200 ms
  * (Carbon's productive entrance, transform only, as in Flashcards); the line
  * round the felt is a 150 ms opacity change. With reduced motion nothing
  * travels — everything is simply in its place.
@@ -71,32 +72,119 @@ function Plaque({ label, value, testId, tone = 'gold' }: { label: string; value:
 }
 
 /**
+ * The table's limit sign, as it stands on a real table: an ivory card with a
+ * band in the colour of the minimum's chip. The minimum is the unit of every
+ * answer and changes with every question; as small print above the circle it
+ * was the figure people missed.
+ */
+function LimitSign({ minimum, className = '' }: { minimum: number; className?: string }) {
+  const { t } = useTranslation()
+  const color = chipColor(minimum)
+  return (
+    <div
+      className={`flex flex-col items-stretch overflow-hidden rounded-xl sm:rounded-2xl bg-[#f7f1e1] text-center
+        shadow-[0_0_0_2px_rgba(236,200,115,.9),0_10px_26px_-8px_rgba(0,0,0,0.85)] ${className}`}
+      data-testid="limit-sign"
+    >
+      <span
+        className="px-2.5 py-1 sm:px-4 short:py-0.5 text-[0.5625rem] sm:text-[0.6875rem] font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.16em] whitespace-nowrap"
+        style={{ background: color.fill, color: color.ink }}
+      >
+        {t('training.bet.tableMinimum')}
+      </span>
+      <span className="px-2.5 pt-1 pb-1.5 sm:px-4 sm:pb-2 short:py-0.5 text-2xl sm:text-4xl lg:text-5xl [@media(max-height:820px)]:lg:text-4xl short:text-xl font-black leading-none tabular-nums text-[#17130a]" data-testid="table-min">
+        {money(minimum)}
+      </span>
+    </div>
+  )
+}
+
+/** Room under each circle for its caption, in px. */
+const CAPTION_ROOM = 34
+/** Two circles narrower than this set label and amount on two lines, or the captions meet. */
+const WIDE_CAPTION = 210
+/** Space between the two circles of a wrong answer, in px. */
+const CIRCLE_GAP = 16
+/** Chips drawn at most; a taller stack tells nobody more. */
+const MAX_STACK = 6
+/** How far each chip of a stack stands above the one under it, of its diameter. */
+const CHIP_RISE = 0.11
+
+/** The width and height of an element, followed as it changes; 0 × 0 without layout. */
+function useBoxSize() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => setSize(prev => {
+      const next = { w: el.clientWidth, h: el.clientHeight }
+      return prev.w === next.w && prev.h === next.h ? prev : next
+    })
+    read()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(read)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, size] as const
+}
+
+/**
+ * The bet as one big stack in the middle of its circle, the amount on the top
+ * chip. Sized so that the tallest stack still stands inside the circle: the
+ * chips never change size while a bet is built.
+ */
+function BigStack({ amount, diameter }: { amount: number; diameter: number }) {
+  const chips = chipBreakdown(amount).slice(0, MAX_STACK)
+  const size = Math.round((diameter * 0.94) / (1 + CHIP_RISE * (MAX_STACK - 1)))
+  const rise = Math.round(size * CHIP_RISE)
+  return (
+    <div className="relative" style={{ width: size, height: size + rise * Math.max(0, chips.length - 1) }} data-testid="bet-stack">
+      {chips.map((value, i) => (
+        <div
+          key={i}
+          className="absolute left-0 rounded-full"
+          style={{ bottom: i * rise, boxShadow: `0 ${Math.max(2, Math.round(size * 0.025))}px 0 rgba(0,0,0,.5), 0 ${Math.round(size * 0.05)}px ${Math.round(size * 0.1)}px rgba(0,0,0,.4)` }}
+        >
+          <Chip value={value} size={size} label={i === chips.length - 1 ? money(amount) : undefined} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
  * A betting circle printed on the felt, with the chips in it and the amount
  * under it. `ring` colours the circle once the answer is in.
  */
-function BetCircle({ amount, caption, ring = 'plain', testId, children }: {
+function BetCircle({ amount, diameter, caption, hint, stacked = false, ring = 'plain', testId }: {
   amount: number
-  caption: ReactNode
+  diameter: number
+  caption?: ReactNode
+  /** Said inside the circle while it is empty. */
+  hint?: string
+  /** Label and amount on two lines, for a circle narrower than the one line. */
+  stacked?: boolean
   ring?: 'plain' | 'right' | 'wrong'
   testId?: string
-  children?: ReactNode
 }) {
-  const border = ring === 'right' ? 'border-success/80' : ring === 'wrong' ? 'border-error/80' : 'border-gold-bright/45'
+  const border = ring === 'right' ? 'border-success' : ring === 'wrong' ? 'border-error' : 'border-gold-bright/60'
   return (
-    <div className="flex flex-col items-center gap-1 min-w-0" data-testid={testId}>
+    <div className="flex flex-col items-center min-w-0" data-testid={testId}>
       <div
-        className={`relative grid place-items-end justify-center rounded-full border-2 ${border}
-          w-[6.5rem] h-[6.5rem] compact:w-[5.5rem] compact:h-[5.5rem] sm:w-32 sm:h-32 short:w-[5.25rem] short:h-[5.25rem]
-          [@media(max-height:820px)]:lg:w-28 [@media(max-height:820px)]:lg:h-28 pb-3 short:pb-2
-          bg-[radial-gradient(circle,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0)_70%)] transition-colors duration-150`}
+        className={`grid place-items-center shrink-0 rounded-full border-[3px] sm:border-4 ${border}
+          bg-[radial-gradient(circle,rgba(0,0,0,0.2)_0%,rgba(0,0,0,0.06)_70%)] transition-colors duration-150`}
+        style={{ width: diameter, height: diameter }}
+        data-testid="bet-circle"
       >
-        {/* The stack stands on the circle's lower half, as on a table seen from the seat. */}
-        <div className="[zoom:0.85] compact:[zoom:0.72] sm:[zoom:1] short:[zoom:0.72]">
-          <ChipStack amount={amount} size={52} bare />
-        </div>
-        {children}
+        {amount > 0
+          ? <BigStack amount={amount} diameter={diameter} />
+          : hint && (
+            <span className="max-w-[76%] text-center text-balance leading-tight font-bold text-gold-bright/60" style={{ fontSize: Math.max(11, Math.min(24, Math.round(diameter * 0.06))) }}>{hint}</span>
+          )}
       </div>
-      <span className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-gold-bright/70 whitespace-nowrap">{caption}</span>
+      <span className={`flex items-center ${stacked ? 'flex-col leading-tight' : ''} text-[0.6875rem] sm:text-sm short:text-[0.625rem] font-bold uppercase tracking-[0.12em] sm:tracking-[0.16em] short:tracking-normal whitespace-nowrap`} style={{ height: CAPTION_ROOM }}>{caption}</span>
     </div>
   )
 }
@@ -314,20 +402,27 @@ export function BetFelt(props: BetFeltProps) {
   const inShoe = Math.round(q.shoeDecks * 52)
   // The cut card stays inside the cards that are left: at 1 deck the shoe is
   // past a 75% cut, and a marker drawn outside the block reads as a fault.
+  // The circle is as large as the felt allows; two stand side by side when
+  // the right bet is put down next to a wrong one.
+  const [area, room] = useBoxSize()
+  const circles = answered && !betOk ? 2 : 1
+  const diameter = Math.max(72, Math.floor(Math.min(room.h - CAPTION_ROOM, (room.w - (circles - 1) * CIRCLE_GAP) / circles)))
+  const stacked = circles === 2 && diameter > 0 && diameter < WIDE_CAPTION
   const penetration = q.shoeDecks <= 1.5 ? 1 - (q.shoeDecks * 0.5) / 6 : 0.75
 
   return (
     <SpeedFelt verdict={answered ? answer.correct : null} testId="bet-felt">
       <div
-        className="relative flex-1 min-h-0 grid gap-x-3 sm:gap-x-6 gap-y-2 sm:gap-y-3 [@media(max-height:820px)]:lg:gap-y-2
-          grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_minmax(0,1fr)_auto]
-          [grid-template-areas:'discard_._shoe'_'count_count_count'_'entry_entry_entry'_'bet_bet_bet'_'rack_rack_rack']
-          sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:grid-rows-[auto_auto_minmax(0,1fr)_auto]
-          sm:[grid-template-areas:'discard_count_shoe'_'entry_entry_entry'_'bet_bet_bet'_'rack_rack_rack']
-          2xl:grid-cols-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] 2xl:grid-rows-[auto_minmax(0,1fr)_auto]
-          2xl:[grid-template-areas:'discard_count_entry_shoe'_'bet_bet_bet_bet'_'rack_rack_rack_rack']
-          max-lg:short:gap-y-1.5 max-lg:short:gap-x-4 max-lg:short:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] max-lg:short:grid-rows-[auto_minmax(0,1fr)_auto]
-          max-lg:short:[grid-template-areas:'count_bet'_'entry_bet'_'rack_bet']"
+        // Upright, the givens stand in rows over the circle. From lg on they
+        // stand at its sides — the counts left, the limit sign right — so the
+        // circle has the felt's whole height.
+        className="relative flex-1 min-h-0 grid gap-x-3 sm:gap-x-5 gap-y-2 sm:gap-y-3 [@media(max-height:820px)]:lg:gap-y-2
+          grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_auto_auto_minmax(0,1fr)_auto]
+          [grid-template-areas:'discard_sign_shoe'_'count_count_count'_'entry_entry_entry'_'bet_bet_bet'_'rack_rack_rack']
+          lg:grid-cols-[12rem_minmax(0,1fr)_12rem] lg:grid-rows-[auto_auto_minmax(0,1fr)_auto]
+          lg:[grid-template-areas:'discard_bet_shoe'_'count_bet_sign'_'count_bet_entry'_'rack_rack_rack']
+          max-lg:short:gap-y-1.5 max-lg:short:gap-x-2 max-lg:short:grid-cols-[auto_auto_minmax(0,1fr)] max-lg:short:grid-rows-[auto_minmax(0,1fr)_auto]
+          max-lg:short:[grid-template-areas:'count_sign_bet'_'entry_entry_bet'_'rack_rack_bet']"
         data-question-type={q.type}
       >
         {/* The rail: discard tray left, shoe right, as at the casino table. On a
@@ -340,7 +435,7 @@ export function BetFelt(props: BetFeltProps) {
         </div>
 
         {/* What the question gives. */}
-        <div className="[grid-area:count] self-start flex flex-row flex-wrap items-start justify-center gap-2 sm:gap-3 short:gap-1.5 min-w-0" data-testid="bet-count">
+        <div className="[grid-area:count] self-start flex flex-row flex-wrap lg:flex-col items-start lg:items-stretch justify-center gap-2 sm:gap-3 short:gap-1.5 min-w-0" data-testid="bet-count">
           {fromRc ? (
             <>
               <Plaque label={t('training.bet.runningCount')} value={signed(q.rc)} testId="running-count" />
@@ -351,37 +446,38 @@ export function BetFelt(props: BetFeltProps) {
             <Plaque label={t('training.flash.trueCount')} value={signed(q.tc)} testId="true-count" />
           )}
         </div>
+        <LimitSign minimum={q.tableMin} className={`[grid-area:sign] self-start justify-self-center lg:justify-self-stretch ${answered ? 'compact:hidden max-lg:short:hidden' : ''}`} />
 
         {/* The type-C count, asked on the felt; answered, what became of it. */}
         {q.type === 'C' && (
-          <div className="[grid-area:entry] self-center 2xl:self-start justify-self-center min-w-0 2xl:max-w-[13rem]">
+          <div className="[grid-area:entry] self-center lg:self-start justify-self-center min-w-0 lg:pt-2">
             {answered ? <TcResult answer={answer} /> : <TcEntry value={tcAnswer} onChange={onTcAnswer} />}
           </div>
         )}
 
-        {/* The betting area: the table minimum printed on the cloth, the circle. */}
-        <div className="[grid-area:bet] min-h-0 flex flex-col items-center justify-center gap-2 short:gap-1">
-          <p className={`${answered ? 'compact:hidden' : ''} flex items-baseline gap-2 text-gold-bright/80 whitespace-nowrap`}>
-            <span className="text-[0.6875rem] sm:text-xs font-bold uppercase tracking-[0.22em]">{t('training.bet.tableMinimum')}</span>
-            <span className="text-xl sm:text-2xl short:text-lg font-extrabold tabular-nums text-gold-bright" data-testid="table-min">{money(q.tableMin)}</span>
-          </p>
-          <div className="flex items-end justify-center gap-6 sm:gap-12 short:gap-4">
+        {/* The betting circle, over all the felt that is left. The content is
+            laid out absolutely: it is sized from this box and must not size it. */}
+        <div ref={area} className="[grid-area:bet] relative min-h-[7rem] short:min-h-0 min-w-0" data-testid="bet-area">
+          <div className="absolute inset-0 flex items-center justify-center" style={{ gap: CIRCLE_GAP }}>
             <BetCircle
               amount={answered ? answer.bet : bet}
+              diameter={diameter}
+              stacked={stacked}
               ring={answered ? (betOk ? 'right' : 'wrong') : 'plain'}
               testId="your-bet"
-              caption={
-                answered || bet > 0
-                  ? <><span className="text-content/70">{t('training.bet.yourBet')}</span> <b className={`text-sm tabular-nums tracking-normal ${answered ? (betOk ? 'text-success' : 'text-error') : 'text-content'}`}>{money(answered ? answer.bet : bet)}</b></>
-                  : <span className="text-content/55">{t('training.bet.chipsBelow')}</span>
-              }
+              hint={t('training.bet.chipsBelow')}
+              caption={(answered || bet > 0) && (
+                <><span className="text-content/75">{t('training.bet.yourBet')}</span> <b className={`ml-1.5 text-base sm:text-xl short:text-sm tabular-nums tracking-normal ${answered ? (betOk ? 'text-success' : 'text-error') : 'text-content'}`}>{money(answered ? answer.bet : bet)}</b></>
+              )}
             />
             {answered && !betOk && (
               <BetCircle
                 amount={q.correctBet}
+                diameter={diameter}
+                stacked={stacked}
                 ring="right"
                 testId="right-bet"
-                caption={<><span className="text-content/70">{t('training.bet.rightBet')}</span> <b className="text-sm tabular-nums tracking-normal text-success">{money(q.correctBet)}</b></>}
+                caption={<><span className="text-content/75">{t('training.bet.rightBet')}</span> <b className="ml-1.5 text-base sm:text-xl short:text-sm tabular-nums tracking-normal text-success">{money(q.correctBet)}</b></>}
               />
             )}
           </div>

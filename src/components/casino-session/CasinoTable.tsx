@@ -9,6 +9,7 @@ import { TableLegend } from './TableLegend'
 import { FeltPrint } from './FeltPrint'
 import { ShoeHousing, DiscardTray } from '../table/ShoeProgress'
 import { DealFrom } from './CardComponents'
+import type { InsuranceBet } from './InsuranceChip'
 import { dealOrigin, dealerRest, dealerRoom, seatRest, shoeMouth } from './deal-origin'
 import { fitTable, fitStackedTable, isStackedBox, tableMinWidth, visibleForBox, stackedBotZoom, labelZoomFor, LABEL_ZOOM_MAX, STACKED_RAIL_ZOOM, TABLE_DESIGN, TABLE_MAX_SCALE, type TableFit, type BotStatus, type GameStep, type HandInfo } from './helpers'
 
@@ -150,6 +151,8 @@ interface CasinoTableProps {
   selectedBox?: number | null
   /** The box insurance is being asked for, or -1. */
   insuranceBox?: number
+  /** Each box's insurance as it lies on the felt, by box. */
+  insuranceBets?: InsuranceBet[]
   /** The seat each of the player's boxes lies on; the player's seat and its neighbours when omitted. */
   boxSeats?: number[]
   /** While betting: pick a box, take one away, open one on a free seat. */
@@ -206,6 +209,7 @@ export function CasinoTable({
   boxBets,
   selectedBox = null,
   insuranceBox = -1,
+  insuranceBets,
   boxSeats,
   onSelectBox,
   onCloseBox,
@@ -459,6 +463,7 @@ export function CasinoTable({
                     humanVisibleCards={humanVisibleCards >= 999 ? 999 : visibleForBox(humanVisibleCards, box, boxCount)}
                     activeHandIndex={boxHands.length > 1 ? activeHere : 0}
                     currentBet={boxBets?.[box] ?? currentBet}
+                    insurance={insuranceBets?.[box]}
                     pick={gameStep === 'betting' && onSelectBox ? {
                       index: box,
                       selected: selectedBox === box,

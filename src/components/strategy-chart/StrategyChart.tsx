@@ -340,7 +340,7 @@ export function StrategyChart({
               key={label}
               onClick={() => setH17(isH17)}
               aria-pressed={h17 === isH17}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors
+              className={`px-3 py-1.5 [@media(pointer:coarse)]:min-h-10 rounded-md text-xs font-semibold cursor-pointer transition-colors
                 ${h17 === isH17 ? 'bg-gold text-on-gold' : 'text-content/60 hover:text-content'}`}
             >
               {label}
@@ -354,7 +354,7 @@ export function StrategyChart({
           }}
           aria-pressed={showDeviations}
           data-testid="toggle-deviations"
-          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors
+          className={`inline-flex items-center gap-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-10 rounded-lg text-xs font-semibold border cursor-pointer transition-colors
             ${showDeviations ? 'bg-gold/20 text-gold border-gold/40' : 'bg-contrast/5 text-content/50 border-contrast/10 hover:text-content/70'}`}
         >
           {isPro

@@ -5,7 +5,7 @@
     "continue": "Continuer",
     "loading": "Chargement…",
     "language": "Langue",
-    "backToHome": "Retour à l'accueil",
+    "backToHome": "Retour à l’accueil",
     "close": "Fermer",
     "welcome": "Bienvenue",
     "welcomeBack": "Bon retour",
@@ -32,7 +32,7 @@
   },
   "nav": {
     "home": "Accueil",
-    "backToApp": "Retour à l'application",
+    "backToApp": "Retour à l’application",
     "modes": {
       "speedDrill": "Vitesse",
       "deviationTraining": "Cartes",
@@ -88,12 +88,12 @@
     "proPaymentDue": "Pro — paiement en attente",
     "proCancelled": "Pro — résiliée",
     "renewsOn": "Se renouvelle le",
-    "accessEndsOn": "L'accès prend fin le",
-    "trialEnds": "Fin de l'essai",
+    "accessEndsOn": "L’accès prend fin le",
+    "trialEnds": "Fin de l’essai",
     "paymentDueBy": "Paiement dû avant le",
-    "upgradeHint": "Passez à Pro pour débloquer la table de casino, les déviations et l'analyse complète.",
-    "proEndsNotice": "À la fin de l'accès, les modes Pro se ferment — table de casino, écart de mises, estimation des jeux et outils de bankroll. Une session mise en pause pour la finir plus tard ne sera plus accessible après cette date.",
-    "manageSubscription": "Résilier ou modifier l'abonnement",
+    "upgradeHint": "Passez à Pro pour débloquer la table de casino, les déviations et l’analyse complète.",
+    "proEndsNotice": "À la fin de l’accès, les modes Pro se ferment — table de casino, écart de mises, estimation des jeux et outils de bankroll. Une session mise en pause pour la finir plus tard ne sera plus accessible après cette date.",
+    "manageSubscription": "Résilier ou modifier l’abonnement",
     "comparePlans": "Comparer les formules →",
     "sectionAccount": "COMPTE",
     "backToApp": "Retour à l’app",
@@ -144,7 +144,7 @@
     "avatarLockedAchievement": "Se débloque avec le succès : {{name}}",
     "avatarGroupBase": "À vous dès le départ",
     "avatarGroupLevels": "Une par niveau",
-    "avatarGroupAchievements": "Pour les succès les plus durs",
+    "avatarGroupAchievements": "Pour les succès les plus difficiles",
     "avatarUnlockedCount": "{{n}} sur {{total}} débloquées",
     "adminAnalytics": "Statistiques du site",
     "downloadFormat": {
@@ -160,7 +160,7 @@
       "button": "Se rétracter du contrat",
       "scope": "Pour les clients résidant dans l’UE/l’EEE, 14 jours à compter de la conclusion du contrat",
       "formTitle": "Se rétracter du contrat",
-      "formIntro": "Vérifiez vos données. « Confirmer la rétractation » vous rétracte du contrat ci-dessous ; nous accusons réception immédiatement par e-mail.",
+      "formIntro": "Vérifiez vos données. En cliquant sur « Confirmer la rétractation », vous vous rétractez du contrat ci-dessous ; nous accusons réception immédiatement par e-mail.",
       "name": "Votre nom",
       "contract": "Contrat",
       "contractValue": "Blackjack Trainer Pro, {{plan}}, depuis le {{date}}",
@@ -190,7 +190,7 @@
     }
   },
   "pricing": {
-    "vatNote": "Prix final · TVA suisse de {{rate}}% incluse en Suisse",
+    "vatNote": "Prix final · TVA suisse de {{rate}} % incluse en Suisse",
     "monthly": "Mensuel",
     "yearly": "Annuel",
     "perMonth": "/mois",
@@ -203,14 +203,14 @@
     "bestValue": "MEILLEUR PRIX",
     "startFree": "Commencer gratuitement",
     "goPro": "Passer à Pro →",
-    "saveAgainstMonthly": "Économisez {{amount}} — {{percent}}% de moins qu'au mois",
+    "saveAgainstMonthly": "Économisez {{amount}} — {{percent}} % de moins qu’au mois",
     "flexibleCancel": "Flexible — résiliable à tout moment",
-    "flexibleSwitch": "Flexible — passez à l'annuel quand vous voulez",
+    "flexibleSwitch": "Flexible — passez à l’annuel quand vous voulez",
     "secureCheckout": "Paiement sécurisé par Stripe. Résiliable à tout moment depuis votre compte. Facturé par Impact Trading & Consulting GmbH (Suisse), la société derrière Blackjack Trainer.",
-    "everythingInFree": "Tout le gratuit, plus :",
+    "everythingInFree": "Tout ce qui est gratuit, plus :",
     "goProPrice": "Passer à Pro — {{price}}",
     "atCheckout": "Prix affiché au moment du paiement",
-    "perMonthEquiv": "= {{amount}} par mois · {{percent}}% de moins qu’au mois",
+    "perMonthEquiv": "= {{amount}} par mois · {{percent}} % de moins qu’au mois",
     "cancelInAccount": "Résiliable à tout moment depuis votre compte. Facturé par Impact Trading & Consulting GmbH (Suisse), la société derrière Blackjack Trainer.",
     "youSave": "Vous économisez {{amount}}",
     "compareLabel": "en paiement mensuel",
@@ -231,7 +231,7 @@
       "menu": "Menu"
     },
     "hero": {
-      "subtitle": "Des exercices, les déviations, une vraie table de casino et l’analyse qui montre exactement où votre avantage fuit — tout pour rendre le comptage automatique.",
+      "subtitle": "Des exercices, les déviations, une vraie table de casino et l’analyse qui montre exactement où vous perdez votre avantage — tout pour rendre le comptage automatique.",
       "ctaStart": "Commencer gratuitement →",
       "ctaOpen": "Ouvrir l’app →",
       "ctaSeePro": "Ce que Pro débloque",
@@ -248,11 +248,11 @@
     "steps": {
       "heading": "Apprendre. S’entraîner. Jouer.",
       "s1title": "Apprendre le système",
-      "s1body": "Les valeurs Hi-Lo, la conversion en true count, la stratégie de base et les déviations qui comptent — sans mur de jargon.",
+      "s1body": "Les valeurs Hi-Lo, la conversion en true count, la stratégie de base et les déviations qui comptent — sans jargon inutile.",
       "s2title": "S’entraîner jusqu’au réflexe",
       "s2body": "Comptage chronométré, cartes mémo et estimation des jeux, jusqu’à ce que les chiffres viennent sans y penser.",
       "s3title": "Jouer à la table",
-      "s3body": "Installez-vous à une vraie session de casino, jouez l’écart de mises, prenez les déviations — et laissez l’analyse trouver vos failles."
+      "s3body": "Installez-vous à une vraie session de casino, variez vos mises, appliquez les déviations — et laissez l’analyse trouver vos failles."
     },
     "pricingIntro": {
       "eyebrow": "TARIFS",
@@ -263,7 +263,7 @@
       "eyebrow": "BON À SAVOIR",
       "heading": "Vos questions, nos réponses.",
       "q1": "Dois-je payer pour commencer ?",
-      "a1": "Non. Créez un compte et la formule gratuite vous donne Vitesse, les cartes mémo, les bases du tableau de stratégie et vos propres analyses — de quoi apprendre réellement le comptage. Passez à Pro quand vous voudrez la table en direct et les déviations.",
+      "a1": "Non. Créez un compte et la formule gratuite vous donne le Speed Drill, les cartes mémo, les bases du tableau de stratégie et vos propres analyses — de quoi apprendre réellement le comptage. Passez à Pro quand vous voudrez la vraie table et les déviations.",
       "q2": "Le comptage de cartes est-il légal ?",
       "a2": "Compter dans sa tête est légal : c’est de la réflexion. Ceci est un outil d’entraînement pour affûter cette compétence. Les casinos sont des entreprises privées qui fixent leurs propres règles, alors jouez de manière responsable.",
       "q3": "Quel système enseignez-vous ?",
@@ -272,7 +272,7 @@
       "a4": "Oui. Vous gérez ou résiliez votre abonnement vous-même depuis votre compte à tout moment — vous conservez Pro jusqu’à la fin de la période payée."
     },
     "closing": {
-      "eyebrow": "Prêt quand vous l’êtes",
+      "eyebrow": "À vous de jouer",
       "title": "Transformez le comptage en un avantage que vous ressentez.",
       "seePro": "Voir Pro"
     },
@@ -290,23 +290,23 @@
       "featuresEyebrow": "Tout dans un seul entraîneur",
       "featuresTitle": "Tout pour <1>devenir vraiment bon</1>.",
       "howEyebrow": "Comment ça marche",
-      "featuresSub": "Pas des cartes mémo hors sol — un parcours complet, du maintien du compte à la vraie table, jusqu’à lire vos propres failles."
+      "featuresSub": "Pas des cartes mémo hors sol — un parcours complet, du suivi du compte à la vraie table, jusqu’à l’analyse de vos propres failles."
     },
     "showcase": {
       "freeLabel": "Gratuit",
       "proLabel": "Pro",
       "freeHead": "Apprendre le comptage pour de vrai.",
       "freeSub": "Sans carte bancaire — et vraiment de quoi construire la compétence.",
-      "proHead": "Emmenez-le à la table.",
+      "proHead": "Passez à la table.",
       "proSub": "Là où le comptage cesse d’être un exercice et devient un vrai avantage.",
-      "t1title": "Vitesse & cartes mémo",
+      "t1title": "Speed Drill & cartes mémo",
       "t1body": "Tenez le running count sous pression, et travaillez chaque main de stratégie de base jusqu’au réflexe.",
       "t2title": "Des statistiques qui ne flattent pas",
       "t2body": "Votre précision et vos résultats de session, sans fard — Pro ajoute la courbe, la carte de chaleur et vos mains les plus faibles.",
-      "t3title": "Niveaux & trophées",
-      "t3body": "Près de 100 objectifs et un parcours de 25 niveaux qui vous mènent de la première main au vrai jeu d’avantage.",
+      "t3title": "Niveaux & succès",
+      "t3body": "Près de 100 objectifs et un parcours de 25 niveaux qui vous mènent de la première main à un vrai avantage sur la banque.",
       "t4title": "Session de casino complète",
-      "t4body": "Une vraie table de feutre multi-places — bots, séparations, doubles, paiements et règle du 17 souple. Au plus près de la fosse.",
+      "t4body": "Un vrai tapis à plusieurs places — bots, séparations, doubles, paiements et règle du 17 souple. Au plus près du vrai casino.",
       "t5title": "Les déviations sur le tableau",
       "t5body": "Illustrious 18 et Fab 4 superposés au tableau de stratégie, avec le seuil de true count pour chaque coup.",
       "t6title": "Outils de bankroll",
@@ -319,10 +319,10 @@
     "manifesto": {
       "eyebrow": "Pourquoi les compteurs gagnent",
       "p1": "Le comptage n’est pas un système secret, ni une astuce que les casinos auraient ratée. C’est un avantage petit et mesurable — un ou deux pour cent — qui n’apparaît qu’au bout de centaines de mains, et seulement si vous le jouez parfaitement.",
-      "p2": "Cela veut dire tenir le compte pendant que la table parle, appliquer la stratégie de base exactement même fatigué, et dimensionner vos mises selon ce que le sabot dit vraiment. Rien de tout cela n’est un savoir qui se lit une fois. C’est un réflexe, et les réflexes se travaillent.",
+      "p2": "Cela veut dire tenir le compte pendant que la table parle, appliquer la stratégie de base exactement même fatigué, et adapter vos mises à ce que le sabot dit vraiment. Rien de tout cela n’est un savoir qui se lit une fois. C’est un réflexe, et les réflexes se travaillent.",
       "p3": "C’est toute la raison d’être de cet entraîneur.",
       "phrases": [
-        "Faites pencher les probabilités.",
+        "Mettez les chances de votre côté.",
         "Comptez les cartes. Battez la banque.",
         "Là où la discipline bat la chance.",
         "Maîtrisez le Hi-Lo. Maîtrisez le sabot.",
@@ -330,11 +330,11 @@
         "Voyez le true count. Saisissez l’instant.",
         "La banque gagne toujours — jusqu’à ce que vous comptiez.",
         "Misez gros quand le sabot chauffe.",
-        "Du débutant au joueur d’avantage.",
+        "De débutant à compteur de cartes.",
         "Lisez le sabot comme un pro.",
         "Votre avantage est une compétence, pas un secret.",
         "Aiguisez votre instinct, main après main.",
-        "Pensez en true counts.",
+        "Pensez en true count.",
         "La patience paie — à chaque sabot.",
         "Quand le compte monte, montez la mise.",
         "Petit avantage, joué à la perfection.",
@@ -344,10 +344,10 @@
       ]
     },
     "freeCard": {
-      "l1": "Vitesse & cartes mémo",
+      "l1": "Speed Drill & cartes mémo",
       "l2": "Tableau de stratégie (bases)",
       "l3": "Vos analyses de base",
-      "l4": "Trophées, niveaux & le guide"
+      "l4": "Récompenses, niveaux & le guide"
     },
     "goodToKnow": "Bon à savoir",
     "tag": {
@@ -359,7 +359,7 @@
       "freeChart": "tableau gratuit"
     },
     "visual": {
-      "running": "Courant",
+      "running": "Running",
       "tcStand": "TC ≥ 0 → Rester"
     },
     "brand": "Blackjack Trainer",
@@ -401,11 +401,11 @@
     "signedOutEverywhere": "Vous serez déconnecté partout et devrez vous reconnecter.",
     "minChars": "Utilisez au moins {{min}} caractères.",
     "linkExpiredTitle": "Ce lien a expiré",
-    "linkExpiredBody": "Les liens de réinitialisation ne servent qu'une fois et expirent vite. Demandez-en un nouveau, il arrivera en une minute.",
+    "linkExpiredBody": "Les liens de réinitialisation ne servent qu’une fois et expirent vite. Demandez-en un nouveau, il arrivera en une minute.",
     "checkingLink": "Vérification de votre lien…",
     "oneMoment": "Un instant.",
-    "resetUnavailableTitle": "La réinitialisation du mot de passe n'est pas disponible ici",
-    "resetUnavailableBody": "Cette version n'a pas de backend configuré.",
+    "resetUnavailableTitle": "La réinitialisation du mot de passe n’est pas disponible ici",
+    "resetUnavailableBody": "Cette version n’a pas de backend configuré.",
     "captchaFailed": "La vérification anti-robot a échoué. Rechargez la page et réessayez."
   },
   "paywall": {
@@ -413,7 +413,7 @@
     "g2": "À la table",
     "g3": "Votre avantage",
     "g4": "Progression",
-    "r1": "Vitesse & cartes mémo",
+    "r1": "Speed Drill & cartes mémo",
     "r2": "Entraînement à l’écart de mises",
     "r3": "Estimation des jeux",
     "r4": "Session de casino complète — bots, séparations, paiements",
@@ -421,7 +421,7 @@
     "r6": "Déviations Illustrious 18 & Fab 4",
     "r7": "Analyse — tendance, carte de chaleur, radar, mains les plus faibles",
     "r8": "Journal du casino réel",
-    "r9": "Trophées, niveaux & le guide",
+    "r9": "Récompenses, niveaux & le guide",
     "basics": "bases",
     "goProHeading": "Passer à Pro",
     "goProSub": "Débloquez les modes avancés et l’image complète de votre avantage au comptage.",
@@ -506,16 +506,16 @@
       "youSaid": "Vous avez dit {{value}}",
       "toGo": "encore {{n}}",
       "allDealt": "Les {{total}} cartes sont distribuées",
-      "thisRound": "Ce tour",
+      "thisRound": "Cette manche",
       "cards": "Cartes",
       "perCard": "{{s}} s par carte",
       "secondsShort": "{{s}} s",
       "speedHelp": "{{s}} s par carte.",
       "bestTitle": "Votre record · {{speed}}",
       "bestCards": "{{n}} cartes",
-      "bestCaption": "plus long tour sans faute",
-      "bestRounds": "{{exact}} tours exacts sur {{rounds}}",
-      "bestNone": "Pas encore de tour exact à cette vitesse.",
+      "bestCaption": "plus longue manche sans faute",
+      "bestRounds": "{{exact}} manches exactes sur {{rounds}}",
+      "bestNone": "Pas encore de manche exacte à cette vitesse.",
       "bestNew": "Nouveau record",
       "bestOnSetup": "Votre record à cette vitesse : {{n}} cartes comptées sans faute.",
       "entryHint": "Tapez le nombre ou choisissez-le. Entrée valide.",
@@ -537,7 +537,7 @@
       "sitting": "Cette session",
       "slower": "Plus lent",
       "stop": "Arrêter",
-      "sittingEmpty": "Vos tours apparaissent ici.",
+      "sittingEmpty": "Vos manches apparaissent ici.",
       "flipSign": "Changer le signe",
       "pausedTitle": "Manche en pause",
       "pausedBody": "Vous avez quitté la page pendant que les cartes défilaient : cette manche ne compte pas. Elle recommence avec de nouvelles cartes.",
@@ -552,7 +552,7 @@
     },
     "flash": {
       "title": "Cartes mémo",
-      "sub": "Entraînez chaque main — et quand s’en écarter.",
+      "sub": "Travaillez chaque main — et apprenez quand dévier.",
       "levelBasic": "Stratégie de base",
       "levelDeviations": "Déviations",
       "levelMixed": "Mixte",
@@ -564,7 +564,7 @@
       "yourHand": "Votre main",
       "dealerShows": "Le croupier montre",
       "trueCount": "True count",
-      "noSurrender": "Pas d'abandon à cette table",
+      "noSurrender": "Pas d’abandon à cette table",
       "whatDoYouDo": "Que faites-vous ?",
       "insurancePrompt": "Prenez-vous l’assurance ?",
       "insuranceYes": "À TC {{tc}}, <h>prenez l’assurance</h> — à partir de {{index}}, il reste assez de dix pour que ce pari annexe soit rentable.",
@@ -573,7 +573,7 @@
       "chartNoSurrender": "Ligne affichée sans abandon tardif",
       "youChose": "Vous avez choisi <w>{{chosen}}</w>, la bonne réponse était <r>{{right}}</r>.",
       "basicIs": "Stratégie de base : <h>{{action}}</h>.",
-      "deviation": "À TC {{tc}}, <h>{{action}}</h> — une déviation du jeu de base ({{basic}}).",
+      "deviation": "À TC {{tc}}, <h>{{action}}</h> — une déviation par rapport à la stratégie de base ({{basic}}).",
       "noDeviation": "À TC {{tc}}, restez sur la stratégie de base : <h>{{action}}</h> (pas de déviation ici).",
       "focusTitle": "Focus : vos mains les plus faibles",
       "focusSub": "{{count}} mains issues des Analyses. Chaque question porte sur l’une d’elles, avec le compte au-dessus et en dessous de l’index.",
@@ -592,7 +592,7 @@
         "stiffHit": "La carte du croupier est forte (7 à as) et il finit le plus souvent à 17 ou plus. Rester sur {{n}} perd plus que tirer.",
         "twelveHit": "12 contre un 2 ou un 3 est l’exception : le croupier y brûle trop rarement, donc vous tirez.",
         "hardStand": "Avec {{n}}, une carte de plus est trop risquée. Restez.",
-        "hardDouble": "Avec {{n}}, une seule carte donne souvent 19 à 21. Doublez tant que vous êtes devant.",
+        "hardDouble": "Avec {{n}}, une seule carte donne souvent 19 à 21. Doublez tant que l’avantage est pour vous.",
         "hardHit": "{{n}} ne peut pas brûler, mais contre cette carte doubler ne rapporte pas. Tirez simplement.",
         "softDouble": "Une main souple ne brûle pas avec une carte, et la carte du croupier est faible. Doublez.",
         "softStand": "{{n}} souple suffit contre cette carte. Restez.",
@@ -601,7 +601,7 @@
         "splitAlways": "Séparez toujours les as et les 8 : deux nouvelles mains valent mieux qu’une mauvaise.",
         "split": "Contre cette carte, deux mains qui commencent par un {{rank}} gagnent plus qu’une main de {{n}}.",
         "tensStand": "20 est la deuxième meilleure main possible. Ne la séparez jamais.",
-        "fivesAsTen": "Deux 5 font un 10 dur. Jouez-les comme tel.",
+        "fivesAsTen": "Deux 5 font un 10 dur. Jouez-les comme un 10.",
         "pairAsTotal": "Séparer ne rapporte pas contre cette carte. Jouez la main comme un {{n}}.",
         "surrender": "Contre cette carte, cette main perd bien plus d’une fois sur deux. Abandonner vous rend la moitié de la mise."
       },
@@ -610,7 +610,7 @@
     },
     "bet": {
       "title": "Écart de mises",
-      "sub": "Dimensionnez votre mise selon le true count, comme à une vraie table.",
+      "sub": "Réglez votre mise sur le true count, comme à une vraie table.",
       "reference": "Tableau de l’écart de mises",
       "minTag": " (min)",
       "maxTag": " (max)",
@@ -638,12 +638,12 @@
       "youChoseBet": " — vous avez choisi ${{bet}}",
       "spreadOf": "Écart de mises (× ${{min}})",
       "yourBet": "Votre mise",
-      "rightBet": "Correcte",
+      "rightBet": "Bonne mise",
       "placeBet": "Miser {{amount}}",
       "placeEmpty": "Placez des jetons",
       "chipsBelow": "Misez avec les jetons",
       "undo": "Reprendre le dernier jeton",
-      "rampHint": "Une fois la mise placée, la grille se remplit et éclaire le bon palier.",
+      "rampHint": "Une fois la mise placée, l’échelle se remplit et éclaire le bon palier.",
       "keysHint": "Touches : 1–5 jetons · Retour arrière en reprend un · Entrée mise",
       "historySpot": "TC {{tc}} · table à {{min}}",
       "spotRc_one": "RC {{rc}} · {{decks}} jeu",
@@ -698,7 +698,7 @@
     },
     "rail": {
       "speedDrill": {
-        "s1": "Les cartes défilent brièvement.",
+        "s1": "Les cartes défilent rapidement.",
         "s2": "Tenez le running count au fil des cartes.",
         "s3": "Saisissez votre total à la fin.",
         "tip": "Comptez par paires (+2 / 0 / −2) plutôt que carte par carte — bien plus rapide au rythme du casino."
@@ -721,16 +721,16 @@
         "tip": "Une unité jusqu’à un true count de +1, puis doublez à chaque point : 2, 4, 8, 16."
       },
       "deckEstimation": {
-        "s1": "Observez l’épaisseur du sabot de défausse.",
+        "s1": "Observez l’épaisseur de la pile de défausse.",
         "s2": "Estimez les jeux restants.",
         "s3": "Jusqu’à un demi-jeu d’écart, la réponse est juste.",
-        "tip": "Comptez en jeux, pas en cartes — un jeu complet fait ~19 mm dans le sabot de défausse."
+        "tip": "Comptez en jeux, pas en cartes — un jeu complet fait ~19 mm dans le bac de défausse."
       },
       "casinoSession": {
         "s1": "Prenez place et comptez en silence.",
-        "s2": "Dimensionnez chaque mise selon le true count.",
+        "s2": "Réglez chaque mise sur le true count.",
         "s3": "Jouez chaque main — déviations comprises.",
-        "tip": "N’augmentez que lorsque le compte vous est favorable — misez à plat le reste du temps pour rester discret."
+        "tip": "N’augmentez que lorsque le compte vous est favorable — gardez une mise fixe le reste du temps pour rester discret."
       },
       "howItWorks": "Comment ça marche",
       "yourLastRun": "Votre dernière session",
@@ -760,7 +760,7 @@
         "equal": "À égalité avec votre record",
         "below_one": "À {{count}} point de pourcentage de votre record",
         "below_other": "À {{count}} points de pourcentage de votre record",
-        "first": "Votre première manche notée. C’est la marque à battre.",
+        "first": "Votre première manche notée. C’est le score à battre.",
         "short": "Trop peu de réponses pour comparer à votre record de {{previous}}",
         "shortNone": "Trop peu de réponses pour être noté"
       },
@@ -792,8 +792,8 @@
       "moreMisses_other": "et {{count}} autres",
       "again": "Rejouer",
       "back": "Modifier les réglages",
-      "drillMisses_one": "Travailler cet écart",
-      "drillMisses_other": "Travailler ces {{count}} écarts",
+      "drillMisses_one": "Travailler cette déviation",
+      "drillMisses_other": "Travailler ces {{count}} déviations",
       "thisRound": "Cette manche",
       "yourBest": "Votre record",
       "unlocked_one": "{{count}} récompense débloquée",
@@ -824,13 +824,13 @@
       "decks": "Jeux",
       "penetration": "Pénétration",
       "blackjackPays": "Le blackjack paie",
-      "h17": "Le croupier tire à 17 souple (H17)",
+      "h17": "Le croupier tire sur 17 souple (H17)",
       "das": "Doubler après séparation",
       "lateSurrender": "Abandon tardif",
       "trainingOptions": "Options d’entraînement",
       "countCheck": "Contrôle du compte",
-      "every": "Chaque",
-      "off": "Off",
+      "every": "Toutes",
+      "off": "Non",
       "showFeedback": "Afficher un retour après chaque main",
       "showHints": "Afficher les indices de déviation",
       "sound": "Son",
@@ -994,7 +994,7 @@
       "keepNote": "Plus de limite — encaissez quand vous voulez.",
       "timeTitle_one": "Votre minute est écoulée",
       "timeTitle_other": "Vos {{count}} minutes sont écoulées",
-      "elsewhere": "Cette table a été encaissée dans un autre onglet ; elle est donc fermée ici aussi."
+      "elsewhere": "Cette session a été encaissée dans un autre onglet ; elle est donc fermée ici aussi."
     },
     "resume": {
       "title": "Vous avez une session en cours",
@@ -1046,7 +1046,7 @@
     "winStreak": "Série de gains",
     "bestScore": "Meilleur score",
     "peakBankroll": "Bankroll maximale",
-    "mostHands": "Plus de mains",
+    "mostHands": "Le plus de mains",
     "bestGrade": "Meilleure note",
     "personalRecords": "Records personnels",
     "nSessions_one": "{{n}} session",
@@ -1063,7 +1063,7 @@
     "countPct": "Comptage : {{pct}} %",
     "streaks": "Séries",
     "intro": {
-      "title": "Chaque table que vous jouez, réunie au même endroit",
+      "title": "Toutes vos tables, réunies au même endroit",
       "body": "Jouez une session à la table d’entraînement et encaissez. Elle arrive ici toute seule, sans rien saisir.",
       "point1": "Votre bankroll au fil des sessions, en courbe",
       "point2": "Chaque session avec sa note et la précision du jeu, des mises et du comptage",
@@ -1118,11 +1118,11 @@
     },
     "modes": {
       "title": "Les modes d’entraînement",
-      "body": "Chaque exercice travaille une compétence : ici la vitesse de comptage, dans les cartes mémo le jeu correct, dans l’écart de mises le dimensionnement des mises. Votre plan vous oriente, mais tous restent accessibles."
+      "body": "Chaque exercice travaille une compétence : la vitesse de comptage ici, le jeu correct dans les cartes mémo, le montant des mises dans l’écart de mises. Votre plan vous oriente, mais tous restent accessibles."
     },
     "casino": {
       "title": "La vraie table",
-      "body": "Une table complète où vous tenez le compte, jouez les mains et dimensionnez les mises en même temps. C’est ce que tous les exercices préparent."
+      "body": "Une table complète où vous tenez le compte, jouez les mains et réglez les mises en même temps. C’est ce que tous les exercices préparent."
     },
     "learn": {
       "title": "Apprendre — la théorie",
@@ -1151,7 +1151,7 @@
     "rules": {
       "title": "Le jeu lui-même",
       "goal": "Savoir comment se joue une main de blackjack et ce que signifie chaque terme.",
-      "why": "Tout ce qui suit suppose que tirer, rester, main souple, carte visible et bust vous sont naturels.",
+      "why": "Tout ce qui suit suppose que tirer, rester, main souple, carte visible et brûler n’ont plus de secret pour vous.",
       "read": "Lire : le jeu"
     },
     "basic-strategy": {
@@ -1185,7 +1185,7 @@
     },
     "table": {
       "title": "Le tout, à la table",
-      "goal": "Tenir le compte, jouer juste et dimensionner les mises — tout à la fois, sous pression.",
+      "goal": "Tenir le compte, jouer juste et régler les mises — tout à la fois, sous pression.",
       "why": "Chaque compétence est facile isolément. La difficulté est de les tenir toutes en même temps pendant que la table parle."
     },
     "drill": {
@@ -1213,17 +1213,17 @@
     "reachedGoal": "Vous avez atteint votre objectif",
     "walkedPath": "Vous avez parcouru tout le chemin",
     "reachedGoalBody": "Tout ce que vous vouliez apprendre est acquis. La suite serait {{stage}} — à vous de voir.",
-    "walkedPathBody": "Toutes les étapes sont faites. À partir d’ici, c’est de l’entretien : gardez le compte affûté et votre précision honnête à la table.",
+    "walkedPathBody": "Toutes les étapes sont faites. À partir d’ici, c’est de l’entretien : gardez le compte affûté et votre précision intacte à la table.",
     "aimFor": "Viser : {{stage}}",
     "openInstead": "Accessible dès maintenant",
     "todaysChallenge": "Le défi du jour",
     "fullPath": "Le parcours complet",
-    "skippedByPlacement": "sauté par le placement",
+    "skippedByPlacement": "sauté selon votre niveau",
     "beyondGoal": "au-delà de votre objectif",
     "changeStart": "Changer mon point de départ",
     "chooseStart": "Choisir mon point de départ",
     "adjust": "Ajuster votre plan",
-    "adjustBody": "Ces changements conservent tout ce que vous avez déjà terminé. Seul le placement doit être refait.",
+    "adjustBody": "Ces changements conservent tout ce que vous avez déjà terminé. Seul le test de départ doit être refait.",
     "closeSettings": "Fermer les réglages du plan",
     "whereItEnds": "Où cela s’arrête",
     "weeklyPace": "Votre rythme hebdomadaire",
@@ -1235,14 +1235,14 @@
     "unlockPro": "Débloquer avec Pro",
     "stageIsPro": "{{stage}} fait partie de Pro.",
     "seeBreakdown": "Voir le détail complet dans les analyses",
-    "lastN": "{{n}} derniers",
+    "lastN": "{{n}} dernières",
     "standing": {
       "done": "Validée. Tout le reste ici n’est que pratique.",
       "partial": "{{cleared}} sessions sur {{target}} ont passé la barre. Encore {{left}}.",
-      "close_one": "{{count}} tentative jusqu’ici, meilleur {{best}} % — {{gap}} sous la barre de {{bar}} %. Vous y êtes presque.",
-      "close_other": "{{count}} tentatives jusqu’ici, meilleur {{best}} % — {{gap}} sous la barre de {{bar}} %. Vous y êtes presque.",
-      "far_one": "{{count}} tentative jusqu’ici, meilleur {{best}} %. La barre est à {{bar}} %, {{target}} fois.",
-      "far_other": "{{count}} tentatives jusqu’ici, meilleur {{best}} %. La barre est à {{bar}} %, {{target}} fois.",
+      "close_one": "{{count}} tentative jusqu’ici, meilleur score {{best}} % — {{gap}} sous la barre de {{bar}} %. Vous y êtes presque.",
+      "close_other": "{{count}} tentatives jusqu’ici, meilleur score {{best}} % — {{gap}} sous la barre de {{bar}} %. Vous y êtes presque.",
+      "far_one": "{{count}} tentative jusqu’ici, meilleur score {{best}} %. La barre est à {{bar}} %, à atteindre {{target}} fois.",
+      "far_other": "{{count}} tentatives jusqu’ici, meilleur score {{best}} %. La barre est à {{bar}} %, à atteindre {{target}} fois.",
       "spacing_one": "Assez de bonnes sessions. Il manque encore {{count}} jour : un acquis doit tenir une nuit avant de compter.",
       "spacing_other": "Assez de bonnes sessions. Il manque encore {{count}} jours : un acquis doit tenir une nuit avant de compter."
     },
@@ -1297,7 +1297,7 @@
     },
     "timeQuestion": {
       "heading": "Combien de temps avez-vous ?",
-      "sub": "Le plan taille chaque jour d’entraînement à cette mesure. Le chemin est le même pour tous, les XP aussi : avec moins de temps, il dure simplement plus longtemps.",
+      "sub": "Le plan adapte chaque jour d’entraînement à ce temps. Le chemin est le même pour tous, les XP aussi : avec moins de temps, il dure simplement plus longtemps.",
       "continue": "Créer mon plan"
     },
     "daysProgress": "{{days}}/{{target}} jours",
@@ -1314,8 +1314,8 @@
       "dismiss": "Compris"
     },
     "loading": "Chargement de votre plan",
-    "formPreview": "Vos dernières séries s’afficheront ici",
-    "formBar": "barre {{pct}} %"
+    "formPreview": "Vos dernières sessions s’afficheront ici",
+    "formBar": "barre {{pct}} %"
   },
   "recommend": {
     "startTraining": "Commencer l’entraînement",
@@ -1329,7 +1329,7 @@
   },
   "rhythm": {
     "returning": "{{days}} jours de pause — on reprend là où vous vous étiez arrêté.",
-    "rustyWithRefresh": "Cela fait {{days}} jours. Le comptage est une compétence de vitesse : ce sera plus lent qu’à votre départ — un échauffement suffit en général.",
+    "rustyWithRefresh": "Cela fait {{days}} jours. Le comptage est une compétence de vitesse : ce sera un peu plus lent qu’avant — un échauffement suffit en général.",
     "rustyPlain": "Cela fait {{days}} jours. Rien n’est perdu ; reprenez où vous voulez."
   },
   "profile": {
@@ -1344,7 +1344,7 @@
       },
       "win": {
         "label": "Je veux gagner de l’argent en comptant les cartes",
-        "hint": "Tout ce qui précède, plus le dimensionnement des mises qui transforme l’avantage en argent."
+        "hint": "Tout ce qui précède, plus la gestion des mises, qui transforme l’avantage en argent."
       },
       "serious": {
         "label": "Je veux m’y mettre sérieusement, sur la durée",
@@ -1387,22 +1387,22 @@
     "topics": {
       "what-is-counting": {
         "title": "Qu’est-ce que le comptage de cartes ?",
-        "body": "Vous tenez un simple compte au fil des cartes. S’il reste beaucoup de hautes cartes, les probabilités penchent de votre côté — vous misez donc plus et ajustez quelques coups. C’est une affaire d’attention et de calcul, pas de triche, et c’est parfaitement légal.",
+        "body": "Vous tenez un simple compte au fil des cartes. S’il reste beaucoup de cartes hautes, les probabilités penchent de votre côté — vous misez donc plus et ajustez quelques coups. C’est une affaire d’attention et de calcul, pas de triche, et c’est parfaitement légal.",
         "more": {
           "p1": "Compter les cartes, c’est suivre une seule chose : le rapport entre cartes hautes et cartes basses encore présentes dans le sabot. Chaque carte distribuée modifie ce qui reste, et le compte résume tout cela en un seul nombre que vous pouvez garder en tête.",
-          "p2": "Cela fonctionne parce que les deux moitiés du jeu ne se valent pas. Les cartes hautes — <c>les dix et les as</c> — vous favorisent : plus de blackjacks payés <g>3:2</g>, des doubles plus forts, et un croupier qui saute plus souvent quand il doit tirer sur une main faible. Les cartes basses favorisent le croupier. Quand les cartes à venir sont riches en dix, l’avantage bascule discrètement de la maison vers vous.",
-          "p3": "Ce que ce n’est pas : mémoriser chaque carte, ni une astuce quelconque. Le compte Hi-Lo est une somme courante de <g>+1</g> et de <g>−1</g>, et les mathématiques derrière ont été publiées par Edward Thorp en 1962. C’est légal partout ; un casino peut quand même inviter un compteur gagnant à partir, parce que c’est sa maison.",
+          "p2": "Cela fonctionne parce que les deux moitiés du jeu ne se valent pas. Les cartes hautes — <c>les dix et les as</c> — vous favorisent : plus de blackjacks payés <g>3:2</g>, des doubles plus forts, et un croupier qui brûle plus souvent quand il doit tirer sur une main faible. Les cartes basses favorisent le croupier. Quand les cartes à venir sont riches en dix, l’avantage bascule discrètement de la maison vers vous.",
+          "p3": "Ce que ce n’est pas : mémoriser chaque carte, ni une astuce quelconque. Le compte Hi-Lo est une somme courante de <g>+1</g> et de <g>−1</g>, et les mathématiques derrière ont été publiées par Edward Thorp en 1962. C’est légal partout ; un casino peut quand même inviter un compteur gagnant à partir, parce qu’il est chez lui.",
           "p4": "À la table, tout se résume à quatre habitudes : tenir le compte, le convertir en true count, miser plus quand il est positif, et changer une poignée de décisions. Le reste n’est que stratégie de base. Le <c>Speed Drill</c> de cet entraîneur construit la première de ces habitudes jusqu’à ce qu’elle tourne toute seule."
         }
       },
       "hi-lo": {
         "title": "Le comptage Hi-Lo",
-        "body": "Chaque carte a une valeur : cartes basses <g>2–6 = +1</g>, moyennes <g>7–9 = 0</g>, hautes <g>10, V, D, R, A = −1</g>. Additionnez au fil des cartes — ce total est votre <c>running count</c>. Un compte fortement positif signifie qu’il reste beaucoup de hautes cartes — à votre avantage.",
+        "body": "Chaque carte a une valeur : cartes basses <g>2–6 = +1</g>, moyennes <g>7–9 = 0</g>, hautes <g>10, V, D, R, A = −1</g>. Additionnez au fil des cartes — ce total est votre <c>running count</c>. Un compte fortement positif signifie qu’il reste beaucoup de cartes hautes — à votre avantage.",
         "more": {
           "p1": "Le Hi-Lo est un compte <c>équilibré</c> : un jeu complet totalise exactement zéro. Vingt cartes basses (2–6) apportent <g>+20</g>, vingt cartes hautes (10, V, D, R, A) apportent <g>−20</g>, et les douze cartes moyennes (7, 8, 9) n’apportent rien. C’est pourquoi un compte positif signifie que le sabot est maintenant plus riche en cartes hautes qu’au départ.",
-          "p2": "Un tour détaillé. Les cartes sortent 5, R, 2, 9, A, 7, 4. Pas à pas : <g>+1, −1, +1, 0, −1, 0, +1</g>. Le running count après ces sept cartes est <g>+1</g>. Il ne se passe rien de plus dans la tête que cette addition, carte après carte.",
-          "p3": "L’astuce qui rend la chose rapide est l’annulation par paires : une carte haute et une carte basse ensemble font zéro, donc vous apprenez à voir <g>R + 5 = 0</g> comme une unité et à la sauter. Entraînez-vous chez vous avec un seul jeu — distribuez-le entièrement et vous devez finir exactement à zéro, ce qui vous dit si vous avez glissé.",
-          "p4": "Pourquoi le Hi-Lo et pas l’un des douze autres systèmes ? Parce qu’il capte presque tout l’avantage disponible — sa corrélation de mise est d’environ <g>0,97</g> — tout en restant assez simple pour tenir dans le bruit d’un casino. Les systèmes à plusieurs niveaux comme l’Omega II gagnent une fraction de pour cent et coûtent bien plus d’attention. Les équipes professionnelles utilisent le Hi-Lo, et chaque mode de cet entraîneur aussi."
+          "p2": "Une manche détaillée. Les cartes sortent 5, R, 2, 9, A, 7, 4. Pas à pas : <g>+1, −1, +1, 0, −1, 0, +1</g>. Le running count après ces sept cartes est <g>+1</g>. Il ne se passe rien de plus dans la tête que cette addition, carte après carte.",
+          "p3": "L’astuce qui rend la chose rapide est l’annulation par paires : une carte haute et une carte basse ensemble font zéro, donc vous apprenez à voir <g>R + 5 = 0</g> comme une unité et à la sauter. Entraînez-vous chez vous avec un seul jeu — distribuez-le entièrement et vous devez finir exactement à zéro, ce qui vous dit si vous avez fait une erreur.",
+          "p4": "Pourquoi le Hi-Lo et pas l’un des nombreux autres systèmes ? Parce qu’il capte presque tout l’avantage disponible — sa corrélation de mise est d’environ <g>0,97</g> — tout en restant assez simple pour tenir dans le bruit d’un casino. Les systèmes à plusieurs niveaux comme l’Omega II gagnent une fraction de pour cent et coûtent bien plus d’attention. Les équipes professionnelles utilisent le Hi-Lo, et chaque mode de cet entraîneur aussi."
         }
       },
       "true-count": {
@@ -1412,26 +1412,26 @@
           "p1": "Le running count dit combien de cartes hautes en trop il reste, mais pas à quel point elles sont concentrées. Un compte de <g>+6</g> avec six jeux encore à distribuer, c’est une carte haute en trop par jeu — presque rien. Le même <g>+6</g> avec un seul jeu restant, c’est six cartes hautes en trop dans les cinquante-deux prochaines. C’est un sabot très différent.",
           "p2": "Alors vous divisez. <g>true count = running count ÷ jeux restants</g>. Un running count de <g>+8</g> avec quatre jeux restants donne un true count de <g>+2</g> ; le même <g>+8</g> avec deux jeux restants donne <g>+4</g>. La plupart des compteurs arrondissent vers zéro pour les décisions de mise, donc un +2,7 est traité comme +2 — le côté prudent.",
           "p3": "Ce que le nombre veut dire en argent : chaque point de true count déplace l’avantage d’environ <g>un demi pour cent</g>. À un true count de zéro, la maison détient environ 0,5 % contre un joueur parfait en stratégie de base. À <g>+1</g> le jeu est presque équilibré, à <g>+2</g> vous détenez environ un demi pour cent, à <g>+3</g> environ un pour cent. C’est tout le modèle économique : miser petit sous +1, gros au-dessus.",
-          "p4": "Le true count pilote les deux moitiés de la méthode — combien vous misez, et quelles décisions vous changez. Sa seule entrée que vous ne pouvez pas lire sur la table est le nombre de jeux restants, qu’il faut estimer à l’œil. Cette compétence a son propre chapitre et son propre mode d’entraînement."
+          "p4": "Le true count pilote les deux moitiés de la méthode — combien vous misez, et quelles décisions vous changez. La seule donnée que vous ne pouvez pas lire sur la table est le nombre de jeux restants, qu’il faut estimer à l’œil. Cette compétence a son propre chapitre et son propre mode d’entraînement."
         }
       },
       "basic-strategy": {
         "title": "Stratégie de base",
-        "body": "Le coup mathématiquement optimal pour chaque main — tirer, rester, doubler, séparer ou abandonner — en supposant que vous ne comptez <c>pas</c>. Apprenez-la d’abord : c’est la fondation, et elle réduit déjà l’avantage de la maison à presque rien. Le mode <c>Cartes mémo</c> l’entraîne main par main.",
+        "body": "Le coup mathématiquement optimal pour chaque main — tirer, rester, doubler, séparer ou abandonner — en supposant que vous ne comptez <c>pas</c>. Apprenez-la d’abord : c’est la fondation, et elle réduit déjà l’avantage de la maison à presque rien. Le mode <c>Cartes mémo</c> la fait travailler main par main.",
         "more": {
-          "p1": "La stratégie de base est la décision mathématiquement optimale pour chaque combinaison de votre main et de la carte visible du croupier, en supposant que vous ne savez rien des cartes restantes. Elle a été résolue en faisant passer des millions de mains dans un ordinateur, et elle dépend des règles : nombre de jeux, croupier tirant ou non sur un 17 souple, double après séparation ou non, abandon proposé ou non.",
-          "p2": "Quelques-uns de ses piliers valent la peine d’être connus par cœur avant de travailler le reste : séparez toujours <c>les as et les huit</c>, ne séparez jamais les dix ni les cinq. Doublez un <g>11</g> dur contre tout sauf un as. Restez sur un <g>17</g> dur et plus. Avec une main faible — 12 à 16 dur — restez contre un croupier de 2 à 6 et tirez contre 7 ou plus, la seule exception étant le 12, qui tire contre 2 et 3.",
+          "p1": "La stratégie de base est la décision mathématiquement optimale pour chaque combinaison de votre main et de la carte visible du croupier, en supposant que vous ne savez rien des cartes restantes. Elle a été calculée en faisant passer des millions de mains dans un ordinateur, et elle dépend des règles : nombre de jeux, croupier tirant ou non sur un 17 souple, double après séparation ou non, abandon proposé ou non.",
+          "p2": "Quelques-uns de ses piliers valent la peine d’être connus par cœur avant de travailler le reste : séparez toujours <c>les as et les huit</c>, ne séparez jamais les dix ni les cinq. Doublez un <g>11</g> dur contre tout sauf un as. Restez sur un <g>17</g> dur et plus. Avec une main faible — 12 à 16 dur — restez contre un 2 à 6 du croupier et tirez contre 7 ou plus, la seule exception étant le 12, avec lequel vous tirez contre 2 et 3.",
           "p3": "Jouée parfaitement avec de bonnes règles, la stratégie de base ramène l’avantage de la maison à environ <g>0,5 %</g>. Le joueur moyen en cède 2 % ou plus en devinant. Avant même que le comptage n’apporte quoi que ce soit, la stratégie de base seule récupère la plus grande partie de l’argent qu’un joueur occasionnel perd — c’est pourquoi elle vient en premier.",
-          "p4": "Elle doit devenir automatique. Compter demande de l’attention, et si une partie de cette attention sert encore à se demander s’il faut tirer sur un 15 contre un 9, le compte va glisser. Le mode <c>Cartes mémo</c> vous montre toutes les mains qui existent jusqu’à ce que la bonne décision arrive avant la question."
+          "p4": "Elle doit devenir automatique. Compter demande de l’attention, et si une partie de cette attention sert encore à se demander s’il faut tirer sur un 15 contre un 9, vous perdrez le compte. Le mode <c>Cartes mémo</c> vous montre toutes les mains qui existent jusqu’à ce que la bonne décision arrive avant la question."
         }
       },
       "deviations": {
         "title": "Déviations",
         "body": "Quand le compte monte ou descend, une poignée de coups s’écartent de la stratégie de base. Exemple classique : normalement vous <c>tirez</c> sur un 16 dur contre un 10 du croupier — mais à partir d’un true count de 0 vous <c>restez</c>. C’est de ces changements liés au compte que vient l’avantage supplémentaire.",
         "more": {
-          "p1": "La stratégie de base suppose un sabot neutre. Quand le compte dit que le sabot est riche en dix, certaines de ses décisions ne sont plus les meilleures : vous restez plus souvent, parce que le croupier saute plus souvent ; vous doublez plus souvent, parce que votre carte unique a plus de chances d’être un dix ; et vous prenez l’assurance, parce que la carte cachée du croupier a plus de chances d’être un dix. Quand le compte est bas, l’inverse — vous tirez sur des mains où vous resteriez normalement.",
-          "p2": "L’exemple classique est le <g>16 dur contre un 10</g>. La stratégie de base tire, et perd la plupart du temps de toute façon. À un true count de <g>0 ou plus</g> vous restez à la place, parce que le dix qui vous ferait sauter est maintenant la carte la plus probable. La déviation la plus précieuse de toutes est l’assurance à un true count de <g>+3</g> : l’assurance est une mise annexe sur un blackjack du croupier, et elle est rentable quand plus d’un tiers des cartes restantes sont des dix.",
-          "p3": "Chaque déviation a un <c>indice</c> : le true count auquel la meilleure décision bascule. À l’indice ou au-dessus, vous jouez la décision du compte élevé ; en dessous, l’autre. Certains indices sont négatifs : avec un 13 contre un 2, vous restez jusqu’à un true count de −1 et vous ne tirez qu’en dessous.",
+          "p1": "La stratégie de base suppose un sabot neutre. Quand le compte dit que le sabot est riche en dix, certaines de ses décisions ne sont plus les meilleures : vous restez plus souvent, parce que le croupier brûle plus souvent ; vous doublez plus souvent, parce que votre carte unique a plus de chances d’être un dix ; et vous prenez l’assurance, parce que la carte cachée du croupier a plus de chances d’être un dix. Quand le compte est bas, l’inverse — vous tirez sur des mains où vous resteriez normalement.",
+          "p2": "L’exemple classique est le <g>16 dur contre un 10</g>. La stratégie de base tire, et perd la plupart du temps de toute façon. À un true count de <g>0 ou plus</g> vous restez, parce que le dix qui vous ferait brûler est maintenant la carte la plus probable. La déviation la plus précieuse de toutes est l’assurance à un true count de <g>+3</g> : l’assurance est une mise annexe sur un blackjack du croupier, et elle est rentable quand plus d’un tiers des cartes restantes sont des dix.",
+          "p3": "Chaque déviation a un <c>index</c> : le true count auquel la meilleure décision bascule. À l’index ou au-dessus, vous jouez la décision du compte élevé ; en dessous, l’autre. Certains index sont négatifs : avec un 13 contre un 2, vous restez jusqu’à un true count de −1 et vous ne tirez qu’en dessous.",
           "p4": "Les déviations ajoutent environ <g>10–20 %</g> au profit attendu d’un compteur ; l’écart de mises produit le reste. Apprenez-les donc en dernier, quand le compte et la stratégie de base sont automatiques, et apprenez d’abord les plus précieuses — le chapitre suivant est cette liste."
         }
       },
@@ -1441,8 +1441,8 @@
         "more": {
           "p1": "Il existe des centaines de déviations possibles, et la plupart ne valent presque rien. En 1986, Don Schlesinger a identifié les dix-huit qui portent la grande majorité de la valeur — les <c>Illustrious 18</c> — puis les quatre décisions d’abandon qui comptent quand l’abandon tardif est proposé, les <c>Fab 4</c>. Ensemble, elles captent environ <g>80–90 %</g> de tout ce que les déviations peuvent vous donner.",
           "p2": "La liste commence par les quatre qui comptent le plus : l’assurance à <g>+3</g>, rester sur 16 contre un 10 à <g>0</g>, rester sur 15 contre un 10 à <g>+4</g>, et séparer une paire de dix contre un 5 à <g>+5</g>. Si vous n’apprenez rien d’autre, apprenez celles-là.",
-          "p3": "Les décisions à indice négatif sont celles que les débutants oublient : à compte bas, vous <c>tirez</c> sur des mains où la stratégie de base reste, comme 12 contre 4, 5 ou 6, et 13 contre 2 ou 3. Elles reviennent sans cesse, parce que les comptes bas sont aussi fréquents que les hauts.",
-          "p4": "Les tableaux ci-dessous sont générés par le moteur même de cet entraîneur — les mêmes chiffres que ceux avec lesquels la table de casino vous note, ils ne peuvent donc pas diverger. Les indices valent pour une partie à six jeux où le croupier reste sur un 17 souple. Le niveau déviations des <c>Cartes mémo</c> enseigne chacune d’elles comme une situation plutôt que comme une ligne d’une liste."
+          "p3": "Les décisions à index négatif sont celles que les débutants oublient : à compte bas, vous <c>tirez</c> sur des mains où la stratégie de base reste, comme 12 contre 4, 5 ou 6, et 13 contre 2 ou 3. Elles reviennent sans cesse, parce que les comptes bas sont aussi fréquents que les hauts.",
+          "p4": "Les tableaux ci-dessous sont générés par le moteur même de cet entraîneur — les mêmes chiffres que ceux avec lesquels la table de casino vous note, ils ne peuvent donc pas diverger. Les index valent pour une partie à six jeux où le croupier reste sur un 17 souple. Le niveau déviations des <c>Cartes mémo</c> enseigne chacune d’elles comme une situation plutôt que comme une ligne d’une liste."
         }
       },
       "bet-spread": {
@@ -1450,19 +1450,19 @@
         "body": "Vous misez petit quand le compte est bas et gros quand il est haut — cet écart est votre <c>écart de mises</c> (bet spread). Presque tout le profit d’un compteur vient de mettre plus d’argent sur la table quand les probabilités vous favorisent. Un écart de <g>1 à 16</g> est un standard professionnel courant.",
         "more": {
           "p1": "Presque tout le profit d’un compteur vient d’une seule chose : avoir plus d’argent sur la table quand le true count est haut que quand il est bas. Le rapport entre votre plus petite et votre plus grande mise est votre <c>écart de mises</c>. Un écart de <g>1–8</g> à une table à 25 signifie 25 quand le compte est neutre et 200 au sommet.",
-          "p2": "Une rampe courante pour six jeux : une unité à un true count de <g>+1 ou moins</g>, deux unités à <g>+2</g>, quatre à <g>+3</g>, huit à <g>+4</g>, et soit s’arrêter là, soit passer à douze ou seize à +5. La règle empirique derrière est Kelly : misez environ votre avantage en pour cent de votre bankroll — à un pour cent d’avantage, un pour cent de ce que vous avez.",
-          "p3": "La bankroll est ce qui rend l’écart survivable. Les fluctuations sont brutales même avec un avantage ; une règle courante est d’avoir au moins <g>100 à 200</g> mises maximales, et plus la bankroll est petite, plus le risque de tout perdre avant que l’avantage se manifeste est élevé.",
-          "p4": "Il y a aussi la question de la couverture : sauter d’une unité à seize dès que le compte monte est la chose la plus visible qu’un compteur puisse faire. Monter par paliers, et ne pas retomber au minimum dès que le compte baisse, coûte un peu d’avantage et achète beaucoup de temps à la table. Le mode <c>Écart de mises</c> entraîne la rampe ; la session casino note chaque mise que vous faites par rapport à elle."
+          "p2": "Une échelle courante pour six jeux : une unité à un true count de <g>+1 ou moins</g>, deux unités à <g>+2</g>, quatre à <g>+3</g>, huit à <g>+4</g>, et soit s’arrêter là, soit passer à douze ou seize à +5. Elle s’inspire du critère de Kelly : misez environ votre avantage en pour cent de votre bankroll — à un pour cent d’avantage, un pour cent de ce que vous avez.",
+          "p3": "La bankroll est ce qui rend l’écart tenable. Les fluctuations sont brutales même avec un avantage ; une règle courante est d’avoir au moins <g>100 à 200</g> mises maximales, et plus la bankroll est petite, plus le risque de tout perdre avant que l’avantage se manifeste est élevé.",
+          "p4": "Il y a aussi la question de la discrétion : sauter d’une unité à seize dès que le compte monte est la chose la plus visible qu’un compteur puisse faire. Monter par paliers, et ne pas retomber au minimum dès que le compte baisse, coûte un peu d’avantage mais vous laisse jouer bien plus longtemps. Le mode <c>Écart de mises</c> fait travailler cette échelle ; la session de casino note chaque mise que vous faites par rapport à elle."
         }
       },
       "deck-estimation": {
         "title": "Estimation des jeux",
-        "body": "Pour transformer le running count en true count, il faut juger combien de jeux restent — à l’œil, à l’épaisseur du sabot de défausse, comme à une vraie table. Cela paraît difficile mais devient rapide avec la pratique. C’est exactement ce qu’entraîne le mode <c>Estimation des jeux</c>.",
+        "body": "Pour transformer le running count en true count, il faut juger combien de jeux restent — à l’œil, à l’épaisseur de la pile de défausse, comme à une vraie table. Cela paraît difficile mais devient rapide avec la pratique. C’est exactement ce que fait travailler le mode <c>Estimation des jeux</c>.",
         "more": {
           "p1": "Le true count a besoin d’un nombre que la table ne vous montre pas : combien de jeux restent à distribuer. Vous le lisez dans la défausse. Un jeu de 52 cartes fait environ <g>1,5 cm</g> (0,6 pouce) de haut, donc un sabot de six jeux mesure environ 9 cm, et une défausse de 3 cm de cartes signifie que deux jeux sont partis et qu’il en reste quatre.",
-          "p2": "Estimez en demi-jeux, pas en cartes. Regardez la défausse, estimez les cartes écartées, soustrayez du sabot. Dans un sabot de six jeux avec environ <g>2,5 jeux</g> dans la défausse, il en reste <g>3,5</g>. Rappelez-vous que la carte de coupe se situe généralement vers 75 % de pénétration, donc le dernier jeu et demi n’est jamais distribué — mais ces cartes restent non vues, elles comptent donc toujours dans le nombre par lequel vous divisez.",
-          "p3": "La précision au demi-jeu suffit, et moins ne suffit pas. Un running count de +6 avec trois jeux restants est un true count de <g>+2</g> ; trompez-vous d’un jeu sur la défausse et vous l’appelez <g>+3</g>, vous misez le mauvais montant et vous faites une déviation que vous n’auriez pas dû faire. La plupart des erreurs de comptage aux vraies tables sont des erreurs d’estimation, pas d’addition.",
-          "p4": "Cela devient rapide avec la répétition, comme juger qu’un verre est à moitié plein. Le mode <c>Estimation des jeux</c> vous montre des défausses de tailles aléatoires et note votre estimation ; visez à être à un demi-jeu près à chaque fois, puis faites-le avec le compte qui tourne en même temps."
+          "p2": "Estimez en demi-jeux, pas en cartes. Regardez la défausse, estimez les cartes défaussées, soustrayez du sabot. Dans un sabot de six jeux avec environ <g>2,5 jeux</g> dans la défausse, il en reste <g>3,5</g>. Rappelez-vous que la carte de coupe se situe généralement vers 75 % de pénétration, donc le dernier jeu et demi n’est jamais distribué — mais ces cartes restent non vues, elles comptent donc toujours dans le nombre par lequel vous divisez.",
+          "p3": "La précision au demi-jeu suffit, et moins ne suffit pas. Un running count de +6 avec trois jeux restants est un true count de <g>+2</g> ; trompez-vous d’un jeu sur la défausse et vous annoncez <g>+3</g>, vous misez le mauvais montant et vous faites une déviation que vous n’auriez pas dû faire. La plupart des erreurs de comptage aux vraies tables sont des erreurs d’estimation, pas d’addition.",
+          "p4": "Cela devient rapide avec la répétition, comme juger qu’un verre est à moitié plein. Le mode <c>Estimation des jeux</c> vous montre des défausses de tailles aléatoires et note votre estimation ; visez à être à un demi-jeu près à chaque fois, puis faites-le en tenant le compte en même temps."
         }
       }
     },
@@ -1471,7 +1471,7 @@
       "speed": "Tenez le running count pendant que les cartes défilent — pour la vitesse pure.",
       "flash": "Décidez du bon coup sur chaque main, déviations selon le compte comprises.",
       "bet": "Choisissez la mise adaptée au compte, sur des tables réalistes.",
-      "deck": "Jugez les jeux restants d’après le sabot de défausse.",
+      "deck": "Jugez les jeux restants d’après le bac de défausse.",
       "casino": "Réunissez le tout dans une session réaliste à plusieurs places."
     },
     "cta": {
@@ -1489,14 +1489,14 @@
       "any": "Toute main",
       "insurance": "Prendre l’assurance",
       "noInsurance": "Pas d’assurance",
-      "note": "Généré par le moteur même de cet entraîneur — les mêmes chiffres avec lesquels la table de casino vous note. Six jeux, le croupier reste sur un 17 souple, abandon tardif pour les Fab 4."
+      "note": "Généré par le moteur même de cet entraîneur — les mêmes chiffres que ceux avec lesquels la table de casino vous note. Six jeux, le croupier reste sur un 17 souple, abandon tardif pour les Fab 4."
     },
     "faq": {
       "title": "Questions fréquentes",
       "q1": "Compter les cartes est-il illégal ?",
       "a1": "Non. Compter les cartes, c’est réfléchir aux cartes que vous avez vues, et aucune loi nulle part ne l’interdit. Ce que les casinos peuvent faire, c’est refuser de vous laisser jouer — un casino est une propriété privée. Utiliser un appareil ou un complice caché est une autre affaire, illégale dans la plupart des pays. Cet entraîneur enseigne uniquement la compétence mentale.",
       "q2": "Combien de temps faut-il pour apprendre le Hi-Lo ?",
-      "a2": "La plupart des gens tiennent un running count exact sur un seul jeu après une semaine de pratique quotidienne, et atteignent la vitesse de table — une carte par seconde ou moins, avec conversion en true count et stratégie de base en parallèle — en un à trois mois. Le difficile n’est pas de compter ; c’est de le faire pendant que tout le reste se passe.",
+      "a2": "La plupart des gens tiennent un running count exact sur un seul jeu après une semaine de pratique quotidienne, et atteignent la vitesse de table — une carte par seconde ou moins, avec conversion en true count et stratégie de base en parallèle — en un à trois mois. Le plus difficile n’est pas de compter ; c’est de le faire pendant que tout le reste se passe.",
       "q3": "Quel système de comptage un débutant devrait-il utiliser ?",
       "a3": "Le Hi-Lo. Il obtient environ 97 % de la valeur qu’un système parfait pourrait donner, c’est un seul niveau de +1 et −1, et toutes les équipes sérieuses l’utilisent. Les systèmes à plusieurs niveaux ajoutent une fraction de pour cent contre beaucoup plus d’efforts et plus d’erreurs.",
       "q4": "Quel est l’avantage d’un compteur de cartes ?",
@@ -1504,7 +1504,7 @@
       "q5": "Dois-je mémoriser chaque carte jouée ?",
       "a5": "Non. Le compte est un seul nombre qui monte et descend d’une unité. Vous ne retenez jamais les cartes individuelles, seulement le total courant et à peu près combien de jeux il reste.",
       "q6": "Quel écart de mises utiliser ?",
-      "a6": "À six jeux, un écart de 1–8 à 1–16 est le standard professionnel : une unité à un true count de +1 ou moins, doublement à chaque point, plafonné à huit à seize unités. Plus étroit cède la plus grande partie de l’avantage ; plus large attire l’attention.",
+      "a6": "À six jeux, un écart de 1–8 à 1–16 est le standard professionnel : une unité à un true count de +1 ou moins, en doublant à chaque point, avec un plafond de huit à seize unités. Un écart plus étroit cède la plus grande partie de l’avantage ; un écart plus large attire l’attention.",
       "q7": "Cet entraîneur implique-t-il de l’argent réel ?",
       "a7": "Non. Chaque main est simulée. L’entraîneur est un outil pédagogique pour la stratégie de base et le comptage Hi-Lo ; il n’y a ni jeu d’argent, ni dépôt, ni gain."
     },
@@ -1534,9 +1534,9 @@
         "true-count": "Divisez par les jeux restants pour que le compte veuille dire la même chose partout.",
         "basic-strategy": "Le bon coup pour chaque main contre chaque carte du croupier.",
         "deviations": "Quand le compte vous dit de quitter le tableau de stratégie, et à partir de quel chiffre.",
-        "i18-fab4": "Les 22 écarts au compte qui valent la peine, chacun avec son chiffre.",
+        "i18-fab4": "Les 22 déviations qui valent la peine d’être apprises, chacune avec son chiffre.",
         "bet-spread": "Miser plus quand le compte est haut, et quel écart de mises viser.",
-        "deck-estimation": "Lisez le bac à défausse pour savoir combien de jeux il reste.",
+        "deck-estimation": "Lisez le bac de défausse pour savoir combien de jeux il reste.",
         "faq": "Est-ce légal, combien de temps faut-il, quel avantage ?",
         "modes": "Ce que développe chaque mode d’entraînement, et quand l’utiliser."
       },
@@ -1574,16 +1574,16 @@
       "title": "Mains dures et mains souples",
       "soft": "Souple",
       "hard": "Dure",
-      "softNote": "L’as peut encore tomber à 1 : aucune carte supplémentaire ne peut brûler cette main.",
-      "hardNote": "Même total, aucune souplesse — toute carte au-dessus de 4 vous brûle.",
+      "softNote": "L’as peut encore tomber à 1 : aucune carte supplémentaire ne peut faire brûler cette main.",
+      "hardNote": "Même total, aucune souplesse — toute carte au-dessus de 4 vous fait brûler.",
       "p1": "Une main contenant un as qui compte encore 11 est dite <c>souple</c>. Toute autre main est <c>dure</c>.",
       "p2": "Cela compte plus qu’il n’y paraît : un 17 souple et un 17 dur affichent le même nombre mais appellent un jeu tout autre, car une main souple ne peut pas brûler avec une carte de plus."
     },
     "b4": {
-      "title": "Comment se déroule un tour",
+      "title": "Comment se déroule une manche",
       "fig": "Au moment de décider, vous ne voyez qu’une carte du croupier — la carte visible.",
-      "p1": "Vous misez. Chacun reçoit deux cartes face visible. Le croupier en prend deux aussi, mais une seule est visible — la <c>carte visible</c>. La cachée est la <c>carte fermée</c>.",
-      "p2": "Vous agissez en premier, puis le croupier joue. Cet ordre est tout le problème : si vous brûlez, votre argent est perdu avant même que le croupier ait à faire quoi que ce soit."
+      "p1": "Vous misez. Chacun reçoit deux cartes face visible. Le croupier en prend deux aussi, mais une seule est visible — la <c>carte visible</c>. L’autre est la <c>carte cachée</c>.",
+      "p2": "Vous jouez en premier, puis c’est au croupier. Cet ordre est tout le problème : si vous brûlez, votre argent est perdu avant même que le croupier ait à faire quoi que ce soit."
     },
     "b5": {
       "title": "Vos cinq choix",
@@ -1612,14 +1612,14 @@
       "winText": "Vous récupérez votre mise, plus autant (1:1).",
       "bjText": "As + dix sur les deux premières cartes paie 3:2.",
       "pushText": "Même total que le croupier — mise rendue, rien de perdu.",
-      "p1": "Un <c>blackjack</c>, c’est un as plus une carte à dix points sur vos deux premières cartes. Il paie plus qu’un gain ordinaire — <c>3:2</c> — et c’est la première raison pour laquelle les hautes cartes vous avantagent.",
+      "p1": "Un <c>blackjack</c>, c’est un as plus une carte à dix points sur vos deux premières cartes. Il paie plus qu’un gain ordinaire — <c>3:2</c> — et c’est la première raison pour laquelle les cartes hautes vous avantagent.",
       "p2": "Méfiez-vous des tables qui paient 6:5. Ce seul changement coûte plus qu’un bon compteur ne gagne, d’où le réglage par défaut à 3:2."
     },
     "b8": {
       "title": "Pourquoi tout cela peut être battu",
-      "fig": "Un sabot riche en ces cartes vous paie plus souvent 3:2 — et brûle plus souvent le croupier.",
-      "p1": "Les cartes sont distribuées sans remise. Ce qui est sorti est sorti : la composition du sabot dérive au fil des tours — et parfois en votre faveur.",
-      "p2": "Les hautes cartes vous aident : plus de blackjacks à 3:2, de meilleurs doubles, et un croupier plus souvent forcé de tirer sur une main délicate. Les basses cartes aident le croupier.",
+      "fig": "Un sabot riche en ces cartes vous paie plus souvent 3:2 — et fait plus souvent brûler le croupier.",
+      "p1": "Les cartes sont distribuées sans remise. Ce qui est sorti est sorti : la composition du sabot dérive au fil des manches — et parfois en votre faveur.",
+      "p2": "Les cartes hautes vous aident : plus de blackjacks à 3:2, de meilleurs doubles, et un croupier plus souvent forcé de tirer sur une main faible. Les cartes basses aident le croupier.",
       "p3": "Compter n’est rien d’autre que suivre dans quel sens le sabot a dérivé — et miser plus quand il vous favorise. C’est le chapitre suivant."
     }
   },
@@ -1866,7 +1866,7 @@
     },
     "mega_profit": {
       "name": "Méga profit",
-      "desc": "Gagnez plus de 10 000 $ en une seule session de casino"
+      "desc": "Gagnez 10 000 $ ou plus en une seule session de casino"
     },
     "unstoppable_run": {
       "name": "Série inarrêtable",
@@ -1918,11 +1918,11 @@
     },
     "casino_high_roller": {
       "name": "Gros joueur",
-      "desc": "Gagnez plus de 1 000 $ en une seule session de casino"
+      "desc": "Gagnez 1 000 $ ou plus en une seule session de casino"
     },
     "casino_whale": {
       "name": "Baleine",
-      "desc": "Gagnez plus de 5 000 $ en une seule session de casino"
+      "desc": "Gagnez 5 000 $ ou plus en une seule session de casino"
     },
     "casino_natural": {
       "name": "Naturel",
@@ -1938,7 +1938,7 @@
     },
     "casino_four_of_a_kind": {
       "name": "Carré",
-      "desc": "Séparez jusqu’à 4 mains en session de casino"
+      "desc": "Séparez jusqu’à obtenir 4 mains en session de casino"
     },
     "casino_session_grinder": {
       "name": "Bourreau de sessions",
@@ -2006,7 +2006,7 @@
     },
     "tracker_big_win": {
       "name": "Grande soirée",
-      "desc": "Gagnez plus de 500 $ en une seule session"
+      "desc": "Gagnez 500 $ ou plus en une seule session"
     },
     "tracker_100_sessions": {
       "name": "Légende du casino",
@@ -2082,7 +2082,7 @@
     "trackerTitle": "Historique de table",
     "desc": {
       "speedDrill": "Travaillez votre vitesse de comptage avec des cartes qui défilent",
-      "deviationTraining": "Entraînez chaque main — et quand s’en écarter",
+      "deviationTraining": "Travaillez chaque main — et apprenez quand dévier",
       "betSpread": "Travaillez la mise optimale selon le true count",
       "deckEstimation": "Estimez les jeux restants dans le sabot",
       "casinoSession": "Jouez une session complète à une table réaliste",
@@ -2093,7 +2093,7 @@
       "strategyChart": "Consultez le tableau de stratégie complet",
       "achievements": "Suivez vos progrès et débloquez des récompenses"
     },
-    "nothingTracked": "Rien d’enregistré pour l’instant. Faites une session ou un exercice — ensuite, vous verrez ici votre série, votre précision et l’endroit où votre avantage fuit.",
+    "nothingTracked": "Rien d’enregistré pour l’instant. Faites une session ou un exercice — ensuite, vous verrez ici votre série, votre précision et l’endroit où vous perdez votre avantage.",
     "tagline": "Le Hi-Lo, travaillé jusqu’à ce que le compte vienne tout seul.",
     "stat": {
       "streak_one": "Série de {{count}} j",
@@ -2101,7 +2101,7 @@
       "accuracy": "{{pct}} % de précision",
       "timeLabel": "d’entraînement"
     },
-    "statsPreview": "Vos propres chiffres après votre première séance"
+    "statsPreview": "Vos propres chiffres après votre première session"
   },
   "startLevel": {
     "never": {
@@ -2130,7 +2130,7 @@
     },
     "pro": {
       "label": "J’ai déjà fait tout cela pour de l’argent à une vraie table",
-      "hint": "Étaler ses mises sous pression vous est familier."
+      "hint": "Varier ses mises sous pression vous est familier."
     },
     "heading": "D’où partez-vous ?",
     "sub": "Une question, et c’est la seule. Choisissez la ligne la plus haute qui soit vraie — elle décide du début de votre parcours, et ne ferme rien.",
@@ -2154,7 +2154,7 @@
     "l15": "Compteur de cartes",
     "l16": "Joueur VIP",
     "l17": "Gros joueur",
-    "l18": "Murmureur d’as",
+    "l18": "Charmeur d’as",
     "l19": "Briseur de banque",
     "l20": "Cerveau",
     "l21": "Maître du blackjack",
@@ -2184,8 +2184,8 @@
     "newPicture": "Nouvelle image de profil débloquée",
     "newPictures": "{{n}} nouvelles images de profil débloquées",
     "choosePicture": "L’utiliser comme image",
-    "maxReached": "{{xp}} XP — niveau maximum atteint",
-    "explainer": "Votre niveau monte à mesure que vous vous entraînez. Chacun débloque une image de profil, rien de plus.",
+    "maxReached": "{{xp}} XP — niveau maximal atteint",
+    "explainer": "Votre niveau monte à mesure que vous vous entraînez. Chaque niveau débloque une image de profil, rien de plus.",
     "newTier": "Nouveau palier",
     "xpEarned": "XP gagnés",
     "choosePictures": "En choisir une comme image"
@@ -2212,7 +2212,7 @@
       "desc": "Terminez une session de cartes mémo"
     },
     "eye_test": {
-      "title": "Test de l’œil",
+      "title": "Coup d’œil",
       "desc": "Terminez une session d’estimation des jeux"
     },
     "session_warrior": {
@@ -2265,7 +2265,7 @@
     },
     "big_winner": {
       "title": "Gros gagnant",
-      "desc": "Gagnez plus de 500 $ en session de casino"
+      "desc": "Gagnez 500 $ ou plus en session de casino"
     },
     "dedicated_day": {
       "title": "Journée assidue",
@@ -2281,11 +2281,11 @@
     },
     "lightning_speed": {
       "title": "Vitesse éclair",
-      "desc": "Terminez un Speed Drill à 0,5 s par carte avec tous les comptes justes (3 tours ou plus)"
+      "desc": "Terminez un Speed Drill à 0,5 s par carte avec tous les comptes justes (3 manches ou plus)"
     },
     "high_roller": {
       "title": "Gros joueur",
-      "desc": "Gagnez plus de 1 000 $ en session de casino"
+      "desc": "Gagnez 1 000 $ ou plus en session de casino"
     },
     "daily": "Défi du jour",
     "weekly": "Défi hebdomadaire",
@@ -2406,7 +2406,7 @@
       "casinoNet": "Net des sessions de casino · résultats réels",
       "thisPeriod": "cette période",
       "misplayed": "décisions les plus mal jouées",
-      "lastN": "{{n}} derniers"
+      "lastN": "{{n}} dernières"
     },
     "teaser": {
       "i1": "Tendance de précision dans le temps",
@@ -2447,10 +2447,10 @@
     "drillTheseHands": "Travailler ces mains",
     "viewAll": "Tout voir",
     "rangeAll": "Tout",
-    "today": "Aujourd'hui",
+    "today": "Aujourd’hui",
     "yesterday": "Hier",
     "axisCounting": "Comptage",
-    "axisDeviations": "Écarts",
+    "axisDeviations": "Déviations",
     "axisBetting": "Mise",
     "axisEstimation": "Estimation",
     "axisTablePlay": "Jeu à table",
@@ -2472,8 +2472,8 @@
     },
     "tagStrong": "Fort",
     "tagFocus": "Focus",
-    "recentAchievements": "Récompenses récentes",
-    "unlockedCount": "{{n}} débloquées"
+    "recentAchievements": "Succès récents",
+    "unlockedCount": "{{n}} débloqués"
   },
   "sim": {
     "title": "Journal du casino réel",
@@ -2552,8 +2552,8 @@
     "deviationsToggle": "Déviations (Illustrious 18)",
     "handHeader": "Main",
     "yourHand": "Votre main :",
-    "vsDealer": "contre croupier :",
-    "deviationRule": "À partir d’un True Count de <b>{{tc}}</b> → <b>{{action}}</b>",
+    "vsDealer": "contre le croupier :",
+    "deviationRule": "À partir d’un true count de <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Sans abandon tardif :",
     "belowThat": "(en dessous : {{action}})",
     "action": {
@@ -2588,10 +2588,10 @@
     }
   },
   "errorScreen": {
-    "staleTitle": "Cette page a besoin d’être rechargée",
+    "staleTitle": "Cette page doit être rechargée",
     "genericTitle": "Une erreur est survenue",
-    "staleBody": "Une partie de l’app n’a pas pu être chargée. C’est généralement qu’une nouvelle version est sortie pendant que cet onglet était ouvert. Recharger la récupère — votre progression est sauve.",
-    "genericBody": "Cet écran a rencontré une erreur inattendue. Votre progression est sauve — rien n’a été perdu. Réessayez ou revenez à l’accueil.",
+    "staleBody": "Une partie de l’app n’a pas pu être chargée. C’est généralement qu’une nouvelle version est sortie pendant que cet onglet était ouvert. Rechargez la page pour l’obtenir — votre progression est conservée.",
+    "genericBody": "Cet écran a rencontré une erreur inattendue. Votre progression est conservée — rien n’a été perdu. Réessayez ou revenez à l’accueil.",
     "reload": "Recharger la page",
     "tryAgain": "Réessayer"
   },
@@ -2609,7 +2609,7 @@
     "description": "Entraînez-vous au comptage Hi-Lo : exercices chronométrés, stratégie de base, les Illustrious 18, une vraie table de casino et des analyses de vos failles.",
     "pages": {
       "learn": {
-        "title": "Apprendre le comptage de cartes — Hi-Lo, True Count",
+        "title": "Apprendre le comptage de cartes — Hi-Lo, true count",
         "description": "Le comptage Hi-Lo expliqué aux débutants : running count, true count, stratégie de base, Illustrious 18 et Fab 4, écart de mises, estimation des jeux."
       },
       "login": {
@@ -2642,7 +2642,7 @@
       },
       "learn-hi-lo-system": {
         "title": "Le système Hi-Lo — valeurs, running count, entraînement",
-        "description": "Comment fonctionne le Hi-Lo : +1 pour 2–6, 0 pour 7–9, −1 pour les dix et les as. Compter par paires, annuler, et les exercices qui en font un réflexe."
+        "description": "Comment fonctionne le Hi-Lo : +1 pour 2–6, 0 pour 7–9, −1 pour les dix et les as. Les paires qui s’annulent et les exercices qui en font un réflexe."
       },
       "learn-true-count": {
         "title": "Le true count expliqué — running count ÷ jeux restants",
@@ -2662,7 +2662,7 @@
       },
       "learn-bet-spread": {
         "title": "Écart de mises — miser selon le true count",
-        "description": "Dimensionner ses mises avec le compte : unités, rampes, un écart 1–8, et le risque d’un écart plus large. Avec les maths derrière l’avantage."
+        "description": "Adapter ses mises au compte : unités, échelles, un écart 1–8, et le risque d’un écart plus large. Avec les maths derrière l’avantage."
       },
       "learn-deck-estimation": {
         "title": "Estimation des jeux — lire la défausse",
@@ -2696,7 +2696,7 @@
     "reset": "Vos données n’ont pas pu être supprimées. Rien n’a été modifié — réessayez.",
     "auth": {
       "emailNotConfirmed": "Merci de confirmer d’abord votre e-mail — vérifiez votre boîte de réception.",
-      "emailTaken": "Un compte existe déjà avec cet e-mail. Se connecter plutôt ?",
+      "emailTaken": "Un compte existe déjà avec cet e-mail. Voulez-vous vous connecter ?",
       "expiredLink": "Ce lien a expiré. Merci d’en demander un nouveau.",
       "generic": "Une erreur est survenue. Merci de réessayer dans un instant.",
       "invalidCredentials": "Cet e-mail et ce mot de passe ne correspondent à aucun compte.",
@@ -2804,7 +2804,7 @@
       "loading": "Chargement du parcours jusqu’à l’achat…",
       "error": "Le parcours jusqu’à l’achat n’a pas pu être chargé.",
       "missingMigration": "Rien n’est encore enregistré : la migration {{file}} doit d’abord être appliquée.",
-      "share": "{{percent}} %",
+      "share": "{{percent}} %",
       "steps": {
         "visitors": "Visiteurs",
         "signupViews": "Ont vu le formulaire d’inscription",
@@ -2832,7 +2832,7 @@
       "profile": "Profil",
       "training": "L’entraînement en bref",
       "byMode": "Par mode d’entraînement",
-      "casino": "Sessions casino",
+      "casino": "Sessions de casino",
       "recent": "Les {{count}} dernières sessions",
       "achievements": "Succès débloqués",
       "bankroll": "Journal de bankroll en argent réel",
@@ -2850,7 +2850,7 @@
       "accuracy": "Précision globale",
       "bestStreak": "Meilleure série",
       "activeDays": "Jours d’entraînement",
-      "casinoSessions": "Sessions casino",
+      "casinoSessions": "Sessions de casino",
       "hands": "Mains jouées",
       "netResult": "Résultat net",
       "avgScore": "Score moyen",
@@ -2879,7 +2879,7 @@
     },
     "empty": {
       "sessions": "Aucune session d’entraînement pour l’instant.",
-      "casino": "Aucune session casino pour l’instant.",
+      "casino": "Aucune session de casino pour l’instant.",
       "achievements": "Aucun succès débloqué pour l’instant.",
       "bankroll": "Aucune entrée dans le journal de bankroll."
     },
@@ -2891,9 +2891,9 @@
     "title": "Voici votre récompense",
     "percent": "{{percent}} %",
     "noNumber": "Votre réduction",
-    "offPro": "sur Pro, avec le forfait annuel",
+    "offPro": "sur Pro, avec la formule annuelle",
     "howMuch": "{{yearly}} par an au lieu de {{monthlyTotal}} en payant au mois.",
-    "howMuchPlain": "Le forfait annuel, moins cher que de payer chaque mois.",
+    "howMuchPlain": "La formule annuelle, moins chère que de payer chaque mois.",
     "claim": "Obtenir ma récompense",
     "claimSignUp": "Créer un compte gratuit et l’obtenir",
     "noCode": "Aucun code à saisir. La réduction est dans le prix annuel au paiement.",
@@ -2998,7 +2998,7 @@
         "countTitle": "Compter à la table",
         "countText": "vous comptez, la table vérifie.",
         "deviationsTitle": "Déviations",
-        "deviationsText": "les Illustrious 18, là où le compte bat la table.",
+        "deviationsText": "les Illustrious 18, là où le compte l’emporte sur le tableau.",
         "spreadTitle": "Écart de mises",
         "spreadText": "de 1 à 16 unités, selon le compte."
       }
@@ -3039,10 +3039,10 @@
     "read": {
       "title": "Comment lire le tableau",
       "p1": "Cherchez votre main dans la colonne de gauche et la carte visible du croupier dans la ligne du haut. La case où la ligne et la colonne se croisent donne le coup à jouer. Les totaux durs sont les mains sans as, ou avec un as qui doit compter 1. Les mains souples ont un as qui compte encore 11 : A,7 est un 18 souple. Le tableau des paires ne vaut que pour vos deux premières cartes.",
-      "p2": "<b>H</b> Tirer : prendre une carte. <b>S</b> Rester : ne plus prendre de carte. <b>D</b> Doubler : doubler la mise et prendre exactement une carte. Si la table ne permet pas de doubler, tirez, sauf avec 18 et 19 souples, où vous restez. <b>SP</b> Séparer : faire deux mains de la paire, chacune avec sa mise. <b>SU</b> Abandonner : rendre la main et garder la moitié de la mise. Si l'abandon n'est pas proposé, tirez ; en H17, contre un as, restez sur 17 et séparez 8,8.",
-      "p3": "S17 ou H17 : le sélecteur au-dessus du tableau le change. S17 signifie que le croupier reste sur 17 souple, H17 qu'il tire. C'est en général écrit sur le tapis. Six cases changent. En H17 vous doublez 11 contre un as, 18 souple contre un 2 et 19 souple contre un 6, et vous abandonnez 15, 17 et 8,8 contre un as. H17 coûte au joueur environ 0,2 pour cent.",
-      "p4": "Les autres règles du tableau : six jeux, doubler après séparation (DAS), abandon tardif (late surrender) et 3:2 pour un blackjack. Pour quatre ou huit jeux il reste juste en pratique. Évitez les tables qui paient 6:5 le blackjack : cela coûte environ 1,4 pour cent, plus qu'aucun tableau ne peut regagner.",
-      "p5": "Quand dévier : la stratégie de base est le meilleur coup quand vous ne savez rien des cartes restant dans le sabot. Un compteur de cartes, lui, sait quelque chose, et à certains true counts un autre coup est meilleur : rester sur 16 contre un 10 à partir d'un true count de 0, prendre l'assurance à partir de +3. Les plus précieux sont les <dev>Illustrious 18 et Fab 4</dev>. Avec <pro>Pro</pro> ils apparaissent dans ce tableau sous forme de pastilles numérotées."
+      "p2": "<b>H</b> Tirer : prendre une carte. <b>S</b> Rester : ne plus prendre de carte. <b>D</b> Doubler : doubler la mise et prendre exactement une carte. Si la table ne permet pas de doubler, tirez, sauf avec 18 et 19 souples, où vous restez. <b>SP</b> Séparer : faire deux mains de la paire, chacune avec sa mise. <b>SU</b> Abandonner : rendre la main et garder la moitié de la mise. Si l’abandon n’est pas proposé, tirez ; en H17, contre un as, restez sur 17 et séparez 8,8.",
+      "p3": "S17 ou H17 : le sélecteur au-dessus du tableau le change. S17 signifie que le croupier reste sur 17 souple, H17 qu’il tire. C’est en général écrit sur le tapis. Six cases changent. En H17 vous doublez 11 contre un as, 18 souple contre un 2 et 19 souple contre un 6, et vous abandonnez 15, 17 et 8,8 contre un as. H17 coûte au joueur environ 0,2 pour cent.",
+      "p4": "Les autres règles du tableau : six jeux, doubler après séparation (DAS), abandon tardif (late surrender) et 3:2 pour un blackjack. Pour quatre ou huit jeux il reste juste en pratique. Évitez les tables qui paient 6:5 le blackjack : cela coûte environ 1,4 pour cent, plus qu’aucun tableau ne peut regagner.",
+      "p5": "Quand dévier : la stratégie de base est le meilleur coup quand vous ne savez rien des cartes restant dans le sabot. Un compteur de cartes, lui, sait quelque chose, et à certains true counts un autre coup est meilleur : rester sur 16 contre un 10 à partir d’un true count de 0, prendre l’assurance à partir de +3. Les plus précieux sont les <dev>Illustrious 18 et Fab 4</dev>. Avec <pro>Pro</pro> ils apparaissent dans ce tableau sous forme de pastilles numérotées."
     },
     "summary": {
       "title": "Le tableau en sept lignes (S17)",
@@ -3062,13 +3062,13 @@
     "faq": {
       "title": "Questions sur le tableau de stratégie",
       "q1": "Gagne-t-on au blackjack avec la stratégie de base ?",
-      "a1": "Non. C'est la façon de jouer qui perd le moins. Avec les règles de ce tableau, la maison garde un avantage d'environ 0,4 pour cent en S17 et 0,6 pour cent en H17, soit 40 à 60 centimes pour 100 dollars misés. Un joueur qui suit son instinct cède en général 2 pour cent ou plus. Pour mettre l'avantage de votre côté, il faut compter les cartes, miser plus quand le compte est élevé et jouer les déviations.",
+      "a1": "Non. C’est la façon de jouer qui perd le moins. Avec les règles de ce tableau, la maison garde un avantage d’environ 0,4 pour cent en S17 et 0,6 pour cent en H17, soit 40 à 60 centimes pour 100 dollars misés. Un joueur qui suit son instinct cède en général 2 pour cent ou plus. Pour mettre l’avantage de votre côté, il faut compter les cartes, miser plus quand le compte est élevé et jouer les déviations.",
       "q2": "Le tableau change-t-il pour un seul jeu ?",
-      "a2": "Un peu. Ce tableau est fait pour six jeux, le sabot habituel ; avec quatre ou huit jeux les écarts sont trop petits pour compter. Avec un ou deux jeux, quelques cases changent : 11 contre un as et 9 contre un 2 se doublent, par exemple. La différence la plus importante est le paiement : beaucoup de tables à un jeu paient 6:5 le blackjack, ce qui les rend pires qu'un sabot de six jeux payé 3:2.",
+      "a2": "Un peu. Ce tableau est fait pour six jeux, le sabot habituel ; avec quatre ou huit jeux les écarts sont trop petits pour compter. Avec un ou deux jeux, quelques cases changent : 11 contre un as et 9 contre un 2 se doublent, par exemple. La différence la plus importante est le paiement : beaucoup de tables à un jeu paient 6:5 le blackjack, ce qui les rend pires qu’un sabot de six jeux payé 3:2.",
       "q3": "Puis-je utiliser le tableau au casino ?",
-      "a3": "Dans la plupart des casinos physiques, oui : une carte de stratégie imprimée à la table est généralement tolérée, et certains casinos en vendent. Demandez d'abord au croupier et ne ralentissez pas le jeu. Le téléphone n'est en général pas autorisé à la table, alors imprimez le tableau ; le bouton ci-dessus met les quatre tableaux sur une page. Mieux encore : entraînez-vous jusqu'à ne plus en avoir besoin.",
-      "q4": "Et si le casino ne propose pas l'abandon ?",
-      "a4": "Chaque case SU devient alors le coup joué sans abandon : tirez sur 15 et 16, et en H17, contre un as, restez sur 17 et séparez 8,8. L'abandon existe parce que rendre la moitié de la mise coûte moins que de jouer des mains comme 16 contre un 10. Là où les tables à six jeux le proposent, c'est presque toujours le abandon tardif, après que le croupier a vérifié s'il a un blackjack."
+      "a3": "Dans la plupart des casinos physiques, oui : une carte de stratégie imprimée à la table est généralement tolérée, et certains casinos en vendent. Demandez d’abord au croupier et ne ralentissez pas le jeu. Le téléphone n’est en général pas autorisé à la table, alors imprimez le tableau ; le bouton ci-dessus met les quatre tableaux sur une page. Mieux encore : entraînez-vous jusqu’à ne plus en avoir besoin.",
+      "q4": "Et si le casino ne propose pas l’abandon ?",
+      "a4": "Chaque case SU devient alors le coup joué sans abandon : tirez sur 15 et 16, et en H17, contre un as, restez sur 17 et séparez 8,8. L’abandon existe parce que rendre la moitié de la mise coûte moins que de jouer des mains comme 16 contre un 10. Là où les tables à six jeux le proposent, c’est presque toujours l’abandon tardif, après que le croupier a vérifié s’il a un blackjack."
     }
   },
   "tools": {
@@ -3086,7 +3086,7 @@
       "intro": "Les cartes arrivent une à une. Gardez le running count Hi-Lo en tête, saisissez-le après la dernière carte et voyez le bon compte sous chaque carte.",
       "start": "Distribuer {{n}} cartes",
       "sampleTitle": "Chaque carte fait bouger le compte",
-      "ready": "Aucun compte n’est affiché pendant que les cartes défilent — c’est votre part.",
+      "ready": "Aucun compte n’est affiché pendant que les cartes défilent — c’est à vous de le tenir.",
       "again": "Une autre manche",
       "settings": "Changer la vitesse ou le nombre de cartes",
       "ctaTitle": "Ensuite : le true count, les déviations et l’écart de mises",
@@ -3095,15 +3095,15 @@
       "ctaApp": "Ouvrir l’entraîneur",
       "howTo": {
         "title": "Comment travailler le running count",
-        "p1": "Hi-Lo donne à chaque carte l’une de trois valeurs. <g>2, 3, 4, 5 et 6 valent +1</g> : quand les petites cartes sortent du sabot, il reste plus de dix et d’as, ce qui aide le joueur. <g>7, 8 et 9 valent 0</g>. <g>Les dix, les figures et les as valent −1</g>. Un jeu complet fait zéro, donc après le mélange le compte part de 0.",
-        "p2": "Le running count est la somme de ces valeurs pour toutes les cartes vues jusque-là. N’additionnez pas les cartes elles-mêmes, seulement leurs valeurs : un 5, un roi et un 6 font +1, −1, +1, le running count est donc à +1. Une petite carte et une grosse ensemble font 0 : vous pouvez sauter la paire.",
+        "p1": "Le Hi-Lo donne à chaque carte une valeur parmi trois. <g>2, 3, 4, 5 et 6 valent +1</g> : quand les cartes basses sortent du sabot, il reste plus de dix et d’as, ce qui aide le joueur. <g>7, 8 et 9 valent 0</g>. <g>Les dix, les figures et les as valent −1</g>. Un jeu complet fait zéro, donc après le mélange le compte part de 0.",
+        "p2": "Le running count est la somme de ces valeurs pour toutes les cartes vues jusque-là. N’additionnez pas les cartes elles-mêmes, seulement leurs valeurs : un 5, un roi et un 6 font +1, −1, +1, le running count est donc à +1. Une carte basse et une carte haute ensemble font 0 : vous pouvez sauter la paire.",
         "p3": "Commencez lentement, à deux secondes par carte, jusqu’à être exact trois manches de suite ; puis accélérez. À la table, on tient le compte à environ une carte par seconde tout en jouant sa main.",
         "p4": "Pourquoi les valeurs sont celles-là : voir le <hilo>chapitre Hi-Lo</hilo>. Pour utiliser le compte à une vraie table, jouez <try>dix mains gratuites</try>."
       }
     },
     "tc": {
       "title": "Calculateur de true count",
-      "intro": "Saisissez le running count et les jeux restants — ou les cartes distribuées depuis le mélange — et obtenez le true count, arrondi au demi près, avec la mise qui va avec.",
+      "intro": "Saisissez le running count et les jeux restants — ou les cartes distribuées depuis le mélange — et obtenez le true count, arrondi au demi-point, avec la mise qui va avec.",
       "mode": "Que savez-vous ?",
       "modeDecks": "Jeux restants",
       "modeCards": "Cartes distribuées",
@@ -3117,17 +3117,17 @@
       "decrease": "Moins",
       "increase": "Plus",
       "result": "True count",
-      "explain": "Le running count divisé par les jeux encore à venir, arrondi au demi le plus proche.",
+      "explain": "Le running count divisé par les jeux encore à venir, arrondi au demi-point le plus proche.",
       "bet": "Votre mise",
       "betValue": "{{units}} × le minimum",
-      "edge": "Avantage du joueur environ {{edge}} %",
+      "edge": "Avantage du joueur environ {{edge}} %",
       "meaning": {
         "low": "La maison garde l’avantage : misez le minimum de la table.",
         "even": "À peu près équilibré : pas encore de quoi augmenter, misez le minimum de la table.",
         "up": "L’avantage est à vous : misez {{units}} unités.",
         "top": "Le haut de l’écart : {{units}} unités, aussi haut que monte le compte."
       },
-      "ladder": "L’échelle de mise (Hi-Lo, six jeux)",
+      "ladder": "L’échelle de mises (Hi-Lo, six jeux)",
       "toBetSpread": "Pourquoi la mise monte ainsi",
       "prompt": "Saisissez un running count pour voir le true count.",
       "errors": {
@@ -3138,9 +3138,9 @@
       },
       "howTo": {
         "title": "Ce qu’est le true count, et pourquoi on divise",
-        "p1": "Le running count dit combien de petites cartes de plus que de grosses ont quitté le sabot. Il pèse plus lourd quand il reste moins de cartes : +6 avec un jeu restant, c’est un jeu riche ; +6 avec six jeux restants, presque rien. Le <g>true count</g> est le running count (compte courant) par jeu restant à distribuer : <g>running count ÷ jeux restants</g>.",
-        "p2": "À la table, on estime les jeux restants d’après le bac de défausse, au demi-jeu près. Le calculateur arrondit le true count au demi le plus proche, comme l’entraîneur ; pour la mise, un demi est arrondi vers le bas : +2,5 se mise comme +2.",
-        "p3": "Chaque point de true count vaut environ un demi pour cent au joueur, et la maison part avec environ un demi pour cent d’avance. Sous +2, on mise le minimum ; ensuite la mise double à chaque point : 2, 4, 8, puis 16 unités. Le raisonnement est dans le <bet>chapitre sur l’écart de mises</bet>, la division dans le <tc>chapitre sur le true count</tc>. Pour gagner en vitesse sur le running count lui-même, utilisez l’<practice>entraînement au comptage</practice>."
+        "p1": "Le running count dit combien de cartes basses de plus que de hautes ont quitté le sabot. Il pèse plus lourd quand il reste moins de cartes : +6 avec un jeu restant, c’est un jeu riche ; +6 avec six jeux restants, presque rien. Le <g>true count</g> est le running count (compte courant) par jeu restant à distribuer : <g>running count ÷ jeux restants</g>.",
+        "p2": "À la table, on estime les jeux restants d’après le bac de défausse, au demi-jeu près. Le calculateur arrondit le true count au demi-point le plus proche, comme l’entraîneur ; pour la mise, un demi-point est arrondi vers le bas : +2,5 se mise comme +2.",
+        "p3": "Chaque point de true count vaut environ un demi pour cent pour le joueur, et la maison part avec environ un demi pour cent d’avance. Sous +2, on mise le minimum ; ensuite la mise double à chaque point : 2, 4, 8, puis 16 unités. Le raisonnement est dans le <bet>chapitre sur l’écart de mises</bet>, la division dans le <tc>chapitre sur le true count</tc>. Pour gagner en vitesse sur le running count lui-même, utilisez l’<practice>entraînement au comptage</practice>."
       }
     }
   },
@@ -3153,11 +3153,11 @@
   },
   "notFound": {
     "metaTitle": "Page introuvable — Blackjack Trainer",
-    "title": "Cette page n'existe pas",
+    "title": "Cette page n’existe pas",
     "body": "Le lien est peut-être ancien ou mal saisi. Voici ce que la plupart des visiteurs cherchent :",
     "home": "Accueil",
     "learn": "Apprendre à compter les cartes",
     "chart": "Tableau de stratégie",
-    "app": "Ouvrir l'entraîneur"
+    "app": "Ouvrir l’entraîneur"
   }
 }

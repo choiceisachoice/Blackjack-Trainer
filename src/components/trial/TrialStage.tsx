@@ -80,7 +80,7 @@ function SoundToggle() {
       aria-pressed={on}
       title={on ? t('nav.soundOn') : t('nav.soundOff')}
       data-testid="trial-sound"
-      className="grid place-items-center w-8 h-8 -my-1 -mr-1.5 rounded-lg text-content/55 hover:text-gold cursor-pointer"
+      className="relative after:absolute after:-inset-1.5 grid place-items-center w-8 h-8 -my-1 -mr-1.5 rounded-lg text-content/55 hover:text-gold cursor-pointer"
     >
       {on ? <Volume2 size={15} /> : <VolumeX size={15} />}
     </button>

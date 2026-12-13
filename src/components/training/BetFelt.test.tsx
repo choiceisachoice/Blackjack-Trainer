@@ -178,6 +178,24 @@ describe('BetFelt — the bet circle answers for the bet alone', () => {
   })
 })
 
+describe('BetFelt — the big stack and the limit sign', () => {
+  it('puts the minimum on a sign of its own', () => {
+    render(<BetFelt {...props()} />)
+    expect(screen.getByTestId('limit-sign')).toHaveTextContent('Table Minimum$25')
+  })
+
+  it('builds the bet from its chips, the amount on the top one, six at most', () => {
+    const { rerender } = render(<BetFelt {...props({ bet: 130, placed: [100, 25, 5] })} />)
+    const stack = () => screen.getByTestId('bet-stack')
+    expect(stack().querySelectorAll('svg')).toHaveLength(3)
+    expect([...stack().querySelectorAll('text')].map(t => t.textContent)).toEqual(['$130'])
+    rerender(<BetFelt {...props({ bet: 24, placed: [5, 5, 5, 5] })} />)
+    expect(stack().querySelectorAll('svg')).toHaveLength(6)
+    rerender(<BetFelt {...props()} />)
+    expect(screen.queryByTestId('bet-stack')).toBeNull()
+  })
+})
+
 describe('BetFelt — a chip clicked with the mouse', () => {
   it('gives the focus back, so Enter is free for the bet; pressed from the keyboard it keeps it', () => {
     render(<BetFelt {...props()} />)

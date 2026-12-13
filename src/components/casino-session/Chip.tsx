@@ -21,7 +21,9 @@ export const Chip = memo(function Chip({ value, size = 40, label }: {
   label?: string
 }) {
   const c = chipColor(value)
-  const long = (label?.length ?? 0) > 4
+  // The face is 66 wide: the longer the figure, the smaller it is set.
+  const chars = label?.length ?? 0
+  const type = chars > 7 ? 14 : chars > 6 ? 15 : chars > 5 ? 17 : chars > 4 ? 19 : 23
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className="block" aria-hidden>
       <circle cx="50" cy="50" r="49" fill={c.edge} />
@@ -34,7 +36,7 @@ export const Chip = memo(function Chip({ value, size = 40, label }: {
         <text
           x="50" y="50" textAnchor="middle" dominantBaseline="central"
           fontFamily="Inter, system-ui, sans-serif" fontWeight="800"
-          fontSize={long ? 19 : 23} fill={c.ink}
+          fontSize={type} fill={c.ink}
         >{label}</text>
       )}
     </svg>
@@ -89,11 +91,10 @@ export function ChipStack({ amount, outcome = null, payout, size = 46, bare = fa
   // The payout is its own stack with its own amount: a blackjack on $500 pays
   // $750, and a blank chip beside the bet said nothing about that.
   const stack = (value: number, paid = false) => {
-    // The payout is three chips at most and carries no figure: the result line
-    // under the seat says what was won, and a five-chip stack with "$37.50" in
-    // six-pixel type beside the bet said it worse.
+    // The payout is three chips at most. Its top chip says what it is worth,
+    // like the bet's: a blank chip beside a "$25" one read as a fault.
     const chips = chipBreakdown(value).slice(0, paid ? 3 : 6)
-    const label = paid ? undefined : formatDollar(value)
+    const label = formatDollar(value)
     return (
     <div className="relative" style={{ width: size, height: size + rise * Math.max(0, chips.length - 1) }}>
       {chips.map((v, i) => (

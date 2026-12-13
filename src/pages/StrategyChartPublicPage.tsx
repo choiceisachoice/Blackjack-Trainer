@@ -61,7 +61,7 @@ export function StrategyChartPublicPage() {
       type="button"
       onClick={() => window.print()}
       data-testid="chart-print"
-      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-contrast/5 text-content/70 border-contrast/10 hover:text-content hover:border-gold/40"
+      className="inline-flex items-center gap-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-10 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-contrast/5 text-content/70 border-contrast/10 hover:text-content hover:border-gold/40"
     >
       <Printer size={13} className="text-gold" aria-hidden />
       {t('chartPage.print')}

@@ -1,6 +1,6 @@
 import { tableSamples, type TableSound } from './table-samples'
 /**
- * Sound engine for the Blackjack Card Counting Trainer.
+ * Sound engine for the Blackjack Trainer.
  *
  * All sounds are synthesized using the Web Audio API — primarily filtered
  * white noise for casino-realistic textures (felt, cards, chips) and very

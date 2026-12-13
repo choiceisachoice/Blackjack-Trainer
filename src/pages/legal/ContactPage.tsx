@@ -49,7 +49,7 @@ export function ContactPage() {
             ) : (
               <a
                 href={`mailto:${email}`}
-                className="mt-3 inline-flex items-center gap-2.5 text-lg md:text-xl font-semibold text-gold hover:text-gold-bright break-all"
+                className="mt-1.5 min-h-11 inline-flex items-center gap-2.5 text-lg md:text-xl font-semibold text-gold hover:text-gold-bright break-all"
               >
                 <Mail size={20} className="shrink-0" /> {email}
               </a>

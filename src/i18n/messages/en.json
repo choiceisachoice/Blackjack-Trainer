@@ -388,7 +388,7 @@
     "resetSent": "If that address has an account, a reset link is on its way.",
     "accountCreated": "Account created. Check your email for the confirmation link, then sign in.",
     "checkInbox": "check your inbox",
-    "resetMetaTitle": "New password — Blackjack Card Counting Trainer",
+    "resetMetaTitle": "New password — Blackjack Trainer",
     "newPasswordTitle": "Choose a new password",
     "saving": "Saving…",
     "saveAndContinue": "Save and continue",
@@ -2630,11 +2630,11 @@
       },
       "privacy": {
         "title": "Privacy Policy — Blackjack Trainer for card counting",
-        "description": "What data the Blackjack Card Counting Trainer stores, where it is processed, for how long, and your rights under Swiss and EU data protection law."
+        "description": "What data the Blackjack Trainer stores, where it is processed, for how long, and your rights under Swiss and EU data protection law."
       },
       "contact": {
         "title": "Contact & Imprint — Blackjack Trainer for card counting",
-        "description": "Who operates the Blackjack Card Counting Trainer and how to reach us for support, billing and data requests."
+        "description": "Who operates the Blackjack Trainer and how to reach us for support, billing and data requests."
       },
       "learn-card-counting": {
         "title": "What Is Card Counting? How It Works in Blackjack",

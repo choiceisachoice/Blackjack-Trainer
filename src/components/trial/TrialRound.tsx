@@ -230,6 +230,7 @@ function GuestTable({ onAgain }: { onAgain: () => void }) {
           currentBet={state.currentBet}
           boxBets={state.boxBets}
           insuranceBox={state.insuranceBox}
+          insuranceBets={state.insuranceBets}
           boxSeats={state.boxSeats}
           handDoubled={state.handDoubled}
           isSurrendered={state.isSurrendered}

@@ -69,6 +69,12 @@ describe('ChipStack', () => {
     expect(screen.queryByTestId('payout-stack')).not.toBeInTheDocument()
   })
 
+  it('the payout says what it is worth on its top chip', () => {
+    render(<ChipStack amount={25} outcome="blackjack" payout={37.5} />)
+    const texts = [...screen.getByTestId('payout-stack').querySelectorAll('text')].map(t => t.textContent)
+    expect(texts).toEqual(['$37.50'])
+  })
+
   it('a lost bet is marked as taken', () => {
     render(<ChipStack amount={50} outcome="loss" />)
     expect(screen.getByTestId('bet-stack')).toHaveAttribute('data-outcome', 'loss')

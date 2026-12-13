@@ -19,6 +19,7 @@ import type { Card } from '../../engine/shoe/types'
 import type { BotPlayer, BotRoundResult, BotTurnHandView } from '../../engine/casino-session/types'
 import { AnimatedTableCard, BotStatusBadge, DealScaled } from './CardComponents'
 import { ChipStack, type ChipOutcome } from './Chip'
+import { InsuranceChip, type InsuranceBet } from './InsuranceChip'
 import { formatDollar, handValueStr, isSettledStep, TABLE_CARD } from './helpers'
 import type { BotStatus, GameStep } from './helpers'
 import { useLandedCount } from './useLandedCount'
@@ -400,8 +401,9 @@ function SeatShell({ testid, slotWidth, dimmed = false, active = false, cards, s
  * that hand alone (the circle turns gold), a second click lets go, and the
  * small × takes the hand off the table.
  */
-function BetSpot({ amount, outcome = null, payout, pick }: {
+function BetSpot({ amount, outcome = null, payout, pick, insurance }: {
   amount: number
+  insurance?: InsuranceBet
   outcome?: ChipOutcome
   payout?: number
   pick?: SeatPick
@@ -419,6 +421,7 @@ function BetSpot({ amount, outcome = null, payout, pick }: {
       <div className="relative" style={{ marginBottom: (SPOT_SIZE - 46) / 2 }}>
         <ChipStack amount={amount} outcome={outcome} payout={payout} bare />
       </div>
+      {insurance && <InsuranceChip bet={insurance} />}
       {pick && (
         <>
           <button
@@ -512,6 +515,8 @@ interface HumanSeatProps {
    * after a split, where the seat's one figure cannot say which hand won.
    */
   handResults?: (HandSettlement | undefined)[]
+  /** The side bet lying beside this box's bet. */
+  insurance?: InsuranceBet
   /** Room split hands may take when nobody sits beside this seat (see `splitLayout`). */
   splitWidth?: number
   /**
@@ -557,6 +562,7 @@ export function HumanSeat({
   slotWidth = 200,
   pick,
   handResults,
+  insurance,
   splitWidth,
   handNumber,
   plate = true,
@@ -662,7 +668,7 @@ export function HumanSeat({
       ) : (
         <Hand cards={shownCards} totalClass="text-sm" width={box.width} reach={box.reach} moment={humanMoment} />
       )}
-      spot={<BetSpot amount={stake} outcome={humanOutcome} payout={humanSettlement?.profit} pick={pick} />}
+      spot={<BetSpot amount={stake} outcome={humanOutcome} payout={humanSettlement?.profit} pick={pick} insurance={insurance} />}
       /*
         The result, in a line whose height is there from the deal on: inserted
         at settlement it pushed every seat's cards up in the same frame.
