@@ -139,8 +139,8 @@ export function DeviationTraining() {
   const startSession = useCallback((hands: string[] | null = focus) => {
     begin()
     perDeviationRef.current = {}
-    // A focus round can come back empty: every named index may be one that
-    // does not hold on an H17 table (see `deviationHoldsOn`). Then the round
+    // A focus round can come back empty: every name may be one the trainer no
+    // longer drills (see `drillableDeviationNames`). Then the round
     // is the ordinary deviation drill rather than a screen with nothing on it.
     const focused = hands ? buildFocusFlashSession(hands, numQuestions, dealerHitsSoft17) : []
     const questions = focused.length > 0
@@ -484,6 +484,7 @@ export function DeviationTraining() {
           {answered && selectedAction ? (
             <>
               <FlashVerdict
+                dealerHitsSoft17={dealerHitsSoft17}
                 question={question}
                 isCorrect={isCorrect}
                 selected={selectedAction}

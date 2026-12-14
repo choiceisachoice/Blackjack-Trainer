@@ -12,7 +12,7 @@ import {
   formatTC,
   resolveAction,
 } from './chart-primitives'
-import { ALL_DEVIATIONS, deviationHoldsOn } from '../../engine/strategy/table-deviations'
+import { deviationsFor } from '../../engine/strategy/table-deviations'
 
 describe('chart-primitives', () => {
   it('maps every engine action to a display code, and conditional ones to their base', () => {
@@ -81,25 +81,25 @@ describe('chart-primitives', () => {
     }
   })
 
-  it('drops the badge where the H17 cell already says the higher-count play', () => {
-    // H17 doubles 11 against an ace as basic strategy; "from +1 double, below
-    // that hit" on that cell told the reader two plays for one hand.
-    const h17 = resolveAction(H17_STRATEGY.hardTotals['11']['A'])
-    expect(h17).toBe('D')
-    expect(deviationForCell('11', 'A', h17)).toBeUndefined()
-    // The same cell under S17 is a hit, and keeps its index.
+  it('gives the H17 chart its own indices', () => {
+    const h17 = (hand: string, dealer: string) =>
+      deviationForCell(hand, dealer, resolveAction(H17_STRATEGY.hardTotals[hand][dealer]), true)
+    // 11 vs A: S17 doubles from +1 on, H17 doubles already and hits below -1.
     expect(deviationForCell('11', 'A', resolveAction(S17_STRATEGY.hardTotals['11']['A']))?.threshold).toBe(1)
-    // Every other H17 cell keeps what it had.
-    expect(deviationForCell('16', '10', resolveAction(H17_STRATEGY.hardTotals['16']['10']))).toBeDefined()
-    expect(deviationForCell('12', '4', resolveAction(H17_STRATEGY.hardTotals['12']['4']))?.threshold).toBe(0)
+    expect(h17('11', 'A')).toMatchObject({ index: 9, threshold: -1, above: 'Double', below: 'Hit' })
+    expect(h17('10', 'A')?.threshold).toBe(3)
+    expect(h17('12', '6')?.threshold).toBe(-3)
+    expect(h17('12', '4')?.threshold).toBe(0)
+    // An S17 index never lands on a cell that says something else.
+    expect(deviationForCell('11', 'A', 'D')).toBeUndefined()
     expect(deviationForCell('17', '2', 'S')).toBeUndefined()
   })
 
-  it.each([['S17', S17_STRATEGY], ['H17', H17_STRATEGY]] as const)('%s: a cell has a badge exactly where the table is graded by that index', (_name, table) => {
-    for (const dev of ALL_DEVIATIONS.filter(d => d.isIllustrious18 && d.playerHand !== '*')) {
+  it.each([['S17', S17_STRATEGY, false], ['H17', H17_STRATEGY, true]] as const)('%s: every cell shows the index its table is graded by', (_name, table, h17) => {
+    for (const dev of deviationsFor(table).filter(d => d.isIllustrious18 && d.playerHand !== '*')) {
       const row = dev.playerHand.includes(',') ? table.pairs[dev.playerHand] : table.hardTotals[dev.playerHand]
-      const cell = deviationForCell(dev.playerHand, dev.dealerUpcard, resolveAction(row[dev.dealerUpcard]))
-      expect(cell !== undefined, dev.name).toBe(deviationHoldsOn(dev, table))
+      const cell = deviationForCell(dev.playerHand, dev.dealerUpcard, resolveAction(row[dev.dealerUpcard]), h17)
+      expect(cell?.threshold, dev.name).toBe(dev.trueCountThreshold)
     }
   })
 

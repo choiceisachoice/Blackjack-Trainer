@@ -12,11 +12,13 @@ Disallow: /app
 Disallow: /account
 Disallow: /login
 Disallow: /reset-password
+Disallow: /reminder-off
 Disallow: /admin
 Disallow: /*/app
 Disallow: /*/account
 Disallow: /*/login
 Disallow: /*/reset-password
+Disallow: /*/reminder-off
 Disallow: /*/admin
 
 Sitemap: https://black-jack-training.com/sitemap.xml

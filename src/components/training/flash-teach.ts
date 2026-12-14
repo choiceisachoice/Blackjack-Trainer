@@ -2,7 +2,7 @@ import { Action } from '../../engine/rules/types'
 import { NO_INSURANCE, isInsuranceQuestion, type FlashAnswer, type FlashQuestion } from '../../engine/strategy/flashcards'
 import type { StrategyAction } from '../../engine/strategy/types'
 import { S17_STRATEGY, H17_STRATEGY } from '../../engine/strategy/basic-strategy-tables'
-import { ILLUSTRIOUS_18, FAB_4 } from '../../engine/counting/deviations'
+import { deviationNamed } from '../../engine/strategy/table-deviations'
 import { DEALER_KEYS, resolveAction, type ChartAction } from '../strategy-chart/chart-primitives'
 import type { KeyedText } from './flash-scene'
 
@@ -81,10 +81,13 @@ export interface DeviationRule {
  * For the insurance card the side below the index is "no insurance": the
  * engine's table carries a play there (it has to, its `Action` has no "no"),
  * and that play printed as "(below: Hit)" for a hand nobody can see.
+ *
+ * @param q - The question
+ * @param dealerHitsSoft17 - The rule the question was set under; four indices differ
  */
-export function deviationRuleFor(q: FlashQuestion): DeviationRule | null {
+export function deviationRuleFor(q: FlashQuestion, dealerHitsSoft17: boolean): DeviationRule | null {
   if (!q.isDeviation || !q.deviationName) return null
-  const dev = [...ILLUSTRIOUS_18, ...FAB_4].find(d => d.name === q.deviationName)
+  const dev = deviationNamed(q.deviationName, dealerHitsSoft17)
   if (!dev) return null
   return {
     threshold: dev.trueCountThreshold,

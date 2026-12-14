@@ -86,18 +86,16 @@ describe('StrategyChart', () => {
     expect(cellNamed('Hard 11 vs A: Double')).toBeInTheDocument()
   })
 
-  it('drops the deviation from 11 vs A under H17, where the cell already doubles', () => {
+  it('shows the H17 index on 11 vs A under H17, where the cell already doubles', () => {
     render(<StrategyChart />)
     // S17: a hit with the index on it.
     fireEvent.click(cellNamed('Hard 11 vs A: Hit · Count Deviation 9', true))
     expect(screen.getByTestId('chart-detail')).toHaveTextContent(/At True Count \+1 or higher → Double/)
     fireEvent.click(ruleButton('H17'))
-    // H17: the open panel follows the table, and neither cell nor panel
-    // still says "below: Hit" about a hand the chart doubles.
-    const cell = cellNamed('Hard 11 vs A: Double', true)
-    expect(cell.querySelector('[data-chart-dev]')).toBeNull()
+    // H17: the open panel follows the table, with that table's own index.
+    expect(cellNamed('Hard 11 vs A: Double · Count Deviation 9', true)).toBeInTheDocument()
     expect(screen.getByTestId('chart-detail')).toHaveTextContent('D — Double')
-    expect(screen.getByTestId('chart-detail')).not.toHaveTextContent(/Count Deviation|below/)
+    expect(screen.getByTestId('chart-detail')).toHaveTextContent(/At True Count −1 or higher → Double/)
     // The other indices stay.
     expect(cellNamed('Hard 12 vs 3: Hit · Count Deviation 7', true)).toBeInTheDocument()
   })

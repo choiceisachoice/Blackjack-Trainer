@@ -20,7 +20,7 @@ describe('the Caddyfile routing', () => {
     expect(source).toBeTruthy()
   })
 
-  const clientRoutes = ['/login', '/reset-password', '/app', '/app/', '/app/speed', '/app/casino/setup', '/account', '/admin/analytics']
+  const clientRoutes = ['/login', '/reset-password', '/reminder-off', '/app', '/app/', '/app/speed', '/app/casino/setup', '/account', '/admin/analytics']
 
   it('sends every client-side route to the shell, with or without a language prefix', () => {
     for (const p of clientRoutes) {
@@ -60,9 +60,9 @@ describe('the Caddyfile caching and compression', () => {
   })
 
   it('keeps the unhashed static files for a week, never as immutable', () => {
-    expect(caddy).toContain('@static path /fonts/* /cards/* /sounds/* /og-card.jpg')
+    expect(caddy).toContain('@static path /fonts/* /cards/* /sounds/* /videos/* /og-card.jpg')
     expect(caddy).toContain('header @static Cache-Control "public, max-age=604800, stale-while-revalidate=86400"')
-    expect(caddy).toContain('@pages not path /assets/* /fonts/* /cards/* /sounds/* /og-card.jpg')
+    expect(caddy).toContain('@pages not path /assets/* /fonts/* /cards/* /sounds/* /videos/* /og-card.jpg')
     expect(caddy).toContain('header @pages Cache-Control "no-cache"')
     expect(caddy).toContain('header @assets Cache-Control "public, max-age=31536000, immutable"')
   })

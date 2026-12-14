@@ -1442,7 +1442,7 @@
           "p1": "Il existe des centaines de déviations possibles, et la plupart ne valent presque rien. En 1986, Don Schlesinger a identifié les dix-huit qui portent la grande majorité de la valeur — les <c>Illustrious 18</c> — puis les quatre décisions d’abandon qui comptent quand l’abandon tardif est proposé, les <c>Fab 4</c>. Ensemble, elles captent environ <g>80–90 %</g> de tout ce que les déviations peuvent vous donner.",
           "p2": "La liste commence par les quatre qui comptent le plus : l’assurance à <g>+3</g>, rester sur 16 contre un 10 à <g>0</g>, rester sur 15 contre un 10 à <g>+4</g>, et séparer une paire de dix contre un 5 à <g>+5</g>. Si vous n’apprenez rien d’autre, apprenez celles-là.",
           "p3": "Les décisions à index négatif sont celles que les débutants oublient : à compte bas, vous <c>tirez</c> sur des mains où la stratégie de base reste, comme 12 contre 4, 5 ou 6, et 13 contre 2 ou 3. Elles reviennent sans cesse, parce que les comptes bas sont aussi fréquents que les hauts.",
-          "p4": "Les tableaux ci-dessous sont générés par le moteur même de cet entraîneur — les mêmes chiffres que ceux avec lesquels la table de casino vous note, ils ne peuvent donc pas diverger. Les index valent pour une partie à six jeux où le croupier reste sur un 17 souple. Le niveau déviations des <c>Cartes mémo</c> enseigne chacune d’elles comme une situation plutôt que comme une ligne d’une liste."
+          "p4": "Les tableaux ci-dessous sont générés par le moteur même de cet entraîneur — les mêmes chiffres que ceux avec lesquels la table de casino vous note, ils ne peuvent donc pas diverger. Les index valent pour une partie à six jeux où le croupier reste sur un 17 souple ; le dernier tableau montre les quatre qui changent quand il tire. Le niveau déviations des <c>Cartes mémo</c> enseigne chacune d’elles comme une situation plutôt que comme une ligne d’une liste."
         }
       },
       "bet-spread": {
@@ -1478,9 +1478,15 @@
       "title": "Prêt à rendre le compte automatique ?",
       "body": "Tout ce qui précède devient un réflexe avec la pratique. Commencez par les exercices gratuits — aucune carte bancaire nécessaire."
     },
+    "video": {
+      "play": "Lire la vidéo : {{title}}",
+      "note": "La vidéo n’est chargée depuis YouTube que lorsque vous lancez la lecture.",
+      "inEnglish": "En anglais."
+    },
     "table": {
       "i18Title": "Les Illustrious 18",
       "fab4Title": "Les Fab 4",
+      "h17Title": "Ce qui change quand le croupier tire sur un 17 souple (H17)",
       "hand": "Votre main",
       "dealer": "Le croupier montre",
       "index": "À partir du true count",
@@ -1489,7 +1495,7 @@
       "any": "Toute main",
       "insurance": "Prendre l’assurance",
       "noInsurance": "Pas d’assurance",
-      "note": "Généré par le moteur même de cet entraîneur — les mêmes chiffres que ceux avec lesquels la table de casino vous note. Six jeux, le croupier reste sur un 17 souple, abandon tardif pour les Fab 4."
+      "note": "Généré par le moteur même de cet entraîneur — les mêmes chiffres que ceux avec lesquels la table de casino vous note. Six jeux, le croupier reste sur un 17 souple, abandon tardif pour les Fab 4. À une table H17, seules les quatre mains du dernier tableau changent."
     },
     "faq": {
       "title": "Questions fréquentes",
@@ -3159,5 +3165,21 @@
     "learn": "Apprendre à compter les cartes",
     "chart": "Tableau de stratégie",
     "app": "Ouvrir l’entraîneur"
+  },
+  "reminder": {
+    "toggle": "Rappel d’entraînement par e-mail",
+    "hint": "Un e-mail après 5 jours sans entraînement, un second après 14. Ensuite plus rien jusqu’à votre prochain entraînement.",
+    "to": "Envoyé à {{email}}.",
+    "failed": "L’enregistrement a échoué. Veuillez réessayer.",
+    "offerTitle": "Un petit rappel après une pause ?",
+    "offerYes": "Oui, rappelez-moi",
+    "offerNo": "Non merci",
+    "offerDone": "C’est fait. Vous pouvez le désactiver à tout moment dans votre compte.",
+    "offTitle": "Désactiver les rappels d’entraînement",
+    "offBody": "Vous ne recevrez plus de rappels d’entraînement par e-mail. Votre compte et votre progression restent inchangés.",
+    "offButton": "Désactiver",
+    "offDoneTitle": "Les rappels sont désactivés",
+    "offDoneBody": "Vous pouvez les réactiver à tout moment dans votre compte.",
+    "offBadLink": "Ce lien est incomplet. Vous pouvez désactiver le rappel dans votre compte."
   }
 }

@@ -1,5 +1,6 @@
 import type { StrategyAction } from '../../engine/strategy/types'
-import { ILLUSTRIOUS_18 } from '../../engine/counting/deviations'
+import type { Deviation } from '../../engine/counting/types'
+import { ILLUSTRIOUS_18, ILLUSTRIOUS_18_H17 } from '../../engine/counting/deviations'
 
 /**
  * The strategy chart's vocabulary, as a pure module.
@@ -72,16 +73,24 @@ export interface DevInfo {
  * Map of `playerHand|dealerUpcard` → deviation, derived from the engine's
  * Illustrious 18. Insurance (playerHand '*') is a side bet, not a chart cell.
  */
-export const DEVIATION_CELLS: Record<string, DevInfo> = {}
-ILLUSTRIOUS_18.forEach((d, i) => {
-  if (d.playerHand === '*') return
-  DEVIATION_CELLS[`${d.playerHand}|${d.dealerUpcard}`] = {
-    index: i + 1,
-    threshold: d.trueCountThreshold,
-    above: d.actionAbove,
-    below: d.actionBelow,
-  }
-})
+export const DEVIATION_CELLS: Record<string, DevInfo> = cellsOf(ILLUSTRIOUS_18)
+
+/** The same map with the indices of an H17 table. */
+export const DEVIATION_CELLS_H17: Record<string, DevInfo> = cellsOf(ILLUSTRIOUS_18_H17)
+
+function cellsOf(list: readonly Deviation[]): Record<string, DevInfo> {
+  const cells: Record<string, DevInfo> = {}
+  list.forEach((d, i) => {
+    if (d.playerHand === '*') return
+    cells[`${d.playerHand}|${d.dealerUpcard}`] = {
+      index: i + 1,
+      threshold: d.trueCountThreshold,
+      above: d.actionAbove,
+      below: d.actionBelow,
+    }
+  })
+  return cells
+}
 
 /**
  * The translation key for an engine action name as the chart labels it.
@@ -142,13 +151,12 @@ const CODE_FOR_ACTION: Record<string, ChartAction> = {
 /**
  * The deviation that belongs on a chart cell, given what the cell itself says.
  *
- * The indices are the S17 Illustrious 18. Each one names two plays, one from
- * the index up and one below it, and basic strategy is the play at a neutral
- * count: `below` for a positive index, `above` for zero or a negative one. A
- * cell that says something else is a cell the index was not written for —
- * under H17 the chart already doubles 11 against an ace, and the badge on it
- * said "from +1 double, below that hit": two plays for one hand. Such a cell
- * gets no deviation rather than a wrong one.
+ * Each index names two plays, one from the index up and one below it, and basic
+ * strategy is the play at a neutral count: `below` for a positive index,
+ * `above` for zero or a negative one. A cell that says something else is a
+ * cell the index was not written for, and gets no deviation rather than a
+ * wrong one. That is also why S17 and H17 each bring their own indices: the
+ * H17 chart already doubles 11 against an ace.
  *
  * Surrender cells are the exception by design: 16 v 9, 16 v 10 and 15 v 10
  * are no-surrender indices, shown with a note that says so.
@@ -156,10 +164,11 @@ const CODE_FOR_ACTION: Record<string, ChartAction> = {
  * @param hand - Row label, e.g. `16` or `10,10`
  * @param dealer - Dealer column, `2`–`10` or `A`
  * @param base - What the cell shows under the selected rule
+ * @param dealerHitsSoft17 - Which rule the chart on screen is for
  * @returns The deviation, or undefined when there is none for this cell
  */
-export function deviationForCell(hand: string, dealer: string, base: ChartAction): DevInfo | undefined {
-  const dev = DEVIATION_CELLS[`${hand}|${dealer}`]
+export function deviationForCell(hand: string, dealer: string, base: ChartAction, dealerHitsSoft17 = false): DevInfo | undefined {
+  const dev = (dealerHitsSoft17 ? DEVIATION_CELLS_H17 : DEVIATION_CELLS)[`${hand}|${dealer}`]
   if (!dev) return undefined
   if (base === 'SU') return dev
   const neutral = dev.threshold > 0 ? dev.below : dev.above

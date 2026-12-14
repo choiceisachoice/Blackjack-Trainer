@@ -10,11 +10,11 @@ import {
   buildFocusFlashSession,
   drillableDeviationNames,
   makeDeviationQuestion,
-  deviationHoldsOn,
   isInsuranceQuestion,
   NO_INSURANCE,
   type FlashQuestion,
 } from './flashcards'
+import { deviationsFor } from './table-deviations'
 import { ILLUSTRIOUS_18, FAB_4 } from '../counting/deviations'
 import type { Deviation } from '../counting/types'
 import type { StrategyTable } from './types'
@@ -222,7 +222,7 @@ describe('every deviation question is graded by its own index', () => {
   })
 
   it.each(TABLES)('%s: every play deviation is right on both sides of its index, and its answer is offered', (_name, table) => {
-    for (const dev of ALL.filter(d => d.playerHand !== '*' && deviationHoldsOn(d, table))) {
+    for (const dev of deviationsFor(table).filter(d => d.playerHand !== '*')) {
       for (const q of questionsOf(dev, table)) {
         const above = q.trueCount! >= dev.trueCountThreshold
         expect(q.correctAction, `${dev.name} at TC ${q.trueCount}`).toBe(above ? dev.actionAbove : dev.actionBelow)
@@ -244,7 +244,7 @@ describe('every deviation question is graded by its own index', () => {
   it.each(TABLES)('%s: away from the index, the answer on the basic-strategy side is the chart’s own play', (_name, table) => {
     // Below a positive index (or from a negative one on) the card says "basic
     // strategy" — so that answer has to be what the chart row beside it shows.
-    for (const dev of ALL.filter(d => d.playerHand !== '*' && d.trueCountThreshold !== 0 && deviationHoldsOn(d, table))) {
+    for (const dev of deviationsFor(table).filter(d => d.playerHand !== '*' && d.trueCountThreshold !== 0)) {
       for (const q of questionsOf(dev, table)) {
         const onBasicSide = dev.trueCountThreshold > 0 ? q.trueCount! < dev.trueCountThreshold : q.trueCount! >= dev.trueCountThreshold
         if (onBasicSide) expect(q.correctAction, `${dev.name} at TC ${q.trueCount}`).toBe(q.basicAction)
@@ -253,14 +253,17 @@ describe('every deviation question is graded by its own index', () => {
     }
   })
 
-  it('S17 asks all 22; H17 leaves out the two indices its chart already plays', () => {
-    expect(ALL.filter(d => !deviationHoldsOn(d, S17_STRATEGY))).toEqual([])
-    // Under H17 basic strategy doubles 11 v A and surrenders 15 v A outright.
-    expect(ALL.filter(d => !deviationHoldsOn(d, H17_STRATEGY)).map(d => d.name).sort()).toEqual(['11 vs A', '15 vs A'])
-    const h17 = buildFlashSession('deviations', 600, true)
-    expect(h17.some(q => q.deviationName === '11 vs A' || q.deviationName === '15 vs A')).toBe(false)
-    expect(buildFocusFlashSession(['11 vs A'], 10, true)).toEqual([])
-    expect(buildFocusFlashSession(['11 vs A', '16 vs 10'], 10, true).every(q => q.deviationName === '16 vs 10')).toBe(true)
+  it('asks all 22 under either rule, with the index of that rule', () => {
+    for (const h17 of [false, true]) {
+      const asked = new Set(buildFlashSession('deviations', 1200, h17).map(q => q.deviationName))
+      expect(asked.size).toBe(22)
+    }
+    const at = (h17: boolean, tc: number) =>
+      buildFocusFlashSession(['11 vs A'], 400, h17).find(q => q.trueCount === tc)?.correctAction
+    // True count 0: S17 still hits 11 against an ace, H17 doubles it.
+    expect(at(false, 0)).toBe(Action.Hit)
+    expect(at(true, 0)).toBe(Action.Double)
+    expect(at(true, -2)).toBe(Action.Hit)
   })
 
   it('a basic-strategy hand against an ace still offers insurance — as the thing basic strategy never takes', () => {

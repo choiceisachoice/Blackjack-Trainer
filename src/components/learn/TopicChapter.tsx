@@ -1,4 +1,5 @@
 import { Trans } from 'react-i18next'
+import { ChapterVideo } from './ChapterVideo'
 import { DeviationTables } from './DeviationTables'
 import { BODY_TAGS } from './learn-content'
 
@@ -6,7 +7,7 @@ import { BODY_TAGS } from './learn-content'
 const CHAPTER_PARAGRAPHS = ['p1', 'p2', 'p3', 'p4'] as const
 
 /**
- * The chapter proper: four paragraphs with the worked numbers, and the
+ * The chapter proper: its video where there is one, four paragraphs with the worked numbers, and the
  * deviation tables where the chapter is about them.
  *
  * Shared by the accordion inside the app and by the chapter's own public
@@ -19,6 +20,7 @@ const CHAPTER_PARAGRAPHS = ['p1', 'p2', 'p3', 'p4'] as const
 export function TopicChapter({ id }: { id: string }) {
   return (
     <>
+      <ChapterVideo key={id} topicId={id} />
       {CHAPTER_PARAGRAPHS.map(p => (
         <p key={p}>
           <Trans i18nKey={`learn.topics.${id}.more.${p}`} components={BODY_TAGS} />

@@ -40,6 +40,17 @@ describe('DeviationTables', () => {
     expect(widths('table-fab4')).toEqual(widths('table-i18'))
   })
 
+  it('lists the four hands whose index changes at an H17 table, H17 number first', () => {
+    render(<DeviationTables />)
+    const rows = [...screen.getByTestId('table-h17').querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent))
+    expect(rows).toEqual([
+      ['11', 'A', '−1', 'Double(below: Hit)', '+1'],
+      ['10', 'A', '+3', 'Double(below: Hit)', '+4'],
+      ['12', '6', '−3', 'Stand(below: Hit)', '−1'],
+      ['15', 'A', '−1', 'Surrender(below: Hit)', '+1'],
+    ])
+  })
+
   it('shows a pair as a pair', () => {
     render(<DeviationTables />)
     expect(screen.getByTestId('table-i18')).toHaveTextContent('10-10')

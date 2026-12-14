@@ -1700,13 +1700,13 @@ describe('CasinoSessionEngine', () => {
       }
     })
 
-    it('H17: 11 vs A and 15 vs A are graded by the H17 chart at every count, not by the S17 index', () => {
+    it('H17: 11 vs A and 15 vs A play the H17 chart down to -1, and hit below it', () => {
       const h17 = createTestConfig({ dealerHitsSoft17: true })
       for (const g of gradedAcross(h17, [Rank.Six, Rank.Five], Rank.Ace)) {
-        expect(g, `11 vs A at ${g.tc}`).toMatchObject({ action: Action.Double, basicAction: Action.Double, isDeviation: false })
+        expect(g, `11 vs A at ${g.tc}`).toMatchObject({ action: g.tc >= -1 ? Action.Double : Action.Hit, basicAction: Action.Double, isDeviation: g.tc < -1 })
       }
       for (const g of gradedAcross(h17, [Rank.Ten, Rank.Five], Rank.Ace)) {
-        expect(g, `15 vs A at ${g.tc}`).toMatchObject({ action: Action.Surrender, basicAction: Action.Surrender, isDeviation: false })
+        expect(g, `15 vs A at ${g.tc}`).toMatchObject({ action: g.tc >= -1 ? Action.Surrender : Action.Hit, basicAction: Action.Surrender, isDeviation: g.tc < -1 })
       }
       expect(new CasinoSessionEngine(h17).checkDeviation([card(Rank.Six), card(Rank.Five)], card(Rank.Ace), 0)).toBeNull()
       // Without surrender at the table, 15 vs A is the hit the chart falls back to.
@@ -1715,10 +1715,13 @@ describe('CasinoSessionEngine', () => {
       }
     })
 
-    it('H17: the other indices still apply', () => {
+    it('H17: 10 vs A doubles from +3, 12 vs 6 is hit only below -3, the rest keep their index', () => {
       const h17 = createTestConfig({ dealerHitsSoft17: true })
       for (const g of gradedAcross(h17, [Rank.Six, Rank.Four], Rank.Ace)) {
-        expect(g.action, `10 vs A at ${g.tc}`).toBe(g.tc >= 4 ? Action.Double : Action.Hit)
+        expect(g.action, `10 vs A at ${g.tc}`).toBe(g.tc >= 3 ? Action.Double : Action.Hit)
+      }
+      for (const g of gradedAcross(h17, [Rank.Ten, Rank.Two], Rank.Six)) {
+        expect(g.action, `12 vs 6 at ${g.tc}`).toBe(g.tc >= -3 ? Action.Stand : Action.Hit)
       }
       for (const g of gradedAcross(h17, [Rank.Ten, Rank.Two], Rank.Four)) {
         expect(g.action, `12 vs 4 at ${g.tc}`).toBe(g.tc >= 0 ? Action.Stand : Action.Hit)

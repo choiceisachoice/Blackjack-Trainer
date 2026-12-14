@@ -225,7 +225,7 @@ export function StrategyChart({
       }
     : null
   const selectedDev = selected && showDeviations
-    ? deviationForCell(selected.hand, selected.dealer, selected.action)
+    ? deviationForCell(selected.hand, selected.dealer, selected.action, h17)
     : undefined
   const selectedKey = selectedRef ? `${selectedRef.si}-${selectedRef.ri}-${selectedRef.ci}` : null
 
@@ -453,7 +453,7 @@ export function StrategyChart({
                     const dealer = DEALER_KEYS[ci]
                     const key = `${si}-${ri}-${ci}`
                     const isSelected = selectedKey === key
-                    const dev = showDeviations ? deviationForCell(row.label, dealer, action) : undefined
+                    const dev = showDeviations ? deviationForCell(row.label, dealer, action, h17) : undefined
                     const name = cellName(section.kind, row.label, dealer, action)
                     return (
                       <td key={dealer} role="cell" className="flex p-0">

@@ -2,7 +2,7 @@ import { isBlackjack } from '../../engine/rules/hand-utils'
 import { Action, DEFAULT_RULES, type CasinoRules } from '../../engine/rules/types'
 import { Rank, Suit, type Card } from '../../engine/shoe/types'
 import type { CasinoSessionConfig, PlayDecision, PlayerHandRecord } from '../../engine/casino-session/types'
-import { ILLUSTRIOUS_18, FAB_4 } from '../../engine/counting/deviations'
+import { deviationNamed } from '../../engine/strategy/table-deviations'
 import { getOptimalAction } from '../../engine/strategy/basic-strategy'
 import { NO_INSURANCE, type FlashAnswer } from '../../engine/strategy/flashcards'
 import { DEALER_KEYS, type ChartAction } from '../strategy-chart/chart-primitives'
@@ -119,12 +119,10 @@ function asAction(value: string | undefined): Action | null {
   return value !== undefined && ACTIONS.has(value) ? (value as Action) : null
 }
 
-const RULE_BY_NAME = new Map([...ILLUSTRIOUS_18, ...FAB_4].map(d => [d.name, d]))
-
-function indexPlayOf(decision: PlayDecision): IndexPlay | null {
+function indexPlayOf(decision: PlayDecision, dealerHitsSoft17: boolean): IndexPlay | null {
   const basic = asAction(decision.basicAction)
   if (!basic || !decision.deviationName) return null
-  const dev = RULE_BY_NAME.get(decision.deviationName)
+  const dev = deviationNamed(decision.deviationName, dealerHitsSoft17)
   return {
     name: decision.deviationName,
     basic,
@@ -151,7 +149,7 @@ function handsOf(record: PlayerHandRecord, hands?: Card[][]): Card[][] {
  * (`trial-verdict.ts`): a hand's decisions come in order, each hit adds one
  * card, and a split starts the hand over from its first card.
  */
-function playRows(record: PlayerHandRecord, hands: Card[][], several: boolean): Extract<ReviewRow, { kind: 'play' }>[] {
+function playRows(record: PlayerHandRecord, hands: Card[][], several: boolean, dealerHitsSoft17: boolean): Extract<ReviewRow, { kind: 'play' }>[] {
   const dealer = chartRank(record.dealerUpCard)
   // With several boxes a hand is named as the felt names it: by its box, and
   // by a letter when the box was split. Counting the split hands through gave
@@ -198,7 +196,7 @@ function playRows(record: PlayerHandRecord, hands: Card[][], several: boolean): 
       correct,
       isCorrect: decision.isCorrect,
       trueCount: decision.trueCount ?? null,
-      index: indexPlayOf(decision),
+      index: indexPlayOf(decision, dealerHitsSoft17),
     })
   }
   return rows
@@ -315,7 +313,7 @@ export function reviewHand(record: PlayerHandRecord, config: CasinoSessionConfig
   const basic = config.playStyle === 'basic'
   const lying = handsOf(record, hands)
   const several = lying.length > 1
-  const plays = playRows(record, lying, several)
+  const plays = playRows(record, lying, several, config.dealerHitsSoft17)
   const count = countRow(record)
   const rows: ReviewRow[] = [...sideRows(record, basic), ...plays, ...(count ? [count] : [])]
   const bet = betOf(record, basic)
@@ -430,5 +428,5 @@ export function spotName(hand: string): KeyedText {
 export function wantsReview(config: CasinoSessionConfig, record: PlayerHandRecord): boolean {
   if (config.trainingMode) return true
   if (config.playStyle === 'basic' || !config.showDeviationHints) return false
-  return record.decisions.some(d => indexPlayOf(d) !== null)
+  return record.decisions.some(d => indexPlayOf(d, config.dealerHitsSoft17) !== null)
 }

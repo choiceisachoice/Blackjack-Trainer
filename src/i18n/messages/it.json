@@ -1442,7 +1442,7 @@
           "p1": "Esistono centinaia di deviazioni possibili, e la maggior parte non vale quasi nulla. Nel 1986 Don Schlesinger identificò le diciotto che portano la grande maggioranza del valore — le <c>Illustrious 18</c> — e poi le quattro giocate di resa che contano quando è offerta la resa tardiva, le <c>Fab 4</c>. Insieme catturano circa l’<g>80–90%</g> di tutto ciò che le deviazioni possono darti.",
           "p2": "La lista comincia con le quattro che contano di più: assicurazione a <g>+3</g>, stare con 16 contro un 10 a <g>0</g>, stare con 15 contro un 10 a <g>+4</g>, e dividere una coppia di dieci contro un 5 a <g>+5</g>. Se non impari altro, impara queste.",
           "p3": "Le giocate a indice negativo sono quelle che i principianti dimenticano: a conteggio basso <c>chiedi carta</c> su mani su cui la strategia di base sta, come 12 contro 4, 5 o 6, e 13 contro 2 o 3. Capitano di continuo, perché i conteggi bassi sono frequenti quanto quelli alti.",
-          "p4": "Le tabelle qui sotto sono generate dal motore stesso di questo trainer — gli stessi numeri con cui il tavolo da casinò ti valuta, quindi non possono divergere. Gli indici valgono per un gioco a sei mazzi in cui il banco sta sul 17 morbido. Il livello deviazioni delle <c>Flashcard</c> insegna ognuna di esse come situazione invece che come riga di una lista."
+          "p4": "Le tabelle qui sotto sono generate dal motore stesso di questo trainer — gli stessi numeri con cui il tavolo da casinò ti valuta, quindi non possono divergere. Gli indici valgono per un gioco a sei mazzi in cui il banco sta sul 17 morbido; l’ultima tabella mostra i quattro che cambiano quando chiede carta. Il livello deviazioni delle <c>Flashcard</c> insegna ognuna di esse come situazione invece che come riga di una lista."
         }
       },
       "bet-spread": {
@@ -1478,9 +1478,15 @@
       "title": "Pronto a rendere il conteggio automatico?",
       "body": "Tutto quello che hai letto diventa un riflesso con la pratica. Inizia dagli esercizi gratuiti — nessuna carta richiesta."
     },
+    "video": {
+      "play": "Riproduci il video: {{title}}",
+      "note": "Si carica da YouTube solo quando premi play.",
+      "inEnglish": "In inglese."
+    },
     "table": {
       "i18Title": "Le Illustrious 18",
       "fab4Title": "Le Fab 4",
+      "h17Title": "Cosa cambia quando il banco chiede carta sul 17 morbido (H17)",
       "hand": "La tua mano",
       "dealer": "Il banco mostra",
       "index": "Da true count",
@@ -1489,7 +1495,7 @@
       "any": "Qualsiasi mano",
       "insurance": "Prendi l’assicurazione",
       "noInsurance": "Nessuna assicurazione",
-      "note": "Generato dal motore stesso di questo trainer — gli stessi numeri con cui il tavolo da casinò ti valuta. Sei mazzi, il banco sta sul 17 morbido, resa tardiva per le Fab 4."
+      "note": "Generato dal motore stesso di questo trainer — gli stessi numeri con cui il tavolo da casinò ti valuta. Sei mazzi, il banco sta sul 17 morbido, resa tardiva per le Fab 4. A un tavolo H17 cambiano solo le quattro mani dell’ultima tabella."
     },
     "faq": {
       "title": "Domande frequenti",
@@ -3159,5 +3165,21 @@
     "learn": "Impara a contare le carte",
     "chart": "Tabella di strategia",
     "app": "Apri il trainer"
+  },
+  "reminder": {
+    "toggle": "Promemoria di allenamento via e-mail",
+    "hint": "Un’e-mail dopo 5 giorni senza allenamento, una seconda dopo 14. Poi nessuna finché non ti alleni di nuovo.",
+    "to": "Inviata a {{email}}.",
+    "failed": "Non è stato possibile salvare. Riprova.",
+    "offerTitle": "Vuoi un promemoria dopo una pausa?",
+    "offerYes": "Sì, ricordamelo",
+    "offerNo": "No, grazie",
+    "offerDone": "Fatto. Puoi disattivarlo in qualsiasi momento nel tuo account.",
+    "offTitle": "Disattiva i promemoria di allenamento",
+    "offBody": "Non riceverai più promemoria di allenamento via e-mail. Il tuo account e i tuoi progressi restano come sono.",
+    "offButton": "Disattiva",
+    "offDoneTitle": "I promemoria sono disattivati",
+    "offDoneBody": "Puoi riattivarli in qualsiasi momento nel tuo account.",
+    "offBadLink": "Questo link è incompleto. Puoi disattivare il promemoria nel tuo account."
   }
 }

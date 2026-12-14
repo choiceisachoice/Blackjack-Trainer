@@ -140,7 +140,7 @@ describe('deviationRuleFor', () => {
       handKind: 'hard', hand: '16', dealer: '10', trueCount: 2, correctAction: Action.Stand,
       basicAction: Action.Hit, isDeviation: true, deviationName: '16 vs 10', noSurrender: true,
     }
-    expect(deviationRuleFor(q)).toEqual({ threshold: 0, above: Action.Stand, below: Action.Hit })
+    expect(deviationRuleFor(q, false)).toEqual({ threshold: 0, above: Action.Stand, below: Action.Hit })
   })
 
   it('gives the insurance index: insurance from +3, no insurance below — never a play', () => {
@@ -148,10 +148,10 @@ describe('deviationRuleFor', () => {
       handKind: 'hard', hand: '*', dealer: 'A', trueCount: 1, correctAction: NO_INSURANCE,
       basicAction: NO_INSURANCE, isDeviation: true, deviationName: 'Insurance', noSurrender: false,
     }
-    expect(deviationRuleFor(q)).toEqual({ threshold: 3, above: Action.Insurance, below: NO_INSURANCE })
+    expect(deviationRuleFor(q, false)).toEqual({ threshold: 3, above: Action.Insurance, below: NO_INSURANCE })
   })
 
   it('is null for a basic-strategy question', () => {
-    expect(deviationRuleFor(basic('16', '10', 'hard', false))).toBeNull()
+    expect(deviationRuleFor(basic('16', '10', 'hard', false), false)).toBeNull()
   })
 })

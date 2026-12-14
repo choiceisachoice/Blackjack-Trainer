@@ -14,6 +14,7 @@ import type { AppMode } from '../../store/app-store'
 import { useAchievementStore } from '../../store/achievement-store'
 import { useStatsStore } from '../../store/stats-store'
 import { ALL_ACHIEVEMENTS } from '../../services/achievements/achievement-list'
+import { ReminderOffer } from '../account/ReminderOffer'
 import { TrainingPlan } from '../plan/TrainingPlan'
 import { PlanGate } from '../plan/PlanGate'
 import { useScrollParentToTop } from '../../hooks/use-scroll-parent-to-top'
@@ -132,7 +133,7 @@ export function HomeScreen() {
             <div className="surface rounded-2xl p-5">{path}</div>
           </>
         )}
-        after={<HomeSections />}
+        after={<><ReminderOffer /><HomeSections /></>}
       />
       </PlanGate>
     </div>

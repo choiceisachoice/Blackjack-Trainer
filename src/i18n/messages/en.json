@@ -1442,7 +1442,7 @@
           "p1": "There are hundreds of possible deviations, and most of them are worth almost nothing. In 1986 Don Schlesinger identified the eighteen that carry the great majority of the value — the <c>Illustrious 18</c> — and later the four surrender plays that matter when late surrender is offered, the <c>Fab 4</c>. Together they capture around <g>80–90%</g> of everything deviations can give you.",
           "p2": "The list starts with the four that matter most: insurance at <g>+3</g>, standing on 16 against a 10 at <g>0</g>, standing on 15 against a 10 at <g>+4</g>, and splitting a pair of tens against a 5 at <g>+5</g>. If you learn nothing else, learn those.",
           "p3": "The negative-index plays are the ones beginners forget: at a low count you <c>hit</c> hands that basic strategy stands on, such as 12 against a 4, 5 or 6, and 13 against a 2 or 3. They come up constantly, because low counts are as common as high ones.",
-          "p4": "The tables below are generated from this trainer's own engine — the same numbers the casino table grades you against, so they cannot drift apart. Indices are for a six-deck game where the dealer stands on soft 17. The <c>Flashcards</c> deviations level teaches every one of them as a situation rather than a line in a list."
+          "p4": "The tables below are generated from this trainer's own engine — the same numbers the casino table grades you against, so they cannot drift apart. Indices are for a six-deck game where the dealer stands on soft 17; the last table shows the four that change when the dealer hits it. The <c>Flashcards</c> deviations level teaches every one of them as a situation rather than a line in a list."
         }
       },
       "bet-spread": {
@@ -1478,9 +1478,15 @@
       "title": "Ready to make the count automatic?",
       "body": "Everything above becomes reflex with practice. Start with the free drills — no card needed."
     },
+    "video": {
+      "play": "Play video: {{title}}",
+      "note": "Loads from YouTube when you press play.",
+      "inEnglish": "In English."
+    },
     "table": {
       "i18Title": "The Illustrious 18",
       "fab4Title": "The Fab 4",
+      "h17Title": "What changes when the dealer hits soft 17 (H17)",
       "hand": "Your hand",
       "dealer": "Dealer shows",
       "index": "From true count",
@@ -1489,7 +1495,7 @@
       "any": "Any hand",
       "insurance": "Take insurance",
       "noInsurance": "No insurance",
-      "note": "Generated from the trainer's own engine — the same numbers the casino table grades you against. Six decks, dealer stands on soft 17, late surrender for the Fab 4."
+      "note": "Generated from the trainer's own engine — the same numbers the casino table grades you against. Six decks, dealer stands on soft 17, late surrender for the Fab 4. At an H17 table only the four hands of the last table change."
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -3159,5 +3165,21 @@
     "learn": "Learn card counting",
     "chart": "Strategy chart",
     "app": "Open the trainer"
+  },
+  "reminder": {
+    "toggle": "Practice reminder by email",
+    "hint": "One email after 5 days without practice, a second after 14. Then none until you practice again.",
+    "to": "Goes to {{email}}.",
+    "failed": "That could not be saved. Please try again.",
+    "offerTitle": "Want a nudge when you take a break?",
+    "offerYes": "Yes, remind me",
+    "offerNo": "No thanks",
+    "offerDone": "Done. You can switch it off in your account at any time.",
+    "offTitle": "Switch off practice reminders",
+    "offBody": "You will not get any more practice reminders by email. Your account and your progress stay as they are.",
+    "offButton": "Switch off",
+    "offDoneTitle": "Reminders are off",
+    "offDoneBody": "You can switch them on again in your account at any time.",
+    "offBadLink": "This link is incomplete. You can switch the reminder off in your account."
   }
 }

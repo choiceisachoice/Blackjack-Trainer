@@ -1442,7 +1442,7 @@
           "p1": "Há centenas de desvios possíveis, e a maioria não vale quase nada. Em 1986 Don Schlesinger identificou os dezoito que concentram a grande maioria do valor — os <c>Illustrious 18</c> — e depois as quatro jogadas de desistência que importam quando há desistência tardia, os <c>Fab 4</c>. Juntos captam cerca de <g>80–90%</g> de tudo o que os desvios lhe podem dar.",
           "p2": "A lista começa com as quatro que mais importam: seguro a <g>+3</g>, ficar com 16 contra um 10 a <g>0</g>, ficar com 15 contra um 10 a <g>+4</g>, e dividir um par de dezes contra um 5 a <g>+5</g>. Se não aprender mais nada, aprenda estas.",
           "p3": "As jogadas de índice negativo são as que os principiantes esquecem: com a contagem baixa <c>pede</c> em mãos em que a estratégia básica fica, como 12 contra 4, 5 ou 6, e 13 contra 2 ou 3. Aparecem constantemente, porque as contagens baixas são tão frequentes como as altas.",
-          "p4": "As tabelas abaixo são geradas pelo próprio motor deste treinador — os mesmos números com que a mesa de casino o avalia, por isso não podem divergir. Os índices valem para um jogo de seis baralhos em que o dealer fica com 17 mole. O nível de desvios dos <c>Cartões</c> ensina cada um deles como situação e não como linha de uma lista."
+          "p4": "As tabelas abaixo são geradas pelo próprio motor deste treinador — os mesmos números com que a mesa de casino o avalia, por isso não podem divergir. Os índices valem para um jogo de seis baralhos em que o dealer fica com 17 mole; a última tabela mostra os quatro que mudam quando ele pede carta. O nível de desvios dos <c>Cartões</c> ensina cada um deles como situação e não como linha de uma lista."
         }
       },
       "bet-spread": {
@@ -1478,9 +1478,15 @@
       "title": "Pronto para tornar a contagem automática?",
       "body": "Tudo o que está acima torna-se reflexo com prática. Comece pelos exercícios gratuitos — sem cartão."
     },
+    "video": {
+      "play": "Reproduzir vídeo: {{title}}",
+      "note": "Só é carregado do YouTube quando carrega em reproduzir.",
+      "inEnglish": "Em inglês."
+    },
     "table": {
       "i18Title": "Os Illustrious 18",
       "fab4Title": "Os Fab 4",
+      "h17Title": "O que muda quando o dealer pede carta com 17 mole (H17)",
       "hand": "A sua mão",
       "dealer": "O dealer mostra",
       "index": "A partir do true count",
@@ -1489,7 +1495,7 @@
       "any": "Qualquer mão",
       "insurance": "Fazer o seguro",
       "noInsurance": "Sem seguro",
-      "note": "Gerado pelo próprio motor deste treinador — os mesmos números com que a mesa de casino o avalia. Seis baralhos, o dealer fica com 17 mole, desistência tardia para os Fab 4."
+      "note": "Gerado pelo próprio motor deste treinador — os mesmos números com que a mesa de casino o avalia. Seis baralhos, o dealer fica com 17 mole, desistência tardia para os Fab 4. Numa mesa H17 só mudam as quatro mãos da última tabela."
     },
     "faq": {
       "title": "Perguntas frequentes",
@@ -3159,5 +3165,21 @@
     "learn": "Aprender a contar cartas",
     "chart": "Tabela de estratégia",
     "app": "Abrir o treinador"
+  },
+  "reminder": {
+    "toggle": "Lembrete de treino por e-mail",
+    "hint": "Um e-mail após 5 dias sem treinar e um segundo após 14. Depois, nenhum até voltar a treinar.",
+    "to": "Enviado para {{email}}.",
+    "failed": "Não foi possível guardar. Tente novamente.",
+    "offerTitle": "Quer um lembrete quando fizer uma pausa?",
+    "offerYes": "Sim, lembrem-me",
+    "offerNo": "Não, obrigado",
+    "offerDone": "Feito. Pode desativá-lo na sua conta a qualquer momento.",
+    "offTitle": "Desativar os lembretes de treino",
+    "offBody": "Não receberá mais lembretes de treino por e-mail. A sua conta e o seu progresso ficam como estão.",
+    "offButton": "Desativar",
+    "offDoneTitle": "Os lembretes estão desativados",
+    "offDoneBody": "Pode voltar a ativá-los na sua conta a qualquer momento.",
+    "offBadLink": "Esta ligação está incompleta. Pode desativar o lembrete na sua conta."
   }
 }

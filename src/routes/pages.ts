@@ -15,6 +15,7 @@ export const LoginPage = lazyRoute(() => import('../pages/LoginPage').then(m => 
 export const TrainerApp = lazyRoute(() => import('../pages/TrainerApp').then(m => ({ default: m.TrainerApp })))
 export const AccountPage = lazyRoute(() => import('../pages/AccountPage').then(m => ({ default: m.AccountPage })))
 export const ResetPasswordPage = lazyRoute(() => import('../pages/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })))
+export const ReminderOffPage = lazyRoute(() => import('../pages/ReminderOffPage').then(m => ({ default: m.ReminderOffPage })))
 // Legal pages: static content, public, their own small chunk.
 export const TermsPage = lazyRoute(() => import('../pages/legal/TermsPage').then(m => ({ default: m.TermsPage })))
 export const PrivacyPage = lazyRoute(() => import('../pages/legal/PrivacyPage').then(m => ({ default: m.PrivacyPage })))
@@ -48,6 +49,7 @@ export function routeFor(path: string): PreloadableRoute | null {
   if (p === '/') return LandingPage
   if (p === '/login') return LoginPage
   if (p === '/reset-password') return ResetPasswordPage
+  if (p === '/reminder-off') return ReminderOffPage
   // Every screen of the trainer has its own address (`/app/speed`, …).
   if (/^\/app(\/|$)/.test(p)) return TrainerApp
   if (p === '/account') return AccountPage

@@ -1442,7 +1442,7 @@
           "p1": "Es gibt Hunderte möglicher Abweichungen, und die meisten sind fast nichts wert. 1986 identifizierte Don Schlesinger die achtzehn, die den weitaus grössten Teil des Wertes tragen — die <c>Illustrious 18</c> — und später die vier Surrender-Züge, die zählen, wenn Late Surrender angeboten wird, die <c>Fab 4</c>. Zusammen fangen sie rund <g>80–90 %</g> von allem ein, was Abweichungen dir geben können.",
           "p2": "Die Liste beginnt mit den vier wichtigsten: Versicherung bei <g>+3</g>, Stehenbleiben mit 16 gegen eine 10 bei <g>0</g>, Stehenbleiben mit 15 gegen eine 10 bei <g>+4</g>, und das Splitten eines Zehnerpaars gegen eine 5 bei <g>+5</g>. Wenn du sonst nichts lernst, lerne diese.",
           "p3": "Die Züge mit negativem Index sind die, die Anfänger vergessen: Bei niedrigem Count <c>ziehst</c> du bei Händen, bei denen die Basisstrategie stehen bleibt, etwa 12 gegen 4, 5 oder 6 und 13 gegen 2 oder 3. Sie kommen ständig vor, denn niedrige Counts sind so häufig wie hohe.",
-          "p4": "Die Tabellen unten werden aus der Engine dieses Trainers erzeugt — dieselben Zahlen, an denen dich der Casino-Tisch misst, sie können also nicht auseinanderlaufen. Die Indizes gelten für ein Spiel mit sechs Decks, bei dem der Dealer auf weicher 17 stehen bleibt. Die Abweichungs-Stufe der <c>Lernkarten</c> lehrt jede einzelne als Situation statt als Zeile in einer Liste."
+          "p4": "Die Tabellen unten werden aus der Engine dieses Trainers erzeugt — dieselben Zahlen, an denen dich der Casino-Tisch misst, sie können also nicht auseinanderlaufen. Die Indizes gelten für ein Spiel mit sechs Decks, bei dem der Dealer auf weicher 17 stehen bleibt; die letzte Tabelle zeigt die vier, die sich ändern, wenn er dort zieht. Die Abweichungs-Stufe der <c>Lernkarten</c> lehrt jede einzelne als Situation statt als Zeile in einer Liste."
         }
       },
       "bet-spread": {
@@ -1478,9 +1478,15 @@
       "title": "Bereit, den Count zum Reflex zu machen?",
       "body": "Alles oben wird mit Übung zum Automatismus. Fang mit den kostenlosen Übungen an — keine Karte nötig."
     },
+    "video": {
+      "play": "Video abspielen: {{title}}",
+      "note": "Lädt erst von YouTube, wenn du auf Play drückst.",
+      "inEnglish": "Auf Englisch."
+    },
     "table": {
       "i18Title": "Die Illustrious 18",
       "fab4Title": "Die Fab 4",
+      "h17Title": "Was sich ändert, wenn der Dealer bei weicher 17 zieht (H17)",
       "hand": "Deine Hand",
       "dealer": "Dealer zeigt",
       "index": "Ab True Count",
@@ -1489,7 +1495,7 @@
       "any": "Jede Hand",
       "insurance": "Versicherung nehmen",
       "noInsurance": "Keine Versicherung",
-      "note": "Erzeugt aus der Engine dieses Trainers — dieselben Zahlen, an denen dich der Casino-Tisch misst. Sechs Decks, Dealer bleibt bei weicher 17 stehen, Late Surrender für die Fab 4."
+      "note": "Erzeugt aus der Engine dieses Trainers — dieselben Zahlen, an denen dich der Casino-Tisch misst. Sechs Decks, Dealer bleibt bei weicher 17 stehen, Late Surrender für die Fab 4. An einem H17-Tisch ändern sich nur die vier Hände der letzten Tabelle."
     },
     "faq": {
       "title": "Häufige Fragen",
@@ -3159,5 +3165,21 @@
     "learn": "Kartenzählen lernen",
     "chart": "Strategietabelle",
     "app": "Trainer öffnen"
+  },
+  "reminder": {
+    "toggle": "Übungs-Erinnerung per E-Mail",
+    "hint": "Eine E-Mail nach 5 Tagen ohne Training, eine zweite nach 14. Danach keine mehr, bis du wieder übst.",
+    "to": "Geht an {{email}}.",
+    "failed": "Das konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
+    "offerTitle": "Sollen wir dich nach einer Pause kurz erinnern?",
+    "offerYes": "Ja, erinnert mich",
+    "offerNo": "Nein danke",
+    "offerDone": "Erledigt. Du kannst es in deinem Konto jederzeit ausschalten.",
+    "offTitle": "Übungs-Erinnerung ausschalten",
+    "offBody": "Du bekommst dann keine Übungs-Erinnerungen mehr per E-Mail. Dein Konto und dein Fortschritt bleiben, wie sie sind.",
+    "offButton": "Ausschalten",
+    "offDoneTitle": "Die Erinnerung ist aus",
+    "offDoneBody": "Du kannst sie in deinem Konto jederzeit wieder einschalten.",
+    "offBadLink": "Dieser Link ist unvollständig. Du kannst die Erinnerung in deinem Konto ausschalten."
   }
 }

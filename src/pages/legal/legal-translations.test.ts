@@ -91,7 +91,7 @@ const amounts = (text: string) =>
  */
 const PROPER_NOUNS: readonly string[] = [
   M.operator, M.productName, M.contactEmail, M.hostingRegion,
-  'Supabase', 'Stripe', 'Cloudflare', 'Turnstile', 'Resend',
+  'Supabase', 'Stripe', 'Cloudflare', 'Turnstile', 'Resend', 'YouTube',
   'Global Privacy Control', 'Do Not Track', 'localStorage', 'HTTPS',
 ]
 

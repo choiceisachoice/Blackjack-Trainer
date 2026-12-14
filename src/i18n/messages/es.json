@@ -1442,7 +1442,7 @@
           "p1": "Hay cientos de desviaciones posibles, y la mayoría no vale casi nada. En 1986 Don Schlesinger identificó las dieciocho que concentran la gran mayoría del valor — las <c>Illustrious 18</c> — y después las cuatro jugadas de rendición que importan cuando se ofrece rendición tardía, las <c>Fab 4</c>. Juntas capturan alrededor del <g>80–90%</g> de todo lo que las desviaciones pueden darte.",
           "p2": "La lista empieza con las cuatro que más importan: seguro a <g>+3</g>, plantarse con 16 contra un 10 a <g>0</g>, plantarse con 15 contra un 10 a <g>+4</g>, y dividir un par de dieces contra un 5 a <g>+5</g>. Si no aprendes nada más, aprende esas.",
           "p3": "Las jugadas de índice negativo son las que los principiantes olvidan: con el conteo bajo <c>pides</c> con manos con las que la estrategia básica se planta, como 12 contra 4, 5 o 6, y 13 contra 2 o 3. Salen constantemente, porque los conteos bajos son tan frecuentes como los altos.",
-          "p4": "Las tablas de abajo se generan desde el propio motor de este entrenador — los mismos números con los que la mesa de casino te califica, así que no pueden divergir. Los índices son para un juego de seis barajas en el que el crupier se planta con 17 blando. El nivel de desviaciones de las <c>Tarjetas</c> enseña cada una como situación en vez de como línea de una lista."
+          "p4": "Las tablas de abajo se generan desde el propio motor de este entrenador — los mismos números con los que la mesa de casino te califica, así que no pueden divergir. Los índices son para un juego de seis barajas en el que el crupier se planta con 17 blando; la última tabla muestra los cuatro que cambian cuando pide carta. El nivel de desviaciones de las <c>Tarjetas</c> enseña cada una como situación en vez de como línea de una lista."
         }
       },
       "bet-spread": {
@@ -1478,9 +1478,15 @@
       "title": "¿Listo para que el conteo sea automático?",
       "body": "Todo lo anterior se vuelve reflejo con práctica. Empieza con los ejercicios gratuitos — sin tarjeta."
     },
+    "video": {
+      "play": "Reproducir vídeo: {{title}}",
+      "note": "Se carga desde YouTube solo cuando pulsas reproducir.",
+      "inEnglish": "En inglés."
+    },
     "table": {
       "i18Title": "Las Illustrious 18",
       "fab4Title": "Las Fab 4",
+      "h17Title": "Qué cambia cuando el crupier pide con 17 blando (H17)",
       "hand": "Tu mano",
       "dealer": "El crupier muestra",
       "index": "Desde true count",
@@ -1489,7 +1495,7 @@
       "any": "Cualquier mano",
       "insurance": "Tomar el seguro",
       "noInsurance": "Sin seguro",
-      "note": "Generado desde el propio motor de este entrenador — los mismos números con los que la mesa de casino te califica. Seis barajas, el crupier se planta con 17 blando, rendición tardía para las Fab 4."
+      "note": "Generado desde el propio motor de este entrenador — los mismos números con los que la mesa de casino te califica. Seis barajas, el crupier se planta con 17 blando, rendición tardía para las Fab 4. En una mesa H17 solo cambian las cuatro manos de la última tabla."
     },
     "faq": {
       "title": "Preguntas frecuentes",
@@ -3159,5 +3165,21 @@
     "learn": "Aprende a contar cartas",
     "chart": "Tabla de estrategia",
     "app": "Abrir el entrenador"
+  },
+  "reminder": {
+    "toggle": "Recordatorio de práctica por correo",
+    "hint": "Un correo tras 5 días sin practicar y otro tras 14. Después, ninguno hasta que vuelvas a practicar.",
+    "to": "Se envía a {{email}}.",
+    "failed": "No se pudo guardar. Inténtalo de nuevo.",
+    "offerTitle": "¿Te avisamos si haces una pausa?",
+    "offerYes": "Sí, avisadme",
+    "offerNo": "No, gracias",
+    "offerDone": "Listo. Puedes desactivarlo en tu cuenta cuando quieras.",
+    "offTitle": "Desactivar los recordatorios de práctica",
+    "offBody": "No recibirás más recordatorios de práctica por correo. Tu cuenta y tu progreso se quedan como están.",
+    "offButton": "Desactivar",
+    "offDoneTitle": "Los recordatorios están desactivados",
+    "offDoneBody": "Puedes volver a activarlos en tu cuenta cuando quieras.",
+    "offBadLink": "Este enlace está incompleto. Puedes desactivar el recordatorio en tu cuenta."
   }
 }

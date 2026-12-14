@@ -1442,7 +1442,7 @@
           "p1": "Yüzlerce olası sapma vardır ve çoğu neredeyse hiçbir şey etmez. 1986’da Don Schlesinger değerin büyük çoğunluğunu taşıyan on sekizini — <c>Illustrious 18</c> — ve sonra geç teslim sunulduğunda önemli olan dört teslim hamlesini, <c>Fab 4</c>’ü belirledi. Birlikte sapmaların size verebileceği her şeyin yaklaşık <g>%80–90</g>’ını yakalarlar.",
           "p2": "Liste en çok önem taşıyan dördüyle başlar: <g>+3</g>’te sigorta, <g>0</g>’da 10’a karşı 16 ile durmak, <g>+4</g>’te 10’a karşı 15 ile durmak ve <g>+5</g>’te 5’e karşı onluk çiftini bölmek. Başka hiçbir şey öğrenmeseniz bile bunları öğrenin.",
           "p3": "Negatif indeksli hamleler, yeni başlayanların unuttuklarıdır: düşük sayımda temel stratejinin durduğu ellerde <c>kart alırsınız</c>, örneğin 4, 5 veya 6’ya karşı 12 ve 2 veya 3’e karşı 13. Sürekli çıkarlar, çünkü düşük sayımlar yüksekler kadar yaygındır.",
-          "p4": "Aşağıdaki tablolar bu antrenörün kendi motorundan üretilir — casino masası da sizi aynı sayılarla değerlendirir, yani aralarında fark oluşamaz. İndeksler krupiyenin yumuşak 17’de durduğu altı desteli oyun içindir. <c>Bilgi kartları</c> modunun sapma seviyesi her birini listedeki bir satır olarak değil, bir durum olarak öğretir."
+          "p4": "Aşağıdaki tablolar bu antrenörün kendi motorundan üretilir — casino masası da sizi aynı sayılarla değerlendirir, yani aralarında fark oluşamaz. İndeksler krupiyenin yumuşak 17’de durduğu altı desteli oyun içindir; son tablo, krupiye kart çektiğinde değişen dört indeksi gösterir. <c>Bilgi kartları</c> modunun sapma seviyesi her birini listedeki bir satır olarak değil, bir durum olarak öğretir."
         }
       },
       "bet-spread": {
@@ -1478,9 +1478,15 @@
       "title": "Sayımı otomatik hâle getirmeye hazır mısınız?",
       "body": "Yukarıdakilerin hepsi pratikle refleks olur. Ücretsiz alıştırmalarla başlayın — kart gerekmez."
     },
+    "video": {
+      "play": "Videoyu oynat: {{title}}",
+      "note": "Yalnızca oynat’a bastığınızda YouTube’dan yüklenir.",
+      "inEnglish": "İngilizce."
+    },
     "table": {
       "i18Title": "Illustrious 18",
       "fab4Title": "Fab 4",
+      "h17Title": "Krupiye yumuşak 17’de kart çekince değişenler (H17)",
       "hand": "Sizin eliniz",
       "dealer": "Krupiyenin kartı",
       "index": "True count’tan itibaren",
@@ -1489,7 +1495,7 @@
       "any": "Herhangi bir el",
       "insurance": "Sigorta al",
       "noInsurance": "Sigorta yok",
-      "note": "Bu antrenörün kendi motorundan üretildi — casino masası da sizi aynı sayılarla değerlendirir. Altı deste, krupiye yumuşak 17’de durur, Fab 4 için geç teslim."
+      "note": "Bu antrenörün kendi motorundan üretildi — casino masası da sizi aynı sayılarla değerlendirir. Altı deste, krupiye yumuşak 17’de durur, Fab 4 için geç teslim. H17 masasında yalnızca son tablodaki dört el değişir."
     },
     "faq": {
       "title": "Sık sorulan sorular",
@@ -3159,5 +3165,21 @@
     "learn": "Kart saymayı öğren",
     "chart": "Strateji tablosu",
     "app": "Antrenörü aç"
+  },
+  "reminder": {
+    "toggle": "E-posta ile antrenman hatırlatması",
+    "hint": "5 gün antrenman yapmazsanız bir e-posta, 14 gün sonra ikincisi. Ardından yeniden antrenman yapana kadar başka e-posta gelmez.",
+    "to": "{{email}} adresine gönderilir.",
+    "failed": "Kaydedilemedi. Lütfen tekrar deneyin.",
+    "offerTitle": "Ara verdiğinizde size hatırlatalım mı?",
+    "offerYes": "Evet, hatırlatın",
+    "offerNo": "Hayır, teşekkürler",
+    "offerDone": "Tamam. Hesabınızdan istediğiniz zaman kapatabilirsiniz.",
+    "offTitle": "Antrenman hatırlatmalarını kapat",
+    "offBody": "Artık e-posta ile antrenman hatırlatması almayacaksınız. Hesabınız ve ilerlemeniz olduğu gibi kalır.",
+    "offButton": "Kapat",
+    "offDoneTitle": "Hatırlatmalar kapalı",
+    "offDoneBody": "Hesabınızdan istediğiniz zaman yeniden açabilirsiniz.",
+    "offBadLink": "Bu bağlantı eksik. Hatırlatmayı hesabınızdan kapatabilirsiniz."
   }
 }

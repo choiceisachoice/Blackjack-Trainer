@@ -329,6 +329,8 @@ export interface FlashVerdictProps {
   isCorrect: boolean
   /** The answer the learner chose. */
   selected: FlashAnswer
+  /** The rule the round is set under: four indices differ at an H17 table. */
+  dealerHitsSoft17?: boolean
   className?: string
 }
 
@@ -338,10 +340,10 @@ export interface FlashVerdictProps {
  * For a basic-strategy hand the reason names the pattern (`basicReason`); for
  * a count question it is the count and the index, in the chart's own words.
  */
-export function FlashVerdict({ question, isCorrect, selected, className = '' }: FlashVerdictProps) {
+export function FlashVerdict({ question, isCorrect, selected, dealerHitsSoft17 = false, className = '' }: FlashVerdictProps) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
-  const rule = deviationRuleFor(question)
+  const rule = deviationRuleFor(question, dealerHitsSoft17)
   const deviated = question.correctAction !== question.basicAction
   const reason = question.trueCount === null ? basicReason(question) : null
   const insurance = isInsuranceQuestion(question)

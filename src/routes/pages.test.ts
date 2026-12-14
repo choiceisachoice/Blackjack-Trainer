@@ -81,6 +81,6 @@ describe('isAppPath', () => {
     // `/try` among them: the trial round is in front of the login, and must
     // get neither the welcome loading screen nor the app's skeleton.
     expect(PUBLIC_PATHS).toContain('/try')
-    for (const p of [...PUBLIC_PATHS, '/login', '/reset-password', '/apple']) expect(isAppPath(p), p).toBe(false)
+    for (const p of [...PUBLIC_PATHS, '/login', '/reset-password', '/reminder-off', '/apple']) expect(isAppPath(p), p).toBe(false)
   })
 })

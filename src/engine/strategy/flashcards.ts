@@ -2,7 +2,7 @@ import { Action } from '../rules/types'
 import type { StrategyTable } from './types'
 import { S17_STRATEGY, H17_STRATEGY } from './basic-strategy-tables'
 import type { Deviation } from '../counting/types'
-import { ALL_DEVIATIONS, deviationHoldsOn, deviationsFor, handKindOf, isNoSurrenderIndex, lookupBasicAction } from './table-deviations'
+import { deviationNamed, deviationsFor, handKindOf, isNoSurrenderIndex, lookupBasicAction } from './table-deviations'
 
 export { deviationHoldsOn, handKindOf, lookupBasicAction, resolveStrategyAction } from './table-deviations'
 
@@ -117,11 +117,6 @@ function makeBasicQuestion(table: StrategyTable): FlashQuestion {
   return { handKind: kind, hand, dealer, trueCount: null, correctAction: action, basicAction: action, isDeviation: false, noSurrender: false }
 }
 
-/** The deviation with this display name, if there is one. */
-function deviationByName(name: string): (typeof ALL_DEVIATIONS)[number] | undefined {
-  return ALL_DEVIATIONS.find(d => d.name === name)
-}
-
 /**
  * Which of these names are deviations the flashcards can drill.
  *
@@ -133,7 +128,7 @@ function deviationByName(name: string): (typeof ALL_DEVIATIONS)[number] | undefi
  * @returns The subset that can be drilled, in the order given, without duplicates
  */
 export function drillableDeviationNames(names: readonly string[]): string[] {
-  return Array.from(new Set(names.filter(n => deviationByName(n) !== undefined)))
+  return Array.from(new Set(names.filter(n => deviationNamed(n, false) !== undefined)))
 }
 
 /**
@@ -215,8 +210,7 @@ export function buildFlashSession(level: FlashLevel, count: number, dealerHitsSo
  * a shuffled cycle so a session of 20 over 5 hands asks each of them 4 times
  * rather than leaving one to chance.
  *
- * Names that are not drillable are ignored (see `drillableDeviationNames`), and
- * so is an index that does not hold on the table (see `deviationHoldsOn`). If
+ * Names that are not drillable are ignored (see `drillableDeviationNames`). If
  * none remain, the session is empty and the caller should fall back to the
  * ordinary drill rather than start a session with nothing in it.
  *
@@ -226,7 +220,7 @@ export function buildFlashSession(level: FlashLevel, count: number, dealerHitsSo
  */
 export function buildFocusFlashSession(names: readonly string[], count: number, dealerHitsSoft17 = false): FlashQuestion[] {
   const table = dealerHitsSoft17 ? H17_STRATEGY : S17_STRATEGY
-  const devs = drillableDeviationNames(names).map(n => deviationByName(n)!).filter(d => deviationHoldsOn(d, table))
+  const devs = drillableDeviationNames(names).map(n => deviationNamed(n, dealerHitsSoft17)!)
   if (devs.length === 0) return []
 
   const questions: FlashQuestion[] = []

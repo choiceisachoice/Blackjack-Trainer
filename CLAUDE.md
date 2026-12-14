@@ -353,6 +353,35 @@ the refund procedure in `docs/STRIPE-SETUP.md` §9.
   the submit with a receipt; DEV-only, only without Supabase
   (`devWithdrawalPreview`).
 
+## Count deviations at H17 tables (14 Dec 2026)
+
+Four of the 22 indexes differ when the dealer hits soft 17 (`H17_INDEX` in
+`engine/counting/deviations.ts`): 10 v A +3, 11 v A -1, 12 v 6 -3, surrender
+15 v A -1. No source could be found online, so they were calculated: paired
+playouts, six decks, DAS, 200 M per hand and rule; the same run lands within
+about 0.6 of every S17 index used here, which is the check of the method.
+`deviationsFor(table)` picks the list; chart, flashcards, table and the
+Illustrious 18 chapter follow it.
+
+## Videos in the theory chapters (14 Dec 2026)
+
+`services/chapter-videos.ts` maps a chapter to a video of the channel. The
+still is ours (`public/videos`); YouTube (`youtube-nocookie.com`, named in the
+CSP's `frame-src`) is contacted only after the click, and the privacy policy
+says so. A new video needs an entry there and a still, nothing else.
+
+## Practice reminders (14 Dec 2026)
+
+Opt-in e-mail after 5 days without practice, a second and last one after 14.
+**The row in `practice_reminders` is the consent**; off deletes it. Switch:
+account page, plus one offer on the home screen after three sessions. Who is
+due: `claim_practice_reminders` (migration `20261214120000`); sending:
+Edge Function `practice-reminder` (`--no-verify-jwt`, server key), called once
+a day by Supabase Cron. Unsubscribe without sign-in: `/reminder-off#<token>`
+and the mail program's own button. Until the owner applies the migration, the
+switch and the offer simply do not appear. Locally:
+`localStorage.dev_reminder = 'off'` on the offline dev server.
+
 ## Dev-only screens
 
 Routes that exist only under `import.meta.env.DEV` and never reach a production

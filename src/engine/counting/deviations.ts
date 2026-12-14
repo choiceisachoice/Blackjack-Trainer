@@ -282,6 +282,42 @@ export const FAB_4: Deviation[] = [
 ]
 
 /**
+ * The indices that change where the dealer hits soft 17, by deviation name.
+ *
+ * Worked out on 14 Dec 2026 with paired playouts of both plays on random
+ * six-deck shoes (double after split, dealer peeks), the same program run for
+ * both rules. Under S17 it lands within 0.7 of every index above. Under H17 the
+ * true count where the two plays cost the same moves for four hands by enough
+ * to change the whole number:
+ *
+ * | Hand           | S17  | H17  |
+ * | 10 vs A        | +3.4 | +2.5 |
+ * | 11 vs A        | +0.9 | −0.6 |
+ * | 12 vs 6        | −1.0 | −3.5 |
+ * | 15 vs A, surr. | +1.5 | −1.1 |
+ *
+ * Every other index moves by about half a count or less and keeps its number.
+ * For 11 and 15 against an ace the sign turns: the H17 chart already doubles
+ * and surrenders, so the deviation is to hit below the index.
+ */
+export const H17_INDEX: Readonly<Record<string, number>> = {
+  '10 vs A': 3,
+  '11 vs A': -1,
+  '12 vs 6': -3,
+  '15 vs A': -1,
+}
+
+function forH17(list: readonly Deviation[]): Deviation[] {
+  return list.map(d => (d.name in H17_INDEX ? { ...d, trueCountThreshold: H17_INDEX[d.name] } : d))
+}
+
+/** The Illustrious 18 for a table where the dealer hits soft 17: same hands, own indices. */
+export const ILLUSTRIOUS_18_H17: Deviation[] = forH17(ILLUSTRIOUS_18)
+
+/** The Fab 4 for a table where the dealer hits soft 17: same hands, own indices. */
+export const FAB_4_H17: Deviation[] = forH17(FAB_4)
+
+/**
  * Checks whether a deviation's player hand matches the given cards.
  *
  * - `"*"` matches any hand (used for Insurance)

@@ -1,4 +1,4 @@
-import { ILLUSTRIOUS_18, FAB_4 } from '../engine/counting/deviations'
+import { ILLUSTRIOUS_18, ILLUSTRIOUS_18_H17, FAB_4, FAB_4_H17 } from '../engine/counting/deviations'
 import type { Deviation } from '../engine/counting/types'
 
 /**
@@ -45,3 +45,21 @@ export const ILLUSTRIOUS_18_ROWS: readonly DeviationRow[] = deviationRows(ILLUST
 
 /** The Fab 4, as rows. */
 export const FAB_4_ROWS: readonly DeviationRow[] = deviationRows(FAB_4)
+
+/** A hand whose index differs between the two soft-17 rules. */
+export interface H17Change extends DeviationRow {
+  /** The index where the dealer hits soft 17; `index` is the S17 one. */
+  h17Index: number
+}
+
+/** The hands with another index at an H17 table, in list order. */
+export const H17_CHANGES: readonly H17Change[] = [
+  ...changes(ILLUSTRIOUS_18, ILLUSTRIOUS_18_H17),
+  ...changes(FAB_4, FAB_4_H17),
+]
+
+function changes(s17: readonly Deviation[], h17: readonly Deviation[]): H17Change[] {
+  return deviationRows(s17)
+    .map((row, i) => ({ ...row, h17Index: h17[i].trueCountThreshold }))
+    .filter(row => row.h17Index !== row.index)
+}

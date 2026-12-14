@@ -41,6 +41,7 @@ import { logFailure } from '../services/failure-log'
 import { usePageMeta } from '../hooks/use-page-meta'
 import { LEGAL_META } from './legal/legal-meta'
 import { activeLocale } from '../i18n'
+import { ReminderToggle } from '../components/account/ReminderToggle'
 import { WithdrawalSection, WITHDRAW_ANCHOR } from '../components/account/WithdrawalSection'
 
 /** An invisible area around a 20px line of text that is a button or a link: 40px to a finger. */
@@ -773,6 +774,8 @@ function PreferencesSection() {
         testId="account-ambient-volume"
       />
       <p className="text-xs text-content/40">{t('account.devicePrefsHint')}</p>
+      {/* Below the hint on purpose: this one belongs to the account, not the device. */}
+      <ReminderToggle />
       {/* Nothing at all unless the browser is offering the install. */}
       <InstallAppButton />
     </Section>

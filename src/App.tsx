@@ -26,7 +26,7 @@ import { AppSkeleton } from './components/common/AppSkeleton'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { unprefixedPath } from './i18n/locales'
 import {
-  LandingPage, LoginPage, TrainerApp, AccountPage, ResetPasswordPage, TermsPage, PrivacyPage, ContactPage,
+  LandingPage, LoginPage, TrainerApp, AccountPage, ResetPasswordPage, ReminderOffPage, TermsPage, PrivacyPage, ContactPage,
   LearnPublicPage, LearnTopicPage, StrategyChartPublicPage, TryPage, CountingPracticePage, TrueCountCalculatorPage, AdminAnalyticsPage, isAppPath, routeFor,
 } from './routes/pages'
 
@@ -205,6 +205,8 @@ function App() {
             unable to sign in, and the page checks for a valid recovery
             session itself rather than leaning on a route guard. */}
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        {/* Public too: the link at the foot of a practice reminder. */}
+        <Route path="/reminder-off" element={<ReminderOffPage />} />
         <Route path="/app/*" element={<ProtectedRoute><TrainerApp /></ProtectedRoute>} />
         <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
         <Route path="/admin/analytics" element={<ProtectedRoute><AdminRoute><AdminAnalyticsPage /></AdminRoute></ProtectedRoute>} />
