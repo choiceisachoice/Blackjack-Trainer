@@ -23,7 +23,9 @@ beforeEach(() => {
   signOutAndClearLocal.mockResolvedValue('signedOut')
 })
 
-describe('useGuardedSignOut', () => {
+// In written order: the first two tests watch a module being imported for the
+// first time, which can only happen once per file.
+describe('useGuardedSignOut', { shuffle: false }, () => {
   it('does not fetch the table code when no table is saved', async () => {
     const { result } = renderHook(() => useGuardedSignOut(vi.fn()))
     await act(() => result.current.signOut())

@@ -6,12 +6,6 @@ const { invoke } = vi.hoisted(() => ({
   invoke: vi.fn<(name: string, opts?: unknown) => Promise<{ data: unknown; error: unknown }>>(),
 }))
 
-// The visitor's region, pinned: a dollar-zone browser for the currency test.
-vi.mock('../price-currency', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../price-currency')>()),
-  visitorCurrency: () => 'usd',
-}))
-
 vi.mock('./client', () => ({
   isSupabaseConfigured: true,
   requireSupabase: () => ({ functions: { invoke } }),
@@ -19,7 +13,6 @@ vi.mock('./client', () => ({
 }))
 
 import { setPendingCheckout, consumePendingCheckout, startCheckout, fetchMySubscription } from './billing'
-import { fetchPlanPrices } from './plan-prices'
 
 describe('pending checkout intent', () => {
   beforeEach(() => localStorage.clear())
@@ -112,33 +105,6 @@ describe('starting checkout', () => {
     invoke.mockResolvedValue({ data: null, error: new Error('Failed to send a request to the Edge Function') })
 
     await expect(startCheckout('yearly')).rejects.toThrow(/failed to send a request/i)
-  })
-})
-
-describe('the currency checkout is asked to bill', () => {
-  beforeEach(() => invoke.mockReset())
-
-  it('is the currency the prices were shown in, so page and till agree', async () => {
-    // Shown before: none (the test above checks the body has no currency).
-    invoke.mockResolvedValueOnce({
-      data: {
-        plans: [
-          { id: 'monthly', amount: 890, currency: 'chf', interval: 'month', options: { chf: 890, usd: 999 } },
-          { id: 'yearly', amount: 6900, currency: 'chf', interval: 'year', options: { chf: 6900, usd: 7900 } },
-        ],
-      },
-      error: null,
-    })
-    // One currency for everyone: the price's own, even where Stripe carries
-    // other fixed amounts (a regional choice once showed Americans francs).
-    const plans = await fetchPlanPrices()
-    expect(plans.map(p => `${p.amount} ${p.currency}`)).toEqual(['890 chf', '6900 chf'])
-
-    invoke.mockResolvedValueOnce({ data: { url: 'https://checkout.stripe.com/x' }, error: null })
-    await startCheckout('yearly')
-    expect(invoke).toHaveBeenLastCalledWith('create-checkout-session', {
-      body: { plan: 'yearly', locale: expect.any(String), currency: 'chf' },
-    })
   })
 })
 

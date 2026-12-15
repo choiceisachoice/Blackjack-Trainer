@@ -191,13 +191,19 @@ describe('StrategyChart', () => {
   })
 
   it('takes a page title and extra controls, and keeps its own title without them', () => {
-    const { unmount } = render(<StrategyChart heading="h1" title="Blackjack Strategy Chart" subtitle="Sub line" actions={<button>Print chart</button>} />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Blackjack Strategy Chart')
+    // Plain selectors rather than role queries: the chart is a few hundred
+    // cells, drawn twice here, and a role query walks all of it each time —
+    // past the time limit when the whole suite is running beside it.
+    const first = render(<StrategyChart heading="h1" title="Blackjack Strategy Chart" subtitle="Sub line" actions={<button>Print chart</button>} />)
+    const h1s = first.container.querySelectorAll('h1')
+    expect(h1s).toHaveLength(1)
+    expect(h1s[0]).toHaveTextContent('Blackjack Strategy Chart')
     expect(screen.getByText('Sub line')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Print chart' })).toBeInTheDocument()
-    unmount()
-    render(<StrategyChart />)
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Strategy Chart')
+    expect(screen.getByText('Print chart').tagName).toBe('BUTTON')
+    first.unmount()
+    const second = render(<StrategyChart />)
+    expect(second.container.querySelector('h1')).toBeNull()
+    expect(second.container.querySelector('h2')).toHaveTextContent('Strategy Chart')
   })
 
   it('puts the section titles one level below an h1 title, so the outline does not skip', () => {

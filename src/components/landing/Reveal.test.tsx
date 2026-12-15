@@ -23,7 +23,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('Reveal', () => {
+// framer-motion reads the reduced-motion preference once per page and keeps it,
+// so whichever test renders first in this file decides it for all of them. Both
+// suites therefore run in written order, each starting with motion allowed.
+describe('Reveal', { shuffle: false }, () => {
   it('always renders its children (content never depends on the animation)', () => {
     stubReducedMotion(false)
     render(<Reveal><p>Readable content</p></Reveal>)
@@ -47,7 +50,7 @@ describe('Reveal', () => {
  * The mount that replaces the prerendered page. The visitor is already
  * looking at these sections; the report was that the page "loads twice".
  */
-describe('Reveal over a prerendered page', () => {
+describe('Reveal over a prerendered page', { shuffle: false }, () => {
   let observed: { callback: IntersectionObserverCallback; threshold: unknown }[] = []
 
   function stubLayout(top: number, height = 400) {

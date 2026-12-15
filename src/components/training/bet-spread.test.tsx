@@ -73,6 +73,14 @@ describe('BetSpread — pure helpers', () => {
   })
 })
 
+/**
+ * The question-count button, found inside its own group: a score from an
+ * earlier round ("10 %") may also be on the setup screen.
+ */
+function questionCount(n: string): HTMLElement {
+  return within(screen.getByRole('group', { name: 'Number of questions' })).getByText(n)
+}
+
 describe('BetSpread — UI', () => {
   it('renders settings screen with the new controls', () => {
     render(<BetSpread />)
@@ -149,7 +157,7 @@ describe('BetSpread — UI', () => {
   it('runs a finite session and ends in a summary', () => {
     render(<BetSpread />)
     fireEvent.click(screen.getByText('Bet from TC'))
-    fireEvent.click(screen.getByText('10')) // shortest session
+    fireEvent.click(questionCount('10')) // shortest session
     fireEvent.click(screen.getByTestId('start-training'))
 
     for (let i = 0; i < 10; i++) {
@@ -169,7 +177,7 @@ describe('BetSpread — UI', () => {
   it('ends on the round summary: wrong bets with the right ones, XP shown in place, Again starts clean', () => {
     render(<BetSpread />)
     fireEvent.click(screen.getByText('Bet from TC'))
-    fireEvent.click(screen.getByText('10'))
+    fireEvent.click(questionCount('10'))
     fireEvent.click(screen.getByTestId('start-training'))
 
     // Wrong on the first three, right on the rest.
@@ -214,7 +222,7 @@ describe('BetSpread — UI', () => {
 
   it('goes back to the settings from the summary', () => {
     render(<BetSpread />)
-    fireEvent.click(screen.getByText('10'))
+    fireEvent.click(questionCount('10'))
     fireEvent.click(screen.getByTestId('start-training'))
     for (let i = 0; i < 10; i++) {
       placeBet(num('table-min'))

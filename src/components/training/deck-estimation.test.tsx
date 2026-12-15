@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import { DeckEstimation } from './DeckEstimation'
 import { useLevelStore } from '../../store/level-store'
 import { levelSystem } from '../../services/level-system'
+import { useStatsStore } from '../../store/stats-store'
 
 // Mock framer-motion to avoid animation issues in tests
 // Only the motion preference is pinned. The mock used to replace `motion.div`
@@ -334,6 +335,9 @@ describe('DeckEstimation', () => {
     setMockRandom(Array.from({ length: 60 }, () => 0.5))
     levelSystem.resetAll()
     useLevelStore.setState({ lastAward: null })
+    // A fresh day: sessions earlier tests recorded would count against the
+    // day's limit for this mode and could leave nothing to pay.
+    useStatsStore.setState({ sessions: [] })
     // The session payout itself, not whatever award happened to come last.
     // This used to read `lastAward.labelKey` and expect the session — but a
     // perfect run also unlocks accuracy achievements, which pay *after* the

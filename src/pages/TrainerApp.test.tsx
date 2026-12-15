@@ -38,11 +38,14 @@ vi.mock('framer-motion', () => {
   }
 })
 
+// The store's own loader, so a stub one test puts in cannot outlive it.
+const realLoadStats = useStatsStore.getState().loadStats
+
 describe('TrainerApp', () => {
   beforeEach(() => {
     localStorage.clear()
     // The history counts as read: the plan waits for it (see PlanGate).
-    useStatsStore.setState({ loaded: true })
+    useStatsStore.setState({ loaded: true, isLoading: false, loadStats: realLoadStats })
     useAppStore.setState({ currentMode: 'home' })
   })
 
@@ -171,6 +174,9 @@ describe('TrainerApp', () => {
 
   it('has exactly one h1 on every mode screen', () => {
     localStorage.setItem('bjt_placement', 'hi-lo')
+    // A history that has finished loading: an earlier test may have left the
+    // store mid-load, and Analytics shows its skeleton (no heading) until it is done.
+    useStatsStore.setState({ isLoading: false, loadStats: vi.fn().mockResolvedValue(undefined) })
     for (const mode of ['speedDrill', 'deviationTraining', 'betSpread', 'deckEstimation', 'casinoSession', 'strategyChart', 'analytics', 'achievements', 'plan', 'learn'] as const) {
       useAppStore.setState({ currentMode: mode })
       const { unmount } = render(<MemoryRouter><TrainerApp /></MemoryRouter>)

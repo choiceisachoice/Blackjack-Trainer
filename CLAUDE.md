@@ -272,9 +272,10 @@ job calls it without an argument and the two cannot drift. Migration
 (`analytics-purge`, Mondays 03:15 UTC), next to `client-failures-purge`
 (03:25, 90 days). The block only runs where pg_cron is available (not in
 PGlite), unschedules a job of the same name first, and turns a failure to
-schedule into a WARNING instead of failing the migration — so after the push,
-check once: `select jobname, schedule, command from cron.job;` must list both
-jobs. Until that migration is pushed nothing is purged. Weekly means a row can
+schedule into a WARNING instead of failing the migration. The migration is
+applied (see Known gaps, item 1); whether the two jobs were scheduled has not
+been seen yet — check once: `select jobname, schedule, command from cron.job;`
+must list both. Until they are, nothing is purged. Weekly means a row can
 outlive its period by up to seven days; the policy says so.
 
 **Client failures.** Same migration, same access pattern, one notch tighter:
@@ -379,8 +380,11 @@ account page, plus one offer on the home screen after three sessions. Who is
 due: `claim_practice_reminders` (migration `20261214120000`); sending:
 Edge Function `practice-reminder` (`--no-verify-jwt`, server key), called once
 a day by Supabase Cron. Unsubscribe without sign-in: `/reminder-off#<token>`
-and the mail program's own button. Until the owner applies the migration, the
-switch and the offer simply do not appear. Locally:
+and the mail program's own button. Live since 15 Dec 2026: the migration is
+applied, the Cron job `practice-reminder` runs daily at 16:00 UTC (17:00 in
+Switzerland), and a real reminder and its unsubscribe link were tested end to
+end with a test account. Where the migration is missing, the switch and the
+offer simply do not appear. Locally:
 `localStorage.dev_reminder = 'off'` on the offline dev server.
 
 ## Dev-only screens
@@ -546,14 +550,14 @@ issue and was dealt with".
    nothing a visitor sees, no data. After the push: list the owner in
    `app_admins` (SQL above), open `/account`, follow "Website analytics".
    The retention period is decided (13 months) and migration
-   `20261118120000` schedules `analytics_purge` — see item 1 for what to
-   verify after pushing it. The consent question for EU visitors (a
+   `20261118120000` schedules `analytics_purge` — see item 1 for what is
+   still to verify. The consent question for EU visitors (a
    stored random id under a strict ePrivacy reading) was closed on 18 Nov 2026 by
    the accept/decline bar (`CookieBanner`, `consent-choice.ts`); the privacy
    policy discloses it, and `analyticsAllowed()` is where a banner's answer
    would go. Owner: Darius.
 
-1. **A failed checkout now leaves a row — once the migration is pushed, and
+1. **A failed checkout now leaves a row (migration applied, see below), and
    only if someone looks** (18 Nov 2026). It is not a webhook, so nothing in
    Stripe notices, and the failures that matter here (a blocked preflight, a
    dead network, Supabase unreachable) never reach a server on their own.
@@ -583,13 +587,13 @@ issue and was dealt with".
      hands the hour back. The webhook runs after the insert via pg_net, so a
      broken alert never loses the row or slows the app — it only loses the
      mail.
-   - **The migration `20261118120000_client_failures.sql` is written and
-     tested (PGlite), not pushed.** Until the owner runs `supabase db push`,
-     every report answers `PGRST202`, is dropped with one console warning per
-     page load, and the admin section shows a one-line hint naming the file.
-     It has not run against the real Supabase: pg_cron scheduling in
-     particular is only checked as text. After the push, verify
-     `select jobname from cron.job;`. Owner: Darius.
+   - **The migration `20261118120000_client_failures.sql` is applied.** The
+     failure-alert check of 8 Dec 2026 wrote a test row into the live
+     `client_failures` table, which only exists through it. Not yet seen on
+     the real database: whether its pg_cron jobs were scheduled (the block
+     turns a failure into a WARNING). Check once in the SQL editor:
+     `select jobname from cron.job;` must list `analytics-purge` and
+     `client-failures-purge` next to `practice-reminder`. Owner: Darius.
    - Scrubbing is pattern-based (e-mail, JWT, `token=` parameters, prefixed
      keys). A secret in a shape nobody anticipated would be stored; the table
      is closed to every client role for that reason.

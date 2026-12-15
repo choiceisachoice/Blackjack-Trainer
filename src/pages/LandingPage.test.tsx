@@ -253,15 +253,27 @@ describe('a visitor who scanned the QR code', () => {
     window.history.replaceState({}, '', '/?ref=qr')
     startCheckout.mockResolvedValue('redirecting')
     renderPage()
-    fireEvent.click(await screen.findByTestId('qr-reward-claim', {}, T))
-    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith('yearly'), T)
+    // Clicked again until it lands: when this is the file's first test the page
+    // is drawn a second time while modules load, and a click on the first copy
+    // of the button reaches nothing.
+    await waitFor(() => {
+      if (startCheckout.mock.calls.length === 0) fireEvent.click(screen.getByTestId('qr-reward-claim'))
+      expect(startCheckout).toHaveBeenCalledWith('yearly')
+    }, T)
+    expect(startCheckout).toHaveBeenCalledTimes(1)
   })
 
   it('keeps a badge on the Pro card after the dialog is closed', async () => {
     window.history.replaceState({}, '', '/?ref=qr')
     renderPage()
-    fireEvent.click(await screen.findByText(/look around first/i, {}, T))
-    expect(screen.queryByTestId('qr-reward')).toBeNull()
+    // The welcome must have opened, or closing it would prove nothing.
+    expect(await screen.findByTestId('qr-reward', {}, T)).toBeInTheDocument()
+    // As above: clicked again if the first copy of the page was replaced.
+    await waitFor(() => {
+      const close = screen.queryByText(/look around first/i)
+      if (close) fireEvent.click(close)
+      expect(screen.queryByTestId('qr-reward')).toBeNull()
+    }, T)
     expect(screen.getByTestId('pricing-qr-badge')).toBeInTheDocument()
   })
 

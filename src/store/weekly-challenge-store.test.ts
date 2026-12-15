@@ -70,7 +70,7 @@ function makeSession(): TrainingSessionResult {
 
 describe('useWeeklyChallengeStore', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     // Reset store state
     useWeeklyChallengeStore.setState({
       challenge: vi.mocked(weeklyChallengeEngine.getThisWeekChallenge)(),

@@ -25,6 +25,8 @@ beforeEach(() => {
   localStorage.clear()
   proState.isPro = true
   useCasinoTrialStore.getState().refresh()
+  // A table left by an earlier test would put its own "Continue" on screen.
+  useLiveSessionStore.setState({ activeMode: null, pending: null, saved: null, resumeRequested: false })
   useAppStore.setState({ currentMode: 'home' })
   useStatsStore.setState({ sessions: [], lifetimeStats: null, loaded: true, loadStats: vi.fn().mockResolvedValue(undefined) })
 })

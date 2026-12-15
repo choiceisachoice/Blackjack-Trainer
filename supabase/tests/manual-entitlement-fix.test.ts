@@ -15,36 +15,39 @@ import { migratedDb, createUser, scalar } from './pg-harness'
  */
 
 let db: PGlite
-let userId: string
 
 beforeAll(async () => {
   db = await migratedDb()
-  userId = await createUser(db, 'buyer@example.com')
 })
 
 afterAll(async () => {
   await db.close()
 })
 
-const status = () =>
+const status = (userId: string) =>
   scalar<string>(db, 'select subscription_status from public.profiles where id = $1', [userId])
+
+// Each test signs up its own buyer, so neither depends on what the other
+// left behind, in whatever order they run.
 
 describe('correcting an entitlement in the SQL editor', () => {
   it('quietly ignores a plain update by the owner', async () => {
+    const userId = await createUser(db, 'plain-update@example.com')
     await db.query(`update public.profiles set subscription_status = 'active' where id = $1`, [userId])
-    expect(await status()).toBe('free')
+    expect(await status(userId)).toBe('free')
   })
 
   it('applies the documented correction', async () => {
+    const userId = await createUser(db, 'corrected@example.com')
     await db.exec(`
       begin;
       select set_config('request.jwt.claim.role', 'service_role', true);
       update public.profiles set subscription_status = 'active' where id = '${userId}';
       commit;
     `)
-    expect(await status()).toBe('active')
+    expect(await status(userId)).toBe('active')
     // The claim was local to the transaction: the next plain write is guarded again.
     await db.query(`update public.profiles set subscription_status = 'canceled' where id = $1`, [userId])
-    expect(await status()).toBe('active')
+    expect(await status(userId)).toBe('active')
   })
 })

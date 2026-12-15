@@ -29,6 +29,10 @@ function shownSpot(): { hand: string; dealer: string } {
 
 describe('DeviationTraining (Flashcards)', () => {
   beforeEach(() => {
+    // The default level follows the plan stored on the device; another test may
+    // have left one at Deviations.
+    localStorage.clear()
+    useStatsStore.setState({ sessions: [] })
     // Force S17 so the test can compute the expected basic action deterministically.
     useAppStore.setState({ selectedRules: { ...DEFAULT_RULES, dealerHitsSoft17: false }, flashFocus: null })
   })
