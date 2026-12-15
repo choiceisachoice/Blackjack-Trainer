@@ -13,18 +13,15 @@ export interface ChapterVideo {
 /**
  * Which video belongs to which chapter, by the chapter's message-key stem.
  *
- * Deck estimation has none: there is no video about it yet. The stills are the
- * videos' own thumbnails, except for the true count and the deviations, whose
- * thumbnails are about something else; those show a frame of the video.
+ * Only the channel's newer films (15 Dec 2026, the owner's call): the first
+ * short clips were the channel's beginnings and are no longer linked. A
+ * chapter without a newer film on its subject has no video until there is
+ * one. The stills are the videos' own thumbnails.
  */
 export const CHAPTER_VIDEOS: Readonly<Record<string, ChapterVideo>> = {
-  'what-is-counting': { id: 'By14NzXtJJ4', title: 'How Card Counting Really Works', seconds: 416, image: '/videos/card-counting.webp' },
-  'hi-lo': { id: 'Q-_CWDzQWrY', title: 'Card Counting Starts With 3 Numbers: Hi-Lo, Step 1', seconds: 50, image: '/videos/hi-lo-system.webp' },
-  'true-count': { id: 'FWyh8xq1yCM', title: 'True Count Explained: Same +6, Different Bet', seconds: 78, image: '/videos/true-count.webp' },
-  'basic-strategy': { id: 'l40YDNoVwas', title: 'Blackjack Basic Strategy Explained: Every Square Has a Reason', seconds: 495, image: '/videos/basic-strategy.webp' },
-  deviations: { id: '-fsOg95aAfg', title: '16 vs 10: The Hand Everyone Guesses On', seconds: 68, image: '/videos/deviations.webp' },
-  'i18-fab4': { id: 'iJo2tYUl9J8', title: 'Why Card Counters Split Tens (And When You Should)', seconds: 82, image: '/videos/illustrious-18-fab-4.webp' },
-  'bet-spread': { id: 'm4pFBuL-WYY', title: 'I Tested 7 Blackjack Betting Systems on a Million Hands', seconds: 487, image: '/videos/bet-spread.webp' },
+  'what-is-counting': { id: 'uDtpmgo8HRY', title: "What Really Happens When You Start Winning at Blackjack: The Casino's 6 Steps", seconds: 556, image: '/videos/card-counting.webp' },
+  'basic-strategy': { id: '5cp-gAupvZw', title: 'Every Blackjack Hand, Ranked From Worst to Best: All 34 Starting Hands', seconds: 405, image: '/videos/basic-strategy.webp' },
+  'bet-spread': { id: 'm4pFBuL-WYY', title: 'I Tested 7 Blackjack Betting Systems on a Million Hands', seconds: 488, image: '/videos/bet-spread.webp' },
 }
 
 /** A length as a player writes it: `6:56`. */

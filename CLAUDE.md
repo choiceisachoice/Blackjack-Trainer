@@ -365,7 +365,8 @@ Illustrious 18 chapter follow it.
 
 ## Videos in the theory chapters (14 Dec 2026)
 
-`services/chapter-videos.ts` maps a chapter to a video of the channel. The
+`services/chapter-videos.ts` maps a chapter to a video of the channel — only
+the newer films (15 Dec 2026); the first short clips are no longer linked. The
 still is ours (`public/videos`); YouTube (`youtube-nocookie.com`, named in the
 CSP's `frame-src`) is contacted only after the click, and the privacy policy
 says so. A new video needs an entry there and a still, nothing else.

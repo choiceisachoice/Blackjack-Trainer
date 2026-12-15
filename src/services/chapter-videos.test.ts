@@ -26,6 +26,6 @@ describe('chapter videos', () => {
     // so only in its console.
     const csp = readFileSync('Caddyfile', 'utf8').match(/^\s*Content-Security-Policy "(.*)"$/m)![1]
     const frames = csp.split(';').map(s => s.trim()).find(s => s.startsWith('frame-src'))!
-    expect(frames.split(' ')).toContain(new URL(videoEmbedUrl(CHAPTER_VIDEOS['hi-lo'])).origin)
+    expect(frames.split(' ')).toContain(new URL(videoEmbedUrl(CHAPTER_VIDEOS['basic-strategy'])).origin)
   })
 })
