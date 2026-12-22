@@ -387,6 +387,16 @@ end with a test account. Where the migration is missing, the switch and the
 offer simply do not appear. Locally:
 `localStorage.dev_reminder = 'off'` on the offline dev server.
 
+## Challenges travel with the account (22 Dec 2026)
+
+Daily and weekly challenges lived in `localStorage` only: a sign-out ended the
+streak and offered a paid challenge again. They now sit in `profiles.settings`
+(`daily_challenges`, `weekly_challenges`), merged in
+`services/challenges/challenge-merge.ts`: completed days are a union, the
+running one is whichever is further along. No migration. Known limit, shared
+with all XP: the level merges by max, so XP earned at the same time on two
+devices does not add up.
+
 ## Dev-only screens
 
 Routes that exist only under `import.meta.env.DEV` and never reach a production

@@ -24,6 +24,7 @@ vi.mock('../services/challenges/weekly-challenge', () => {
       completedAt: null,
     })),
     getStreak: vi.fn(() => 0),
+    onHydrated: vi.fn(),
     getTotalCompleted: vi.fn(() => 0),
     getTotalXP: vi.fn(() => 0),
     getTimeRemaining: vi.fn(() => ({ days: 4, hours: 11, minutes: 59 })),

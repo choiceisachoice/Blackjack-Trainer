@@ -11,6 +11,7 @@ import { useAchievementStore } from './achievement-store'
 import { useChallengeStore } from './challenge-store'
 import { useWeeklyChallengeStore } from './weekly-challenge-store'
 import { useLevelStore } from './level-store'
+import { pushProfileScalars } from '../services/supabase/profiles-sync'
 import type { CountingSystemId } from '../engine/counting/types'
 import { dayKey, todayKey, dayKeyOffset, weekStartKey, daysBetweenKeys } from '../services/date-utils'
 
@@ -97,6 +98,13 @@ export interface StatsStoreActions {
 }
 
 export type StatsStore = StatsStoreState & StatsStoreActions
+
+/** Where the running challenges stand, as one comparable value. */
+function challengeProgress(): string {
+  const daily = useChallengeStore.getState().state
+  const weekly = useWeeklyChallengeStore.getState().state
+  return [daily?.challengeId, daily?.progress, weekly?.challengeId, weekly?.progress].join('|')
+}
 
 /** Moves on with every account that leaves; a read remembers the one it was for. */
 let account = 0
@@ -227,6 +235,8 @@ export const useStatsStore = create<StatsStore>((set, get) => ({
     // reach_level achievements are evaluated (they read persisted XP). Otherwise
     // "I hit Level 5" wouldn't unlock until the next session.
     // The sessions before this one decide how much of the day's limit is left.
+    const xpBefore = useLevelStore.getState().totalXP
+    const challengesBefore = challengeProgress()
     useLevelStore.getState().addSessionXP(result, earlier)
 
     // Update daily challenge progress. Bucket by the user's LOCAL day, the same
@@ -255,6 +265,13 @@ export const useStatsStore = create<StatsStore>((set, get) => ({
     useAchievementStore.getState().checkAchievements(
       result, lifetimeStats, dayStreak, allSessions,
     )
+
+    // Every XP award sends the profile, and the challenges with it. A session
+    // past the day's limit pays nothing, and its progress would stay on this
+    // device until the next award: gone at a sign-out.
+    if (useLevelStore.getState().totalXP === xpBefore && challengeProgress() !== challengesBefore) {
+      pushProfileScalars()
+    }
 
     /*
      * Persistence comes last, and cannot cost anything above it.

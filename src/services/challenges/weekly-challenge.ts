@@ -14,6 +14,7 @@ import {
   type LearnerContext,
 } from './challenge-selection'
 import { correctDeviations, sessionStreak } from './session-metrics'
+import { mergeWeeklyChallenges, parseWeeklyChallenges } from './challenge-merge'
 import { dayKey, weekStartKey, shiftDayKey } from '../date-utils'
 
 const STORAGE_KEY = 'bjt_weekly_challenges'
@@ -27,6 +28,7 @@ const STORAGE_KEY = 'bjt_weekly_challenges'
 export class WeeklyChallengeEngine {
   private storage: WeeklyChallengeStorage
   private context: LearnerContext
+  private hydrateListeners = new Set<() => void>()
 
   /**
    * @param context Where the learner stands. Defaults to unplaced and free —
@@ -120,10 +122,11 @@ export class WeeklyChallengeEngine {
    * (or last week if this week isn't completed yet).
    */
   getStreak(): number {
-    const weeks = [...this.storage.completedWeeks].sort((a, b) => b.localeCompare(a))
+    const thisWeek = this.getWeekId()
+    // As with the days: a week ahead belongs to an earlier time zone.
+    const weeks = this.storage.completedWeeks.filter(w => w <= thisWeek).sort((a, b) => b.localeCompare(a))
     if (weeks.length === 0) return 0
 
-    const thisWeek = this.getWeekId()
     const lastWeek = this.getWeekIdOffset(-1)
 
     // Streak must start from this week or last week
@@ -176,6 +179,7 @@ export class WeeklyChallengeEngine {
     session: TrainingSessionResult,
     allWeekSessions: TrainingSessionResult[],
   ): boolean {
+    this.adoptOtherTabs()
     this.ensureThisWeeksChallenge()
 
     // Already completed — no-op
@@ -203,6 +207,37 @@ export class WeeklyChallengeEngine {
 
     this.saveToStorage()
     return false
+  }
+
+  /** Everything this device knows, as it travels to the account. */
+  getStorage(): WeeklyChallengeStorage {
+    this.ensureThisWeeksChallenge()
+    return { ...this.storage, current: { ...this.storage.current }, completedWeeks: [...this.storage.completedWeeks] }
+  }
+
+  /**
+   * Put the state merged with the account's copy on this device. Pays nothing:
+   * the XP of what was completed elsewhere arrives with the account's level.
+   *
+   * @param merged - From `challenge-merge.ts`
+   */
+  hydrate(merged: WeeklyChallengeStorage): void {
+    this.storage = { ...merged, current: { ...merged.current }, completedWeeks: [...merged.completedWeeks] }
+    this.ensureThisWeeksChallenge()
+    this.markCompletedElsewhere()
+    this.saveToStorage()
+    this.hydrateListeners.forEach(l => l())
+  }
+
+  /**
+   * Hear about a merge with the account, to redraw.
+   *
+   * @param listener - Called after each {@link hydrate}
+   * @returns A function that stops listening
+   */
+  onHydrated(listener: () => void): () => void {
+    this.hydrateListeners.add(listener)
+    return () => { this.hydrateListeners.delete(listener) }
   }
 
   /** Reload state from localStorage (useful after external mutation in tests). */
@@ -340,13 +375,15 @@ export class WeeklyChallengeEngine {
     const weekId = this.getWeekId()
     if (this.storage.current.weekId !== weekId) {
       this.storage.current = this.createFreshState()
+      this.markCompletedElsewhere()
       this.saveToStorage()
     }
   }
 
   private createFreshState(): WeeklyChallengeState {
     const weekId = this.getWeekId()
-    const challenge = this.getThisWeekChallenge()
+    // Picked anew, as for the day: not the previous account's pick.
+    const challenge = selectChallenge(WEEKLY_CHALLENGE_POOL, weekId, this.context, 'week')
     return {
       challengeId: challenge.id,
       weekId,
@@ -368,6 +405,16 @@ export class WeeklyChallengeEngine {
     return shiftDayKey(mondayStr, -7)
   }
 
+  /**
+   * A week already in the completed list is completed, whatever the running
+   * state says: it was finished on another device, and is not paid twice.
+   */
+  private markCompletedElsewhere(): void {
+    const { current, completedWeeks } = this.storage
+    if (current.completed || !completedWeeks.includes(current.weekId)) return
+    this.storage.current = { ...current, progress: this.getThisWeekChallenge().target, completed: true }
+  }
+
   private loadFromStorage(): WeeklyChallengeStorage {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
@@ -382,8 +429,30 @@ export class WeeklyChallengeEngine {
     }
   }
 
+  /**
+   * Never throws: blocked storage or a full quota must not take the session,
+   * or the merge with the account, down with it. The state still counts for
+   * this run and goes to the account.
+   */
   private saveToStorage(): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.storage))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.storage))
+    } catch (e) {
+      console.error('challenge progress could not be persisted; it still counts for this run', e)
+    }
+  }
+
+  /**
+   * Take in what another tab wrote since. Each tab holds its own copy, and one
+   * that had not heard of a completion paid for it a second time.
+   */
+  private adoptOtherTabs(): void {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      if (raw) this.storage = mergeWeeklyChallenges(this.storage, parseWeeklyChallenges(JSON.parse(raw)), true)
+    } catch {
+      /* unreadable — this tab's own state stands */
+    }
   }
 
   private createDefaultStorage(): WeeklyChallengeStorage {

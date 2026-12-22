@@ -10,6 +10,7 @@ import { CHALLENGE_POOL } from './challenge-pool'
 import { selectChallenge, hashToIndex, isReachable, isPaceable, type LearnerContext } from './challenge-selection'
 import { cleanSpeedMs, correctDeviations, sessionStreak } from './session-metrics'
 import { todayKey, dayKeyOffset, shiftDayKey } from '../date-utils'
+import { mergeDailyChallenges, parseDailyChallenges } from './challenge-merge'
 import { MIN_COUNT_CHECKS } from '../achievements/achievement-engine'
 
 const STORAGE_KEY = 'bjt_daily_challenge'
@@ -23,6 +24,7 @@ const STORAGE_KEY = 'bjt_daily_challenge'
 export class DailyChallengeEngine {
   private storage: DailyChallengeStorage
   private context: LearnerContext
+  private hydrateListeners = new Set<() => void>()
 
   /**
    * @param context Where the learner stands. Defaults to unplaced and free —
@@ -114,10 +116,12 @@ export class DailyChallengeEngine {
    * if today isn't completed yet).
    */
   getStreak(): number {
-    const dates = [...this.storage.completedDates].sort((a, b) => b.localeCompare(a))
+    const today = todayKey()
+    // A day ahead of this one was completed in an earlier time zone. It does
+    // not break the run here; it joins it when the date gets there.
+    const dates = this.storage.completedDates.filter(d => d <= today).sort((a, b) => b.localeCompare(a))
     if (dates.length === 0) return 0
 
-    const today = todayKey()
     const yesterday = dayKeyOffset(-1)
 
     // Streak must start from today or yesterday
@@ -146,6 +150,7 @@ export class DailyChallengeEngine {
     session: TrainingSessionResult,
     allTodaySessions: TrainingSessionResult[],
   ): boolean {
+    this.adoptOtherTabs()
     this.ensureTodaysChallenge()
 
     // Already completed — no-op
@@ -177,6 +182,37 @@ export class DailyChallengeEngine {
 
     this.saveToStorage()
     return false
+  }
+
+  /** Everything this device knows, as it travels to the account. */
+  getStorage(): DailyChallengeStorage {
+    this.ensureTodaysChallenge()
+    return { ...this.storage, current: { ...this.storage.current }, completedDates: [...this.storage.completedDates] }
+  }
+
+  /**
+   * Put the state merged with the account's copy on this device. Pays nothing:
+   * the XP of what was completed elsewhere arrives with the account's level.
+   *
+   * @param merged - From `challenge-merge.ts`
+   */
+  hydrate(merged: DailyChallengeStorage): void {
+    this.storage = { ...merged, current: { ...merged.current }, completedDates: [...merged.completedDates] }
+    this.ensureTodaysChallenge()
+    this.markCompletedElsewhere()
+    this.saveToStorage()
+    this.hydrateListeners.forEach(l => l())
+  }
+
+  /**
+   * Hear about a merge with the account, to redraw.
+   *
+   * @param listener - Called after each {@link hydrate}
+   * @returns A function that stops listening
+   */
+  onHydrated(listener: () => void): () => void {
+    this.hydrateListeners.add(listener)
+    return () => { this.hydrateListeners.delete(listener) }
   }
 
   /** Reload state from localStorage (useful after external mutation in tests). */
@@ -299,13 +335,16 @@ export class DailyChallengeEngine {
     const today = todayKey()
     if (this.storage.current.date !== today) {
       this.storage.current = this.createFreshState()
+      this.markCompletedElsewhere()
       this.saveToStorage()
     }
   }
 
   private createFreshState(): DailyChallengeState {
     const today = todayKey()
-    const challenge = this.getTodayChallenge()
+    // Picked anew, not read back: after a sign-out the state still in memory
+    // is the previous account's, and its pick went to the next one.
+    const challenge = selectChallenge(CHALLENGE_POOL, today, this.context)
     return {
       challengeId: challenge.id,
       date: today,
@@ -313,6 +352,16 @@ export class DailyChallengeEngine {
       completed: false,
       completedAt: null,
     }
+  }
+
+  /**
+   * A day already in the completed list is completed, whatever the running
+   * state says: it was finished on another device, and is not paid twice.
+   */
+  private markCompletedElsewhere(): void {
+    const { current, completedDates } = this.storage
+    if (current.completed || !completedDates.includes(current.date)) return
+    this.storage.current = { ...current, progress: this.getTodayChallenge().target, completed: true }
   }
 
   private loadFromStorage(): DailyChallengeStorage {
@@ -330,8 +379,30 @@ export class DailyChallengeEngine {
     }
   }
 
+  /**
+   * Never throws: blocked storage or a full quota must not take the session,
+   * or the merge with the account, down with it. The state still counts for
+   * this run and goes to the account.
+   */
   private saveToStorage(): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.storage))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.storage))
+    } catch (e) {
+      console.error('challenge progress could not be persisted; it still counts for this run', e)
+    }
+  }
+
+  /**
+   * Take in what another tab wrote since. Each tab holds its own copy, and one
+   * that had not heard of a completion paid for it a second time.
+   */
+  private adoptOtherTabs(): void {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      if (raw) this.storage = mergeDailyChallenges(this.storage, parseDailyChallenges(JSON.parse(raw)))
+    } catch {
+      /* unreadable — this tab's own state stands */
+    }
   }
 
   private createDefaultStorage(): DailyChallengeStorage {

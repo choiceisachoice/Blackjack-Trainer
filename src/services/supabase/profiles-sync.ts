@@ -13,6 +13,13 @@ import { setTrialHandsUsed, toTrialHands, trialHandsUsed } from '../casino-trial
 import { useBankrollTrackerStore } from '../../store/bankroll-tracker-store'
 import { useCasinoSessionTrackerStore } from '../../store/casino-session-tracker-store'
 import { mergeHiddenIds } from '../casino-tracker-rebuild'
+import { dailyChallengeEngine } from '../challenges/daily-challenge'
+import { weeklyChallengeEngine } from '../challenges/weekly-challenge'
+import {
+  mergeDailyChallenges, mergeWeeklyChallenges, parseDailyChallenges, parseWeeklyChallenges,
+  type CloudDaily, type CloudWeekly,
+} from '../challenges/challenge-merge'
+import type { DailyChallengeStorage, WeeklyChallengeStorage } from '../challenges/challenge-types'
 
 const isStageId = (v: unknown): v is StageId =>
   typeof v === 'string' && CURRICULUM.some(s => s.id === v)
@@ -78,6 +85,14 @@ interface ProfileScalars {
    * entry only — the training session keeps counting for stats, XP and plan.
    */
   tableHistoryHidden: string[]
+  /**
+   * The daily and weekly challenges, as `settings.daily_challenges` and
+   * `settings.weekly_challenges`: what was completed and how far the running
+   * one is. On this device only, a sign-out ended the streak and offered a
+   * challenge already paid a second time. Merged in `challenge-merge.ts`.
+   */
+  dailyChallenges: DailyChallengeStorage
+  weeklyChallenges: WeeklyChallengeStorage
 }
 
 /** A starting bankroll and when it was last set by hand (ms; 0 = before this was tracked). */
@@ -188,11 +203,31 @@ function localScalars(): ProfileScalars {
     startingBankroll: localStartingBankroll(),
     casinoStartingBankroll: localCasinoStartingBankroll(),
     tableHistoryHidden: useCasinoSessionTrackerStore.getState().hiddenIds ?? [],
+    dailyChallenges: dailyChallengeEngine.getStorage(),
+    weeklyChallenges: weeklyChallengeEngine.getStorage(),
   }
 }
 
+/**
+ * Reconcile the challenges with the account's copy and put the result on this
+ * device where it differs. Returns what belongs in the cloud.
+ */
+function reconcileChallenges(
+  local: ProfileScalars,
+  cloud: CloudProfile,
+): Pick<ProfileScalars, 'dailyChallenges' | 'weeklyChallenges'> {
+  const daily = mergeDailyChallenges(local.dailyChallenges, cloud.dailyChallenges)
+  const weekly = mergeWeeklyChallenges(local.weeklyChallenges, cloud.weeklyChallenges, hasMerged)
+  if (JSON.stringify(daily) !== JSON.stringify(local.dailyChallenges)) dailyChallengeEngine.hydrate(daily)
+  if (JSON.stringify(weekly) !== JSON.stringify(local.weeklyChallenges)) weeklyChallengeEngine.hydrate(weekly)
+  return { dailyChallenges: dailyChallengeEngine.getStorage(), weeklyChallenges: weeklyChallengeEngine.getStorage() }
+}
+
 /** The profile row as the cloud holds it right now. */
-interface CloudProfile extends ProfileScalars {
+interface CloudProfile extends Omit<ProfileScalars, 'dailyChallenges' | 'weeklyChallenges'> {
+  /** Null until the first write, and when the copy cannot be read. */
+  dailyChallenges: CloudDaily | null
+  weeklyChallenges: CloudWeekly | null
   /**
    * The whole `settings` object, so a write can carry it back: it is a single
    * jsonb value, and writing a fresh object would drop any key this module
@@ -214,7 +249,7 @@ async function fetchCloud(userId: string): Promise<CloudProfile> {
     .maybeSingle()
   if (error) throw error
   if (!data) {
-    return { levelXp: 0, simCount: 0, simBestEdge: 0, onboardingSeen: false, claimedStages: [], claimedRewards: [], trialHands: 0, plan: null, startingBankroll: null, casinoStartingBankroll: null, tableHistoryHidden: [], settings: {} }
+    return { levelXp: 0, simCount: 0, simBestEdge: 0, onboardingSeen: false, claimedStages: [], claimedRewards: [], trialHands: 0, plan: null, startingBankroll: null, casinoStartingBankroll: null, tableHistoryHidden: [], dailyChallenges: null, weeklyChallenges: null, settings: {} }
   }
   const settings: Record<string, unknown> = data.settings && typeof data.settings === 'object'
     ? data.settings as Record<string, unknown>
@@ -234,6 +269,8 @@ async function fetchCloud(userId: string): Promise<CloudProfile> {
     startingBankroll: parseStartingBankroll(settings.starting_bankroll),
     casinoStartingBankroll: parseStartingBankroll(settings.casino_starting_bankroll),
     tableHistoryHidden: Array.isArray(hidden) ? mergeHiddenIds(hidden, []) : [],
+    dailyChallenges: parseDailyChallenges(settings.daily_challenges),
+    weeklyChallenges: parseWeeklyChallenges(settings.weekly_challenges),
     settings,
   }
 }
@@ -271,6 +308,8 @@ async function writeCloud(userId: string, s: ProfileScalars, settings: Record<st
         casino_trial_hands: s.trialHands,
         plan: s.plan,
         table_history_hidden: s.tableHistoryHidden,
+        daily_challenges: s.dailyChallenges,
+        weekly_challenges: s.weeklyChallenges,
         // Only when there is one: an absent figure leaves the cloud's in place.
         ...(s.startingBankroll ? { starting_bankroll: s.startingBankroll } : {}),
         ...(s.casinoStartingBankroll ? { casino_starting_bankroll: s.casinoStartingBankroll } : {}),
@@ -347,6 +386,8 @@ export async function syncProfileOnSignIn(): Promise<void> {
     casinoStartingBankroll: mergeStartingBankroll(local.casinoStartingBankroll, cloud.casinoStartingBankroll),
     // Union: an entry deleted from the Table history on either side stays deleted.
     tableHistoryHidden: mergeHiddenIds(cloud.tableHistoryHidden, local.tableHistoryHidden),
+    // Union of what is completed: a challenge paid on either side is paid.
+    ...reconcileChallenges(local, cloud),
   }
   levelSystem.setTotalXP(merged.levelXp)
   achievementEngine.setSimCounters(merged.simCount, merged.simBestEdge)
@@ -424,6 +465,7 @@ export async function pushProfileScalarsNow(): Promise<void> {
     startingBankroll,
     casinoStartingBankroll,
     tableHistoryHidden,
+    ...reconcileChallenges(local, cloud),
   }, cloud.settings)
 }
 

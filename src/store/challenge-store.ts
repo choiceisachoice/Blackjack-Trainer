@@ -106,3 +106,6 @@ export const useChallengeStore = create<ChallengeStore>((set) => ({
     })
   },
 }))
+
+// The account's copy arrived, or another device's progress with a push.
+dailyChallengeEngine.onHydrated(() => useChallengeStore.getState().refresh())

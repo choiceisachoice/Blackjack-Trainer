@@ -106,3 +106,6 @@ export const useWeeklyChallengeStore = create<WeeklyChallengeStore>((set) => ({
     })
   },
 }))
+
+// The account's copy arrived, or another device's progress with a push.
+weeklyChallengeEngine.onHydrated(() => useWeeklyChallengeStore.getState().refresh())
