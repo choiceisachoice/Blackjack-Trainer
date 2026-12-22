@@ -3,6 +3,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { BetSpread } from './BetSpread'
 import { useLevelStore } from '../../store/level-store'
 import { getMultiplier, getCorrectBet, buildBracketSequence } from './bet-spread-math'
+import { signed } from './bet-model'
 
 /** Expected 1–16 bet multiplier for a given TC (mirrors the component). */
 function expectedMultiplier(tc: number): number {
@@ -386,7 +387,6 @@ describe('BetSpread — "TC + bet" (type C)', () => {
   it('lists a miss with what was wrong: the bet, the true count, or both', () => {
     startC('20')
     const usd = (n: number) => `$${n.toLocaleString('en')}`
-    const sgn = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`
     const asked: { tc: number; right: number; wrong: number }[] = []
     for (let i = 0; i < 20; i++) {
       const decks = parseFloat((screen.getByTestId('remaining-decks').textContent ?? '').replace('~', ''))
@@ -403,11 +403,11 @@ describe('BetSpread — "TC + bet" (type C)', () => {
     const rows = screen.getAllByTestId('summary-miss')
     expect(rows).toHaveLength(3)
     // Both wrong: the bets alone left the true count looking right.
-    expect(within(rows[0]).getByText(`TC ${sgn(asked[0].tc + 1)} · ${usd(asked[0].wrong)}`).tagName).toBe('S')
-    expect(rows[0]).toHaveTextContent(`TC ${sgn(asked[0].tc)} · ${usd(asked[0].right)}`)
+    expect(within(rows[0]).getByText(`TC ${signed(asked[0].tc + 1)} · ${usd(asked[0].wrong)}`).tagName).toBe('S')
+    expect(rows[0]).toHaveTextContent(`TC ${signed(asked[0].tc)} · ${usd(asked[0].right)}`)
     expect(within(rows[1]).getByText(usd(asked[1].wrong)).tagName).toBe('S')
     expect(rows[1].querySelector('s')?.textContent).not.toContain('TC')
-    expect(within(rows[2]).getByText(`TC ${sgn(asked[2].tc + 1)}`).tagName).toBe('S')
+    expect(within(rows[2]).getByText(`TC ${signed(asked[2].tc + 1)}`).tagName).toBe('S')
     expect(rows[2].querySelector('s')?.textContent).not.toContain('$')
   }, 60_000)
 
