@@ -433,7 +433,7 @@ export function TrainingPlan({
         bg-[linear-gradient(180deg,var(--color-warm-wash),var(--color-surface))]"
       data-testid="plan-up-next"
     >
-      <div className="grid gap-x-8 gap-y-5 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-5 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
         <div className="min-w-0 flex flex-col items-start">
           <div className="text-xs font-bold tracking-[0.16em] uppercase text-gold">
             {t('plan.upNext')}
@@ -726,7 +726,7 @@ export function TrainingPlan({
                       (behind && !p.done) || beyond ? 'opacity-55' : ''
                     }`}
                   >
-                    <div className={`flex gap-3.5 ${p.done ? 'items-center' : 'items-start'}`}>
+                    <div className={`flex gap-3.5 ${p.done ? 'items-center max-sm:flex-wrap max-sm:gap-y-1' : 'items-start'}`}>
                       <span
                         className={`grid place-items-center w-7 h-7 rounded-full shrink-0 text-xs font-bold border ${
                           p.done
@@ -1067,7 +1067,11 @@ function StageActions({
   quiet?: boolean
   /** The card's start button already opens this stage's reading. */
   hideRead?: boolean
-  /** Small buttons, no indent — beside a finished stage's name. */
+  /**
+   * Small buttons beside a finished stage's name — on a phone on a line of
+   * their own under it, starting where the name starts. Beside it they took
+   * the width: the name broke after every word and the buttons ran off the card.
+   */
   compact?: boolean
 }) {
   const { t } = useTranslation()
@@ -1083,7 +1087,7 @@ function StageActions({
   const gold = quiet ? ghost : `${base} bg-gradient-to-b from-gold-bright to-gold text-on-gold`
 
   return (
-    <div className={`flex flex-wrap ${compact ? 'gap-1.5 shrink-0 justify-end' : 'gap-2.5'} ${compact ? '' : primary ? (quiet ? 'mt-3' : 'mt-5') : 'mt-3.5 pl-[2.6rem]'}`}>
+    <div className={`flex flex-wrap ${compact ? 'gap-1.5 shrink-0 justify-end max-sm:w-full max-sm:justify-start max-sm:pl-[2.125rem]' : 'gap-2.5'} ${compact ? '' : primary ? (quiet ? 'mt-3' : 'mt-5') : 'mt-3.5 pl-[2.6rem]'}`}>
       {stage.read && !hideRead && (
         <button onClick={() => setMode(stage.read!.mode)} className={ghost}>
           <BookOpen size={15} /> {t(stage.read.labelKey)}
