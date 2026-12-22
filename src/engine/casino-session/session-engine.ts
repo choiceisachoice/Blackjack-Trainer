@@ -1,4 +1,5 @@
 import { rampUnits } from '../betting/bet-ramp'
+import { calculateTrueCount } from '../counting/counting-engine'
 import { Shoe } from '../shoe/shoe'
 import type { Card } from '../shoe/types'
 import { getHandValue, isBlackjack, isBust, isSoft } from '../rules/hand-utils'
@@ -426,9 +427,9 @@ export class CasinoSessionEngine {
   getTrueCount(): number {
     const remainingDecks = this.getRemainingDecks()
     if (remainingDecks < 0.25) return 0
-    const tc = this.runningCount / remainingDecks
-    // "+ 0": rounding a small negative count gives -0, which prints as "-0".
-    return Math.round(tc * 2) / 2 + 0
+    // The one rounding rule of the app: a quarter goes away from zero on both
+    // sides, so −0.75 is −1 as +0.75 is +1, and never "-0".
+    return calculateTrueCount(this.runningCount, remainingDecks)
   }
 
   /** Returns the number of remaining decks (as a decimal). */
@@ -513,7 +514,12 @@ export class CasinoSessionEngine {
     const graded = this.correctActionRaw(playerCards, dealerUpCard, trueCount, canSplit, canDouble, canSurrender)
     // An index play that says "double" on a hand that cannot double (split at
     // a no-DAS table, no money for it) is a hit — the move the player can make.
-    if (graded.action === Action.Double && !canDouble) return { ...graded, action: Action.Hit }
+    if (graded.action === Action.Double && !canDouble) {
+      // Where the chart hits anyway, the converted play is the chart's play:
+      // not a deviation, and not counted as one in the review.
+      if (graded.basicAction === Action.Hit) return { action: Action.Hit, isDeviation: false, basicAction: Action.Hit }
+      return { ...graded, action: Action.Hit }
+    }
     return graded
   }
 
@@ -564,6 +570,9 @@ export class CasinoSessionEngine {
 
       if (trueCount >= dev.trueCountThreshold) {
         // Standard deviation: the index action applies at/above the threshold.
+        // An index split (10,10 v 5/6) needs a hand that can split; without
+        // the money or below the hand limit the chart's play stands.
+        if (dev.actionAbove === Action.Split && !canSplit) continue
         if (dev.actionAbove !== bsAction) {
           return { action: dev.actionAbove, isDeviation: true, deviationName: dev.name, basicAction: bsAction }
         }
@@ -698,7 +707,7 @@ export class CasinoSessionEngine {
   getCountForNextRound(): { runningCount: number; trueCount: number } {
     if (!this.shouldReshuffle()) return { runningCount: this.runningCount, trueCount: this.getTrueCount() }
     const runningCount = getInitialRunningCount(this.countingSystem, this.config.numDecks)
-    return { runningCount, trueCount: Math.round((runningCount / this.config.numDecks) * 2) / 2 + 0 }
+    return { runningCount, trueCount: calculateTrueCount(runningCount, this.config.numDecks) }
   }
 
   // ─── Bet Correctness ─────────────────────────────────
@@ -1176,10 +1185,31 @@ export class CasinoSessionEngine {
    */
   updateHumanBankroll(profit: number): void {
     this.humanBankroll += profit
-    if (this.humanBankroll > this.peakBankroll) {
-      this.peakBankroll = this.humanBankroll
+    this.trackPeakAndDrawdown(this.humanBankroll)
+  }
+
+  /**
+   * Books a side bet settled while the hand is still open (insurance).
+   *
+   * The main bets are out of the bankroll at that moment and nothing about
+   * them is decided. Measured on the bare bankroll they counted as lost, and
+   * every insurance offer — declined ones too — put the open bet into the
+   * worst drawdown. Peak and drawdown are taken with the open bets added back.
+   *
+   * @param net - The side bet's net result
+   * @param openWager - The total of the bets still on the open hand
+   */
+  settleSideBet(net: number, openWager: number): void {
+    this.humanBankroll += net
+    this.trackPeakAndDrawdown(this.humanBankroll + openWager)
+  }
+
+  /** Moves peak and worst drawdown to a settled bankroll figure. */
+  private trackPeakAndDrawdown(settled: number): void {
+    if (settled > this.peakBankroll) {
+      this.peakBankroll = settled
     }
-    const drawdown = this.peakBankroll - this.humanBankroll
+    const drawdown = this.peakBankroll - settled
     if (drawdown > this.worstDrawdown) {
       this.worstDrawdown = drawdown
     }

@@ -261,6 +261,25 @@ describe('each hand is a bet of its own', () => {
     expect(screen.getByTestId('confirm-bet')).not.toHaveTextContent('×')
   })
 
+  it('an insurance offer does not put the open bet into the worst drawdown', () => {
+    // 19 against an ace with a seven under it: no blackjack, the 19 wins.
+    stack([c(Rank.Ten), c(Rank.Ace, Suit.Clubs), c(Rank.Nine), c(Rank.Seven, Suit.Diamonds)])
+    sitDown(1, { multiHand: false })
+    fireEvent.click(screen.getByTestId('confirm-bet'))
+    tick(10_000)
+    fireEvent.click(screen.getByTestId('insurance-no'))
+    tick(10_000)
+    fireEvent.click(screen.getByTestId('action-stand'))
+    tick(10_000)
+    leaveRound()
+    fireEvent.click(screen.getByTestId('cash-out'))
+
+    // Never below the start: the bet was on the felt, not lost.
+    const drawdown = within(screen.getByTestId('casino-summary')).getByText(/Worst Drawdown/)
+    expect(drawdown.nextElementSibling).toHaveTextContent(/^\$0$/)
+    expect(net()).toBeGreaterThan(0)
+  })
+
   it('insurance is asked hand by hand, and each hand carries its own', () => {
     // Two 19s against an ace with a king under it.
     stack([

@@ -318,7 +318,7 @@
     },
     "manifesto": {
       "eyebrow": "Perché i contatori vincono",
-      "p1": "Il conteggio non è un sistema segreto, e non è un trucco che i casinò non hanno notato. È un vantaggio piccolo e misurabile — uno o due per cento — che emerge solo su centinaia di mani, e solo se lo giochi alla perfezione.",
+      "p1": "Il conteggio non è un sistema segreto, e non è un trucco che i casinò non hanno notato. È un vantaggio piccolo e misurabile — circa l’uno per cento — che emerge solo su migliaia di mani, e solo se lo giochi alla perfezione.",
       "p2": "Vuol dire tenere il conteggio mentre al tavolo si chiacchiera, applicare la strategia di base con precisione anche quando sei stanco, e dimensionare le puntate su ciò che il sabot sta davvero dicendo. Niente di tutto questo è una nozione da leggere una volta. È un riflesso, e i riflessi si allenano.",
       "p3": "È esattamente il motivo per cui esiste questo trainer.",
       "phrases": [
@@ -724,7 +724,7 @@
         "s1": "Osserva lo spessore nel vassoio degli scarti.",
         "s2": "Stima i mazzi rimasti.",
         "s3": "Fino a mezzo mazzo di scarto vale come giusto.",
-        "tip": "Conta in mazzi, non in carte — un mazzo intero è ~19 mm nel vassoio degli scarti."
+        "tip": "Conta in mazzi, non in carte — un mazzo intero è ~15 mm nel vassoio degli scarti."
       },
       "casinoSession": {
         "s1": "Siediti e conta in silenzio.",
@@ -792,8 +792,8 @@
       "moreMisses_other": "e altri {{count}}",
       "again": "Ancora",
       "back": "Cambia impostazioni",
-      "drillMisses_one": "Allena questa deviazione",
-      "drillMisses_other": "Allena queste {{count}} deviazioni",
+      "drillMisses_one": "Allena questa mano",
+      "drillMisses_other": "Allena queste {{count}} mani",
       "thisRound": "Questo round",
       "yourBest": "Il tuo record",
       "unlocked_one": "{{count}} traguardo sbloccato",
@@ -830,7 +830,7 @@
       "trainingOptions": "Opzioni di allenamento",
       "countCheck": "Verifica del conteggio",
       "every": "Ogni",
-      "off": "Off",
+      "off": "No",
       "showFeedback": "Mostra un riscontro dopo ogni mano",
       "showHints": "Mostra i suggerimenti sulle deviazioni",
       "sound": "Audio",
@@ -1712,15 +1712,15 @@
     },
     "sharp_eye": {
       "name": "Occhio attento",
-      "desc": "Raggiungi l’80% di precisione in una sessione"
+      "desc": "Raggiungi l’80% di precisione in una sessione (min. 10 domande)"
     },
     "precision": {
       "name": "Precisione",
-      "desc": "Raggiungi il 90% di precisione in una sessione"
+      "desc": "Raggiungi il 90% di precisione in una sessione (min. 10 domande)"
     },
     "sniper": {
       "name": "Cecchino",
-      "desc": "Raggiungi il 95% di precisione in una sessione"
+      "desc": "Raggiungi il 95% di precisione in una sessione (min. 10 domande)"
     },
     "perfection": {
       "name": "Perfezione",
@@ -1744,7 +1744,7 @@
     },
     "tc_sharpshooter": {
       "name": "Cecchino del TC",
-      "desc": "95%+ di precisione nel conteggio in una sessione al casinò"
+      "desc": "95%+ di precisione nel conteggio in una sessione al casinò (min. 5 verifiche)"
     },
     "system_scholar": {
       "name": "Esperto di stima",
@@ -1768,7 +1768,7 @@
     },
     "quick_draw": {
       "name": "Estrazione rapida",
-      "desc": "90%+ di precisione in una stima dei mazzi a Fuoco rapido"
+      "desc": "90%+ di precisione in una stima dei mazzi a Fuoco rapido (min. 10 domande)"
     },
     "platinum_collector": {
       "name": "Collezionista di platino",
@@ -1892,31 +1892,31 @@
     },
     "casino_passing_grade": {
       "name": "Sufficienza",
-      "desc": "Ottieni voto C o superiore in una sessione al casinò"
+      "desc": "Ottieni voto C o superiore in una sessione al casinò (min. 20 mani)"
     },
     "casino_honor_student": {
       "name": "Studente modello",
-      "desc": "Ottieni voto B o superiore in una sessione al casinò"
+      "desc": "Ottieni voto B o superiore in una sessione al casinò (min. 20 mani)"
     },
     "casino_valedictorian": {
       "name": "Il migliore del corso",
-      "desc": "Ottieni voto A+ (95%+) in una sessione al casinò"
+      "desc": "Ottieni voto A+ (95%+) in una sessione al casinò (min. 20 mani)"
     },
     "casino_bet_master": {
       "name": "Maestro delle puntate",
-      "desc": "90%+ di precisione nelle puntate in una sessione al casinò"
+      "desc": "90%+ di precisione nelle puntate in una sessione al casinò (min. 20 mani)"
     },
     "casino_perfect_play": {
       "name": "Gioco perfetto",
-      "desc": "95%+ di precisione di gioco in una sessione al casinò"
+      "desc": "95%+ di precisione di gioco in una sessione al casinò (min. 20 mani)"
     },
     "casino_eagle_eye": {
       "name": "Occhio d’aquila",
-      "desc": "90%+ di precisione nel conteggio in una sessione al casinò"
+      "desc": "90%+ di precisione nel conteggio in una sessione al casinò (min. 5 verifiche)"
     },
     "casino_triple_threat": {
       "name": "Tripla minaccia",
-      "desc": "90%+ in puntata, gioco E conteggio in una sola sessione"
+      "desc": "90%+ in puntata, gioco E conteggio in una sola sessione (min. 20 mani)"
     },
     "casino_in_the_green": {
       "name": "In attivo",
@@ -1952,7 +1952,7 @@
     },
     "casino_pro": {
       "name": "Professionista del casinò",
-      "desc": "Ottieni voto A+ in 3 sessioni al casinò"
+      "desc": "Ottieni voto A+ in 3 sessioni al casinò (min. 20 mani)"
     },
     "deviation_ace": {
       "name": "Asso delle deviazioni",
@@ -2024,13 +2024,14 @@
     },
     "casino_deans_list": {
       "name": "Albo d’onore",
-      "desc": "Ottieni voto A o superiore in una sessione al casinò"
+      "desc": "Ottieni voto A o superiore in una sessione al casinò (min. 20 mani)"
     }
   },
   "awards": {
     "title": "Riconoscimenti",
     "yourTrophies": "I tuoi trofei",
     "level": "Livello",
+    "levelProgress": "Livello",
     "closest": "Più vicini allo sblocco",
     "collection": "Collezione",
     "unlocked": "Sbloccato",
@@ -2231,7 +2232,7 @@
     },
     "sharp_eye": {
       "title": "Occhio attento",
-      "desc": "Raggiungi l’80% di precisione in una sessione"
+      "desc": "Raggiungi l’80% di precisione in una sessione (min. 10 domande)"
     },
     "winning_streak": {
       "title": "Serie vincente",
@@ -2255,7 +2256,7 @@
     },
     "precision": {
       "title": "Precisione",
-      "desc": "Raggiungi il 90% di precisione in una sessione"
+      "desc": "Raggiungi il 90% di precisione in una sessione (min. 10 domande)"
     },
     "centurion": {
       "title": "Centurione",
@@ -2279,11 +2280,11 @@
     },
     "sniper": {
       "title": "Cecchino",
-      "desc": "Raggiungi il 95% di precisione in una sessione"
+      "desc": "Raggiungi il 95% di precisione in una sessione (min. 10 domande)"
     },
     "count_master": {
       "title": "Maestro del conteggio",
-      "desc": "Ottieni il 90%+ di precisione nel conteggio in una sessione al casinò"
+      "desc": "Ottieni il 90%+ di precisione nel conteggio in una sessione al casinò (min. 5 verifiche)"
     },
     "lightning_speed": {
       "title": "Velocità fulminea",
@@ -2612,7 +2613,7 @@
   },
   "meta": {
     "title": "Contare le carte a blackjack — trainer Hi-Lo online",
-    "description": "Allena il conteggio Hi-Lo sul serio: esercizi a tempo, strategia di base, le Illustrious 18, un tavolo da casinò completo e analisi dei tuoi punti deboli.",
+    "description": "Trainer di blackjack, gratis per iniziare: strategia di base e conteggio Hi-Lo con esercizi a tempo, tavolo da casinò e analisi dei tuoi punti deboli.",
     "pages": {
       "learn": {
         "title": "Imparare a contare le carte — Hi-Lo, True Count, strategia",

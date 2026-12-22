@@ -1,5 +1,5 @@
 import type { MedalGroup } from './level-medal'
-import { minAnswersFor } from './accuracy-sample'
+import { minAnswersFor, provesAccuracy } from './accuracy-sample'
 import { dayKey } from './date-utils'
 import type { TrainingSessionResult } from './stats-types'
 
@@ -189,7 +189,9 @@ export function sessionXPEarned(session: TrainingSessionResult): number {
   const correct = Math.max(0, Math.min(session.correctAnswers, session.totalQuestions))
   if (correct === 0) return 0
   const base = correct * (XP_PER_CORRECT[session.mode] ?? 2)
-  const proven = session.totalQuestions >= minAnswersFor(session.mode)
+  // `provesAccuracy` as well: a "Drill these hands" round is paid per answer
+  // and gets no accuracy factor, whatever its length.
+  const proven = session.totalQuestions >= minAnswersFor(session.mode) && provesAccuracy(session)
   const accuracy = session.totalQuestions > 0 ? correct / session.totalQuestions : 0
   const factor = !proven ? 1 : accuracy >= 0.95 ? 1.5 : accuracy >= 0.85 ? 1.25 : 1
   return Math.round(base * factor)
@@ -243,7 +245,9 @@ export const PERSONAL_BEST_MIN_HISTORY = 3
  */
 export function personalBestXP(session: TrainingSessionResult, earlier: TrainingSessionResult[] = []): number {
   if (session.mode === 'casinoSession') return 0
-  const proven = (s: TrainingSessionResult) => s.totalQuestions >= minAnswersFor(s.mode)
+  // The one judgement the plan and the awards use, so a "Drill these hands"
+  // round can neither set a best nor be the history one is measured against.
+  const proven = (s: TrainingSessionResult) => provesAccuracy(s)
   if (!proven(session)) return 0
   const before = earlier.filter(s => s.id !== session.id && s.mode === session.mode && proven(s) && s.timestamp < session.timestamp)
   if (before.length < PERSONAL_BEST_MIN_HISTORY) return 0

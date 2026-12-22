@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CornerDownLeft, Minus, Plus } from 'lucide-react'
 import { formatTC } from '../strategy-chart/chart-primitives'
-import { cleanCountInput, countDraft, parseCount } from './speed-drill-model'
+import { cleanCountInput, countDraft, hasCount, parseCount } from './speed-drill-model'
 
 /** Props of {@link SpeedCountEntry}. */
 export interface SpeedCountEntryProps {
@@ -150,10 +150,13 @@ export function SpeedCountEntry({ draft, onDraft, onSubmit, picks, fractional = 
           <button
             type="button"
             onClick={onSubmit}
+            // An empty field is no answer: it was graded as a count of 0.
+            disabled={!hasCount(draft)}
             data-testid="submit-answer"
             className="lift-glow w-full h-12 lg:h-14 short:h-10 rounded-xl inline-flex items-center justify-center gap-2.5
               text-base font-bold text-on-gold bg-gradient-to-b from-gold-bright to-gold border border-gold/50
-              shadow-[0_10px_30px_-12px_var(--color-gold)] cursor-pointer"
+              shadow-[0_10px_30px_-12px_var(--color-gold)] cursor-pointer
+              disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none"
           >
             {t('training.speed.submit')}
             <kbd aria-hidden className="hidden [@media(hover:hover)]:inline-grid place-items-center h-6 px-1.5 rounded-md bg-black/15 border border-black/20">

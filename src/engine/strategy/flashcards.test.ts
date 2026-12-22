@@ -8,6 +8,7 @@ import {
   enabledActions,
   buildFlashSession,
   buildFocusFlashSession,
+  buildRedoFlashSession,
   drillableDeviationNames,
   makeDeviationQuestion,
   isInsuranceQuestion,
@@ -144,6 +145,20 @@ describe('flashcards engine', () => {
       for (let i = 1; i < session.length; i++) {
         expect(session[i].trueCount).not.toBe(session[i - 1].trueCount)
       }
+    })
+
+    it('a round of misses is those questions, each once, and nothing else', () => {
+      const round = buildFlashSession('mixed', 20)
+      const missed = [round[3], round[7], round[7], round[12], round[19]]
+      const redo = buildRedoFlashSession(missed)
+      // round[7] was missed twice and is asked once.
+      const key = (q: typeof round[number]) => `${q.hand}|${q.dealer}|${q.trueCount ?? 'b'}`
+      const expected = new Set(missed.map(key))
+      expect(redo).toHaveLength(expected.size)
+      expect(new Set(redo.map(key))).toEqual(expected)
+      // The same questions, not look-alikes: same answer, same count.
+      for (const q of redo) expect(missed).toContain(q)
+      expect(buildRedoFlashSession([])).toEqual([])
     })
 
     it('is empty when nothing drillable was named, so the caller can fall back', () => {

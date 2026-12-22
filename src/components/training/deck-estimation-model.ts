@@ -22,9 +22,16 @@ export function deckOptions(maxDecks: number, precision: DeckPrecision): number[
   return options
 }
 
-/** Whether an answer is close enough to the truth to be scored right. */
+/**
+ * Whether an answer is close enough to the truth to be scored right.
+ *
+ * Graded on the count as the screen prints it (`shownDecks`), not the exact
+ * one: 129 cards of a six-deck shoe are 2.48 decks, printed "2.5", and an
+ * answer of 3 was marked wrong under "off by 0.5 decks" — while at 130 cards
+ * the same printed line was marked right.
+ */
 export function isAcceptable(answer: number, actualDecks: number): boolean {
-  return Math.abs(answer - actualDecks) <= DECK_TOLERANCE + 1e-9
+  return shownDecks(Math.abs(answer - shownDecks(actualDecks))) <= DECK_TOLERANCE + 1e-9
 }
 
 /**

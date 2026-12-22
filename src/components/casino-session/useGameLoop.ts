@@ -1769,7 +1769,9 @@ export function useGameLoop(
       bets.map((_, b) => taken[b] ?? false),
       dealerHasBJ,
     )
-    for (const net of nets) engine.updateHumanBankroll(net)
+    // The main bets are still open: booked as a side bet, so they do not
+    // count as a loss in the drawdown.
+    for (const net of nets) engine.settleSideBet(net, openWagerRef.current)
     insuranceNetsRef.current = nets
     setInsuranceBets(stakes.map(stake => ({ stake, outcome: dealerHasBJ ? 'win' : 'loss' })))
     // A side bet is settled the moment the dealer checks, and stays settled
@@ -2070,10 +2072,13 @@ export function useGameLoop(
     // dealt; the second callback wiped it, kept the bet, and left its unseen
     // cards in the engine's count, so every later check was wrong.
     if (countSubmittedRef.current) return
-    countSubmittedRef.current = true
 
-    const rc = parseInt(rcInput) || 0
-    const tc = parseFloat(tcInput) || 0
+    // An empty field is not an answer of 0: Enter on the untouched fields was
+    // graded, and right whenever the count stood at 0. A zero has to be typed.
+    const rc = parseInt(rcInput, 10)
+    const tc = parseFloat(tcInput)
+    if (Number.isNaN(rc) || Number.isNaN(tc)) return
+    countSubmittedRef.current = true
 
     const validation = engine.validateCountInput(rc, tc)
     setCountFeedback({
@@ -2148,14 +2153,14 @@ export function useGameLoop(
     if (engine.reshuffleAfterRound()) {
       setDiscardCount(0)
       setShowReshuffle(true)
-      window.setTimeout(() => setShowReshuffle(false), 1800)
+      schedule(() => setShowReshuffle(false), 1800)
     }
     setSeats([...engine.getSeats()])
     setGameStep('betting')
     // Back at the betting step, shuffle done if one was due: the table exactly
     // as a resume will show it.
     persist()
-  }, [config, endSession, resetRoundState, persist])
+  }, [config, endSession, resetRoundState, persist, schedule])
 
   const nextHand = useCallback(() => {
     const engine = engineRef.current

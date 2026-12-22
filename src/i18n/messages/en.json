@@ -216,7 +216,7 @@
     "compareLabel": "if paid monthly",
     "perMonthShort": "= {{amount}} a month",
     "vatNoteEu": "Final price · VAT included",
-    "finalNote": "Renews automatically until you cancel · No hidden fees"
+    "finalNote": "Final price · renews automatically until you cancel"
   },
   "landing": {
     "nav": {
@@ -318,7 +318,7 @@
     },
     "manifesto": {
       "eyebrow": "Why counters win",
-      "p1": "Counting isn’t a secret system, and it isn’t a trick the casinos haven’t noticed. It’s a small, measurable edge — a percent or two — that shows up only over hundreds of hands, and only if you play it perfectly.",
+      "p1": "Counting isn’t a secret system, and it isn’t a trick the casinos haven’t noticed. It’s a small, measurable edge — about one percent — that shows up only over thousands of hands, and only if you play it perfectly.",
       "p2": "That means holding the count while the table talks, keeping basic strategy exact when you’re tired, and sizing your bets to what the shoe is actually telling you. None of that is knowledge you can read once. It’s a reflex, and reflexes are trained.",
       "p3": "That’s the whole point of this trainer.",
       "phrases": [
@@ -724,7 +724,7 @@
         "s1": "Watch the thickness of the discard tray.",
         "s2": "Estimate the decks remaining.",
         "s3": "Within half a deck counts as right.",
-        "tip": "Count in decks, not cards — a full deck is ~19 mm in the discard tray."
+        "tip": "Count in decks, not cards — a full deck is ~15 mm in the discard tray."
       },
       "casinoSession": {
         "s1": "Take your seat and keep the count silently.",
@@ -792,8 +792,8 @@
       "moreMisses_other": "and {{count}} more",
       "again": "Again",
       "back": "Change settings",
-      "drillMisses_one": "Drill this deviation",
-      "drillMisses_other": "Drill these {{count}} deviations",
+      "drillMisses_one": "Drill this hand again",
+      "drillMisses_other": "Drill these {{count}} hands",
       "thisRound": "This round",
       "yourBest": "Your best",
       "unlocked_one": "{{count}} award unlocked",
@@ -1712,15 +1712,15 @@
     },
     "sharp_eye": {
       "name": "Sharp Eye",
-      "desc": "Reach 80% accuracy in a session"
+      "desc": "Reach 80% accuracy in a session (min 10 questions)"
     },
     "precision": {
       "name": "Precision",
-      "desc": "Reach 90% accuracy in a session"
+      "desc": "Reach 90% accuracy in a session (min 10 questions)"
     },
     "sniper": {
       "name": "Sniper",
-      "desc": "Reach 95% accuracy in a session"
+      "desc": "Reach 95% accuracy in a session (min 10 questions)"
     },
     "perfection": {
       "name": "Perfection",
@@ -1744,7 +1744,7 @@
     },
     "tc_sharpshooter": {
       "name": "TC Sharpshooter",
-      "desc": "95%+ Count Accuracy in a Casino Session"
+      "desc": "95%+ Count Accuracy in a Casino Session (min 5 count checks)"
     },
     "system_scholar": {
       "name": "Estimation Expert",
@@ -1768,7 +1768,7 @@
     },
     "quick_draw": {
       "name": "Quick Draw",
-      "desc": "90%+ accuracy in a Quick Fire Deck Estimation session"
+      "desc": "90%+ accuracy in a Quick Fire Deck Estimation session (min 10 questions)"
     },
     "platinum_collector": {
       "name": "Platinum Collector",
@@ -1892,31 +1892,31 @@
     },
     "casino_passing_grade": {
       "name": "Passing Grade",
-      "desc": "Achieve grade C or better in a Casino Session"
+      "desc": "Achieve grade C or better in a Casino Session (min 20 hands)"
     },
     "casino_honor_student": {
       "name": "Honor Student",
-      "desc": "Achieve grade B or better in a Casino Session"
+      "desc": "Achieve grade B or better in a Casino Session (min 20 hands)"
     },
     "casino_valedictorian": {
       "name": "Valedictorian",
-      "desc": "Achieve grade A+ (95%+) in a Casino Session"
+      "desc": "Achieve grade A+ (95%+) in a Casino Session (min 20 hands)"
     },
     "casino_bet_master": {
       "name": "Bet Master",
-      "desc": "90%+ Bet Accuracy in a Casino Session"
+      "desc": "90%+ Bet Accuracy in a Casino Session (min 20 hands)"
     },
     "casino_perfect_play": {
       "name": "Perfect Play",
-      "desc": "95%+ Play Accuracy in a Casino Session"
+      "desc": "95%+ Play Accuracy in a Casino Session (min 20 hands)"
     },
     "casino_eagle_eye": {
       "name": "Eagle Eye",
-      "desc": "90%+ Count Accuracy in a Casino Session"
+      "desc": "90%+ Count Accuracy in a Casino Session (min 5 count checks)"
     },
     "casino_triple_threat": {
       "name": "Triple Threat",
-      "desc": "90%+ in Bet, Play AND Count in a single session"
+      "desc": "90%+ in Bet, Play AND Count in a single session (min 20 hands)"
     },
     "casino_in_the_green": {
       "name": "In The Green",
@@ -1952,7 +1952,7 @@
     },
     "casino_pro": {
       "name": "Casino Pro",
-      "desc": "Achieve grade A+ in 3 Casino Sessions"
+      "desc": "Achieve grade A+ in 3 Casino Sessions (min 20 hands)"
     },
     "deviation_ace": {
       "name": "Deviation Ace",
@@ -2024,13 +2024,14 @@
     },
     "casino_deans_list": {
       "name": "Dean's List",
-      "desc": "Achieve grade A or better in a Casino Session"
+      "desc": "Achieve grade A or better in a Casino Session (min 20 hands)"
     }
   },
   "awards": {
     "title": "Awards",
     "yourTrophies": "Your trophies",
     "level": "Level",
+    "levelProgress": "Level",
     "closest": "Closest to unlocking",
     "collection": "Collection",
     "unlocked": "Unlocked",
@@ -2231,7 +2232,7 @@
     },
     "sharp_eye": {
       "title": "Sharp Eye",
-      "desc": "Achieve 80% accuracy in a single session"
+      "desc": "Achieve 80% accuracy in a single session (min 10 questions)"
     },
     "winning_streak": {
       "title": "Winning Streak",
@@ -2255,7 +2256,7 @@
     },
     "precision": {
       "title": "Precision",
-      "desc": "Achieve 90% accuracy in a single session"
+      "desc": "Achieve 90% accuracy in a single session (min 10 questions)"
     },
     "centurion": {
       "title": "Centurion",
@@ -2279,11 +2280,11 @@
     },
     "sniper": {
       "title": "Sniper",
-      "desc": "Achieve 95% accuracy in a single session"
+      "desc": "Achieve 95% accuracy in a single session (min 10 questions)"
     },
     "count_master": {
       "title": "Count Master",
-      "desc": "Score 90%+ count accuracy in a Casino Session"
+      "desc": "Score 90%+ count accuracy in a Casino Session (min 5 count checks)"
     },
     "lightning_speed": {
       "title": "Lightning Speed",

@@ -257,6 +257,40 @@ describe('DeckEstimation', () => {
     expect(screen.getByTestId('avg-error')).toHaveTextContent('±0.3 decks')
   })
 
+  it('grades the estimate on the printed count: 2.48 decks print "2.5", and 3 is right', () => {
+    // u=0.5 (30–80 %), 0.3 + 0.227 × 0.5 = 0.4135 → 129 of 312 cards.
+    setMockRandom([0.5, 0.227])
+    render(<DeckEstimation />)
+    fireEvent.click(screen.getByTestId('start-training'))
+    fireEvent.click(screen.getByTestId('deck-3'))
+    expect(screen.getByTestId('feedback-result')).toHaveTextContent(/Correct|Close enough/)
+  })
+
+  it('books one answer when a click meets the clock running out', () => {
+    vi.useFakeTimers()
+    setMockRandom(Array.from({ length: 60 }, () => 0.5))
+    render(<DeckEstimation />)
+    fireEvent.click(screen.getByTestId('quick-fire-toggle'))
+    fireEvent.click(screen.getByText('10'))
+    fireEvent.click(screen.getByTestId('start-training'))
+
+    // Both before React draws the verdict: the chip still has the question's handler.
+    const chip = screen.getByTestId('deck-3')
+    act(() => {
+      vi.advanceTimersByTime(3000)
+      chip.click()
+    })
+    expect(screen.getByTestId('feedback-result')).toHaveTextContent('Time’s up!')
+    fireEvent.click(screen.getByTestId('next-question'))
+    for (let i = 1; i < 10; i++) {
+      fireEvent.click(screen.getByTestId('deck-3'))
+      fireEvent.click(screen.getByTestId('next-question'))
+    }
+    // Ten rounds, one of them the timeout — not eleven answers.
+    expect(screen.getByTestId('summary-score')).toHaveTextContent('90%')
+    expect(screen.getAllByTestId('summary-miss')).toHaveLength(1)
+  })
+
   it('shows no mean error while only timeouts were played', () => {
     vi.useFakeTimers()
     setMockRandom(Array.from({ length: 60 }, () => 0.5))

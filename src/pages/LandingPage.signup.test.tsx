@@ -76,8 +76,39 @@ afterEach(() => {
 describe('the landing, signed out', () => {
   it('opens the sign-up side from the hero\'s "Start free"', () => {
     renderPage()
-    fireEvent.click(within(document.querySelector('h1')!.closest('section')!).getByRole('button', { name: /start free/i }))
+    // A link, like the bar's: a button with a handler did nothing in the
+    // prerendered page until the app had mounted.
+    const start = within(document.querySelector('h1')!.closest('section')!).getByRole('link', { name: /start free/i })
+    expect(start).toBe(screen.getByTestId('hero-start'))
+    expect(start).toHaveAttribute('href', '/login?mode=signup')
+    fireEvent.click(start)
     expect(screen.getByTestId('login').dataset.mode).toBe('signup')
+  })
+
+  it.each(['pricing-start-free', 'closing-start'])('opens the sign-up side from the link %s as well', id => {
+    renderPage()
+    const start = screen.getByTestId(id)
+    expect(start.tagName).toBe('A')
+    expect(start).toHaveAttribute('href', '/login?mode=signup')
+    fireEvent.click(start)
+    expect(screen.getByTestId('login').dataset.mode).toBe('signup')
+  })
+
+  it('leads someone signed in straight into the app from all three', () => {
+    auth.status = 'signedIn'
+    renderPage()
+    for (const id of ['hero-start', 'pricing-start-free', 'closing-start']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('href', '/app')
+    }
+  })
+
+  it('holds the page between the header and the footer in one main landmark', () => {
+    renderPage()
+    const main = screen.getByRole('main')
+    expect(main).toContainElement(document.querySelector('h1'))
+    expect(main).toContainElement(screen.getByTestId('closing-cta'))
+    expect(main).not.toContainElement(screen.getByRole('banner'))
+    expect(main).not.toContainElement(screen.getByRole('contentinfo'))
   })
 
   it('opens the sign-up side from the bar\'s "Start free" too', () => {

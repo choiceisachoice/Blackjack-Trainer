@@ -49,6 +49,12 @@ export interface DeviationDetails {
   perDeviation: Record<string, { correct: number; incorrect: number }>
   /** For at-the-table: average TC error. */
   avgTcError?: number
+  /**
+   * A "Drill these hands" round: the misses of the round before, dealt again
+   * seconds after their answers were shown. Practice, not a result — see
+   * `provesAccuracy`. Absent on every other session.
+   */
+  redo?: true
 }
 
 /** Bet Spread session details. */

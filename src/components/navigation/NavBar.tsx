@@ -222,7 +222,7 @@ export function NavBar() {
    * and End to its ends; down on the closed button opens it on the first row.
    */
   const focusRow = (to: 'first' | 'last' | 'next' | 'prev') => {
-    const rows = Array.from(menuPanelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+    const rows = Array.from(menuPanelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]') ?? [])
       // The training modes are in the list but not drawn while the bar shows them.
       .filter(el => typeof el.checkVisibility !== 'function' || el.checkVisibility())
     if (rows.length === 0) return
@@ -351,7 +351,7 @@ export function NavBar() {
     <header className="sticky top-0 z-40 shrink-0">
       <div
         ref={barRef}
-        className="relative h-14 flex items-center gap-4 px-4 border-b border-contrast/10 backdrop-blur-xl"
+        className="relative h-14 flex items-center gap-2.5 sm:gap-4 px-4 border-b border-contrast/10 backdrop-blur-xl"
         style={{ backgroundColor: 'var(--color-topbar)' }}
       >
         {/* Brand */}
@@ -424,6 +424,34 @@ export function NavBar() {
                 {TRAIN_ITEMS.map(item => renderMenuRow(item, `menu-${item.mode}`))}
               </div>
               {TOOL_ITEMS.map(item => renderMenuRow(item, `nav-${item.mode}`))}
+              {/* On a phone the bar has no room for these two. Signed in, the
+                  cluster on the right was 448px wide: on a 390px screen the
+                  sign-out button lay wholly outside it, with nothing to scroll
+                  (measured 22 Dec 2026). The menu carries them there. */}
+              <div className="sm:hidden pt-1.5 mt-1.5 border-t border-contrast/10">
+                <button
+                  role="menuitemcheckbox"
+                  aria-checked={soundEnabled}
+                  onClick={toggleSound}
+                  data-testid="menu-sound"
+                  className="w-full flex items-center gap-3 px-3 h-11 rounded-lg text-sm text-left text-content/80 hover:text-content hover:bg-contrast/5 cursor-pointer"
+                >
+                  {soundEnabled ? <Volume2 size={17} className="text-content/50" /> : <VolumeX size={17} className="text-content/50" />}
+                  <span className="font-medium">{soundEnabled ? t('nav.soundOn') : t('nav.soundOff')}</span>
+                </button>
+                {signedIn && (
+                  <button
+                    role="menuitem"
+                    onClick={() => { setMenuOpen(false); void signOut() }}
+                    disabled={signingOut}
+                    data-testid="menu-sign-out"
+                    className="w-full flex items-center gap-3 px-3 h-11 rounded-lg text-sm text-left text-content/80 hover:text-content hover:bg-contrast/5 cursor-pointer disabled:opacity-50"
+                  >
+                    <LogOut size={17} className="text-content/50" />
+                    <span className="font-medium">{t('nav.signOut')}</span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -436,7 +464,7 @@ export function NavBar() {
             <button
               onClick={() => showUpgradeModal()}
               data-testid="go-pro"
-              className="glow-hover flex items-center gap-1.5 pl-2.5 pr-3 h-8 rounded-lg bg-gold/10 border border-gold/30 text-gold text-sm font-semibold whitespace-nowrap cursor-pointer hover:bg-gold/15"
+              className="glow-hover hidden min-[350px]:flex items-center gap-1.5 pl-2.5 pr-3 h-8 rounded-lg bg-gold/10 border border-gold/30 text-gold text-sm font-semibold whitespace-nowrap cursor-pointer hover:bg-gold/15"
             >
               <Crown size={15} />
               <span className="hidden min-[1400px]:inline">{t('nav.goPro')}</span>
@@ -465,7 +493,7 @@ export function NavBar() {
             aria-label={t('nav.sound')}
             aria-pressed={soundEnabled}
             title={soundEnabled ? t('nav.soundOn') : t('nav.soundOff')}
-            className={`grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer ${HIT}`}
+            className={`max-sm:hidden grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer ${HIT}`}
           >
             {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
@@ -476,7 +504,7 @@ export function NavBar() {
               data-testid="sign-out"
               aria-label={t('nav.signOut')}
               title={t('nav.signOut')}
-              className={`grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${HIT}`}
+              className={`max-sm:hidden grid place-items-center w-8 h-8 rounded-lg text-content/50 hover:text-gold hover:bg-contrast/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${HIT}`}
             >
               {signingOut ? <Loader2 size={17} className="animate-spin" /> : <LogOut size={17} />}
             </button>

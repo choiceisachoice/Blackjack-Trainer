@@ -80,7 +80,12 @@ describe('the hand review', () => {
       const next = screen.queryByTestId('next-hand')
       if (next) fireEvent.click(next)
       const submit = screen.queryByTestId('submit-count')
-      if (submit) fireEvent.click(submit)
+      if (submit) {
+        // An empty field is not submitted: some answer has to be typed.
+        fireEvent.change(screen.getByTestId('rc-input'), { target: { value: '0' } })
+        fireEvent.change(screen.getByTestId('tc-input'), { target: { value: '0' } })
+        fireEvent.click(submit)
+      }
       tick(6000)
     }
   }

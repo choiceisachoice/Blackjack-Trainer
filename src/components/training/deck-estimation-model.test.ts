@@ -76,6 +76,42 @@ describe('scoring', () => {
     expect(isAcceptable(4, 3.31)).toBe(false)
   })
 
+  it('grades on the printed count, so one printed line has one grade', () => {
+    // 129 and 130 cards both print "2.5": 3 is "off by 0.5" either way.
+    // (129 cards are 2.48 decks; graded exactly, 3 was wrong there.)
+    for (const cards of [129, 130]) {
+      expect(shownDecks(cards / 52)).toBe(2.5)
+      expect(isAcceptable(3, cards / 52)).toBe(true)
+      expect(isAcceptable(2, cards / 52)).toBe(true)
+      expect(isAcceptable(3.5, cards / 52)).toBe(false)
+    }
+    // 76 and 77 cards both print "1.5".
+    for (const cards of [76, 77]) {
+      expect(shownDecks(cards / 52)).toBe(1.5)
+      expect(isAcceptable(2, cards / 52)).toBe(true)
+      expect(isAcceptable(1, cards / 52)).toBe(true)
+      expect(isAcceptable(2.5, cards / 52)).toBe(false)
+    }
+    // 50 and 51 cards both print "1.0".
+    for (const cards of [50, 51]) {
+      expect(shownDecks(cards / 52)).toBe(1)
+      expect(isAcceptable(1.5, cards / 52)).toBe(true)
+      expect(isAcceptable(0.5, cards / 52)).toBe(true)
+      expect(isAcceptable(2, cards / 52)).toBe(false)
+    }
+  })
+
+  it('agrees with the printed "off by" on every card of a shoe', () => {
+    for (const total of [312, 416]) {
+      for (let cards = 1; cards <= total; cards++) {
+        for (const guess of deckOptions(total / 52, 'half')) {
+          const { shownError } = verdictFigures(guess, cards / 52, 0.5)
+          expect(isAcceptable(guess, cards / 52)).toBe((shownError as number) <= 0.5)
+        }
+      }
+    }
+  })
+
   it('signs the error: below zero is fewer decks guessed than remain', () => {
     expect(signedError(2.5, 3.6)).toBeCloseTo(-1.1)
     expect(signedError(4, 3)).toBe(1)

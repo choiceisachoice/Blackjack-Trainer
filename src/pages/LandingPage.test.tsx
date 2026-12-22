@@ -156,7 +156,7 @@ describe('the landing page checkout', () => {
 })
 
 describe('the price shown on the public page', () => {
-  it('says the price renews and has no hidden fees — and never shows francs or Swiss VAT', () => {
+  it('says the price is final and renews — and never shows francs or Swiss VAT', () => {
     // Before the prices arrive (and in the prerendered HTML) the page once
     // showed "CHF 0" and a Swiss VAT note to a mostly American audience.
     // Dollars are the only currency; the note is the renewal disclosure US
@@ -164,7 +164,9 @@ describe('the price shown on the public page', () => {
     renderPage()
     const note = screen.getByTestId('pricing-vat-note')
     expect(note).toHaveTextContent(/renews automatically/i)
-    expect(note).toHaveTextContent(/no hidden fees/i)
+    // The same statement as the six other languages ("Final price · …");
+    // English alone said "No hidden fees" until 22 Dec 2026.
+    expect(note).toHaveTextContent(/final price/i)
     expect(note).not.toHaveTextContent(/Switzerland|VAT|CHF/i)
     expect(document.body.textContent).not.toMatch(/CHF/)
   })

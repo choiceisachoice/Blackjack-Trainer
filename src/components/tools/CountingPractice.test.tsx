@@ -115,6 +115,7 @@ describe('CountingPractice', () => {
   it('ends on two ways on: another round, and the trainer through the sign-up', () => {
     renderDrill()
     playOut()
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.click(screen.getByTestId('submit-answer'))
     expect(screen.getByTestId('practice-signup')).toHaveAttribute('href', '/login?mode=signup')
     expect(screen.getByTestId('practice-to-calculator')).toHaveAttribute('href', '/true-count-calculator')
@@ -130,6 +131,10 @@ describe('CountingPractice', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.getByTestId('counting-practice')).toHaveAttribute('data-phase', 'ready')
     playOut()
+    // An empty field is no answer: Enter leaves the question standing.
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.getByTestId('counting-practice')).not.toHaveAttribute('data-phase', 'result')
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.keyDown(window, { key: 'Enter' })
     expect(screen.getByTestId('counting-practice')).toHaveAttribute('data-phase', 'result')
   })

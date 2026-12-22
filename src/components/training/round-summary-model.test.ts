@@ -84,6 +84,17 @@ describe('compareWithBest', () => {
   })
 })
 
+describe('a repeat of missed hands', () => {
+  it('gets no verdict word and sets no best, however long it is', () => {
+    const score = { correct: 12, total: 12 }
+    expect(roundVerdict(score, 'deviationFlashCards')).toBe('perfect')
+    expect(roundVerdict(score, 'deviationFlashCards', true)).toBeNull()
+    const earlier = [session('deviationFlashCards', 16, 20)]
+    expect(compareWithBest(score, 'deviationFlashCards', earlier).kind).toBe('new')
+    expect(compareWithBest(score, 'deviationFlashCards', earlier, true)).toEqual({ kind: 'short', previous: 80 })
+  })
+})
+
 describe('xpFill', () => {
   const l12 = LEVELS[11]
   const l13 = LEVELS[12]

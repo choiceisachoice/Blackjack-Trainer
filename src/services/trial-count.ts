@@ -1,6 +1,7 @@
 import type { Card } from '../engine/shoe/types'
 import { HI_LO, getCountValue } from '../engine/counting/counting-systems'
 import { rampUnits } from '../engine/betting/bet-ramp'
+import { calculateTrueCount } from '../engine/counting/counting-engine'
 
 /**
  * The count of the trial round: what a Hi-Lo counter would have in their head
@@ -66,8 +67,7 @@ export interface RoundCount {
  */
 export function tableTrueCount(runningCount: number, decksLeft: number): number {
   if (decksLeft <= 0.25) return 0
-  // `+ 0` turns a rounded −0 into 0, so it is never written "−0".
-  return Math.round((runningCount / decksLeft) * 2) / 2 + 0
+  return calculateTrueCount(runningCount, decksLeft)
 }
 
 /**

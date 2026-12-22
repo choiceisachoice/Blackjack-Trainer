@@ -3,7 +3,7 @@ import type { Achievement, UnlockedAchievement } from './achievement-types'
 import type { TrainingSessionResult, LifetimeStats, TrainingMode, CasinoSessionDetails } from '../stats-types'
 import { ALL_ACHIEVEMENTS } from './achievement-list'
 import { LEVELS } from '../level-system'
-import { todayKey, dayKeyOffset, daysBetweenKeys } from '../date-utils'
+import { dayKey, todayKey, dayKeyOffset, daysBetweenKeys } from '../date-utils'
 import { ILLUSTRIOUS_18, FAB_4 } from '../../engine/counting/deviations'
 
 /** Minimum accuracy for a single deviation to count as "mastered". */
@@ -15,7 +15,7 @@ const MASTERY_ACCURACY = 0.75
  * situation, a 2-hand session) defaults to 100% and hands out gold/diamond
  * achievements for skill that was never demonstrated.
  */
-const MIN_COUNT_CHECKS = 5
+export const MIN_COUNT_CHECKS = 5
 const MIN_DEVIATION_SITUATIONS = 3
 const MIN_GRADE_HANDS = 20
 
@@ -191,9 +191,10 @@ export class AchievementEngine {
           if (!modeStats) return 0
           return Math.min(100, (modeStats.bestAccuracy * 100 / req.value) * 100)
         }
-        // Generic: best session accuracy across all sessions
+        // Generic: best session accuracy across the sessions that could
+        // unlock it — or three right answers fill the ring of a locked award.
         const bestSession = allSessions.reduce(
-          (best, s) => (s.accuracy > best ? s.accuracy : best), 0)
+          (best, s) => (provesAccuracy(s) && s.accuracy > best ? s.accuracy : best), 0)
         return Math.min(100, (bestSession * 100 / req.value) * 100)
       }
 
@@ -245,7 +246,7 @@ export class AchievementEngine {
         for (const s of allSessions) {
           if (s.mode === 'casinoSession' && s.details.type === 'casinoSession') {
             const d = s.details as CasinoSessionDetails
-            if (d.overallScore >= 95) cnt++
+            if (d.handsPlayed >= MIN_GRADE_HANDS && d.overallScore >= 95) cnt++
           }
         }
         return Math.min(100, (cnt / req.value) * 100)
@@ -336,7 +337,8 @@ export class AchievementEngine {
         const byDay = new Map<string, Set<TrainingMode>>()
         for (const s of allSessions) {
           if (!CORE_MODES.includes(s.mode)) continue
-          const day = s.timestamp.slice(0, 10)
+          // The learner's own calendar day; the timestamp is UTC.
+          const day = dayKey(s.timestamp)
           const set = byDay.get(day) ?? new Set<TrainingMode>()
           set.add(s.mode)
           byDay.set(day, set)
@@ -411,7 +413,7 @@ export class AchievementEngine {
         return stats.totalPracticeSeconds / 60 >= req.value
 
       case 'perfect':
-        return session.accuracy === 1 && session.totalQuestions >= req.value
+        return provesAccuracy(session) && session.accuracy === 1 && session.totalQuestions >= req.value
 
       case 'speed':
         return this.checkSpeedAchievement(session, req.value)
@@ -459,6 +461,7 @@ export class AchievementEngine {
         return session.mode === 'deckEstimation' &&
                session.details.type === 'deckEstimation' &&
                session.details.quickFire &&
+               provesAccuracy(session) &&
                session.accuracy * 100 >= req.value
 
       case 'speed_accuracy':
@@ -559,6 +562,8 @@ export class AchievementEngine {
     for (const s of allSessions) {
       if (s.mode !== 'casinoSession' || s.details.type !== 'casinoSession') continue
       const d = s.details as CasinoSessionDetails
+      // A session that could not unlock the award does not fill its ring.
+      if (!this.casinoSampleProves(d, type)) continue
 
       let val = 0
       switch (type) {
@@ -583,6 +588,36 @@ export class AchievementEngine {
   }
 
   /**
+   * Whether a casino session is large enough for this figure of it to count.
+   * One rule for the unlock and for the progress ring.
+   */
+  private casinoSampleProves(d: CasinoSessionDetails, type: string): boolean {
+    const hands = d.handsPlayed >= MIN_GRADE_HANDS
+    const counted = (d.totalCountChecks ?? 0) >= MIN_COUNT_CHECKS
+    switch (type) {
+      case 'casino_grade':
+        // A grade only means something over a real session, not two lucky hands.
+        return hands
+      case 'casino_play_accuracy':
+        // Nor does play accuracy: one hand played by the chart is 100 %.
+        return hands
+      case 'casino_bet_accuracy':
+        // Bet sizing is a counting skill. In "Just Blackjack" there is no count
+        // to size from, so every bet is recorded as correct and betAccuracy is
+        // 100 by construction — an unlock there would be paid for nothing.
+        return d.playStyle !== 'basic' && hands
+      case 'casino_count_accuracy':
+        return counted
+      case 'casino_triple':
+        return d.playStyle !== 'basic' && counted && hands
+      case 'casino_deviation_accuracy':
+        return (d.totalDeviationSituations ?? 0) >= MIN_DEVIATION_SITUATIONS
+      default:
+        return true
+    }
+  }
+
+  /**
    * Check a casino session achievement against the current session.
    */
   private checkCasinoAchievement(
@@ -594,6 +629,7 @@ export class AchievementEngine {
     const d = session.details
     if (d.type !== 'casinoSession') return false
     const details = d as CasinoSessionDetails
+    if (!this.casinoSampleProves(details, type)) return false
 
     switch (type) {
       case 'casino_bots':
@@ -601,22 +637,15 @@ export class AchievementEngine {
       case 'casino_hands':
         return details.handsPlayed >= value
       case 'casino_grade':
-        // A grade only means something over a real session, not two lucky hands.
-        return details.handsPlayed >= MIN_GRADE_HANDS && details.overallScore >= value
+        return details.overallScore >= value
       case 'casino_bet_accuracy':
-        // Bet sizing is a counting skill. In "Just Blackjack" there is no count
-        // to size from, so every bet is recorded as correct and betAccuracy is
-        // 100 by construction — an unlock there would be paid for nothing.
-        return details.playStyle !== 'basic' && details.betAccuracy >= value
+        return details.betAccuracy >= value
       case 'casino_play_accuracy':
         return details.playAccuracy >= value
       case 'casino_count_accuracy':
-        return (details.totalCountChecks ?? 0) >= MIN_COUNT_CHECKS &&
-               details.countAccuracy >= value
+        return details.countAccuracy >= value
       case 'casino_triple':
-        return details.playStyle !== 'basic' &&
-               (details.totalCountChecks ?? 0) >= MIN_COUNT_CHECKS &&
-               details.betAccuracy >= value &&
+        return details.betAccuracy >= value &&
                details.playAccuracy >= value &&
                details.countAccuracy >= value
       case 'casino_profit':
@@ -630,8 +659,7 @@ export class AchievementEngine {
       case 'casino_max_split':
         return details.maxSplitHands >= value
       case 'casino_deviation_accuracy':
-        return (details.totalDeviationSituations ?? 0) >= MIN_DEVIATION_SITUATIONS &&
-               details.deviationAccuracy >= value
+        return details.deviationAccuracy >= value
       default:
         return false
     }
@@ -702,10 +730,12 @@ export class AchievementEngine {
 
   /** Distinct core modes played on the same calendar day as `session`. */
   private coreModesOnDay(session: TrainingSessionResult, allSessions: TrainingSessionResult[]): number {
-    const day = session.timestamp.slice(0, 10)
+    // Local days, as everywhere else: sliced from the UTC timestamp, an
+    // evening and the next morning west of Greenwich were one "day".
+    const day = dayKey(session.timestamp)
     const modes = new Set(
       allSessions
-        .filter(s => s.timestamp.slice(0, 10) === day && CORE_MODES.includes(s.mode))
+        .filter(s => dayKey(s.timestamp) === day && CORE_MODES.includes(s.mode))
         .map(s => s.mode),
     )
     // The just-finished session may not yet be in allSessions.
@@ -721,7 +751,7 @@ export class AchievementEngine {
   /** Best accuracy (0–1) in a Quick Fire Deck Estimation session. */
   private bestQuickFireAccuracy(allSessions: TrainingSessionResult[]): number {
     return allSessions.reduce((best, s) =>
-      s.mode === 'deckEstimation' && s.details.type === 'deckEstimation' && s.details.quickFire
+      s.mode === 'deckEstimation' && s.details.type === 'deckEstimation' && s.details.quickFire && provesAccuracy(s)
         ? Math.max(best, s.accuracy) : best, 0)
   }
 
@@ -835,7 +865,7 @@ export class AchievementEngine {
 
   /** Count sessions with 100% accuracy and >= 10 questions. */
   private countPerfectSessions(allSessions: TrainingSessionResult[]): number {
-    return allSessions.filter(s => s.accuracy === 1 && s.totalQuestions >= 10).length
+    return allSessions.filter(s => provesAccuracy(s) && s.accuracy === 1 && s.totalQuestions >= 10).length
   }
 
   /** Check if current session is a perfect speed drill at the given speed level. */

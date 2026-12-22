@@ -6,13 +6,19 @@ import { getCountValue, getInitialRunningCount } from './counting-systems'
  * Calculates the true count from running count and remaining decks,
  * rounded to the nearest 0.5.
  *
+ * A quarter rounds away from zero on both sides: +0.75 is +1 and −0.75 is −1.
+ * `Math.round` alone takes a half towards +∞, so −0.75 came out as −0.5 and
+ * −1.25 as −1 — a negative shoe read half a point better than its mirror.
+ * Never −0 (`+ 0`), which prints as "-0".
+ *
  * @param runningCount - The current running count
  * @param remainingDecks - Number of decks remaining in the shoe
  * @returns True count rounded to nearest 0.5
  */
 export function calculateTrueCount(runningCount: number, remainingDecks: number): number {
   if (remainingDecks <= 0) return 0
-  return Math.round((runningCount / remainingDecks) * 2) / 2
+  const raw = runningCount / remainingDecks
+  return Math.sign(raw) * Math.round(Math.abs(raw) * 2) / 2 + 0
 }
 
 /**

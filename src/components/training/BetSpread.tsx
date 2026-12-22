@@ -348,16 +348,20 @@ export function BetSpread() {
   if (phase === 'summary') {
     // The spot is worded as in the panel's "previous bets". A wrong bet shows
     // the bet and the right one; a right bet on a wrong true count (type C)
-    // shows the two true counts, since the bet is not what went wrong.
+    // shows the two true counts, since the bet is not what went wrong. Both
+    // wrong shows both: with the bets alone the true count read as right.
     const misses: SummaryMiss[] = answers.flatMap((a, i) => {
       if (a.correct) return []
       const spot = t('training.bet.historySpot', { tc: signed(a.question.tc), min: money(a.question.tableMin) })
       const betWrong = a.bet !== a.question.correctBet
+      const tcWrong = a.tcAnswer !== null && a.tcAnswer !== a.question.tc
+      const pair = (tc: number, bet: number) =>
+        [tcWrong ? `TC ${signed(tc)}` : null, betWrong ? money(bet) : null].filter(Boolean).join(' · ')
       return [{
         id: String(i),
         spot,
-        chosen: betWrong ? money(a.bet) : a.tcAnswer !== null ? `TC ${signed(a.tcAnswer)}` : undefined,
-        right: betWrong ? money(a.question.correctBet) : `TC ${signed(a.question.tc)}`,
+        chosen: pair(a.tcAnswer ?? 0, a.bet) || undefined,
+        right: pair(a.question.tc, a.question.correctBet),
       }]
     })
     return (

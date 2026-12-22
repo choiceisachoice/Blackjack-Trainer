@@ -243,6 +243,31 @@ export function buildFocusFlashSession(names: readonly string[], count: number, 
   return questions
 }
 
+/**
+ * Builds the round "Drill these hands" starts from a round's summary: the
+ * questions that were missed, each once, in a new order.
+ *
+ * Exactly those — the same hand, dealer card and count — and no more. The
+ * button used to start a whole new round of the chosen length on the missed
+ * deviations (twenty questions for four misses), and offered nothing at all
+ * for a missed basic-strategy hand. A learner who presses it wants to put
+ * right what just went wrong, and then be done.
+ *
+ * A hand missed twice in the round is asked once.
+ *
+ * @param missed - The questions answered wrongly, in any order
+ */
+export function buildRedoFlashSession(missed: readonly FlashQuestion[]): FlashQuestion[] {
+  const seen = new Set<string>()
+  const unique = missed.filter(q => {
+    const key = questionKey(q)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  return shuffled(unique)
+}
+
 /** A shuffled copy (Fisher–Yates). */
 function shuffled<T>(arr: readonly T[]): T[] {
   const out = [...arr]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calculateTrueCount } from '../engine/counting/counting-engine'
 import {
-  BET_RAMP, computeTrueCount, decksLeft, formatDecimal, maxCardsSeen, parseDecimal, MAX_DECKS, MIN_DECKS_LEFT,
+  BET_RAMP, computeTrueCount, decksLeft, formatDecimal, isBlankNumber, maxCardsSeen, parseDecimal, MAX_DECKS, MIN_DECKS_LEFT,
 } from './true-count-calculator'
 import { tableTrueCount } from './trial-count'
 
@@ -141,6 +141,11 @@ describe('parseDecimal', () => {
 
   it('answers null for empty or unreadable text, never 0', () => {
     for (const s of ['', ' ', '-', '+', '.', 'abc', '1..2']) expect(parseDecimal(s), s).toBeNull()
+  })
+
+  it('tells a field with no number yet from one it cannot read', () => {
+    for (const s of ['', ' ', '-', '−', '+', '.', ',']) expect(isBlankNumber(s), s).toBe(true)
+    for (const s of ['1.5.2', '1..2', '--3', '7', '0']) expect(isBlankNumber(s), s).toBe(false)
   })
 })
 

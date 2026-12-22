@@ -882,6 +882,28 @@ describe('CasinoSessionEngine', () => {
       expect(result.worstDrawdown).toBe(800)
     })
 
+    it('a side bet settled on an open hand does not put the open bet into the drawdown', () => {
+      const engine = new CasinoSessionEngine(createTestConfig({ startingBankroll: 1000 }))
+
+      // Insurance declined on a $100 hand, then the hand wins.
+      engine.deductHumanBet(100)
+      engine.settleSideBet(0, 100)
+      expect(engine.calculateSessionResult(0, 1000).worstDrawdown).toBe(0)
+      engine.updateHumanBankroll(100 + 100)
+
+      // Insurance taken and lost on the next $100 hand: $50 is gone, the bet is not.
+      engine.deductHumanBet(100)
+      engine.settleSideBet(-50, 100)
+      expect(engine.getHumanBankroll()).toBe(950)
+      expect(engine.calculateSessionResult(0, 1000).worstDrawdown).toBe(50)
+      engine.updateHumanBankroll(100 + 100)
+
+      const result = engine.calculateSessionResult(0, 1000)
+      expect(result.finalBankroll).toBe(1150)
+      expect(result.peakBankroll).toBe(1150)
+      expect(result.worstDrawdown).toBe(50)
+    })
+
     it('reshuffle happens at correct penetration', () => {
       const engine = new CasinoSessionEngine(createTestConfig({
         numBots: 0,
@@ -1676,6 +1698,27 @@ describe('CasinoSessionEngine', () => {
     it('16 vs 10 at a surrender table is no deviation: surrender is the play', () => {
       const engine = new CasinoSessionEngine(createTestConfig())
       expect(engine.checkDeviation([card(Rank.Ten), card(Rank.Six)], card(Rank.Ten), 1)).toBeNull()
+    })
+
+    it('10,10 vs 5 and 6: the index split needs a hand that can split', () => {
+      const engine = new CasinoSessionEngine(createTestConfig())
+      const tens = [card(Rank.Ten), card(Rank.King, Suit.Spades)]
+      for (const dealer of [Rank.Five, Rank.Six]) {
+        expect(engine.getCorrectAction(tens, card(dealer), 6, true, true, false), `vs ${dealer}`)
+          .toMatchObject({ action: Action.Split, isDeviation: true, basicAction: Action.Stand })
+        // No money for it, or four hands already: the chart's stand.
+        expect(engine.getCorrectAction(tens, card(dealer), 6, false, true, false), `vs ${dealer}, no split`)
+          .toEqual({ action: Action.Stand, isDeviation: false, basicAction: Action.Stand })
+      }
+    })
+
+    it('an index double that cannot be doubled is the chart hit, and no deviation', () => {
+      const engine = new CasinoSessionEngine(createTestConfig())
+      const ten = [card(Rank.Six), card(Rank.Four)]
+      expect(engine.getCorrectAction(ten, card(Rank.Ten), 4, false, true, false))
+        .toMatchObject({ action: Action.Double, isDeviation: true, basicAction: Action.Hit })
+      expect(engine.getCorrectAction(ten, card(Rank.Ten), 4, false, false, false))
+        .toEqual({ action: Action.Hit, isDeviation: false, basicAction: Action.Hit })
     })
 
     /** What a two-card hand is graded by at every true count from −6 to +6. */

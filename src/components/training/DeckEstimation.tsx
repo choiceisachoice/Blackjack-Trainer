@@ -15,7 +15,7 @@ import { DeckAsk, DeckHistory, DeckProgress, DeckStats, DeckVerdict, type DeckAn
 import { RoundSummary, type SummaryMiss } from './RoundSummary'
 import { captureRound, type RoundCapture } from './round-capture'
 import { pluralCount } from '../../services/plural-count'
-import { DECK_TOLERANCE, deckOptions as getDeckOptions, formatDecks, generateRemainingCards } from './deck-estimation-model'
+import { deckOptions as getDeckOptions, formatDecks, generateRemainingCards, isAcceptable } from './deck-estimation-model'
 
 type DeckCount = 6 | 8
 type AccuracyMode = 'half' | 'whole'
@@ -116,6 +116,10 @@ export function DeckEstimation() {
   // Mirrors qfTimer so the countdown can act on expiry outside the setState
   // updater (which React runs twice under StrictMode → double-counted timeouts).
   const qfTimerRef = useRef(QUICK_FIRE_SECONDS)
+  // Set with the first answer of a question. The phase alone is too late: a
+  // click in the instant the clock runs out still meets the question's
+  // handlers, and the round was booked twice.
+  const answeredRef = useRef(false)
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -133,6 +137,7 @@ export function DeckEstimation() {
     setSelectedAnswer(null)
     setIsCorrect(false)
     setCursor(null)
+    answeredRef.current = false
     setPhase('question')
 
     if (quickFire) {
@@ -141,10 +146,13 @@ export function DeckEstimation() {
   }, [deckCount, quickFire])
 
   const processAnswer = useCallback((answer: number | null) => {
+    if (answeredRef.current) return
+    answeredRef.current = true
     clearTimer()
     const actual = remainingCards / 52
     const error = answer !== null ? Math.abs(answer - actual) : actual
-    const correct = answer !== null && error <= DECK_TOLERANCE
+    // Graded on the printed count, as the verdict and the answers' band are.
+    const correct = answer !== null && isAcceptable(answer, actual)
 
     if (correct) {
       soundEngine.correct()

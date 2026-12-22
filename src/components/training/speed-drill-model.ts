@@ -48,6 +48,16 @@ export function parseCount(draft: string): number {
   return Number.isFinite(n) ? n : 0
 }
 
+/**
+ * Whether the field holds an answer: at least one digit. Empty, or a sign
+ * with nothing after it, is no answer — it used to be graded as 0, so Enter
+ * on an untouched field ended the round, and was right whenever the count
+ * came out at zero. A count of 0 is typed or picked like any other.
+ */
+export function hasCount(draft: string): boolean {
+  return /\d/.test(draft)
+}
+
 /** The most digits the count field takes: no shoe gets near a count of 1000. */
 export const COUNT_DIGITS = 3
 

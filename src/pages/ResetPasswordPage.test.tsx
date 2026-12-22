@@ -152,15 +152,19 @@ describe('setting the new password', () => {
   })
 
   it('keeps the learner on the page when the server rejects it', async () => {
-    updatePassword.mockResolvedValue('New password should be different from the old password.')
-    useAuthStore.setState({ error: 'New password should be different from the old password.' } as never)
+    // The store reports a message key, never a sentence. Until 22 Dec 2026
+    // the page printed it as it came: "errors.auth.samePassword".
+    updatePassword.mockResolvedValue('errors.auth.samePassword')
+    useAuthStore.setState({ error: 'errors.auth.samePassword' } as never)
     show()
     fill('longenough')
     fireEvent.click(screen.getByTestId('reset-password-submit'))
 
     await waitFor(() => expect(updatePassword).toHaveBeenCalled())
     expect(navigate).not.toHaveBeenCalled()
-    expect(screen.getByTestId('reset-password-error')).toBeInTheDocument()
+    const shown = screen.getByTestId('reset-password-error')
+    expect(shown).toHaveTextContent(/different from your current one/i)
+    expect(shown).not.toHaveTextContent('errors.auth')
   })
 
   it('cannot be submitted twice by an impatient double-click', async () => {

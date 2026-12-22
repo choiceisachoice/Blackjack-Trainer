@@ -68,6 +68,9 @@ describe('TrueCountCalculator', () => {
     expect(screen.getByTestId('tc-prompt')).toHaveTextContent(/between −200 and \+200/)
     type('tc-running-count', '')
     expect(screen.getByTestId('tc-prompt')).toHaveTextContent('Enter a running count to see the true count.')
+    // A count that is typed but cannot be read is not asked for again.
+    type('tc-running-count', '1.5.2')
+    expect(screen.getByTestId('tc-prompt')).toHaveTextContent(/^Enter the running count: a number between −200 and \+200/)
     fireEvent.click(screen.getByRole('button', { name: 'Cards dealt' }))
     type('tc-running-count', '7')
     type('tc-seen', '400')

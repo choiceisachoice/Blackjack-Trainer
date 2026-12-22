@@ -18,7 +18,7 @@ import type { SpeedDrillDetails } from '../../services/stats-types'
 import { TrainingBackdrop } from './TrainingBackdrop'
 import { Panel, Segmented, Button } from '../common/ui'
 import { modalOpen } from '../common/modal-open'
-import { CARD_COUNTS, SPEED_MIN_ROUNDS, SPEED_OPTIONS, cardTags, missHint, nextStep, parseCount, quickPicks, secondsPerCard, speedBest } from './speed-drill-model'
+import { CARD_COUNTS, SPEED_MIN_ROUNDS, SPEED_OPTIONS, cardTags, hasCount, missHint, nextStep, parseCount, quickPicks, secondsPerCard, speedBest } from './speed-drill-model'
 import { SpeedFelt, SpeedRunStage } from './SpeedFelt'
 import { SpeedCountEntry } from './SpeedCountEntry'
 import { SpeedReview } from './SpeedReview'
@@ -286,6 +286,8 @@ export function SpeedDrill() {
   }, [phase, waiting, speedMs])
 
   const handleSubmit = useCallback(() => {
+    // Nothing in the field is no answer (Enter reaches here from anywhere).
+    if (!hasCount(draft)) return
     const given = parseCount(draft)
     const error = Math.abs(given - correctRC)
     const correct = error <= tolerance

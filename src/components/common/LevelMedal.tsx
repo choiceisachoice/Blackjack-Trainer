@@ -47,7 +47,7 @@ export function LevelMedal({ level, size = 64, fluid = false, showNumber = true,
   return (
     <span
       className={`relative inline-grid place-items-center shrink-0 ${className ?? ''}`}
-      style={{ ...(fluid ? { width: '100%', aspectRatio: '160 / 166' } : { width: size, height: size * (166 / 160) }), filter: locked ? 'grayscale(1) brightness(0.55)' : undefined }}
+      style={{ ...(fluid ? { width: '100%', aspectRatio: '160 / 166' } : { width: size, height: size * (166 / 160) }), filter: locked ? 'grayscale(0.9) brightness(0.68)' : undefined }}
       data-testid="level-medal"
       data-group={m.group}
     >
@@ -64,9 +64,11 @@ export function LevelMedal({ level, size = 64, fluid = false, showNumber = true,
         )}
         {showNumber && (
           <text
-            y="15" textAnchor="middle" fontFamily="var(--font-sans)" fontWeight="800"
-            fontSize={m.level >= 10 ? 40 : 46}
-            fill={`url(#${id}t)`} stroke="#000" strokeOpacity="0.45" strokeWidth="1"
+            y={m.level >= 10 ? 15 : 18} textAnchor="middle" fontFamily="var(--font-sans)" fontWeight="800"
+            fontSize={m.level >= 10 ? 44 : 52}
+            // Bright on the dark field with a dark edge: struck in the field's
+            // own metal, the "1" on bronze was all but invisible at 56px.
+            fill={`url(#${id}n)`} stroke="#000" strokeOpacity="0.7" strokeWidth="3" paintOrder="stroke" strokeLinejoin="round"
           >
             {m.level}
           </text>
@@ -96,6 +98,9 @@ function MedalDefs({ id, m }: { id: string; m: MedalSpec }) {
       </linearGradient>
       <linearGradient id={`${id}t`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor={m.hi} /><stop offset="0.5" stopColor={m.base} /><stop offset="1" stopColor={m.lo} />
+      </linearGradient>
+      <linearGradient id={`${id}n`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fff" /><stop offset="0.45" stopColor={m.hi} /><stop offset="1" stopColor={m.base} />
       </linearGradient>
       <radialGradient id={`${id}f`} cx="0.4" cy="0.35" r="0.75">
         <stop offset="0" stopColor={m.field[0]} /><stop offset="1" stopColor={m.field[1]} />
@@ -130,7 +135,7 @@ function Pips({ id, rung }: { id: string; rung: number }) {
     <>
       {Array.from({ length: rung }, (_, i) => {
         const [x, y] = pt(180 + (i - (rung - 1) / 2) * 11.5, 52)
-        return <circle key={i} cx={f(x)} cy={f(y)} r="2.6" fill={`url(#${id}t)`} stroke="#000" strokeOpacity="0.5" strokeWidth="0.8" />
+        return <circle key={i} cx={f(x)} cy={f(y)} r="3.1" fill={`url(#${id}n)`} stroke="#000" strokeOpacity="0.6" strokeWidth="0.8" />
       })}
     </>
   )

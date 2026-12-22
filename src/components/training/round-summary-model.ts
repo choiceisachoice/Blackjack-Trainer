@@ -46,8 +46,9 @@ export type RoundVerdict = 'perfect' | 'excellent' | 'strong' | 'solid' | 'pract
  * @param score - The round's score
  * @param mode - The mode it was played in
  */
-export function roundVerdict(score: RoundScore, mode: TrainingMode): RoundVerdict | null {
-  if (score.total < minAnswersFor(mode)) return null
+export function roundVerdict(score: RoundScore, mode: TrainingMode, practice = false): RoundVerdict | null {
+  // A repeat of the hands just missed is practice, whatever its length.
+  if (practice || score.total < minAnswersFor(mode)) return null
   const pct = roundPercent(score)
   if (pct >= 100) return 'perfect'
   if (pct >= 95) return 'excellent'
@@ -83,12 +84,13 @@ export function compareWithBest(
   score: RoundScore,
   mode: TrainingMode,
   earlier: readonly TrainingSessionResult[],
+  practice = false,
 ): BestComparison {
   const proven = earlier.filter(s => s.mode === mode && provesAccuracy(s))
   const previous = proven.length > 0
     ? Math.max(...proven.map(s => roundPercent({ correct: s.correctAnswers, total: s.totalQuestions })))
     : null
-  if (score.total < minAnswersFor(mode)) return { kind: 'short', previous }
+  if (practice || score.total < minAnswersFor(mode)) return { kind: 'short', previous }
   if (previous === null) return { kind: 'first' }
   const pct = roundPercent(score)
   if (pct > previous) return { kind: 'new', previous, gain: pct - previous }

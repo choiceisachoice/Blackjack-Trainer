@@ -190,7 +190,7 @@ describe('AchievementsPage', () => {
       render(<AchievementsPage />)
       const ring = screen.getByTestId('medal-ring-week_warrior')
       expect(ring).toHaveAttribute('data-percent', '40')
-      expect(ring.querySelector('circle')).toHaveAttribute('stroke-dasharray', '40 100')
+      expect(ring.querySelector('circle[stroke-dasharray]')).toHaveAttribute('stroke-dasharray', '40 100')
       // Drawn for the eye only: the number is read out by the label beside it.
       expect(ring).toHaveAttribute('aria-hidden', 'true')
     })

@@ -118,6 +118,7 @@ describe('SpeedDrill', () => {
 
     // The correct RC is computed from random cards, so we test
     // by submitting 0 and checking for either Correct or Wrong
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.click(screen.getByTestId('submit-answer'))
 
     // Should be in result phase: another round, or back to the setup
@@ -149,6 +150,7 @@ describe('SpeedDrill', () => {
     fireEvent.click(screen.getByText('10'))
     fireEvent.click(screen.getByTestId('start-drill'))
     act(() => { vi.advanceTimersByTime(10000) })
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.click(screen.getByTestId('submit-answer'))
 
     expect(screen.getByText('Streak')).toBeInTheDocument()
@@ -162,6 +164,7 @@ describe('SpeedDrill', () => {
     fireEvent.click(screen.getByText('10'))
     fireEvent.click(screen.getByTestId('start-drill'))
     act(() => { vi.advanceTimersByTime(10000) })
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.click(screen.getByTestId('submit-answer'))
 
     // Click Try Again
@@ -253,6 +256,7 @@ describe('SpeedDrill — marks a running drill for the sideways-phone layout', (
     expect(screen.getByTestId('count-input')).toBeInTheDocument()
     expect(container.querySelector('[data-drill-run]')).not.toBeNull()
 
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.click(screen.getByTestId('submit-answer'))
     expect(screen.getByTestId('try-again')).toBeInTheDocument()
     expect(container.querySelector('[data-drill-run]')).not.toBeNull()
@@ -319,6 +323,7 @@ describe('SpeedDrill — the round, the answer and the result', () => {
   it('lays the round out again on the result, the true count under every card', () => {
     start()
     const rc = runRound(10)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.click(screen.getByTestId('submit-answer'))
     expect(screen.getAllByTestId('review-card')).toHaveLength(10)
     const counts = screen.getAllByTestId('review-count')
@@ -331,6 +336,7 @@ describe('SpeedDrill — the round, the answer and the result', () => {
     start()
     let rc = runRound(10)
     for (let tries = 0; rc >= 0 && tries < 20; tries++) {
+      fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
       fireEvent.click(screen.getByTestId('submit-answer'))
       fireEvent.click(screen.getByTestId('try-again'))
       rc = runRound(10)
@@ -519,9 +525,29 @@ describe('SpeedDrill — the round, the answer and the result', () => {
     expect(screen.getByText('Card 2 / 10')).toBeInTheDocument()
   })
 
+  it('takes no answer from an empty field: Enter and the button wait for a number', () => {
+    // An untouched field used to be graded as 0 — right whenever the count came out at zero.
+    start()
+    runRound(10)
+    expect(screen.getByTestId('submit-answer')).toBeDisabled()
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.queryByTestId('try-again')).toBeNull()
+    expect(screen.getByTestId('count-input')).toBeInTheDocument()
+    // A sign alone is no number either.
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '-' } })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.queryByTestId('try-again')).toBeNull()
+    // A 0 that was picked is an answer.
+    fireEvent.click(screen.getByTestId('pick-0'))
+    expect(screen.getByTestId('submit-answer')).toBeEnabled()
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.getByTestId('try-again')).toBeInTheDocument()
+  })
+
   it('goes back to the setup from the result', () => {
     start()
     runRound(10)
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
     fireEvent.click(screen.getByTestId('submit-answer'))
     fireEvent.click(screen.getByTestId('back-to-settings'))
     expect(screen.getByTestId('start-drill')).toBeInTheDocument()

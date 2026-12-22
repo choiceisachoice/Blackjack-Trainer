@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import { CasinoSessionConfigView } from './CasinoSessionConfig'
 import { DEFAULT_CONFIG } from './helpers'
 
@@ -103,6 +103,34 @@ describe('CasinoSessionConfigView — the start bar', () => {
     expect(screen.getByTestId('setup-summary')).toHaveTextContent(
       'Card counting · 20 hands · 6 decks · S17 · 3:2 · 2 other players · $25–$500',
     )
+  })
+
+  it('puts the count options back as they were on the way back from Just Blackjack', () => {
+    const onStart = setup()
+    const countCheck = () => screen.getByRole('group', { name: 'Count check' })
+    fireEvent.click(within(countCheck()).getByRole('button', { name: '10' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Just Blackjack' }))
+    fireEvent.click(screen.getByTestId('start-session'))
+    expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({ playStyle: 'basic', countCheckFrequency: 'never', showDeviationHints: false }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Card counting' }))
+    fireEvent.click(screen.getByTestId('start-session'))
+    expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({
+      playStyle: 'counting', countCheckFrequency: 'every10', showDeviationHints: DEFAULT_CONFIG.showDeviationHints,
+    }))
+  })
+
+  it('a setup that opens on Just Blackjack gets the default count options on Card counting', () => {
+    const onStart = vi.fn()
+    render(<CasinoSessionConfigView
+      initialConfig={{ ...DEFAULT_CONFIG, playStyle: 'basic', countCheckFrequency: 'never', showDeviationHints: false }}
+      onStart={onStart} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Card counting' }))
+    fireEvent.click(screen.getByTestId('start-session'))
+    expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({
+      countCheckFrequency: DEFAULT_CONFIG.countCheckFrequency, showDeviationHints: DEFAULT_CONFIG.showDeviationHints,
+    }))
   })
 
   it('follows the choices made above it', () => {

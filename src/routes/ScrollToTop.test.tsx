@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, cleanup, fireEvent, screen } from '@testing-library/react'
-import { MemoryRouter, Routes, Route, Link } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
 import { ScrollToTop } from './ScrollToTop'
 import { beginPrerenderedBoot, endPrerenderedBoot } from '../boot/prerendered-boot'
 
@@ -19,13 +19,23 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+function Terms() {
+  const navigate = useNavigate()
+  return (
+    <>
+      <Link to="/privacy">Privacy</Link>
+      <button type="button" onClick={() => void navigate(-1)}>Back</button>
+    </>
+  )
+}
+
 function App({ initial = '/' }: { initial?: string }) {
   return (
     <MemoryRouter initialEntries={[initial]}>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Link to="/terms">Terms</Link>} />
-        <Route path="/terms" element={<Link to="/privacy">Privacy</Link>} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<span>privacy</span>} />
       </Routes>
     </MemoryRouter>
@@ -68,6 +78,22 @@ describe('ScrollToTop', () => {
     fireEvent.click(screen.getByText('Privacy'))
     expect(scrolls).toHaveLength(2)
     expect(scrolls.every(s => s.top === 0)).toBe(true)
+  })
+
+  it('leaves Back and Forward to the browser', () => {
+    // Back from the Terms used to land at the top of the landing page, not
+    // at the footer link the reader had followed: the browser's own
+    // restoration was overridden on every pathname change.
+    render(<App />)
+    fireEvent.click(screen.getByText('Terms'))
+    scrolls = []
+    fireEvent.click(screen.getByText('Back'))
+    expect(screen.getByText('Terms')).toBeInTheDocument()
+    expect(scrolls).toHaveLength(0)
+
+    // A link followed after that is a new page again.
+    fireEvent.click(screen.getByText('Terms'))
+    expect(scrolls).toHaveLength(1)
   })
 
   it('leaves the reader where they are when it mounts over a prerendered page', () => {

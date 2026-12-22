@@ -252,9 +252,12 @@ export const useBankrollTrackerStore = create<BankrollTrackerStore>()(
           if (s.result > 0) {
             curWin++; curLoss = 0
             if (curWin > maxWin) maxWin = curWin
-          } else {
+          } else if (s.result < 0) {
             curLoss++; curWin = 0
             if (curLoss > maxLoss) maxLoss = curLoss
+          } else {
+            // Break-even: ends both streaks, counts for neither (as getLosingStreak).
+            curWin = 0; curLoss = 0
           }
         }
 

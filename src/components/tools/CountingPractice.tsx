@@ -10,7 +10,7 @@ import { DrillCard, SpeedFelt, SpeedRunStage } from '../training/SpeedFelt'
 import { SpeedCountEntry } from '../training/SpeedCountEntry'
 import { SpeedReview } from '../training/SpeedReview'
 import { HiLoLegend, SpeedHint, SpeedProgress, SpeedVerdict } from '../training/SpeedPanel'
-import { SPEED_OPTIONS, cardTags, missHint, parseCount, quickPicks, secondsPerCard } from '../training/speed-drill-model'
+import { SPEED_OPTIONS, cardTags, hasCount, missHint, parseCount, quickPicks, secondsPerCard } from '../training/speed-drill-model'
 import {
   PRACTICE_CARD_COUNTS, PRACTICE_DEFAULT_CARDS, PRACTICE_SAMPLE, dealPracticeRound, gradePracticeAnswer, practiceDraft,
   type PracticeRound,
@@ -130,7 +130,8 @@ export function CountingPractice({ header }: CountingPracticeProps) {
   }, [phase, speedMs])
 
   const submit = useCallback(() => {
-    if (!round) return
+    // An empty field is no answer: Enter pressed once too often was graded as 0.
+    if (!round || !hasCount(draft)) return
     setAnswer(parseCount(draft))
     setPhase('result')
     requestAnimationFrame(() => revealIfHidden(panelRef.current))

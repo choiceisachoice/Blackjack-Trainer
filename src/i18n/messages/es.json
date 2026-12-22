@@ -318,7 +318,7 @@
     },
     "manifesto": {
       "eyebrow": "Por qué ganan los contadores",
-      "p1": "Contar no es un sistema secreto, ni un truco que a los casinos se les haya escapado. Es una ventaja pequeña y medible — uno o dos por ciento — que solo aparece a lo largo de cientos de manos, y solo si la juegas a la perfección.",
+      "p1": "Contar no es un sistema secreto, ni un truco que a los casinos se les haya escapado. Es una ventaja pequeña y medible — en torno al uno por ciento — que solo aparece a lo largo de miles de manos, y solo si la juegas a la perfección.",
       "p2": "Eso significa sostener el conteo mientras la mesa habla, aplicar la estrategia básica con exactitud aunque estés cansado, y ajustar tus apuestas a lo que el zapato realmente está diciendo. Nada de eso es un conocimiento que se lea una vez. Es un reflejo, y los reflejos se entrenan.",
       "p3": "Para eso existe este entrenador.",
       "phrases": [
@@ -724,7 +724,7 @@
         "s1": "Fíjate en el grosor de la bandeja de descartes.",
         "s2": "Estima las barajas restantes.",
         "s3": "Hasta media baraja de diferencia cuenta como acierto.",
-        "tip": "Cuenta en barajas, no en cartas: una baraja completa mide ~19 mm en la bandeja."
+        "tip": "Cuenta en barajas, no en cartas: una baraja completa mide ~15 mm en la bandeja."
       },
       "casinoSession": {
         "s1": "Toma asiento y cuenta en silencio.",
@@ -792,8 +792,8 @@
       "moreMisses_other": "y {{count}} más",
       "again": "Otra vez",
       "back": "Cambiar ajustes",
-      "drillMisses_one": "Practicar esta desviación",
-      "drillMisses_other": "Practicar estas {{count}} desviaciones",
+      "drillMisses_one": "Practicar esta mano",
+      "drillMisses_other": "Practicar estas {{count}} manos",
       "thisRound": "Esta ronda",
       "yourBest": "Tu récord",
       "unlocked_one": "{{count}} logro desbloqueado",
@@ -1712,15 +1712,15 @@
     },
     "sharp_eye": {
       "name": "Ojo afilado",
-      "desc": "Alcanza un 80 % de precisión en una sesión"
+      "desc": "Alcanza un 80 % de precisión en una sesión (mín. 10 preguntas)"
     },
     "precision": {
       "name": "Precisión",
-      "desc": "Alcanza un 90 % de precisión en una sesión"
+      "desc": "Alcanza un 90 % de precisión en una sesión (mín. 10 preguntas)"
     },
     "sniper": {
       "name": "Francotirador",
-      "desc": "Alcanza un 95 % de precisión en una sesión"
+      "desc": "Alcanza un 95 % de precisión en una sesión (mín. 10 preguntas)"
     },
     "perfection": {
       "name": "Perfección",
@@ -1744,7 +1744,7 @@
     },
     "tc_sharpshooter": {
       "name": "Tirador del TC",
-      "desc": "95 % o más de precisión de conteo en una sesión de casino"
+      "desc": "95 % o más de precisión de conteo en una sesión de casino (mín. 5 comprobaciones)"
     },
     "system_scholar": {
       "name": "Experto en estimación",
@@ -1768,7 +1768,7 @@
     },
     "quick_draw": {
       "name": "Desenfunde rápido",
-      "desc": "90 % o más en una estimación de barajas contrarreloj"
+      "desc": "90 % o más en una estimación de barajas contrarreloj (mín. 10 preguntas)"
     },
     "platinum_collector": {
       "name": "Coleccionista de platino",
@@ -1892,31 +1892,31 @@
     },
     "casino_passing_grade": {
       "name": "Aprobado",
-      "desc": "Consigue una nota C o mejor en una sesión de casino"
+      "desc": "Consigue una nota C o mejor en una sesión de casino (mín. 20 manos)"
     },
     "casino_honor_student": {
       "name": "Alumno destacado",
-      "desc": "Consigue una nota B o mejor en una sesión de casino"
+      "desc": "Consigue una nota B o mejor en una sesión de casino (mín. 20 manos)"
     },
     "casino_valedictorian": {
       "name": "Número uno de la clase",
-      "desc": "Consigue una nota A+ (95 % o más) en una sesión de casino"
+      "desc": "Consigue una nota A+ (95 % o más) en una sesión de casino (mín. 20 manos)"
     },
     "casino_bet_master": {
       "name": "Maestro de las apuestas",
-      "desc": "90 % o más de precisión de apuesta en una sesión de casino"
+      "desc": "90 % o más de precisión de apuesta en una sesión de casino (mín. 20 manos)"
     },
     "casino_perfect_play": {
       "name": "Juego perfecto",
-      "desc": "95 % o más de precisión de juego en una sesión de casino"
+      "desc": "95 % o más de precisión de juego en una sesión de casino (mín. 20 manos)"
     },
     "casino_eagle_eye": {
       "name": "Ojo de águila",
-      "desc": "90 % o más de precisión de conteo en una sesión de casino"
+      "desc": "90 % o más de precisión de conteo en una sesión de casino (mín. 5 comprobaciones)"
     },
     "casino_triple_threat": {
       "name": "Triple amenaza",
-      "desc": "90 % o más en apuesta, juego Y conteo en una misma sesión"
+      "desc": "90 % o más en apuesta, juego Y conteo en una misma sesión (mín. 20 manos)"
     },
     "casino_in_the_green": {
       "name": "En verde",
@@ -1952,7 +1952,7 @@
     },
     "casino_pro": {
       "name": "Profesional del casino",
-      "desc": "Consigue una nota A+ en 3 sesiones de casino"
+      "desc": "Consigue una nota A+ en 3 sesiones de casino (mín. 20 manos)"
     },
     "deviation_ace": {
       "name": "As de las desviaciones",
@@ -2024,13 +2024,14 @@
     },
     "casino_deans_list": {
       "name": "Cuadro de honor",
-      "desc": "Consigue una nota A o mejor en una sesión de casino"
+      "desc": "Consigue una nota A o mejor en una sesión de casino (mín. 20 manos)"
     }
   },
   "awards": {
     "title": "Logros",
     "yourTrophies": "Tus trofeos",
     "level": "Nivel",
+    "levelProgress": "Nivel",
     "closest": "Más cerca de desbloquearse",
     "collection": "Colección",
     "unlocked": "Desbloqueado",
@@ -2231,7 +2232,7 @@
     },
     "sharp_eye": {
       "title": "Ojo afilado",
-      "desc": "Alcanza un 80 % de precisión en una sesión"
+      "desc": "Alcanza un 80 % de precisión en una sesión (mín. 10 preguntas)"
     },
     "winning_streak": {
       "title": "Racha ganadora",
@@ -2255,7 +2256,7 @@
     },
     "precision": {
       "title": "Precisión",
-      "desc": "Alcanza un 90 % de precisión en una sesión"
+      "desc": "Alcanza un 90 % de precisión en una sesión (mín. 10 preguntas)"
     },
     "centurion": {
       "title": "Centurión",
@@ -2279,11 +2280,11 @@
     },
     "sniper": {
       "title": "Francotirador",
-      "desc": "Alcanza un 95 % de precisión en una sesión"
+      "desc": "Alcanza un 95 % de precisión en una sesión (mín. 10 preguntas)"
     },
     "count_master": {
       "title": "Maestro del conteo",
-      "desc": "Consigue un 90 % o más de precisión de conteo en una sesión de casino"
+      "desc": "Consigue un 90 % o más de precisión de conteo en una sesión de casino (mín. 5 comprobaciones)"
     },
     "lightning_speed": {
       "title": "Velocidad relámpago",
@@ -2612,7 +2613,7 @@
   },
   "meta": {
     "title": "Entrenador de blackjack — contar cartas con Hi-Lo",
-    "description": "Entrena el conteo Hi-Lo en serio: ejercicios cronometrados, estrategia básica, las Illustrious 18, una mesa de casino completa y análisis de tus fugas.",
+    "description": "Entrenador de blackjack, gratis para empezar: estrategia básica y conteo Hi-Lo con ejercicios cronometrados, mesa de casino y análisis de tus fugas.",
     "pages": {
       "learn": {
         "title": "Aprender a contar cartas — Hi-Lo, True Count y estrategia",

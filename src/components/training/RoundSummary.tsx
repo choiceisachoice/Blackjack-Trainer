@@ -63,6 +63,8 @@ export interface RoundSummaryProps {
   score: RoundScore
   /** Taken by `captureRound` as the round ended; null shows the round without history. */
   capture: RoundCapture | null
+  /** A repeat of missed hands: no verdict word and no best, as for a short round. */
+  practice?: boolean
   /** Right/wrong per answer, in order, for the trail under the score. */
   trail?: readonly (boolean | null)[]
   /** One or two small figures under the score ("Best streak 7"). */
@@ -142,7 +144,7 @@ const FILL = { duration: 0.6, delay: 0.24, ease: [0.4, 0.14, 0.3, 1] as const }
  * nothing new is stored.
  */
 export function RoundSummary({
-  mode, score, capture, trail, figures, misses, aside, drill, onAgain, againLabel, againTestId, onBack, backLabel,
+  mode, score, capture, practice = false, trail, figures, misses, aside, drill, onAgain, againLabel, againTestId, onBack, backLabel,
 }: RoundSummaryProps) {
   const { t, i18n } = useTranslation()
   const reduced = useReducedMotion() ?? false
@@ -181,7 +183,7 @@ export function RoundSummary({
     () => (capture ? sessions.filter(s => capture.sessionIds.has(s.id)) : []),
     [sessions, capture],
   )
-  const best = capture ? compareWithBest(score, mode, earlier) : null
+  const best = capture ? compareWithBest(score, mode, earlier, practice) : null
   const stage = capture ? stageLine(capture.stage, session, sessions, getReadStages(), isPro, claimedStageIds()) : null
 
   const next = useMemo<NearestAward | null>(() => {
@@ -208,7 +210,7 @@ export function RoundSummary({
   ) : null
 
   const pct = roundPercent(score)
-  const verdict = roundVerdict(score, mode)
+  const verdict = roundVerdict(score, mode, practice)
   const tone = pct >= 85 ? 'text-success' : pct >= 60 ? 'text-gold-bright' : 'text-error'
   const toneBg = pct >= 85 ? 'bg-success' : pct >= 60 ? 'bg-gold-bright' : 'bg-error'
 

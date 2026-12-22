@@ -6,8 +6,8 @@
 > and shows, from your own recorded sessions, where your edge is leaking.
 
 Card counting is not a trick or a secret system. It is a small, measurable
-advantage — roughly one to two percent — that only materialises over hundreds
-of hands, and only if the count is held accurately, basic strategy is played
+advantage — roughly one percent — that only materialises over thousands of
+hands, and only if the count is held accurately, basic strategy is played
 exactly, and bets are sized to what the shoe actually says. The trainer exists
 to turn that from knowledge into reflex.
 

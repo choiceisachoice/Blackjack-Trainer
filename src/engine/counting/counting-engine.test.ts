@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Rank, Suit } from '../shoe/types'
 import type { Card } from '../shoe/types'
-import { CountingEngine } from './counting-engine'
+import { CountingEngine, calculateTrueCount } from './counting-engine'
 import { HI_LO, KO, WONG_HALVES, getCountValue } from './counting-systems'
 import { CountingSystemId } from './types'
 
@@ -150,5 +150,37 @@ describe('CountingEngine', () => {
 
     engine.processCard(c(Rank.Nine)) // -0.5
     expect(engine.getRunningCount()).toBe(1.5)
+  })
+})
+
+describe('calculateTrueCount', () => {
+  it('rounds a negative count as the mirror of the positive one', () => {
+    // Quarters: `Math.round` took −0.75 to −0.5 and −1.25 to −1.
+    expect(calculateTrueCount(3, 4)).toBe(1)
+    expect(calculateTrueCount(-3, 4)).toBe(-1)
+    expect(calculateTrueCount(5, 4)).toBe(1.5)
+    expect(calculateTrueCount(-5, 4)).toBe(-1.5)
+    expect(calculateTrueCount(1, 4)).toBe(0.5)
+    expect(calculateTrueCount(-1, 4)).toBe(-0.5)
+    for (let rc = 0; rc <= 40; rc++) {
+      for (const decks of [0.5, 1, 1.5, 2, 3, 4, 5.5, 6]) {
+        expect(calculateTrueCount(-rc, decks)).toBe(-calculateTrueCount(rc, decks) + 0)
+      }
+    }
+  })
+
+  it('never returns −0', () => {
+    expect(Object.is(calculateTrueCount(-1, 6), 0)).toBe(true)
+    expect(Object.is(calculateTrueCount(0, 6), 0)).toBe(true)
+    expect(Object.is(calculateTrueCount(-0, 6), 0)).toBe(true)
+    expect(Object.is(calculateTrueCount(-5, 0), 0)).toBe(true)
+  })
+
+  it('leaves everything that is not a negative quarter as it was', () => {
+    expect(calculateTrueCount(6, 3)).toBe(2)
+    expect(calculateTrueCount(-6, 3)).toBe(-2)
+    expect(calculateTrueCount(-7, 3)).toBe(-2.5)
+    expect(calculateTrueCount(-2, 3)).toBe(-0.5)
+    expect(calculateTrueCount(1, 5)).toBe(0)
   })
 })

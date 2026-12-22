@@ -103,10 +103,27 @@ export type TrueCountResult =
  * @returns The number, or null for empty or unreadable text
  */
 export function parseDecimal(text: string): number | null {
-  const cleaned = text.trim().replace(/[−–]/g, '-').replace(',', '.')
-  if (cleaned === '' || cleaned === '-' || cleaned === '+' || cleaned === '.') return null
-  const n = Number(cleaned)
+  if (isBlankNumber(text)) return null
+  const n = Number(clean(text))
   return Number.isFinite(n) ? n : null
+}
+
+/** A typed number with the app's minus and a decimal comma made plain. */
+function clean(text: string): string {
+  return text.trim().replace(/[−–]/g, '-').replace(',', '.')
+}
+
+/**
+ * Whether a field holds no number yet: empty, or only the sign or mark a
+ * number starts with. `parseDecimal` answers null for that and for text it
+ * cannot read ("1.5.2") alike; this tells the two apart, so a count that is
+ * typed but unreadable is not answered with "enter a running count".
+ *
+ * @param text - What is in the field
+ */
+export function isBlankNumber(text: string): boolean {
+  const cleaned = clean(text)
+  return cleaned === '' || cleaned === '-' || cleaned === '+' || cleaned === '.'
 }
 
 /**

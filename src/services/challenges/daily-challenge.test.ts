@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import i18next from 'i18next'
 import { DailyChallengeEngine } from './daily-challenge'
 import { CHALLENGE_POOL } from './challenge-pool'
-import type { TrainingSessionResult } from '../stats-types'
+import type { CasinoSessionDetails, TrainingSessionResult } from '../stats-types'
 import { CountingSystemId } from '../../engine/counting/types'
 
 /**
@@ -356,7 +356,7 @@ describe('DailyChallengeEngine', () => {
         mode: 'casinoSession',
         details: {
           type: 'casinoSession', handsPlayed: 100, netProfit: 50, overallScore: 92,
-          grade: 'A', betAccuracy: 95, playAccuracy: 90, countAccuracy: 92,
+          grade: 'A', betAccuracy: 95, playAccuracy: 90, countAccuracy: 92, totalCountChecks: 12,
           deviationAccuracy: 85, numBots: 3, hadBlackjack: true,
           longestWinStreak: 7, splitAces: false, maxSplitHands: 1,
         },
@@ -364,6 +364,30 @@ describe('DailyChallengeEngine', () => {
       const completed = engine.updateProgress(s1, [s1])
       expect(engine.getState().progress).toBe(92)
       expect(completed).toBe(true) // target is 90
+    })
+
+    it('count_check needs count checks: a session that asked none reads 100 and proves nothing', () => {
+      vi.setSystemTime(findDateForChallenge('count_master'))
+      engine = new DailyChallengeEngine(ALL_ACCESS)
+      expect(engine.getTodayChallenge().id).toBe('count_master')
+
+      const casino = (over: Partial<CasinoSessionDetails>) => makeSession({
+        mode: 'casinoSession',
+        details: {
+          type: 'casinoSession', handsPlayed: 30, netProfit: 50, overallScore: 92,
+          grade: 'A', betAccuracy: 95, playAccuracy: 90, countAccuracy: 100,
+          deviationAccuracy: 85, numBots: 3, hadBlackjack: true,
+          longestWinStreak: 7, splitAces: false, maxSplitHands: 1,
+          ...over,
+        },
+      })
+      // No check asked (the engine's 100), too few, and basic play.
+      for (const s of [casino({}), casino({ totalCountChecks: 4 }), casino({ totalCountChecks: 12, playStyle: 'basic' })]) {
+        expect(engine.updateProgress(s, [s])).toBe(false)
+        expect(engine.getState().progress).toBe(0)
+      }
+      const counted = casino({ totalCountChecks: 5 })
+      expect(engine.updateProgress(counted, [counted])).toBe(true)
     })
 
     it('tracks speed_time as the card speed of a clean sitting, shaped like a real one', () => {

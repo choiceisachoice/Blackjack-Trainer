@@ -17,6 +17,7 @@ import { usePageMeta } from '../hooks/use-page-meta'
 import { JsonLd } from '../components/common/JsonLd'
 import { siteJsonLd } from '../services/structured-data'
 import { PublicHeader } from '../components/common/PublicHeader'
+import { SIGNUP_LINK } from '../components/common/signup-link'
 import { Reveal } from '../components/landing/Reveal'
 import { ManifestoSection } from '../components/landing/ManifestoSection'
 import { FeatureShowcase } from '../components/landing/FeatureShowcase'
@@ -164,7 +165,12 @@ export function LandingPage() {
   }
 
   // Every "Start free" means a new account, so the form opens on that side.
-  function startFree() { void (authed ? navigate('/app') : navigate('/login', { state: { mode: 'signup' } })) }
+  // Links, not buttons with a handler: in the prerendered page a button did
+  // nothing until the app had mounted, and these are the page's main way in
+  // (the header's has always been a link, see `PublicHeader`).
+  const startFree = authed
+    ? { to: '/app' }
+    : { to: SIGNUP_LINK, state: { mode: 'signup' } }
   /**
    * Buy `chosen` (the toggle's plan by default). Takes the plan as an argument
    * so the QR reward can claim the yearly plan without waiting for the toggle's
@@ -236,6 +242,10 @@ export function LandingPage() {
         { href: '#pricing', label: t('landing.nav.pricing'), onClick: toSection },
       ]} />
 
+      {/* Everything between the header and the footer is the page's main
+          content, as on the other public pages (`PublicShell`): a landmark
+          a screen reader can jump to past the navigation. */}
+      <main>
       {/* On a phone the block starts near the top instead of in the middle:
           with a four-line headline (German) the second button otherwise sat
           under the cookie bar on a first visit — the visit it is there for. */}
@@ -264,9 +274,9 @@ export function LandingPage() {
               {t('landing.hero.subtitle')}
             </p>
             <div className="mt-8 flex flex-wrap gap-3.5">
-              <button onClick={startFree} className="rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-b from-gold-bright to-gold text-on-gold cursor-pointer shadow-[0_8px_30px_-10px_rgba(212,168,71,.6)]">
+              <Link {...startFree} data-testid="hero-start" className="rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-b from-gold-bright to-gold text-on-gold shadow-[0_8px_30px_-10px_rgba(212,168,71,.6)]">
                 {authed ? t('landing.hero.ctaOpen') : t('landing.hero.ctaStart')}
-              </button>
+              </Link>
               {/* Two actions, never three. A visitor without an account gets
                   the product itself as the second one: a round of flashcards
                   before any form, on this page — the button brings the play
@@ -377,7 +387,7 @@ export function LandingPage() {
                 <div key={item} className="flex gap-2.5 items-start"><Check size={16} className="text-gold shrink-0 mt-0.5" />{item}</div>
               ))}
             </div>
-            <button onClick={startFree} className="mt-auto rounded-xl px-5 py-3 font-semibold border border-white/12 text-content hover:border-gold/55 transition-colors cursor-pointer w-full">{t('landing.nav.startFree')}</button>
+            <Link {...startFree} data-testid="pricing-start-free" className="mt-auto rounded-xl px-5 py-3 font-semibold text-center border border-white/12 text-content hover:border-gold/55 transition-colors w-full">{t('landing.nav.startFree')}</Link>
           </div>
           {/* Pro */}
           <div className="rounded-2xl p-7 grid gap-x-10 gap-y-6 md:grid-cols-2 border border-gold/50 bg-[linear-gradient(180deg,rgba(24,20,10,.55),var(--color-surface))] shadow-[0_0_0_1px_rgba(212,168,71,.15),0_40px_80px_-46px_rgba(212,168,71,.4)]">
@@ -530,11 +540,12 @@ export function LandingPage() {
           <div className="text-xs font-semibold tracking-[0.18em] uppercase text-gold">{t('landing.closing.eyebrow')}</div>
           <h2 className="mt-3.5 text-3xl md:text-4xl font-extrabold tracking-tight max-w-[16em] mx-auto text-balance">{t('landing.closing.title')}</h2>
           <div className="mt-7 flex justify-center gap-3.5 flex-wrap">
-            <button onClick={startFree} className="rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-b from-gold-bright to-gold text-on-gold cursor-pointer">{authed ? t('landing.hero.ctaOpen') : t('landing.hero.ctaStart')}</button>
+            <Link {...startFree} data-testid="closing-start" className="rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-b from-gold-bright to-gold text-on-gold">{authed ? t('landing.hero.ctaOpen') : t('landing.hero.ctaStart')}</Link>
             <a href="#pricing" onClick={toSection} className="rounded-xl px-6 py-3.5 font-semibold border border-white/12 text-content hover:border-gold/55 transition-colors">{t('landing.closing.seePro')}</a>
           </div>
         </Reveal>
       </section>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-white/8 py-8">

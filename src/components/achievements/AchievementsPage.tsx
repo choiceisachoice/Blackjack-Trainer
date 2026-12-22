@@ -199,9 +199,9 @@ export function AchievementsPage() {
         <section className="surface relative overflow-hidden p-5 md:p-6 flex flex-wrap items-center gap-5 md:gap-7">
           <div className="absolute inset-0 pointer-events-none"
             style={{ background: `radial-gradient(45% 120% at 12% 50%, ${level.glowColor}, transparent 70%)` }} />
-          <ProgressRing percent={levelProgress.required === 0 ? 100 : levelProgress.percent} size={96} color={level.color}>
+          <ProgressRing percent={levelProgress.required === 0 ? 100 : levelProgress.percent} size={132} width={5} color={level.color}>
             <span className="sr-only">{t('awards.level')} {level.level}</span>
-            <LevelMedal level={level.level} size={64} />
+            <LevelMedal level={level.level} size={92} />
           </ProgressRing>
           <div className="relative flex-1 min-w-[220px]">
             <div className="text-xl md:text-2xl font-extrabold tracking-tight" style={{ color: level.color }} data-testid="rank-title">{t(level.titleKey)}</div>
@@ -302,7 +302,7 @@ export function AchievementsPage() {
                   />
                   <span className="text-[0.75rem] text-content/40">{catDone}/{catTotal}</span>
                 </div>
-                <div className="grid gap-3 items-start" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))' }}>
+                <div className="grid gap-2.5 items-stretch" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))' }}>
                   {items.map(a => (
                     <Medal
                       key={a.id}
@@ -400,24 +400,24 @@ function LevelRoadmap({ currentLevel }: { currentLevel: number }) {
         {/* The connecting line: gold as far as the learner has come, grey
             from there. It was one gold-to-grey fade across all 25 levels (a
             colour stop left at 0 %), the same at level 2 and at level 20. */}
-        <div className="absolute left-0 right-0 top-[26px] h-[3px] rounded-full"
+        <div className="absolute left-0 right-0 h-[3px] rounded-full"
           data-testid="level-roadmap-line"
-          style={{ background: `linear-gradient(90deg, var(--color-gold) 0, var(--color-gold) ${reachedLength(currentLevel)}px, var(--color-line-strong, rgba(255,255,255,.14)) ${reachedLength(currentLevel)}px)` }} />
+          style={{ top: 8 + (ROADMAP_MEDAL * (166 / 160)) / 2 + 3, background: `linear-gradient(90deg, var(--color-gold) 0, var(--color-gold) ${reachedLength(currentLevel)}px, var(--color-line-strong, rgba(255,255,255,.14)) ${reachedLength(currentLevel)}px)` }} />
         <div className="relative flex gap-1">
           {LEVELS.map((l, i) => {
             const done = l.level < currentLevel
             const current = l.level === currentLevel
             return (
-              <div key={l.level} ref={current ? currentRef : undefined} className="flex flex-col items-center gap-2 w-[92px] shrink-0">
+              <div key={l.level} ref={current ? currentRef : undefined} className="flex flex-col items-center gap-2.5 w-[92px] shrink-0">
                 {/* Every rung shows its medal; the ones not reached yet are
                     drained, and the current one carries a ring in its metal. */}
                 <span
                   className="relative z-[1] rounded-full"
                   style={current ? { boxShadow: `0 0 0 3px var(--color-surface), 0 0 0 5px color-mix(in srgb, ${l.color} 70%, transparent)` } : undefined}
                 >
-                  <LevelMedal level={l.level} size={36} locked={!done && !current} />
+                  <LevelMedal level={l.level} size={ROADMAP_MEDAL} locked={!done && !current} />
                 </span>
-                <div className={`text-[10.5px] text-center leading-tight transition-opacity duration-150 ${current ? 'font-bold' : 'text-content/50'}`}
+                <div className={`text-[0.6875rem] text-center leading-tight transition-opacity duration-150 ${current ? 'font-bold' : done ? 'text-content/70' : 'text-content/50'}`}
                   style={{ ...(current ? { color: l.color } : {}), opacity: i >= whole[0] && i <= whole[1] ? undefined : 0 }}>
                   {t(l.titleKey)}
                 </div>
@@ -430,6 +430,9 @@ function LevelRoadmap({ currentLevel }: { currentLevel: number }) {
     </div>
   )
 }
+
+/** Rendered width of a medal on the level roadmap. */
+const ROADMAP_MEDAL = 52
 
 /** Space kept between the description and the edge of the screen. */
 const POPOVER_MARGIN = 8
@@ -531,12 +534,19 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
       onBlur={() => setFocused(false)}
       aria-expanded={open}
       aria-describedby={open ? popoverId : undefined}
-      className="relative block w-full text-center cursor-pointer rounded-xl py-1
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+      className={`relative block w-full h-full text-center cursor-pointer rounded-2xl border px-1.5 pt-3.5 pb-3 transition-colors
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold
+        ${unlocked ? 'hover:brightness-110' : 'border-contrast/10 bg-contrast/[0.025] hover:bg-contrast/[0.06]'}`}
+      // A won award sits on a card tinted in its own metal; one still to win
+      // on a plain one, so the eye finds the eighteen among the ninety-nine.
+      style={unlocked ? {
+        borderColor: `color-mix(in srgb, ${tc} 38%, transparent)`,
+        background: `linear-gradient(180deg, color-mix(in srgb, ${tc} 16%, transparent), color-mix(in srgb, ${tc} 4%, transparent) 70%)`,
+      } : undefined}
       data-testid={`achievement-card-${achievement.id}`}
     >
-      <span className="relative grid w-14 h-14 mx-auto place-items-center">
-        <AwardMedal icon={achievement.icon} tier={achievement.tier} unlocked={unlocked} size={56} />
+      <span className="relative grid w-16 h-16 mx-auto place-items-center">
+        <AwardMedal icon={achievement.icon} tier={achievement.tier} unlocked={unlocked} size={64} />
         {/* The medal's own rim, filled as far as the award is earned. No
             number: that stays in the description a tap opens. Decorative for
             a screen reader, which is read the percentage below. */}
@@ -545,9 +555,10 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
             aria-hidden="true"
             data-testid={`medal-ring-${achievement.id}`}
             data-percent={Math.round(ring)}
-            className="absolute -inset-0.5 -rotate-90 pointer-events-none"
+            className="absolute -inset-1.5 -rotate-90 pointer-events-none"
             viewBox="0 0 56 56"
           >
+            <circle cx="28" cy="28" r="27" fill="none" stroke={tc} strokeOpacity="0.16" strokeWidth="1.8" />
             <circle
               cx="28" cy="28" r="27" fill="none" stroke={tc} strokeWidth="2" strokeLinecap="round"
               pathLength={100} strokeDasharray={`${ring} 100`} opacity={0.9}
@@ -555,7 +566,7 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
           </svg>
         )}
       </span>
-      <span className={`block text-[0.6875rem] mt-1.5 leading-tight ${unlocked ? 'text-content/70' : 'text-content/35'}`}>
+      <span className={`block text-xs mt-2.5 leading-tight break-words hyphens-auto ${unlocked ? 'font-semibold text-content' : 'text-content/55'}`}>
         {name}
       </span>
       {unlocked

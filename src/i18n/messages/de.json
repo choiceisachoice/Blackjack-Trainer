@@ -318,7 +318,7 @@
     },
     "manifesto": {
       "eyebrow": "Warum Zähler gewinnen",
-      "p1": "Zählen ist kein Geheimsystem, und es ist kein Trick, den die Casinos übersehen haben. Es ist ein kleiner, messbarer Vorteil — ein bis zwei Prozent — der sich erst über Hunderte von Händen zeigt, und nur, wenn du ihn perfekt spielst.",
+      "p1": "Zählen ist kein Geheimsystem, und es ist kein Trick, den die Casinos übersehen haben. Es ist ein kleiner, messbarer Vorteil — rund ein Prozent — der sich erst über Tausende von Händen zeigt, und nur, wenn du ihn perfekt spielst.",
       "p2": "Das heisst: die Zählung halten, während am Tisch geredet wird, die Basisstrategie exakt spielen, auch wenn du müde bist, und die Einsätze danach bemessen, was der Schlitten dir tatsächlich sagt. Nichts davon ist Wissen, das man einmal liest. Es ist ein Reflex, und Reflexe werden trainiert.",
       "p3": "Genau dafür gibt es diesen Trainer.",
       "phrases": [
@@ -712,7 +712,7 @@
         "s1": "Eine Hand + Dealerkarte + True Count.",
         "s2": "Wähle die richtige Aktion.",
         "s3": "Weichst du korrekt von der Basisstrategie ab?",
-        "tip": "Die Illustrious 18 tragen den grössten Teil des Abweichungsvorteils — die zuerst sitzen lassen."
+        "tip": "Die Illustrious 18 tragen den grössten Teil des Abweichungsvorteils — die müssen zuerst sitzen."
       },
       "betSpread": {
         "s1": "Ein True Count wird gezeigt.",
@@ -724,7 +724,7 @@
         "s1": "Achte auf die Dicke im Ablagefach.",
         "s2": "Schätze die verbleibenden Decks.",
         "s3": "Bis ein halbes Deck daneben zählt als richtig.",
-        "tip": "Denk in Decks, nicht in Karten — ein volles Deck misst im Ablagefach ~19 mm."
+        "tip": "Denk in Decks, nicht in Karten — ein volles Deck misst im Ablagefach ~15 mm."
       },
       "casinoSession": {
         "s1": "Nimm Platz und zähle still mit.",
@@ -755,8 +755,8 @@
       },
       "rightOf": "{{n}} von {{total}} richtig",
       "best": {
-        "new_one": "Neuer Bestwert — {{gain}} Prozentpunkt über deinen {{previous}}",
-        "new_other": "Neuer Bestwert — {{gain}} Prozentpunkte über deinen {{previous}}",
+        "new_one": "Neuer Bestwert — {{gain}} Prozentpunkt über deinem bisherigen ({{previous}})",
+        "new_other": "Neuer Bestwert — {{gain}} Prozentpunkte über deinem bisherigen ({{previous}})",
         "equal": "Gleichauf mit deinem Bestwert",
         "below_one": "Noch {{count}} Prozentpunkt bis zu deinem Bestwert",
         "below_other": "Noch {{count}} Prozentpunkte bis zu deinem Bestwert",
@@ -792,8 +792,8 @@
       "moreMisses_other": "und {{count}} weitere",
       "again": "Nochmal",
       "back": "Einstellungen ändern",
-      "drillMisses_one": "Diese Abweichung üben",
-      "drillMisses_other": "Diese {{count}} Abweichungen üben",
+      "drillMisses_one": "Diese Hand üben",
+      "drillMisses_other": "Diese {{count}} Hände üben",
       "thisRound": "Diese Runde",
       "yourBest": "Dein Bestwert",
       "unlocked_one": "{{count}} Auszeichnung freigeschaltet",
@@ -1712,15 +1712,15 @@
     },
     "sharp_eye": {
       "name": "Scharfes Auge",
-      "desc": "Erreiche 80 % Trefferquote in einem Durchgang"
+      "desc": "Erreiche 80 % Trefferquote in einem Durchgang (mind. 10 Fragen)"
     },
     "precision": {
       "name": "Präzision",
-      "desc": "Erreiche 90 % Trefferquote in einem Durchgang"
+      "desc": "Erreiche 90 % Trefferquote in einem Durchgang (mind. 10 Fragen)"
     },
     "sniper": {
       "name": "Scharfschütze",
-      "desc": "Erreiche 95 % Trefferquote in einem Durchgang"
+      "desc": "Erreiche 95 % Trefferquote in einem Durchgang (mind. 10 Fragen)"
     },
     "perfection": {
       "name": "Makellos",
@@ -1744,7 +1744,7 @@
     },
     "tc_sharpshooter": {
       "name": "TC-Scharfschütze",
-      "desc": "95 %+ Zähl-Genauigkeit in einer Casino-Session"
+      "desc": "95 %+ Zähl-Genauigkeit in einer Casino-Session (mind. 5 Count-Abfragen)"
     },
     "system_scholar": {
       "name": "Schätz-Experte",
@@ -1768,7 +1768,7 @@
     },
     "quick_draw": {
       "name": "Schneller Zug",
-      "desc": "90 %+ Trefferquote in einer Schnellfeuer-Deck-Schätzung"
+      "desc": "90 %+ Trefferquote in einer Schnellfeuer-Deck-Schätzung (mind. 10 Fragen)"
     },
     "platinum_collector": {
       "name": "Platin-Sammler",
@@ -1892,31 +1892,31 @@
     },
     "casino_passing_grade": {
       "name": "Bestanden",
-      "desc": "Erreiche Note C oder besser in einer Casino-Session"
+      "desc": "Erreiche Note C oder besser in einer Casino-Session (mind. 20 Hände)"
     },
     "casino_honor_student": {
       "name": "Klassenbester",
-      "desc": "Erreiche Note B oder besser in einer Casino-Session"
+      "desc": "Erreiche Note B oder besser in einer Casino-Session (mind. 20 Hände)"
     },
     "casino_valedictorian": {
       "name": "Jahrgangsbester",
-      "desc": "Erreiche Note A+ (95 %+) in einer Casino-Session"
+      "desc": "Erreiche Note A+ (95 %+) in einer Casino-Session (mind. 20 Hände)"
     },
     "casino_bet_master": {
       "name": "Einsatz-Meister",
-      "desc": "90 %+ Einsatz-Genauigkeit in einer Casino-Session"
+      "desc": "90 %+ Einsatz-Genauigkeit in einer Casino-Session (mind. 20 Hände)"
     },
     "casino_perfect_play": {
       "name": "Perfektes Spiel",
-      "desc": "95 %+ Spiel-Genauigkeit in einer Casino-Session"
+      "desc": "95 %+ Spiel-Genauigkeit in einer Casino-Session (mind. 20 Hände)"
     },
     "casino_eagle_eye": {
       "name": "Adlerauge",
-      "desc": "90 %+ Zähl-Genauigkeit in einer Casino-Session"
+      "desc": "90 %+ Zähl-Genauigkeit in einer Casino-Session (mind. 5 Count-Abfragen)"
     },
     "casino_triple_threat": {
       "name": "Dreifach-Bedrohung",
-      "desc": "90 %+ bei Einsatz, Spiel UND Zählen in einer einzigen Session"
+      "desc": "90 %+ bei Einsatz, Spiel UND Zählen in einer einzigen Session (mind. 20 Hände)"
     },
     "casino_in_the_green": {
       "name": "Im Plus",
@@ -1952,7 +1952,7 @@
     },
     "casino_pro": {
       "name": "Casino-Profi",
-      "desc": "Erreiche Note A+ in 3 Casino-Sessions"
+      "desc": "Erreiche Note A+ in 3 Casino-Sessions (mind. 20 Hände)"
     },
     "deviation_ace": {
       "name": "Abweichungs-Ass",
@@ -2024,13 +2024,14 @@
     },
     "casino_deans_list": {
       "name": "Bestenliste",
-      "desc": "Erreiche Note A oder besser in einer Casino-Session"
+      "desc": "Erreiche Note A oder besser in einer Casino-Session (mind. 20 Hände)"
     }
   },
   "awards": {
     "title": "Auszeichnungen",
     "yourTrophies": "Deine Trophäen",
     "level": "Level",
+    "levelProgress": "Level",
     "closest": "Kurz vor dem Freischalten",
     "collection": "Sammlung",
     "unlocked": "Freigeschaltet",
@@ -2231,7 +2232,7 @@
     },
     "sharp_eye": {
       "title": "Scharfes Auge",
-      "desc": "Erreiche 80 % Trefferquote in einem Durchgang"
+      "desc": "Erreiche 80 % Trefferquote in einem Durchgang (mind. 10 Fragen)"
     },
     "winning_streak": {
       "title": "Siegesserie",
@@ -2255,7 +2256,7 @@
     },
     "precision": {
       "title": "Präzision",
-      "desc": "Erreiche 90 % Trefferquote in einem Durchgang"
+      "desc": "Erreiche 90 % Trefferquote in einem Durchgang (mind. 10 Fragen)"
     },
     "centurion": {
       "title": "Zenturio",
@@ -2279,11 +2280,11 @@
     },
     "sniper": {
       "title": "Scharfschütze",
-      "desc": "Erreiche 95 % Trefferquote in einem Durchgang"
+      "desc": "Erreiche 95 % Trefferquote in einem Durchgang (mind. 10 Fragen)"
     },
     "count_master": {
       "title": "Zähl-Meister",
-      "desc": "Erreiche 90 %+ Zähl-Genauigkeit in einer Casino-Session"
+      "desc": "Erreiche 90 %+ Zähl-Genauigkeit in einer Casino-Session (mind. 5 Count-Abfragen)"
     },
     "lightning_speed": {
       "title": "Blitztempo",

@@ -1,8 +1,9 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import i18next from 'i18next'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { LOCALES } from '../../i18n/locales'
+import { MODE_SLUGS } from '../../hooks/use-mode-url'
 
 /**
  * This control used to be a native `<select>`, which handed us keyboard
@@ -16,10 +17,13 @@ import { LOCALES } from '../../i18n/locales'
  */
 const setLocale = vi.hoisted(() => vi.fn(async () => {}))
 vi.mock('../../i18n', () => ({ setLocale }))
+const hardNavigate = vi.hoisted(() => vi.fn<(url: string) => void>())
+vi.mock('../../utils/hard-navigate', () => ({ hardNavigate }))
 
-beforeEach(() => setLocale.mockClear())
+beforeEach(() => { setLocale.mockClear(); hardNavigate.mockClear() })
 afterEach(async () => {
   cleanup()
+  window.history.replaceState(null, '', '/')
   await i18next.changeLanguage('en')
 })
 
@@ -154,5 +158,76 @@ describe('LanguageSwitcher', () => {
     render(<LanguageSwitcher />)
     await i18next.changeLanguage('de')
     expect(screen.getByTestId('language-switcher')).toHaveAccessibleName(/Deutsch/)
+  })
+})
+
+/**
+ * Where the language is part of the address, choosing one is going there.
+ */
+describe('LanguageSwitcher and the address', () => {
+  /** Stand on `url`, pick `locale`, and report where the browser was sent. */
+  async function chooseAt(url: string, locale: string): Promise<string | null> {
+    window.history.replaceState(null, '', url)
+    render(<LanguageSwitcher />)
+    open()
+    fireEvent.click(screen.getByTestId(`language-option-${locale}`))
+    expect(setLocale).toHaveBeenCalledWith(locale)
+    await waitFor(() => expect(setLocale.mock.results[0]?.type).toBe('return'))
+    await Promise.resolve()
+    return hardNavigate.mock.calls[0]?.[0] ?? null
+  }
+
+  it('goes to the same public page in the chosen language', async () => {
+    expect(await chooseAt('/learn', 'de')).toBe('/de/learn')
+  })
+
+  it('takes the query and the fragment along', async () => {
+    // Until 22 Dec 2026 both were dropped: `/?ref=qr#pricing` became `/de`,
+    // and the QR discount and the place on the page went with them.
+    expect(await chooseAt('/?ref=qr#pricing', 'de')).toBe('/de?ref=qr#pricing')
+    cleanup()
+    hardNavigate.mockClear(); setLocale.mockClear()
+    expect(await chooseAt('/de/learn?x=1#top', 'en')).toBe('/learn?x=1#top')
+  })
+
+  it('only switches inside the app, where the address names no language', async () => {
+    expect(await chooseAt('/app', 'fr')).toBeNull()
+    cleanup()
+    hardNavigate.mockClear(); setLocale.mockClear()
+    expect(await chooseAt('/account', 'fr')).toBeNull()
+  })
+
+  it('swaps the prefix an app page was entered with, or a reload brings the old language back', async () => {
+    // `/de/app` is where "Start free" on the German landing leads. The
+    // prefix decides the language of a page load, so French chosen there
+    // was German again after a refresh.
+    expect(await chooseAt('/de/app', 'fr')).toBe('/fr/app')
+    cleanup()
+    hardNavigate.mockClear(); setLocale.mockClear()
+    expect(await chooseAt('/de/account?tab=plan#billing', 'en')).toBe('/account?tab=plan#billing')
+    cleanup()
+    hardNavigate.mockClear(); setLocale.mockClear()
+    expect(await chooseAt('/de/app/analytics/', 'it')).toBe('/it/app/analytics')
+  })
+
+  it('does not reload for the language the address already names', async () => {
+    expect(await chooseAt('/de/app', 'de')).toBeNull()
+  })
+
+  it('never reloads a screen where a round may be running', async () => {
+    // A reload ends the drill at the card it is on. The language still
+    // switches; the address waits.
+    for (const mode of ['speedDrill', 'deviationTraining', 'betSpread', 'deckEstimation', 'casinoSession'] as const) {
+      expect(await chooseAt(`/de/app/${MODE_SLUGS[mode]}`, 'fr')).toBeNull()
+      cleanup()
+      hardNavigate.mockClear(); setLocale.mockClear()
+    }
+    // And the screens without one do reload — each by its real slug, so a
+    // renamed slug cannot leave the list in the component behind unnoticed.
+    for (const mode of ['plan', 'analytics', 'achievements', 'learn', 'strategyChart', 'bankrollSim', 'casinoSessionTracker'] as const) {
+      expect(await chooseAt(`/de/app/${MODE_SLUGS[mode]}`, 'fr')).toBe(`/fr/app/${MODE_SLUGS[mode]}`)
+      cleanup()
+      hardNavigate.mockClear(); setLocale.mockClear()
+    }
   })
 })

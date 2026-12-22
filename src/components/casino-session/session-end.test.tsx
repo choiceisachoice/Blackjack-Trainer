@@ -231,6 +231,8 @@ describe('the count check', () => {
     expect(screen.getByTestId('count-check')).toBeInTheDocument()
 
     const record = vi.spyOn(CasinoSessionEngine.prototype, 'validateCountInput')
+    fireEvent.change(screen.getByTestId('rc-input'), { target: { value: '1' } })
+    fireEvent.change(screen.getByTestId('tc-input'), { target: { value: '0' } })
     fireEvent.keyDown(window, { key: 'Enter' })
     tick(1000)
     fireEvent.keyDown(window, { key: 'Enter' })
@@ -245,6 +247,43 @@ describe('the count check', () => {
     fireEvent.click(screen.getByTestId('confirm-bet'))
     tick(8000)
     expect(screen.getByTestId('action-stand')).toBeInTheDocument()
+  })
+
+  it('does not take an empty field for a count of 0', () => {
+    start()
+    playHandToStand()
+    fireEvent.click(screen.getByTestId('next-hand'))
+    tick(100)
+    const record = vi.spyOn(CasinoSessionEngine.prototype, 'validateCountInput')
+
+    fireEvent.keyDown(window, { key: 'Enter' })
+    fireEvent.click(screen.getByTestId('submit-count'))
+    fireEvent.change(screen.getByTestId('rc-input'), { target: { value: '0' } })
+    fireEvent.click(screen.getByTestId('submit-count'))
+    expect(record).not.toHaveBeenCalled()
+    expect(screen.getByTestId('rc-input')).toBeInTheDocument()
+
+    // A typed zero is an answer.
+    fireEvent.change(screen.getByTestId('tc-input'), { target: { value: '0' } })
+    fireEvent.click(screen.getByTestId('submit-count'))
+    expect(record).toHaveBeenCalledTimes(1)
+    expect(record).toHaveBeenCalledWith(0, 0)
+  })
+
+  it('leaves no timer behind when the table closes during the shuffle notice', () => {
+    vi.spyOn(CasinoSessionEngine.prototype, 'shouldCheckCount').mockReturnValue(false)
+    vi.spyOn(CasinoSessionEngine.prototype, 'reshuffleAfterRound').mockReturnValue(true)
+    const timeouts = vi.spyOn(window, 'setTimeout')
+    start()
+    playHandToStand()
+    timeouts.mockClear()
+    leaveHand()
+    // The notice's own timer: 1.8 s, and cancelled with the table.
+    const notice = timeouts.mock.results.filter((_, i) => timeouts.mock.calls[i][1] === 1800).map(r => r.value)
+    expect(notice).toHaveLength(1)
+    const cleared = vi.spyOn(window, 'clearTimeout')
+    cleanup()
+    expect(cleared.mock.calls.map(([id]) => id)).toContain(notice[0])
   })
 
   it('takes a held key as one press', () => {

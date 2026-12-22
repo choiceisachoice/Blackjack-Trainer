@@ -8,6 +8,21 @@ export type BillingPlan = 'monthly' | 'yearly'
 
 /** localStorage key for a logged-out visitor's "Go Pro" intent. */
 const PENDING_CHECKOUT_KEY = 'bjt_pending_checkout'
+/**
+ * When that intent was stored (ms since the epoch). Its own key, so the plan's
+ * value keeps the form `components/auth/pending-checkout.ts` reads.
+ */
+const PENDING_CHECKOUT_AT_KEY = 'bjt_pending_checkout_at'
+
+/**
+ * How long a "Go Pro" click stays an intention to buy.
+ *
+ * Long enough for sign-up and the confirmation e-mail, and no longer. Until
+ * 22 Dec 2026 it never expired: a click made signed out and then abandoned
+ * sent whoever signed in on that browser days later — perhaps someone else —
+ * to Stripe Checkout without having asked for it.
+ */
+export const PENDING_CHECKOUT_TTL_MS = 60 * 60 * 1000
 
 /**
  * Remember that a signed-out visitor wants to buy `plan`, so the purchase can be
@@ -15,17 +30,28 @@ const PENDING_CHECKOUT_KEY = 'bjt_pending_checkout'
  * since it's the same browser).
  */
 export function setPendingCheckout(plan: BillingPlan): void {
-  try { localStorage.setItem(PENDING_CHECKOUT_KEY, plan) } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(PENDING_CHECKOUT_KEY, plan)
+    localStorage.setItem(PENDING_CHECKOUT_AT_KEY, String(Date.now()))
+  } catch { /* storage unavailable */ }
 }
 
-/** Read and clear a pending "Go Pro" intent — returns the plan, or null. */
+/**
+ * Read and clear a pending "Go Pro" intent — returns the plan, or null.
+ *
+ * Null as well, and cleared all the same, when it is older than
+ * {@link PENDING_CHECKOUT_TTL_MS}, dated in the future, or has no time at all
+ * (stored before the time was kept): nobody can say how old that one is.
+ */
 export function consumePendingCheckout(): BillingPlan | null {
   try {
     const v = localStorage.getItem(PENDING_CHECKOUT_KEY)
-    if (v === 'monthly' || v === 'yearly') {
-      localStorage.removeItem(PENDING_CHECKOUT_KEY)
-      return v
-    }
+    const at = localStorage.getItem(PENDING_CHECKOUT_AT_KEY)
+    if (v === null && at === null) return null
+    localStorage.removeItem(PENDING_CHECKOUT_KEY)
+    localStorage.removeItem(PENDING_CHECKOUT_AT_KEY)
+    const age = at === null ? NaN : Date.now() - Number(at)
+    if ((v === 'monthly' || v === 'yearly') && age >= 0 && age <= PENDING_CHECKOUT_TTL_MS) return v
   } catch { /* storage unavailable */ }
   return null
 }

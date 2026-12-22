@@ -412,6 +412,30 @@ describe('AchievementEngine', () => {
       expect(progress).toBe(100) // 3 perfect sessions
     })
 
+    it('the ring of an accuracy award ignores sessions too small to unlock it', () => {
+      const three = makeSession({ mode: 'deviationFlashCards', accuracy: 1, totalQuestions: 3, correctAnswers: 3, details: { type: 'deviationFlashCards', deviationSet: 'all', perDeviation: {} } })
+      const full = makeSession({ accuracy: 0.6, totalQuestions: 20, correctAnswers: 12 })
+      for (const id of ['sharp_eye', 'precision', 'sniper']) {
+        const achievement = ALL_ACHIEVEMENTS.find(a => a.id === id)!
+        expect(engine.getProgress(achievement, makeStats(), 0, [three]), id).toBe(0)
+        expect(engine.getProgress(achievement, makeStats(), 0, [three, full]), id).toBeCloseTo(60 / achievement.requirement.value * 100)
+      }
+    })
+
+    it('a "Drill these hands" round unlocks no accuracy award and is no perfect session', () => {
+      // Ten misses dealt again right after their answers were shown, all right.
+      const redo = () => makeSession({
+        mode: 'deviationFlashCards', accuracy: 1, totalQuestions: 10, correctAnswers: 10,
+        details: { type: 'deviationFlashCards', deviationSet: 'all', perDeviation: {}, redo: true },
+      })
+      const all = [redo(), redo(), redo()]
+      const ids = engine.checkAfterSession(all[2], makeStats({ totalSessions: 3 }), 0, all).map(a => a.id)
+      for (const id of ['sharp_eye', 'precision', 'sniper', 'perfection', 'triple_perfect']) expect(ids, id).not.toContain(id)
+      for (const id of ['sharp_eye', 'triple_perfect']) {
+        expect(engine.getProgress(ALL_ACHIEVEMENTS.find(a => a.id === id)!, makeStats(), 0, all), id).toBe(0)
+      }
+    })
+
     it('master_collector requires 50 other unlocked achievements', () => {
       const achievement = ALL_ACHIEVEMENTS.find(a => a.id === 'master_collector')!
       const stats = makeStats()
@@ -539,6 +563,38 @@ describe('AchievementEngine', () => {
       const fullGrade = makeCasinoSession({ handsPlayed: 20, overallScore: 100, grade: 'A+' })
       unlocked = engine.checkAfterSession(fullGrade, stats, 0, [fullGrade])
       expect(unlocked.some(a => a.id === 'casino_valedictorian')).toBe(true)
+    })
+
+    it('play and bet accuracy need a real session, not one hand (regression)', () => {
+      // One hand played by the chart is 100 % play accuracy; one bet, 100 %.
+      const stats = makeStats({ totalSessions: 1, byMode: { casinoSession: { totalSessions: 1, totalQuestions: 40, totalCorrect: 32, accuracy: 0.8, bestAccuracy: 0.8, totalPracticeSeconds: 300, bestStreak: 0 } } })
+      const figures = { playStyle: 'counting', betAccuracy: 100, playAccuracy: 100, countAccuracy: 100 }
+      const guarded = ['casino_perfect_play', 'casino_bet_master', 'casino_triple_threat']
+
+      const short = makeCasinoSession({ ...figures, handsPlayed: 19 })
+      const ids = engine.checkAfterSession(short, stats, 0, [short]).map(a => a.id)
+      for (const id of guarded) expect(ids, id).not.toContain(id)
+      // And the ring of a locked award is not full.
+      for (const id of guarded) {
+        expect(engine.getProgress(ALL_ACHIEVEMENTS.find(a => a.id === id)!, stats, 0, [short]), id).toBe(0)
+      }
+
+      const full = makeCasinoSession({ ...figures, handsPlayed: 20 })
+      const fullIds = engine.checkAfterSession(full, stats, 0, [short, full]).map(a => a.id)
+      for (const id of guarded) expect(fullIds, id).toContain(id)
+    })
+
+    it('the ring of a grade award counts only sessions that could unlock it', () => {
+      const stats = makeStats()
+      const short = makeCasinoSession({ handsPlayed: 10, overallScore: 97, totalCountChecks: 2, totalDeviationSituations: 1, countAccuracy: 100, deviationAccuracy: 100 })
+      const progress = (id: string, all: TrainingSessionResult[]) =>
+        engine.getProgress(ALL_ACHIEVEMENTS.find(a => a.id === id)!, stats, 0, all)
+      for (const id of ['casino_passing_grade', 'casino_valedictorian', 'casino_pro', 'casino_eagle_eye', 'deviation_ace']) {
+        expect(progress(id, [short, short, short]), id).toBe(0)
+      }
+      const real = makeCasinoSession({ overallScore: 97 })
+      expect(progress('casino_valedictorian', [short, real])).toBe(100)
+      expect(progress('casino_pro', [short, real])).toBeCloseTo(100 / 3)
     })
 
     it('casino streak 5 counts consecutive wins', () => {
@@ -753,6 +809,12 @@ describe('AchievementEngine — balance-pass requirement types', () => {
   it('quickfire_accuracy: Quick Draw needs a Quick Fire session at 90%+', () => {
     const qf = makeSession({ mode: 'deckEstimation', accuracy: 0.9, details: { type: 'deckEstimation', deckCount: 6, accuracyMode: 'half', quickFire: true, estimations: [] } })
     const normal = makeSession({ mode: 'deckEstimation', accuracy: 0.95, details: { type: 'deckEstimation', deckCount: 6, accuracyMode: 'half', quickFire: false, estimations: [] } })
+    // Three answers are not a result, here as for every accuracy award —
+    // and they do not fill the ring either.
+    const three = { ...qf, id: 'three', totalQuestions: 3, correctAnswers: 3, accuracy: 1 }
+    expect(unlock(three)).not.toContain('quick_draw')
+    const quickDraw = ALL_ACHIEVEMENTS.find(a => a.id === 'quick_draw')!
+    expect(engine.getProgress(quickDraw, makeStats(), 0, [three])).toBe(0)
     expect(unlock(qf)).toContain('quick_draw')
     expect(unlock(normal)).not.toContain('quick_draw')
   })
@@ -787,6 +849,23 @@ describe('AchievementEngine — balance-pass requirement types', () => {
     expect(unlock(day[0], makeStats(), day)).toContain('daily_double')
     // four modes only → not yet
     expect(unlock(day[0], makeStats(), day.slice(0, 4))).not.toContain('daily_double')
+  })
+
+  it('modes_in_day: a day is the learner\'s calendar day, not the UTC date', () => {
+    const modes: TrainingMode[] = ['speedDrill', 'deviationFlashCards', 'betSpread', 'deckEstimation', 'casinoSession']
+    const local = (day: number, hour: number, minute = 30) => new Date(2026, 2, day, hour, minute).toISOString()
+    const dailyDouble = ALL_ACHIEVEMENTS.find(a => a.id === 'daily_double')!
+    // Four modes on the 1st, the fifth half an hour into the 2nd. East of
+    // Greenwich that is still the 1st in UTC, and the sliced timestamp made
+    // it one day.
+    const split = modes.map((m, i) => makeSession({ mode: m, timestamp: i < 4 ? local(1, 12 + i) : local(2, 0) }))
+    expect(unlock(split[4], makeStats(), split)).not.toContain('daily_double')
+    expect(engine.getProgress(dailyDouble, makeStats(), 0, split)).toBe(80)
+    // All five inside one local day, from just after midnight to just before
+    // it: one day, wherever the UTC date turns over.
+    const hours = [0, 6, 12, 18, 23]
+    const oneDay = modes.map((m, i) => makeSession({ mode: m, timestamp: local(1, hours[i]) }))
+    expect(unlock(oneDay[4], makeStats(), oneDay)).toContain('daily_double')
   })
 
   it('deviation_set_mastery: Fab Four unlocks when all four Fab 4 deviations are mastered', () => {

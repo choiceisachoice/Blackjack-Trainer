@@ -554,6 +554,20 @@ describe('a stage needs sessions large enough to prove something', () => {
     expect(p.attempts).toBe(aborted.length)
   })
 
+  it('does not finish a stage on "Drill these hands" rounds, however long', () => {
+    // The misses of a round, dealt again seconds after their answers were
+    // shown: twenty of them at 100% are practice, not a result.
+    const stage = CURRICULUM.find(s => s.id === 'basic-strategy')!
+    const redone = finishing('basic-strategy', 1)
+      .map(s => ({ ...s, details: { ...s.details, redo: true } }) as TrainingSessionResult)
+    expect(redone.every(stage.drill!.counts)).toBe(true)
+    const p = deriveStageProgress(stage, redone, [], true)
+    expect(p.done).toBe(false)
+    expect(p.current).toBe(0)
+    expect(p.attempts).toBe(redone.length)
+    expect(stageTrend(stage, redone)!.cleared).toBe(0)
+  })
+
   it('counts a three-answer Speed Drill run — one answer there is a whole shoe counted', () => {
     const stage = CURRICULUM.find(s => s.drill?.mode === 'speedDrill')!
     expect(short('speedDrill', 1).totalQuestions).toBe(3)

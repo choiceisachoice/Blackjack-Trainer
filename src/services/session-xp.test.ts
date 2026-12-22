@@ -54,6 +54,15 @@ describe('sessionXPEarned — paid per correct answer', () => {
     expect(sessionXPEarned(cards(20, 20))).toBe(60)
   })
 
+  it('a "Drill these hands" round is paid per answer, with no accuracy factor', () => {
+    const redo = makeSession({
+      mode: 'deviationFlashCards', correctAnswers: 10, totalQuestions: 10, accuracy: 1,
+      details: { type: 'deviationFlashCards', deviationSet: 'all', perDeviation: {}, redo: true },
+    })
+    expect(sessionXPEarned(redo)).toBe(10 * XP_PER_CORRECT.deviationFlashCards)
+    expect(sessionXPEarned(cards(10, 10))).toBe(30)   // the same score in an ordinary round
+  })
+
   it('three correct flashcards are six XP, not ninety-five', () => {
     // Below the sample (10 answers) a perfect score is not an accuracy.
     expect(sessionXPEarned(cards(3, 3))).toBe(6)
@@ -153,6 +162,14 @@ describe('personalBestXP', () => {
     // Sessions too small to prove anything are not history.
     const tiny = [run(14, 1), run(15, 2), run(3, 3, 12, { totalQuestions: 3, accuracy: 1 })]
     expect(personalBestXP(run(20, 4), tiny)).toBe(0)
+  })
+
+  it('cannot be set by a "Drill these hands" round, nor measured against one', () => {
+    const redo = { details: { type: 'deviationFlashCards' as const, deviationSet: 'all' as const, perDeviation: {}, redo: true as const } }
+    // Twenty misses dealt again, all right: 100% against a best of 80%.
+    expect(personalBestXP(run(20, 4, 12, redo), history)).toBe(0)
+    // And such a round in the history is not a best to beat: 85% still is one.
+    expect(personalBestXP(run(17, 5), [...history, run(20, 4, 12, redo)])).toBe(PERSONAL_BEST_XP)
   })
 
   it('cannot be set by a session too small to prove its accuracy', () => {

@@ -257,7 +257,9 @@ export function BankrollSimulator() {
     const result = formIsWin ? amount : -amount
     const sessionData = {
       date: formDate,
-      casino: formCasino.trim() || t('simulator.unknownVenue'),
+      // No name is stored as none: the placeholder is put in where the record
+      // is shown, in the language of the day, and is not a casino of its own.
+      casino: formCasino.trim(),
       result,
       hoursPlayed: hours,
       notes: formNotes.trim(),
@@ -269,7 +271,7 @@ export function BankrollSimulator() {
       addSession(sessionData)
     }
     resetForm()
-  }, [formDate, formCasino, formAmount, formIsWin, formHours, formNotes, editingId, addSession, editSession, resetForm, t])
+  }, [formDate, formCasino, formAmount, formIsWin, formHours, formNotes, editingId, addSession, editSession, resetForm])
 
   const handleDelete = useCallback((id: string) => {
     deleteSession(id)
@@ -646,7 +648,7 @@ export function BankrollSimulator() {
                   // — "Gran…", "Cas…", "Swis…" on a phone.
                   <div key={session.id} className="bg-contrast/5 border border-contrast/10 rounded-xl pl-3 pr-1.5 py-2" data-testid={`session-${session.id}`}>
                     <div className="flex items-start justify-between gap-3 pr-1.5">
-                      <span className="min-w-0 text-sm font-medium text-content break-words" data-testid={`session-casino-${session.id}`}>{session.casino}</span>
+                      <span className="min-w-0 text-sm font-medium text-content break-words" data-testid={`session-casino-${session.id}`}>{session.casino || t('simulator.unknownVenue')}</span>
                       <span className={`text-sm font-bold tabular-nums shrink-0 ${session.result >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                         {fmtDollar(session.result, true)}
                       </span>
@@ -809,7 +811,7 @@ const LOSS_GLOW = '0 0 20px rgba(239, 68, 68, 0.2), 0 0 40px rgba(239, 68, 68, 0
 function PersonalRecordsSection() {
   const { t } = useTranslation()
   const records = useBankrollTrackerStore(s => s.getPersonalRecords)()
-  const whereWhen = (s: TrackedSession) => [s.casino, fmtDate(s.date)]
+  const whereWhen = (s: TrackedSession) => [s.casino || t('simulator.unknownVenue'), fmtDate(s.date)]
   const bestRate = records.bestHourlyRate ? records.bestHourlyRate.result / records.bestHourlyRate.hoursPlayed : null
 
   const cards: RecordCard[] = [

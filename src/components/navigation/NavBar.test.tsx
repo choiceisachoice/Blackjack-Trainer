@@ -118,7 +118,9 @@ describe('the nav bar', () => {
     const more = screen.getByTestId('nav-more')
     more.focus()
     fireEvent.keyDown(more, { key: 'ArrowDown' })
-    const rows = within(screen.getByTestId('nav-menu')).getAllByRole('menuitem')
+    // The modes, then the phone's sound switch at the foot of the menu.
+    const menu = within(screen.getByTestId('nav-menu'))
+    const rows = [...menu.getAllByRole('menuitem'), ...menu.getAllByRole('menuitemcheckbox')]
     expect(document.activeElement).toBe(rows[0])
     const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key })
     press('ArrowDown')
@@ -131,6 +133,17 @@ describe('the nav bar', () => {
     expect(document.activeElement).toBe(rows[rows.length - 1])
     press('Home')
     expect(document.activeElement).toBe(rows[0])
+  })
+
+  it('carries the sound switch in the menu, where a phone has no room for it in the bar', () => {
+    renderNav()
+    fireEvent.click(screen.getByTestId('nav-more'))
+    const row = screen.getByTestId('menu-sound')
+    const before = row.getAttribute('aria-checked')
+    fireEvent.click(row)
+    expect(screen.getByTestId('menu-sound').getAttribute('aria-checked')).not.toBe(before)
+    // The bar's own switch and sign-out give way below 640px.
+    expect(screen.getByTestId('sound-toggle')).toHaveClass('max-sm:hidden')
   })
 
   it('arrives like the other popovers', () => {

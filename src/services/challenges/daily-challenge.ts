@@ -10,6 +10,7 @@ import { CHALLENGE_POOL } from './challenge-pool'
 import { selectChallenge, hashToIndex, isReachable, isPaceable, type LearnerContext } from './challenge-selection'
 import { cleanSpeedMs, correctDeviations, sessionStreak } from './session-metrics'
 import { todayKey, dayKeyOffset, shiftDayKey } from '../date-utils'
+import { MIN_COUNT_CHECKS } from '../achievements/achievement-engine'
 
 const STORAGE_KEY = 'bjt_daily_challenge'
 
@@ -260,8 +261,12 @@ export class DailyChallengeEngine {
         break
       }
       case 'count_check': {
-        if (session.details.type === 'casinoSession') {
-          value = session.details.countAccuracy
+        // The engine reads 100 for a session without a count check, and in
+        // basic play there is no count at all: the same sample the award for
+        // it asks for (`casino_count_accuracy`).
+        const d = session.details
+        if (d.type === 'casinoSession' && d.playStyle !== 'basic' && (d.totalCountChecks ?? 0) >= MIN_COUNT_CHECKS) {
+          value = d.countAccuracy
         }
         break
       }

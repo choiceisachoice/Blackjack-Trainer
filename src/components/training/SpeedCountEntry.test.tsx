@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { useState } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { SpeedCountEntry } from './SpeedCountEntry'
-import { parseCount } from './speed-drill-model'
+import { hasCount, parseCount } from './speed-drill-model'
 
 /** The entry as the drill holds it: the text in state, the answer parsed on submit. */
 function Harness({ onSubmit = () => {}, picks = [-3, -2, -1, 0, 1, 2, 3] }: { onSubmit?: (n: number) => void; picks?: number[] }) {
@@ -27,6 +27,14 @@ describe('reading a typed count', () => {
     expect(parseCount('')).toBe(0)
     expect(parseCount('-')).toBe(0)
     expect(parseCount('abc')).toBe(0)
+  })
+
+  it('knows a field without a digit holds no answer', () => {
+    expect(hasCount('')).toBe(false)
+    expect(hasCount('−')).toBe(false)
+    expect(hasCount('+')).toBe(false)
+    expect(hasCount('0')).toBe(true)
+    expect(hasCount('−4')).toBe(true)
   })
 })
 
@@ -54,6 +62,28 @@ describe('the count entry', () => {
     expect((screen.getByTestId('count-input') as HTMLInputElement).value).toBe('−2')
     fireEvent.click(screen.getByTestId('submit-answer'))
     expect(onSubmit).toHaveBeenCalledWith(-2)
+  })
+
+  it('offers no answer while the field is empty, by any of its three ways in', () => {
+    const onSubmit = vi.fn()
+    render(<Harness onSubmit={onSubmit} />)
+    const submit = screen.getByTestId('submit-answer')
+    expect(submit).toBeDisabled()
+    fireEvent.click(submit)
+    expect(onSubmit).not.toHaveBeenCalled()
+    // A sign with nothing after it is still no number.
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '-' } })
+    expect(submit).toBeDisabled()
+    // Typed, picked or stepped to: a 0 is an answer like any other.
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '0' } })
+    expect(submit).toBeEnabled()
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '' } })
+    fireEvent.click(screen.getByTestId('pick-0'))
+    expect(submit).toBeEnabled()
+    fireEvent.change(screen.getByTestId('count-input'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Increase count' }))
+    expect((screen.getByTestId('count-input') as HTMLInputElement).value).toBe('1')
+    expect(submit).toBeEnabled()
   })
 
   it('marks no chip before anything is entered, not even 0', () => {

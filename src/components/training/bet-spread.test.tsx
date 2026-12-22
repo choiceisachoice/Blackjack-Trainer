@@ -383,6 +383,34 @@ describe('BetSpread — "TC + bet" (type C)', () => {
     }
   }, 60_000)
 
+  it('lists a miss with what was wrong: the bet, the true count, or both', () => {
+    startC('20')
+    const usd = (n: number) => `$${n.toLocaleString('en')}`
+    const sgn = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`
+    const asked: { tc: number; right: number; wrong: number }[] = []
+    for (let i = 0; i < 20; i++) {
+      const decks = parseFloat((screen.getByTestId('remaining-decks').textContent ?? '').replace('~', ''))
+      const tc = num('running-count') / decks
+      const tableMin = num('table-min')
+      const right = expectedMultiplier(tc) * tableMin
+      const wrong = right === tableMin * 16 ? tableMin : tableMin * 16
+      asked.push({ tc, right, wrong })
+      // 0: both wrong. 1: the bet only. 2: the true count only. Then right.
+      fireEvent.change(screen.getByTestId('tc-input'), { target: { value: String(i === 0 || i === 2 ? tc + 1 : tc) } })
+      placeBet(i < 2 ? wrong : right)
+      fireEvent.click(screen.getByTestId('next-question'))
+    }
+    const rows = screen.getAllByTestId('summary-miss')
+    expect(rows).toHaveLength(3)
+    // Both wrong: the bets alone left the true count looking right.
+    expect(within(rows[0]).getByText(`TC ${sgn(asked[0].tc + 1)} · ${usd(asked[0].wrong)}`).tagName).toBe('S')
+    expect(rows[0]).toHaveTextContent(`TC ${sgn(asked[0].tc)} · ${usd(asked[0].right)}`)
+    expect(within(rows[1]).getByText(usd(asked[1].wrong)).tagName).toBe('S')
+    expect(rows[1].querySelector('s')?.textContent).not.toContain('TC')
+    expect(within(rows[2]).getByText(`TC ${sgn(asked[2].tc + 1)}`).tagName).toBe('S')
+    expect(rows[2].querySelector('s')?.textContent).not.toContain('$')
+  }, 60_000)
+
   it('needs the true count before the bet can be placed, by button or by Enter', () => {
     startC('20')
     fireEvent.keyDown(window, { key: '1' })

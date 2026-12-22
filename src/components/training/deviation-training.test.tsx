@@ -27,12 +27,15 @@ function shownSpot(): { hand: string; dealer: string } {
   }
 }
 
+/** The store's own `recordSession`: several tests put a spy in its place. */
+const realRecordSession = useStatsStore.getState().recordSession
+
 describe('DeviationTraining (Flashcards)', () => {
   beforeEach(() => {
     // The default level follows the plan stored on the device; another test may
     // have left one at Deviations.
     localStorage.clear()
-    useStatsStore.setState({ sessions: [] })
+    useStatsStore.setState({ sessions: [], recordSession: realRecordSession })
     // Force S17 so the test can compute the expected basic action deterministically.
     useAppStore.setState({ selectedRules: { ...DEFAULT_RULES, dealerHitsSoft17: false }, flashFocus: null })
   })
@@ -161,7 +164,7 @@ describe('DeviationTraining (Flashcards)', () => {
     expect(totalRecorded).toBe(4)
   })
 
-  it('ends on the round summary: misses with the right play, Again, and "Drill these" for missed deviations', () => {
+  it('ends on the round summary: misses with the right play, Again, and "Drill these" for the misses', () => {
     render(<DeviationTraining />)
     fireEvent.click(within(screen.getByRole('group', { name: 'Level' })).getByText('Deviations'))
     fireEvent.click(within(screen.getByRole('group', { name: 'Number of questions' })).getByText('10'))
@@ -180,28 +183,138 @@ describe('DeviationTraining (Flashcards)', () => {
       expect(screen.getByTestId('summary-no-misses')).toBeInTheDocument()
       expect(screen.queryByTestId('drill-misses')).toBeNull()
     } else {
-      // Every miss of a deviations round is a count deviation, which the focus drill can deal.
       expect(screen.getAllByTestId('summary-miss').length).toBe(Math.min(wrong, 6))
+      // The round it starts is the misses, not another ten. A hand missed
+      // twice is asked once, so the button's own number is the length.
+      const n = Number(/\d+/.exec(screen.getByTestId('drill-misses').textContent ?? '')?.[0] ?? 1)
+      expect(n).toBeLessThanOrEqual(wrong)
       fireEvent.click(screen.getByTestId('drill-misses'))
-      expect(screen.getByTestId('question-progress')).toHaveTextContent('Question 1/10')
+      expect(screen.getByTestId('question-progress')).toHaveTextContent(`Question 1/${n}`)
       return
     }
     fireEvent.click(screen.getByTestId('summary-again'))
     expect(screen.getByTestId('question-progress')).toHaveTextContent('Question 1/10')
   })
 
-  it('offers no "Drill these" for basic-strategy misses — there is no drill for them', () => {
-    render(<DeviationTraining />)
-    fireEvent.click(within(screen.getByRole('group', { name: 'Number of questions' })).getByText('10'))
-    fireEvent.click(screen.getByTestId('start-training'))
-    for (let i = 0; i < 10; i++) {
-      const right = correctForShownHand()
-      const wrongAction = right === Action.Hit ? 'action-stand' : 'action-hit'
-      fireEvent.click(screen.getByTestId(wrongAction))
-      fireEvent.click(screen.getByTestId('next-question'))
+  /** Answers the hand on screen: wrongly when asked to, otherwise by the chart. */
+  function answerShownHand(wrongly: boolean): void {
+    const right = correctForShownHand()
+    const wrong = right === Action.Hit ? Action.Stand : Action.Hit
+    fireEvent.click(screen.getByTestId(`action-${String(wrongly ? wrong : right).toLowerCase()}`))
+  }
+
+  describe('"Drill these hands" on the summary', () => {
+    /** Plays a basic-strategy round of ten, missing the hands at these positions. */
+    function playTenMissing(missAt: readonly number[]): { hand: string; dealer: string }[] {
+      render(<DeviationTraining />)
+      fireEvent.click(within(screen.getByRole('group', { name: 'Number of questions' })).getByText('10'))
+      fireEvent.click(screen.getByTestId('start-training'))
+      const missed: { hand: string; dealer: string }[] = []
+      for (let i = 0; i < 10; i++) {
+        const wrongly = missAt.includes(i)
+        if (wrongly) missed.push(shownSpot())
+        answerShownHand(wrongly)
+        fireEvent.click(screen.getByTestId('next-question'))
+      }
+      return missed
     }
-    expect(screen.getAllByTestId('summary-miss').length).toBe(6)
-    expect(screen.queryByTestId('drill-misses')).toBeNull()
+    const spotKey = (s: { hand: string; dealer: string }) => `${s.hand}|${s.dealer}`
+
+    it('deals the misses and nothing else — four misses are a round of four, not another ten', () => {
+      // The report this is for: twenty questions, four wrong, and the button
+      // started twenty more.
+      const missed = playTenMissing([1, 4, 6, 9])
+      const unique = new Set(missed.map(spotKey))
+      expect(screen.getByTestId('drill-misses')).toHaveTextContent(`Drill these ${unique.size} hands`)
+
+      fireEvent.click(screen.getByTestId('drill-misses'))
+      const asked = new Set<string>()
+      for (let i = 0; i < unique.size; i++) {
+        expect(screen.getByTestId('question-progress')).toHaveTextContent(`Question ${i + 1}/${unique.size}`)
+        asked.add(spotKey(shownSpot()))
+        answerShownHand(false)
+        fireEvent.click(screen.getByTestId('next-question'))
+      }
+      expect(asked).toEqual(unique)
+      // All put right: the round is over and there is nothing left to drill.
+      expect(screen.getByTestId('round-summary')).toBeInTheDocument()
+      expect(screen.getByTestId('summary-score')).toHaveTextContent('100%')
+      expect(screen.queryByTestId('drill-misses')).toBeNull()
+    })
+
+    it('is there for basic-strategy misses too', () => {
+      playTenMissing([0])
+      expect(screen.getByTestId('drill-misses')).toHaveTextContent('Drill this hand again')
+    })
+
+    it('offers what is still wrong after the round of misses, and "Again" goes back to a full round', () => {
+      const missed = playTenMissing([2, 7])
+      const unique = new Set(missed.map(spotKey))
+      fireEvent.click(screen.getByTestId('drill-misses'))
+      // Miss the first again, get the rest right.
+      for (let i = 0; i < unique.size; i++) {
+        answerShownHand(i === 0)
+        fireEvent.click(screen.getByTestId('next-question'))
+      }
+      expect(screen.getByTestId('drill-misses')).toHaveTextContent('Drill this hand again')
+      fireEvent.click(screen.getByTestId('summary-again'))
+      expect(screen.getByTestId('question-progress')).toHaveTextContent('Question 1/10')
+    })
+
+    it('records a round of one or two misses, so its right answers are paid', () => {
+      const recordSpy = vi.fn()
+      useStatsStore.setState({ recordSession: recordSpy })
+      playTenMissing([3])
+      expect(recordSpy).toHaveBeenCalledTimes(1)
+      fireEvent.click(screen.getByTestId('drill-misses'))
+      answerShownHand(false)
+      fireEvent.click(screen.getByTestId('next-question'))
+      expect(recordSpy).toHaveBeenCalledTimes(2)
+      expect(recordSpy.mock.calls[1][0]).toMatchObject({ totalQuestions: 1, correctAnswers: 1 })
+    })
+
+    it('marks the round of misses in what it records, so its score is not taken for a result', () => {
+      const recordSpy = vi.fn()
+      useStatsStore.setState({ recordSession: recordSpy })
+      playTenMissing([3])
+      fireEvent.click(screen.getByTestId('drill-misses'))
+      answerShownHand(false)
+      fireEvent.click(screen.getByTestId('next-question'))
+      // "Again" from that summary is an ordinary round of ten once more.
+      fireEvent.click(screen.getByTestId('summary-again'))
+      for (let i = 0; i < 10; i++) {
+        answerShownHand(false)
+        fireEvent.click(screen.getByTestId('next-question'))
+      }
+      expect(recordSpy).toHaveBeenCalledTimes(3)
+      const details = recordSpy.mock.calls.map(c => c[0].details as DeviationDetails)
+      expect(details[0].redo).toBeUndefined()
+      expect(details[1].redo).toBe(true)
+      expect(details[2].redo).toBeUndefined()
+    })
+
+    it('leaves a focus round from Analytics a focus round', () => {
+      useAppStore.setState({ flashFocus: ['16 vs 10'] })
+      render(<DeviationTraining />)
+      fireEvent.click(within(screen.getByRole('group', { name: 'Number of questions' })).getByText('10'))
+      fireEvent.click(screen.getByTestId('start-training'))
+      for (let i = 0; i < 10; i++) {
+        // Hit is wrong for some counts and right for others; either way the round ends.
+        fireEvent.click(screen.getByTestId('action-hit'))
+        fireEvent.click(screen.getByTestId('next-question'))
+      }
+      const drill = screen.queryByTestId('drill-misses')
+      if (!drill) return
+      fireEvent.click(drill)
+      // The per-hand tally belongs to the focus round, not to the misses.
+      while (!screen.queryByTestId('round-summary')) {
+        fireEvent.click(screen.getByTestId('action-hit'))
+        fireEvent.click(screen.getByTestId('next-question'))
+      }
+      expect(screen.queryByTestId('focus-results')).toBeNull()
+      fireEvent.click(screen.getByTestId('focus-again'))
+      expect(screen.getByTestId('question-progress')).toHaveTextContent('Question 1/10')
+    })
   })
 
   describe('focus drill from Analytics', () => {

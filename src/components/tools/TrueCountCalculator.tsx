@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Minus, Plus } from 'lucide-react'
 import { Segmented } from '../common/ui'
 import {
-  BET_RAMP, MAX_DECKS, computeTrueCount, decksLeft, formatDecimal, maxCardsSeen, parseDecimal,
+  BET_RAMP, MAX_DECKS, computeTrueCount, decksLeft, formatDecimal, isBlankNumber, maxCardsSeen, parseDecimal,
   type TrueCountField, type TrueCountInput,
 } from '../../services/true-count-calculator'
 import { pluralCount } from '../../services/plural-count'
@@ -154,9 +154,10 @@ export function TrueCountCalculator({ header }: { header: ReactNode }) {
   // What the answer panel says when there is no answer: the reason, in the
   // words under the field it is about. Only an empty running count gets the
   // invitation — it used to be shown for every refusal, asking for a running
-  // count that was already there.
+  // count that was already there. Empty, not unreadable: "1.5.2" is a count
+  // that was typed, and gets the field's own words.
   const refusal = result.ok ? null
-    : result.field === 'runningCount' && result.problem === 'missing' ? t('tools.tc.prompt')
+    : result.field === 'runningCount' && result.problem === 'missing' && isBlankNumber(rc) ? t('tools.tc.prompt')
     : errorText(result.field)
 
   return (

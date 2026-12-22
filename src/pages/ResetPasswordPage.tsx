@@ -112,8 +112,12 @@ export function ResetPasswordPage() {
     }
   }
 
-  /** Whichever problem to report: our own check first, then the server's. */
-  const problem = localError ?? error
+  /**
+   * Whichever problem to report: our own check first, then the server's.
+   * The store holds the server's as a message key (`errors.auth.…`), so it is
+   * translated here; ours is already a sentence.
+   */
+  const problem = localError ?? (error ? t(error) : null)
 
   return (
     <Frame>

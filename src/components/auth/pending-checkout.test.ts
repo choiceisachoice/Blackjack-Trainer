@@ -13,4 +13,10 @@ describe('peekPendingCheckout', () => {
     expect(consumePendingCheckout()).toBe('yearly')
     expect(peekPendingCheckout()).toBeNull()
   })
+  it('forgets a choice made more than an hour ago, as the resume does', () => {
+    setPendingCheckout('monthly')
+    localStorage.setItem('bjt_pending_checkout_at', String(Date.now() - 61 * 60 * 1000))
+    expect(peekPendingCheckout()).toBeNull()
+    expect(consumePendingCheckout()).toBeNull()
+  })
 })

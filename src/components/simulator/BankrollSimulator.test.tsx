@@ -186,6 +186,33 @@ describe('BankrollTracker', () => {
     expect(useBankrollTrackerStore.getState().sessions[0].casino).toBe('Aria')
   })
 
+  it('stores no name for a session saved without one, and shows the placeholder in its place', () => {
+    useBankrollTrackerStore.setState({ startingBankroll: 10000, sessions: [] })
+    render(<BankrollSimulator />)
+
+    fireEvent.click(screen.getByTestId('add-session-btn'))
+    fireEvent.change(screen.getByTestId('form-amount'), { target: { value: '350' } })
+    fireEvent.change(screen.getByTestId('form-hours'), { target: { value: '2' } })
+    fireEvent.click(screen.getByTestId('form-save'))
+
+    const [saved] = useBankrollTrackerStore.getState().sessions
+    expect(saved.casino).toBe('')
+    expect(screen.getByTestId(`session-casino-${saved.id}`)).toHaveTextContent('Unknown')
+    expect(screen.getByTestId('record-best-session')).toHaveTextContent('Unknown')
+    // Not a casino: it wins no record however much it made.
+    expect(screen.getByTestId('record-best-casino')).toHaveTextContent('—')
+    expect(screen.getByTestId('record-best-casino')).not.toHaveTextContent('Unknown')
+  })
+
+  it('a record stored with a name, the old placeholder included, keeps it', () => {
+    useBankrollTrackerStore.setState({
+      startingBankroll: 10000,
+      sessions: [{ id: 'old', date: '2026-03-20', casino: 'Unbekannt', result: 100, hoursPlayed: 1, notes: '', createdAt: 1 }],
+    })
+    render(<BankrollSimulator />)
+    expect(screen.getByTestId('session-casino-old')).toHaveTextContent('Unbekannt')
+  })
+
   it('win/loss toggle changes result sign', () => {
     useBankrollTrackerStore.setState({ startingBankroll: 10000, sessions: [] })
     render(<BankrollSimulator />)

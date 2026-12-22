@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Timer, Users, Wallet, Scale, GraduationCap, Volume2, Play, type LucideIcon } from 'lucide-react'
 import type { CasinoSessionConfig } from '../../engine/casino-session/types'
@@ -6,7 +6,7 @@ import { TrainingBackdrop } from '../training/TrainingBackdrop'
 import { Field, Segmented, Toggle, Input, Slider } from '../common/ui'
 import { useAppStore } from '../../store/app-store'
 import { casinoAmbient } from '../../services/casino-ambient'
-import { formatDollar, playableLimits } from './helpers'
+import { DEFAULT_CONFIG, formatDollar, playableLimits } from './helpers'
 import type { Translate } from '../../i18n/translate'
 
 interface CasinoSessionConfigProps {
@@ -128,6 +128,26 @@ export function CasinoSessionConfigView({ initialConfig, onStart, notice }: Casi
   // Mirrored from the singleton so the slider moves; the singleton persists.
   const [ambientVolume, setAmbientVolume] = useState(() => casinoAmbient.volume)
   const basicPlay = config.playStyle === 'basic'
+  // The count options as they stood before "Just Blackjack" switched them
+  // off, to put back on the way back. A config that opens in basic has none:
+  // the defaults then, not a counting table that never asks.
+  const countingOptions = useRef<Pick<CasinoSessionConfig, 'countCheckFrequency' | 'showDeviationHints'>>({
+    countCheckFrequency: DEFAULT_CONFIG.countCheckFrequency,
+    showDeviationHints: DEFAULT_CONFIG.showDeviationHints,
+  })
+  const choosePlayStyle = (style: NonNullable<CasinoSessionConfig['playStyle']>) => {
+    if (style === (config.playStyle ?? 'counting')) return
+    if (style === 'basic') {
+      countingOptions.current = {
+        countCheckFrequency: config.countCheckFrequency,
+        showDeviationHints: config.showDeviationHints,
+      }
+    }
+    const options = style === 'basic'
+      ? { countCheckFrequency: 'never' as const, showDeviationHints: false }
+      : countingOptions.current
+    setConfig(c => ({ ...c, playStyle: style, ...options }))
+  }
 
   // Through `playableLimits` on every change, so the three amounts on screen
   // are always ones a hand can be dealt under and the fields show the
@@ -264,17 +284,14 @@ export function CasinoSessionConfigView({ initialConfig, onStart, notice }: Casi
               RC/TC prompts, no deviations, bets not graded — basic strategy
               only, still with feedback, still with a grade and XP. Choosing it
               also turns the count-dependent options off underneath, so a stale
-              'every5' cannot survive in a config that no longer asks.
+              'every5' cannot survive in a config that no longer asks. Back on
+              "Counting" they return as they were.
             */}
             <Field label={t('casino.setup.playStyle')}>
               <Segmented
                 ariaLabel={t('casino.setup.playStyle')}
                 value={config.playStyle ?? 'counting'}
-                onChange={v => setConfig(c => ({
-                  ...c,
-                  playStyle: v,
-                  ...(v === 'basic' ? { countCheckFrequency: 'never' as const, showDeviationHints: false } : {}),
-                }))}
+                onChange={choosePlayStyle}
                 options={[
                   { label: t('casino.setup.styleCounting'), value: 'counting' as const },
                   { label: t('casino.setup.styleBasic'), value: 'basic' as const },

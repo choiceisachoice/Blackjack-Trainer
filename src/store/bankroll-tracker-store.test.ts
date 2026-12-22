@@ -195,8 +195,30 @@ describe('bankroll-tracker-store', () => {
     addSample({ result: 0, date: '2026-03-02' })
     addSample({ result: 200, date: '2026-03-03' })
 
+    expect(useBankrollTrackerStore.getState().getPersonalRecords().longestWinStreak).toBe(1)
     // 0-result breaks both win and loss streaks
     expect(useBankrollTrackerStore.getState().getWinningStreak()).toBe(1)
+  })
+
+  it('a break-even session ends a loss streak and is no loss, in the records as in getLosingStreak', () => {
+    addSample({ result: -100, date: '2026-03-01' })
+    addSample({ result: 0, date: '2026-03-02' })
+    addSample({ result: -200, date: '2026-03-03' })
+
+    expect(useBankrollTrackerStore.getState().getLosingStreak()).toBe(1)
+    expect(useBankrollTrackerStore.getState().getPersonalRecords().longestLossStreak).toBe(1)
+
+    resetStore()
+    addSample({ result: 0, date: '2026-03-01' })
+    addSample({ result: 0, date: '2026-03-02' })
+    expect(useBankrollTrackerStore.getState().getPersonalRecords().longestLossStreak).toBe(0)
+  })
+
+  it('a session without a casino name is no casino in the records', () => {
+    useBankrollTrackerStore.getState().addSession({ date: '2026-03-01', casino: '', result: 900, hoursPlayed: 2, notes: '' })
+    expect(useBankrollTrackerStore.getState().getPersonalRecords().mostProfitableCasino).toBeNull()
+    addSample({ result: 100, date: '2026-03-02' })
+    expect(useBankrollTrackerStore.getState().getPersonalRecords().mostProfitableCasino).toBe('Test Casino')
   })
 
   // ── Personal Records ──

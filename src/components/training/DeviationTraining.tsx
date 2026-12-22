@@ -5,6 +5,7 @@ import { modalOpen } from '../common/modal-open'
 import {
   buildFlashSession,
   buildFocusFlashSession,
+  buildRedoFlashSession,
   drillableDeviationNames,
   enabledActions,
   isInsuranceQuestion,
@@ -25,7 +26,7 @@ import { formatTC } from '../strategy-chart/chart-primitives'
 import { RoundSummary, type SummaryMiss } from './RoundSummary'
 import { captureRound, type RoundCapture } from './round-capture'
 import { useAppStore } from '../../store/app-store'
-import { useSessionSave } from '../../hooks/useSessionSave'
+import { MIN_QUESTIONS, useSessionSave } from '../../hooks/useSessionSave'
 import { soundEngine } from '../../services/sound-engine'
 import type { DeviationDetails } from '../../services/stats-types'
 import { TrainingBackdrop } from './TrainingBackdrop'
@@ -68,6 +69,13 @@ function focusFromHandoff(names: string[] | null): string[] | null {
  * same `useSessionSave`, the same `perDeviation` tally — so the next visit to
  * Analytics shows whether the drilling worked. The hand-off is cleared when
  * this screen unmounts: it belongs to the click that made it, not to the mode.
+ *
+ * ## The round of misses
+ *
+ * "Drill these hands" on the summary deals exactly the hands just missed, each
+ * once, and nothing else. It used to start a full round of the chosen length.
+ * That round is practice: it is saved with `redo: true`, pays XP per correct
+ * answer, and proves no accuracy — no best, no stage, no accuracy award.
  */
 /**
  * The level the setup opens on: the one the learner's plan is asking for.
@@ -126,26 +134,30 @@ export function DeviationTraining() {
   // so Analytics' weakest-hands panel and deviation stats reflect real answers.
   const perDeviationRef = useRef<Record<string, { correct: number; incorrect: number }>>({})
 
+  /**
+   * Whether the round in play is "Drill these hands" from a summary: the
+   * misses of the round before, each once. Such a round can be one or two
+   * questions long and is still a finished round, so it is recorded from the
+   * first answer — otherwise its summary would say "no XP" for answers that
+   * were right.
+   */
+  const [redo, setRedo] = useState(false)
+
   const { statsRef, finish, begin } = useSessionSave('deviationFlashCards', (): DeviationDetails => ({
     type: 'deviationFlashCards',
     deviationSet: 'all',
     perDeviation: perDeviationRef.current,
-  }))
+    // Marked, so its score is not taken for a result (`provesAccuracy`).
+    ...(redo ? { redo: true as const } : {}),
+  }), redo ? 1 : MIN_QUESTIONS)
 
   /** What the summary compares the round against, taken as it ended. */
   const [capture, setCapture] = useState<RoundCapture | null>(null)
 
-  /** Deals a round; `hands` makes it a focus round on those deviation names. */
-  const startSession = useCallback((hands: string[] | null = focus) => {
+  /** Puts a round of these questions on the table, from its first card. */
+  const deal = useCallback((questions: FlashQuestion[]) => {
     begin()
     perDeviationRef.current = {}
-    // A focus round can come back empty: every name may be one the trainer no
-    // longer drills (see `drillableDeviationNames`). Then the round
-    // is the ordinary deviation drill rather than a screen with nothing on it.
-    const focused = hands ? buildFocusFlashSession(hands, numQuestions, dealerHitsSoft17) : []
-    const questions = focused.length > 0
-      ? focused
-      : buildFlashSession(hands ? 'deviations' : level, numQuestions, dealerHitsSoft17)
     setSession(questions)
     setHands(questions.map(q => dealQuestionCards(q)))
     setQIndex(0)
@@ -158,7 +170,23 @@ export function DeviationTraining() {
     setAnswers([])
     setCapture(null)
     setPhase('question')
-  }, [focus, level, numQuestions, dealerHitsSoft17, begin])
+  }, [begin])
+
+  /** Deals a round of the chosen length; with a focus, on those deviation names. */
+  const startSession = useCallback(() => {
+    // A focus round can come back empty: every name may be one the trainer no
+    // longer drills (see `drillableDeviationNames`). Then the round
+    // is the ordinary deviation drill rather than a screen with nothing on it.
+    const focused = focus ? buildFocusFlashSession(focus, numQuestions, dealerHitsSoft17) : []
+    setRedo(false)
+    deal(focused.length > 0 ? focused : buildFlashSession(focus ? 'deviations' : level, numQuestions, dealerHitsSoft17))
+  }, [focus, level, numQuestions, dealerHitsSoft17, deal])
+
+  /** Deals the misses of the round that just ended, each once (see `buildRedoFlashSession`). */
+  const startRedo = useCallback((missed: readonly FlashQuestion[]) => {
+    setRedo(true)
+    deal(buildRedoFlashSession(missed))
+  }, [deal])
 
   const handleAnswer = useCallback((action: FlashAnswer) => {
     if (!question) return
@@ -304,7 +332,7 @@ export function DeviationTraining() {
             />
           </div>
 
-          <Button size="lg" className="w-full mt-1" onClick={() => startSession()} data-testid="start-training">
+          <Button size="lg" className="w-full mt-1" onClick={startSession} data-testid="start-training">
             {focus ? t('analytics.drillTheseHands') : t('training.flash.start')}
           </Button>
           {focus && (
@@ -348,20 +376,22 @@ export function DeviationTraining() {
         right: t(ACTION_KEY[a.question.correctAction]),
       }]
     })
-    // "Drill these" exists only where the focus drill can deal them: count
-    // deviations. A missed basic-strategy hand has no drill of its own.
-    const missedDeviations = drillableDeviationNames(
-      answers.filter(a => !a.correct && a.question.isDeviation && a.question.deviationName).map(a => a.question.deviationName as string),
-    )
+    // "Drill these": the misses of this round, each once — basic strategy
+    // and deviations alike. The count on the button is the length of that
+    // round, so a hand missed twice is one.
+    const missed = buildRedoFlashSession(answers.filter(a => !a.correct).map(a => a.question))
     return (
       <RoundSummary
         mode="deviationFlashCards"
         score={{ correct: totalCorrect, total: totalAttempts }}
         capture={capture}
+        practice={redo}
         trail={results}
         figures={[{ label: t('training.common.bestStreak'), value: bestStreak }]}
         misses={misses}
-        aside={focus ? (
+        // A round of misses is not the focus round: its tally covers the
+        // misses only, and every other focus hand would read 0 of 0.
+        aside={focus && !redo ? (
           <div data-testid="focus-results">
             <span className="block text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-content/50 mb-1.5">{t('training.flash.focusResults')}</span>
             <ul className="divide-y divide-contrast/8 rounded-xl border border-contrast/10 overflow-hidden">
@@ -377,14 +407,11 @@ export function DeviationTraining() {
             </ul>
           </div>
         ) : undefined}
-        drill={missedDeviations.length > 0 ? {
-          label: t('training.summary.drillMisses', { count: missedDeviations.length }),
-          onDrill: () => {
-            setFocus(missedDeviations)
-            startSession(missedDeviations)
-          },
+        drill={missed.length > 0 ? {
+          label: t('training.summary.drillMisses', { count: missed.length }),
+          onDrill: () => startRedo(missed),
         } : null}
-        onAgain={() => startSession()}
+        onAgain={startSession}
         againLabel={focus ? t('training.flash.focusAgain') : undefined}
         againTestId={focus ? 'focus-again' : undefined}
         onBack={() => setPhase('settings')}

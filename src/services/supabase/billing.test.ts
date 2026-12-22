@@ -12,7 +12,7 @@ vi.mock('./client', () => ({
   supabase: { functions: { invoke } },
 }))
 
-import { setPendingCheckout, consumePendingCheckout, startCheckout, fetchMySubscription } from './billing'
+import { setPendingCheckout, consumePendingCheckout, startCheckout, fetchMySubscription, PENDING_CHECKOUT_TTL_MS } from './billing'
 
 describe('pending checkout intent', () => {
   beforeEach(() => localStorage.clear())
@@ -31,6 +31,49 @@ describe('pending checkout intent', () => {
   it('ignores a corrupt stored value', () => {
     localStorage.setItem('bjt_pending_checkout', 'nonsense')
     expect(consumePendingCheckout()).toBeNull()
+  })
+
+  describe('for an hour only', () => {
+    // Until 22 Dec 2026 the intent never expired: whoever signed in on that
+    // browser days later was sent to Stripe Checkout without having asked.
+    const T0 = new Date('2026-12-22T10:00:00Z').getTime()
+    beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(T0) })
+    afterEach(() => { vi.useRealTimers() })
+
+    it('is still honoured just inside the hour', () => {
+      setPendingCheckout('monthly')
+      vi.setSystemTime(T0 + PENDING_CHECKOUT_TTL_MS)
+      expect(consumePendingCheckout()).toBe('monthly')
+    })
+
+    it('is dropped, and cleared, once the hour has passed', () => {
+      setPendingCheckout('yearly')
+      vi.setSystemTime(T0 + PENDING_CHECKOUT_TTL_MS + 1)
+      expect(consumePendingCheckout()).toBeNull()
+      expect(localStorage.getItem('bjt_pending_checkout')).toBeNull()
+      expect(localStorage.getItem('bjt_pending_checkout_at')).toBeNull()
+    })
+
+    it('counts a value stored without a time as expired', () => {
+      // What every browser holds that clicked "Go Pro" before this change.
+      localStorage.setItem('bjt_pending_checkout', 'yearly')
+      expect(consumePendingCheckout()).toBeNull()
+      expect(localStorage.getItem('bjt_pending_checkout')).toBeNull()
+    })
+
+    it('does not trust a time that is not one, or lies ahead', () => {
+      localStorage.setItem('bjt_pending_checkout', 'yearly')
+      localStorage.setItem('bjt_pending_checkout_at', 'soon')
+      expect(consumePendingCheckout()).toBeNull()
+      localStorage.setItem('bjt_pending_checkout', 'yearly')
+      localStorage.setItem('bjt_pending_checkout_at', String(T0 + 60_000))
+      expect(consumePendingCheckout()).toBeNull()
+    })
+
+    it('keeps the plan readable in the form the sign-in page looks for', () => {
+      setPendingCheckout('yearly')
+      expect(localStorage.getItem('bjt_pending_checkout')).toBe('yearly')
+    })
   })
 })
 

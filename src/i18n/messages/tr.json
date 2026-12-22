@@ -318,7 +318,7 @@
     },
     "manifesto": {
       "eyebrow": "Sayıcılar neden kazanır",
-      "p1": "Sayım gizli bir sistem değil, casinoların gözden kaçırdığı bir numara da değil. Küçük ve ölçülebilir bir avantaj — yüzde bir iki — ve ancak yüzlerce el sonunda, o da mükemmel oynarsanız ortaya çıkar.",
+      "p1": "Sayım gizli bir sistem değil, casinoların gözden kaçırdığı bir numara da değil. Küçük ve ölçülebilir bir avantaj — yaklaşık yüzde bir — ve ancak binlerce el sonunda, o da mükemmel oynarsanız ortaya çıkar.",
       "p2": "Bu; masa konuşurken sayımı tutmak, yorgunken bile temel stratejiyi tam uygulamak ve bahislerinizi kart kutusunun gerçekten söylediğine göre ayarlamak demek. Bunların hiçbiri bir kez okunup geçilecek bilgi değil. Bu bir reflekstir ve refleksler çalışılarak kazanılır.",
       "p3": "Bu antrenörün bütün amacı tam olarak bu.",
       "phrases": [
@@ -724,7 +724,7 @@
         "s1": "Iskarta tepsisinin kalınlığına bakın.",
         "s2": "Kalan desteyi tahmin edin.",
         "s3": "Yarım desteye kadar fark doğru sayılır.",
-        "tip": "Kartla değil desteyle sayın — tam bir deste ıskarta tepsisinde ~19 mm’dir."
+        "tip": "Kartla değil desteyle sayın — tam bir deste ıskarta tepsisinde ~15 mm’dir."
       },
       "casinoSession": {
         "s1": "Yerinize oturun ve sessizce sayın.",
@@ -792,8 +792,8 @@
       "moreMisses_other": "ve {{count}} tane daha",
       "again": "Tekrar",
       "back": "Ayarları değiştir",
-      "drillMisses_one": "Bu sapmayı çalış",
-      "drillMisses_other": "Bu {{count}} sapmayı çalış",
+      "drillMisses_one": "Bu eli çalış",
+      "drillMisses_other": "Bu {{count}} eli çalış",
       "thisRound": "Bu tur",
       "yourBest": "Rekorunuz",
       "unlocked_one": "{{count}} ödül açıldı",
@@ -1712,15 +1712,15 @@
     },
     "sharp_eye": {
       "name": "Keskin göz",
-      "desc": "Bir turda %80 isabete ulaşın"
+      "desc": "Bir turda %80 isabete ulaşın (en az 10 soru)"
     },
     "precision": {
       "name": "Hassasiyet",
-      "desc": "Bir turda %90 isabete ulaşın"
+      "desc": "Bir turda %90 isabete ulaşın (en az 10 soru)"
     },
     "sniper": {
       "name": "Keskin nişancı",
-      "desc": "Bir turda %95 isabete ulaşın"
+      "desc": "Bir turda %95 isabete ulaşın (en az 10 soru)"
     },
     "perfection": {
       "name": "Kusursuzluk",
@@ -1744,7 +1744,7 @@
     },
     "tc_sharpshooter": {
       "name": "TC nişancısı",
-      "desc": "Bir casino oturumunda %95+ sayım isabeti"
+      "desc": "Bir casino oturumunda %95+ sayım isabeti (en az 5 kontrol)"
     },
     "system_scholar": {
       "name": "Tahmin uzmanı",
@@ -1768,7 +1768,7 @@
     },
     "quick_draw": {
       "name": "Hızlı çekiş",
-      "desc": "Hızlı turda deste tahmininde %90+ isabet"
+      "desc": "Hızlı turda deste tahmininde %90+ isabet (en az 10 soru)"
     },
     "platinum_collector": {
       "name": "Platin koleksiyoncu",
@@ -1892,31 +1892,31 @@
     },
     "casino_passing_grade": {
       "name": "Geçer not",
-      "desc": "Bir casino oturumunda C veya üzeri not alın"
+      "desc": "Bir casino oturumunda C veya üzeri not alın (en az 20 el)"
     },
     "casino_honor_student": {
       "name": "Onur öğrencisi",
-      "desc": "Bir casino oturumunda B veya üzeri not alın"
+      "desc": "Bir casino oturumunda B veya üzeri not alın (en az 20 el)"
     },
     "casino_valedictorian": {
       "name": "Sınıf birincisi",
-      "desc": "Bir casino oturumunda A+ (%95+) alın"
+      "desc": "Bir casino oturumunda A+ (%95+) alın (en az 20 el)"
     },
     "casino_bet_master": {
       "name": "Bahis ustası",
-      "desc": "Bir casino oturumunda %90+ bahis isabeti"
+      "desc": "Bir casino oturumunda %90+ bahis isabeti (en az 20 el)"
     },
     "casino_perfect_play": {
       "name": "Kusursuz oyun",
-      "desc": "Bir casino oturumunda %95+ oyun isabeti"
+      "desc": "Bir casino oturumunda %95+ oyun isabeti (en az 20 el)"
     },
     "casino_eagle_eye": {
       "name": "Kartal gözü",
-      "desc": "Bir casino oturumunda %90+ sayım isabeti"
+      "desc": "Bir casino oturumunda %90+ sayım isabeti (en az 5 kontrol)"
     },
     "casino_triple_threat": {
       "name": "Üçlü tehdit",
-      "desc": "Tek oturumda bahis, oyun VE sayımda %90+"
+      "desc": "Tek oturumda bahis, oyun VE sayımda %90+ (en az 20 el)"
     },
     "casino_in_the_green": {
       "name": "Artıda",
@@ -1952,7 +1952,7 @@
     },
     "casino_pro": {
       "name": "Casino profesyoneli",
-      "desc": "3 casino oturumunda A+ alın"
+      "desc": "3 casino oturumunda A+ alın (en az 20 el)"
     },
     "deviation_ace": {
       "name": "Sapma ası",
@@ -2024,13 +2024,14 @@
     },
     "casino_deans_list": {
       "name": "Onur listesi",
-      "desc": "Bir casino oturumunda A veya üzeri not alın"
+      "desc": "Bir casino oturumunda A veya üzeri not alın (en az 20 el)"
     }
   },
   "awards": {
     "title": "Ödüller",
     "yourTrophies": "Kupalarınız",
     "level": "Seviye",
+    "levelProgress": "Seviye",
     "closest": "Açılmaya en yakın",
     "collection": "Koleksiyon",
     "unlocked": "Açıldı",
@@ -2231,7 +2232,7 @@
     },
     "sharp_eye": {
       "title": "Keskin göz",
-      "desc": "Tek bir turda %80 isabet tutturun"
+      "desc": "Tek bir turda %80 isabet tutturun (en az 10 soru)"
     },
     "winning_streak": {
       "title": "Galibiyet serisi",
@@ -2255,7 +2256,7 @@
     },
     "precision": {
       "title": "Hassasiyet",
-      "desc": "Tek bir turda %90 isabet tutturun"
+      "desc": "Tek bir turda %90 isabet tutturun (en az 10 soru)"
     },
     "centurion": {
       "title": "Yüzbaşı",
@@ -2279,11 +2280,11 @@
     },
     "sniper": {
       "title": "Keskin nişancı",
-      "desc": "Tek bir turda %95 isabet tutturun"
+      "desc": "Tek bir turda %95 isabet tutturun (en az 10 soru)"
     },
     "count_master": {
       "title": "Sayım ustası",
-      "desc": "Bir casino oturumunda %90+ sayım isabeti tutturun"
+      "desc": "Bir casino oturumunda %90+ sayım isabeti tutturun (en az 5 kontrol)"
     },
     "lightning_speed": {
       "title": "Şimşek hızı",
@@ -2612,7 +2613,7 @@
   },
   "meta": {
     "title": "Blackjack antrenörü — Hi-Lo kart sayma ve temel strateji",
-    "description": "Hi-Lo kart saymayı doğru çalışın: süreli alıştırmalar, her temel strateji eli, Illustrious 18, tam casino masası ve zayıf noktalarınızı bulan analizler.",
+    "description": "Blackjack antrenörü, başlaması ücretsiz: temel strateji ve Hi-Lo kart sayma; süreli alıştırmalar, casino masası ve zayıf noktalarınızı bulan analizler.",
     "pages": {
       "learn": {
         "title": "Kart Saymayı Öğrenin — Hi-Lo, True Count, Temel Strateji",

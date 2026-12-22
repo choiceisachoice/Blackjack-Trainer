@@ -103,7 +103,8 @@ describe('the landing hero, for a visitor without an account', () => {
     // Two actions in the hero: the primary one and this.
     const actions = tryLink.parentElement!
     expect(actions.querySelectorAll('a, button')).toHaveLength(2)
-    expect(actions.querySelector('button')).toHaveTextContent('Start free')
+    expect(actions.querySelector('button')).toBeNull()
+    expect(actions.querySelector('a')).toHaveTextContent('Start free')
   })
 
   it('starts the round on this page: the section comes up, the first hand is dealt, nobody is sent anywhere', async () => {

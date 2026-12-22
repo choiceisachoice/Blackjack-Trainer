@@ -1,9 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, ChevronDown, Languages } from 'lucide-react'
-import { LOCALES, LOCALE_NAMES, resolveLocale, localizedPath, publicPathOf, type Locale } from '../../i18n/locales'
+import { LOCALES, LOCALE_NAMES, resolveLocale, localizedPath, publicPathOf, localeFromPath, unprefixedPath, type Locale } from '../../i18n/locales'
 import { setLocale } from '../../i18n'
 import { hardNavigate } from '../../utils/hard-navigate'
+
+/**
+ * The screens where a round can be running: the four drills and the casino
+ * table (their slugs in `MODE_SLUGS`, `hooks/use-mode-url.ts` — spelled out
+ * here because that module brings the app's stores with it, and this control
+ * is in the public header too; the test holds the two together).
+ */
+const ROUND_SCREEN = /^\/app\/(?:speed|flashcards|bet-spread|decks|casino)\/?$/
 
 interface LanguageSwitcherProps {
   className?: string
@@ -76,16 +84,32 @@ export function LanguageSwitcher({ className = '', triggerClassName = '' }: Lang
       `/de/learn` is German, each its own canonical page — so choosing a
       language means going to that page. A full navigation, because the
       router is rooted at the prefix and cannot step outside it. The choice is
-      persisted first, so the page that loads already knows it.
+      persisted first, so the page that loads already knows it. The query and
+      the fragment go along: `/?ref=qr#pricing` is still that after the switch.
 
-      Inside the app there is no such URL, and the language just switches.
+      Inside the app the address has no language of its own (`/app`), and the
+      language just switches — unless the app was entered from a translated
+      page and still carries that page's prefix (`/de/app`, `/de/account`).
+      The prefix decides the language of every page load, so a switch that
+      left it standing was undone by the next reload. There the same full
+      navigation applies, to the same path under the new prefix.
+
+      Except on a screen where a round may be running: a reload ends the
+      drill at the card it is on, and a language is not worth that. There the
+      language switches in place as before and the address is left alone.
     */
-    const publicPath = typeof window === 'undefined' ? null : publicPathOf(window.location.pathname)
-    if (publicPath !== null) {
-      const target = localizedPath(publicPath, locale)
-      if (target !== window.location.pathname.replace(/(.)\/$/, '$1')) {
-        void setLocale(locale).then(() => hardNavigate(target))
-        return
+    if (typeof window !== 'undefined') {
+      const { pathname, search, hash } = window.location
+      const here = pathname.replace(/(.)\/$/, '$1')
+      const publicPath = publicPathOf(pathname)
+      const appPath = publicPath === null && localeFromPath(pathname) ? unprefixedPath(here) : null
+      const path = publicPath ?? (appPath !== null && !ROUND_SCREEN.test(appPath) ? appPath : null)
+      if (path !== null) {
+        const target = localizedPath(path, locale)
+        if (target !== here) {
+          void setLocale(locale).then(() => hardNavigate(target + search + hash))
+          return
+        }
       }
     }
     void setLocale(locale)
