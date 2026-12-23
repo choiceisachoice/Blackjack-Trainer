@@ -64,14 +64,15 @@ export function turnOptions(state: TurnState, rules: TurnRules, bankroll: number
  * stood by their own sequence; standing those a second time used to move on
  * twice, dealing the next hand twice or playing the bots and the dealer
  * again. The stand is not graded (`handleAction` knows a 21 is not a
- * decision).
+ * decision). It waits while the table is paused.
  *
  * @param state - The table as the game loop shows it
  * @param handleAction - The game loop's action
  */
-export function useAutoStand(state: TurnState, handleAction: (action: Action) => void): void {
-  const { gameStep, humanHands, humanHandInfo, activeHandIndex, handDoubled } = state
+export function useAutoStand(state: TurnState & Pick<VisibleState, 'isPaused'>, handleAction: (action: Action) => void): void {
+  const { gameStep, humanHands, humanHandInfo, activeHandIndex, handDoubled, isPaused } = state
   useEffect(() => {
+    if (isPaused) return
     if (gameStep !== 'human_playing') return
     const cards = humanHands[activeHandIndex] ?? []
     if (cards.length < 2) return
@@ -82,5 +83,5 @@ export function useAutoStand(state: TurnState, handleAction: (action: Action) =>
       const t = setTimeout(() => handleAction(Action.Stand), 500)
       return () => clearTimeout(t)
     }
-  }, [gameStep, humanHands, humanHandInfo, activeHandIndex, handDoubled, handleAction])
+  }, [gameStep, humanHands, humanHandInfo, activeHandIndex, handDoubled, isPaused, handleAction])
 }

@@ -41,6 +41,7 @@ import { wantsReview } from './hand-review-model'
 import { MAX_PLAYER_HANDS } from '../../engine/casino-session/types'
 import { buildSplitReplay } from './split-replay'
 import { sessionLimitReached, type SessionLimit } from './session-limit'
+import { PausableTimers } from './pausable-timers'
 import { useStepAnimation, type AnimStep } from './useStepAnimation'
 import { clearLiveSession, isRecorded, saveLiveSession, type SavedLiveSession } from '../../services/casino-live-session'
 import { getLocalOwner } from '../../services/storage/local-owner'
@@ -281,8 +282,8 @@ export function useGameLoop(
   /** The answers given so far while insurance is asked hand by hand. */
   const insuranceTakenRef = useRef<boolean[]>([])
   const insuranceBoxRef = useRef(-1)
-  /** All pending gameplay timeouts, cleared together on unmount. */
-  const pendingTimeouts = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
+  /** Every gameplay delay: held together by a pause, cleared together on unmount. */
+  const [timers] = useState(() => new PausableTimers())
   /** Pause bookkeeping so the session clock excludes paused time. */
   const isPausedRef = useRef(false)
   const pauseStartRef = useRef(0)
@@ -309,25 +310,26 @@ export function useGameLoop(
   const prevDealerCardCount = useRef(0)
 
   // Step animation
-  const animation = useStepAnimation()
+  const animation = useStepAnimation(timers)
 
   /**
-   * setTimeout that registers itself so the unmount cleanup can cancel it.
+   * setTimeout that the unmount cleanup can cancel and a pause can hold.
    * Every gameplay delay goes through this — a stray timeout firing against a
    * dead component would draw cards / setState after the session is gone.
    */
   const schedule = useCallback((fn: () => void, ms: number): void => {
-    const id = setTimeout(() => {
-      pendingTimeouts.current.delete(id)
-      fn()
-    }, ms)
-    pendingTimeouts.current.add(id)
-  }, [])
+    timers.set(fn, ms)
+  }, [timers])
 
   // ─── State ─────────────────────────────────────────
 
   const [gameStep, setGameStep] = useState<GameStep>('betting')
   const [isPaused, setIsPaused] = useState(false)
+  /** Pause holds the deal, the bots and the dealer where they are, not only the clocks. */
+  const setPaused = useCallback((paused: boolean) => {
+    timers.setPaused(paused)
+    setIsPaused(paused)
+  }, [timers])
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   /** The player chose to play on past the target: no target for the rest of the session. */
   const [keptPlaying, setKeptPlaying] = useState(false)
@@ -648,12 +650,11 @@ export function useGameLoop(
     if (!saved && isRecorded(liveId)) {
       endedRef.current = true
       if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null }
-      pendingTimeouts.current.forEach(clearTimeout)
-      pendingTimeouts.current.clear()
+      timers.clear()
       animation.clear()
       setClosedElsewhere(true)
     }
-  }, [liveId, config, stillOurs, animation])
+  }, [liveId, config, stillOurs, animation, timers])
 
   const initSession = useCallback(() => {
     // A table that was picked up again is put back exactly as it was saved;
@@ -781,11 +782,9 @@ export function useGameLoop(
   // gameplay timeout so none fire against a dead component, and flush a session
   // that was played but never ended — otherwise those hands are silently lost.
   useEffect(() => {
-    const timeouts = pendingTimeouts.current
     return () => {
       if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null }
-      timeouts.forEach(clearTimeout)
-      timeouts.clear()
+      timers.clear()
       const engine = engineRef.current
       // A guest table hands nothing on: there is nobody to hand it to.
       if (guest) return
@@ -817,7 +816,7 @@ export function useGameLoop(
         useLiveSessionStore.getState().refreshSaved()
       }
     }
-  }, [onSessionEnd, liveId, stillOurs, guest])
+  }, [onSessionEnd, liveId, stillOurs, guest, timers])
 
   /**
    * A sign-out ends the table first, while the statistics still have an owner.
@@ -834,15 +833,14 @@ export function useGameLoop(
       if (!engine || endedRef.current) return
       endedRef.current = true
       if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null }
-      pendingTimeouts.current.forEach(clearTimeout)
-      pendingTimeouts.current.clear()
+      timers.clear()
       closeOpenHand(engine)
       recordCasinoSession(
         engine.calculateSessionResult(startTimeRef.current, sessionEndTime()),
         { liveId: liveId ?? null },
       )
     })
-  }, [liveId, guest])
+  }, [liveId, guest, timers])
 
   // ─── Settlement ────────────────────────────────────
 
@@ -2325,7 +2323,7 @@ export function useGameLoop(
     openBoxAt,
     setRcInput,
     setTcInput,
-    setPaused: setIsPaused,
+    setPaused,
     quitSession: endSession,
     discardSession,
     keepPlaying: () => { keptPlayingRef.current = true; setKeptPlaying(true); persist() },

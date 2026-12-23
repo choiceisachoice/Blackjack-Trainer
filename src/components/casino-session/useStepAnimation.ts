@@ -1,4 +1,5 @@
 import { useRef, useCallback, useEffect } from 'react'
+import type { PausableTimers } from './pausable-timers'
 import { useAppStore, DEALING_SPEED_MULTIPLIER } from '../../store/app-store'
 
 export interface AnimStep {
@@ -9,17 +10,20 @@ export interface AnimStep {
 /**
  * Pure setTimeout-based animation sequencer. Immune to React re-render interference.
  *
+ * Its delays run on the table's timers, so a pause holds the sequence between
+ * two steps.
+ *
  * Usage:
- *   const anim = useStepAnimation()
+ *   const anim = useStepAnimation(timers)
  *   anim.run([
  *     { execute: () => setFoo(1), delayMs: 400 },
  *     { execute: () => setFoo(2), delayMs: 400 },
  *   ], () => console.log('done'))
  */
-export function useStepAnimation() {
+export function useStepAnimation(timers: PausableTimers) {
   const stepsRef = useRef<AnimStep[]>([])
   const indexRef = useRef(0)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancelRef = useRef<(() => void) | null>(null)
   const animatingRef = useRef(false)
   const onCompleteRef = useRef<(() => void) | null>(null)
 
@@ -32,10 +36,8 @@ export function useStepAnimation() {
   }, [dealingSpeed])
 
   const clearTimer = useCallback(() => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
+    cancelRef.current?.()
+    cancelRef.current = null
   }, [])
 
   const executeNext = useCallback(() => {
@@ -57,14 +59,14 @@ export function useStepAnimation() {
     if (step.delayMs <= 0) {
       // Self-recursion for zero-delay steps. Flagged because the callback names
       // the const it is being assigned to, but by the time it can run, the
-      // binding holds this very (memoised, [] deps) function — the recursion
+      // binding holds this very (memoised, stable deps) function — the recursion
       // resolves correctly on every render.
       // eslint-disable-next-line react-hooks/immutability -- deliberate self-recursion
       executeNext()
     } else {
-      timerRef.current = setTimeout(executeNext, step.delayMs * speedMultiplierRef.current)
+      cancelRef.current = timers.set(executeNext, step.delayMs * speedMultiplierRef.current)
     }
-  }, [])
+  }, [timers])
 
   const run = useCallback((steps: AnimStep[], onComplete?: () => void) => {
     clearTimer()

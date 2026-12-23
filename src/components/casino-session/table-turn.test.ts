@@ -9,7 +9,7 @@ const c = (rank: Rank, suit: Suit = Suit.Spades): Card => ({ rank, suit })
 const RULES = { maxSplitHands: 4, doubleAfterSplit: true, surrenderAllowed: true }
 
 function turn(hands: Card[][], over: {
-  info?: HandInfo[]; active?: number; doubled?: number[]; surrendered?: number[]; bet?: number; step?: 'human_playing' | 'settlement'
+  info?: HandInfo[]; active?: number; paused?: boolean; doubled?: number[]; surrendered?: number[]; bet?: number; step?: 'human_playing' | 'settlement'
 } = {}) {
   return {
     gameStep: over.step ?? 'human_playing' as const,
@@ -19,6 +19,7 @@ function turn(hands: Card[][], over: {
     currentBet: over.bet ?? 100,
     surrenderedHands: new Set(over.surrendered ?? []),
     handDoubled: new Set(over.doubled ?? []),
+    isPaused: over.paused ?? false,
   }
 }
 
@@ -79,6 +80,19 @@ describe('useAutoStand', () => {
     expect(act).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
     expect(act).toHaveBeenCalledWith(Action.Stand)
+  })
+
+  it('waits while the table is paused, and stands once it goes on', () => {
+    vi.useFakeTimers()
+    const act = vi.fn()
+    const hand = [[c(Rank.Seven), c(Rank.Four), c(Rank.King)]]
+    const paused = turn(hand, { paused: true })
+    const { rerender } = renderHook(({ state }) => useAutoStand(state, act), { initialProps: { state: paused } })
+    vi.advanceTimersByTime(60_000)
+    expect(act).not.toHaveBeenCalled()
+    rerender({ state: { ...paused, isPaused: false } })
+    vi.advanceTimersByTime(500)
+    expect(act).toHaveBeenCalledTimes(1)
   })
 
   it('leaves a doubled hand, a split ace and a hand that is not 21 alone', () => {
