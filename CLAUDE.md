@@ -417,6 +417,23 @@ player's own hand (one box only; up to 1.35x), and the other players are drawn
 at 0.72 at most. `deal-origin.ts` is told the same zoom, or the cards would
 start their flight beside the shoe.
 
+On a phone held sideways ("Bots are playing…") the status line stands beside
+the felt (`short:`), not on it, where the middle seats' cards covered it.
+
+## Small rules from the check of 23 Dec 2026
+
+- **Every page has one `<main>`**; a new page frame outside `PublicShell` and
+  `TrainerApp` needs its own.
+- **The nav bar judges its room by the widest menu label** (`besideTabs` in
+  `NavBar.tsx`). Judged by the current one, tabs and menu alternated forever.
+- **Finished stages are paid only once the account's data is here**
+  (`use-learner-sync.ts`), or a new device pays them again.
+- **A failed subscription load is asked again** (`failed` in the entitlement
+  store, `installReconnectSync`): on `online`, on return to the tab, and after
+  15 s with back-off. Until the answer it still counts as free, on purpose.
+- **Signing in returns to `/account#withdraw`** as well as to `/app/...`: the
+  Terms link there.
+
 ## Dev-only screens
 
 Routes that exist only under `import.meta.env.DEV` and never reach a production

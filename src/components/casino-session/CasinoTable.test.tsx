@@ -114,6 +114,16 @@ describe('the table fits its box', () => {
     expect(screen.getByTestId('casino-table').className).toContain('overflow-hidden')
   })
 
+  it('leaves the status line to the caller on a sideways phone, where cards cover it', () => {
+    withBox(540, 320)
+    render(<CasinoTable {...props} gameStep="bot_playing" statusUnderFelt />)
+    expect(screen.getByTestId('table-status').firstElementChild?.className).toContain('short:hidden')
+    cleanup()
+    // Without somebody to say it elsewhere it stays on the felt.
+    render(<CasinoTable {...props} gameStep="bot_playing" />)
+    expect(screen.getByTestId('table-status').firstElementChild?.className).not.toContain('short:hidden')
+  })
+
   it('gives the scaled scene a box of the size it is drawn at', () => {
     // A transformed element keeps its unscaled layout size; left in the flow
     // it made the wrapper scroll sideways on a phone.

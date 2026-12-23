@@ -15,6 +15,11 @@ import { parseDayKey, shiftDayKey, todayKey, weekStartKey } from '../services/da
 import type { TrainingMode, TrainingSessionResult } from '../services/stats-types'
 
 const proState = { isPro: true }
+const accountState = { awaiting: false }
+vi.mock('./use-plan-state', async importOriginal => ({
+  ...(await importOriginal<typeof import('./use-plan-state')>()),
+  useAwaitingAccount: () => accountState.awaiting,
+}))
 vi.mock('../store/entitlement-store', async importOriginal => ({
   ...(await importOriginal<typeof import('../store/entitlement-store')>()),
   useIsPro: () => proState.isPro,
@@ -59,6 +64,7 @@ function finishing(id: StageId, mode: TrainingMode, accuracy: number): TrainingS
 beforeEach(() => {
   localStorage.clear()
   proState.isPro = true
+  accountState.awaiting = false
   useStatsStore.setState({ sessions: [], lifetimeStats: null, loadStats: vi.fn() })
 })
 
@@ -121,6 +127,23 @@ describe('useLearnerSync', () => {
       { stage: expect.stringContaining('Hi-Lo') },
     )
     expect(getClaimedStages()).toContain('hi-lo')
+  })
+
+  it('waits for the account before paying: a new device does not know what is already paid', () => {
+    const addXP = vi.fn()
+    useLevelStore.setState({ addChallengeXP: addXP })
+    localStorage.setItem('bjt_placement', 'hi-lo')
+    useStatsStore.setState({ sessions: finishing('hi-lo', 'speedDrill', 0.95) })
+    accountState.awaiting = true
+
+    const { rerender } = renderHook(() => useLearnerSync())
+    expect(addXP).not.toHaveBeenCalled()
+    expect(getClaimedStages()).not.toContain('hi-lo')
+
+    // Nothing in the account either: now it is paid.
+    accountState.awaiting = false
+    rerender()
+    expect(addXP).toHaveBeenCalledTimes(1)
   })
 
   it('pays nothing when no stage is finished', () => {

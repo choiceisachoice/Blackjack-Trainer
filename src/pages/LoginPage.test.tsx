@@ -9,7 +9,8 @@ import { LoginPage } from './LoginPage'
  * is exactly the decision under test.
  */
 function Where() {
-  return <span data-testid="where">{useLocation().pathname}</span>
+  const { pathname, hash } = useLocation()
+  return <span data-testid="where">{pathname + hash}</span>
 }
 
 function arrive(state: unknown) {
@@ -37,8 +38,16 @@ describe('after signing in', () => {
     expect(arrive(null)).toBe('/app')
   })
 
+  it('returns to the account page, and to the withdrawal form on it', () => {
+    // The Terms link to the form; a customer who has to sign in first used to
+    // land on the home screen instead.
+    expect(arrive({ from: '/account' })).toBe('/account')
+    cleanup()
+    expect(arrive({ from: '/account#withdraw' })).toBe('/account#withdraw')
+  })
+
   it('never follows a target outside the app', () => {
-    for (const from of ['https://evil.example/', '//evil.example', '/account', '/app/../admin', 42]) {
+    for (const from of ['https://evil.example/', '//evil.example', '/account/../admin', '/account#access_token=x', '/admin/analytics', '/app/../admin', 42]) {
       cleanup()
       expect(arrive({ from }), String(from)).toBe('/app')
     }

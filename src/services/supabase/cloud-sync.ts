@@ -311,14 +311,39 @@ export function installReconnectSync(): () => void {
     )
   }
 
+  // A subscription that could not be read is shown as none. Asked again on the
+  // same occasions as the uploads, so one dropped request does not leave a
+  // paying customer in front of locks until they think of reloading.
+  let entitlementDelay = UPLOAD_RETRY_MIN_MS
+  let entitlementTimer: ReturnType<typeof setTimeout> | null = null
+  const askEntitlement = () => {
+    if (signedIn() && online() && useEntitlementStore.getState().failed) {
+      void useEntitlementStore.getState().loadEntitlement()
+    }
+  }
+  const unsubscribeEntitlement = useEntitlementStore.subscribe(state => {
+    if (!state.failed) {
+      entitlementDelay = UPLOAD_RETRY_MIN_MS
+      if (entitlementTimer) { clearTimeout(entitlementTimer); entitlementTimer = null }
+      return
+    }
+    if (entitlementTimer) return
+    entitlementTimer = setTimeout(() => {
+      entitlementTimer = null
+      entitlementDelay = Math.min(entitlementDelay * 2, UPLOAD_RETRY_MAX_MS)
+      askEntitlement()
+    }, entitlementDelay)
+  })
+
   const onOnline = () => {
     if (!signedIn()) return
+    askEntitlement()
     // Progress written while offline (a stage claim, a plan answer) has no
     // session attached; one cheap update sends it either way.
     if (getPendingSessionIds().length === 0) pushProfileScalars()
     upload()
   }
-  const onVisible = () => { if (document.visibilityState === 'visible') upload() }
+  const onVisible = () => { if (document.visibilityState === 'visible') { askEntitlement(); upload() } }
 
   const unsubscribe = subscribePendingSessions(() => {
     if (!getPendingSnapshot().failed) {
@@ -340,7 +365,9 @@ export function installReconnectSync(): () => void {
     window.removeEventListener('online', onOnline)
     document.removeEventListener('visibilitychange', onVisible)
     unsubscribe()
+    unsubscribeEntitlement()
     if (retryTimer) clearTimeout(retryTimer)
+    if (entitlementTimer) clearTimeout(entitlementTimer)
   }
 }
 

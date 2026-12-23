@@ -55,7 +55,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   return (
     <div className="app-canvas min-h-screen text-content">
       <PublicHeader minimal />
-      <div className="max-w-3xl mx-auto px-6 py-12 md:py-16">
+      <main className="max-w-3xl mx-auto px-6 py-12 md:py-16">
         <Link to="/" className="inline-flex items-center gap-2 min-h-10 text-sm text-content/60 hover:text-content">
           <ArrowLeft size={16} /> {t('common.backToHome')}
         </Link>
@@ -143,7 +143,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           <span className="ml-auto text-content/40">{t('legal.updated', { date: updated })}</span>
           <SocialLinks className="basis-full mt-3" />
         </footer>
-      </div>
+      </main>
     </div>
   )
 }

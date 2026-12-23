@@ -212,7 +212,7 @@ export function AccountPage() {
 
   return (
     <div className="app-canvas min-h-screen text-content">
-      <div className="max-w-4xl mx-auto px-6 py-14">
+      <main className="max-w-4xl mx-auto px-6 py-14">
         <Link to="/app" className={`inline-flex items-center gap-2 text-sm text-content/60 hover:text-content ${TEXT_HIT}`}>
           <ArrowLeft size={16} /> {t('account.backToApp')}
         </Link>
@@ -320,7 +320,7 @@ export function AccountPage() {
           <Link to="/terms" className="inline-flex items-center min-h-10 hover:text-content">{t('contact.terms')}</Link>
           <Link to="/privacy" className="inline-flex items-center min-h-10 hover:text-content">{t('contact.privacy')}</Link>
         </footer>
-      </div>
+      </main>
 
       {/* Mounted here because `/account` is its own route, outside the app
           shell that hosts this everywhere else. Without it the paywall has

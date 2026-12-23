@@ -38,7 +38,7 @@ export function ReminderOffPage() {
   return (
     <div className="app-canvas min-h-[100dvh] flex flex-col" style={{ paddingBottom: 'var(--cookie-bar, 0px)' }}>
       <PublicHeader minimal sticky={false} />
-      <div className="flex-1 flex items-center justify-center p-4">
+      <main className="flex-1 flex items-center justify-center p-4">
         <div className="surface w-full max-w-sm p-7 text-center" data-testid="reminder-off">
           <span className="grid place-items-center w-12 h-12 mx-auto rounded-xl text-gold bg-gold/10 border border-gold/20 mb-3">
             <BellOff size={22} aria-hidden />
@@ -66,7 +66,7 @@ export function ReminderOffPage() {
             </Link>
           )}
         </div>
-      </div>
+      </main>
     </div>
   )
 }

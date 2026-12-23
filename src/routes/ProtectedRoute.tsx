@@ -21,8 +21,9 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   // the single most common load in the product, so it gets the outline of the
   // screen they are about to see rather than a spinner in front of it.
   if (status === 'loading') return <AppSkeleton label={t('common.signingIn')} />
-  // The address comes along, so signing in lands on the screen that was asked for.
-  if (status === 'signedOut') return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  // The address comes along, so signing in lands on the screen that was asked
+  // for — with its fragment: `/account#withdraw` is the withdrawal form.
+  if (status === 'signedOut') return <Navigate to="/login" replace state={{ from: location.pathname + location.hash }} />
 
   return <>{children}</>
 }

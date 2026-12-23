@@ -183,16 +183,22 @@ export function NavBar() {
     const right = rightRef.current
     const brand = brandRef.current
     if (!bar || !tabs || !menu || !right || !brand) return
+    // How wide the menu button is while the tabs are shown. Beside them it
+    // carries the current tool's name ("Auszeichnungen"), without them "Menü":
+    // judged by the narrow one the tabs fitted, came back, made the button
+    // wide and no longer fitted — on a phone held sideways the bar jumped
+    // between the two without end.
+    let besideTabs = 0
     const measure = () => {
+      if (tabs.dataset.fits === 'true') besideTabs = menu.offsetWidth
       const style = getComputedStyle(bar)
       const gap = parseFloat(style.columnGap) || 0
       const inner = bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
       // Brand, tabs, menu button, spacer, right cluster: four gaps.
-      const room = inner - brand.offsetWidth - menu.offsetWidth - right.offsetWidth - gap * 4
+      const room = inner - brand.offsetWidth - Math.max(menu.offsetWidth, besideTabs) - right.offsetWidth - gap * 4
       const needed = tabs.scrollWidth
       // A little slack before the tabs come back, so a width at the very
-      // edge does not flip between the two states (the button's own label,
-      // and so its width, differs between them).
+      // edge does not flip between the two states.
       setTabsFit(fit => needed + (fit ? 0 : 24) <= room)
     }
     measure()

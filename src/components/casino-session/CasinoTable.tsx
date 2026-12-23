@@ -381,7 +381,9 @@ export function CasinoTable({
           </div>
           <div className="h-6 shrink-0 flex items-center justify-center pointer-events-none" aria-live="polite" data-testid="table-status">
             {centerMessage && !(stacked && statusUnderFelt) && (
-              <span className={`text-sm italic ${gameStep === 'insurance' ? 'text-gold font-semibold' : 'text-white/50'}`}>
+              // On a phone held sideways the caller says it beside the felt:
+              // here the line ran under the cards of the middle seats.
+              <span className={`text-sm italic ${statusUnderFelt ? 'short:hidden' : ''} ${gameStep === 'insurance' ? 'text-gold font-semibold' : 'text-white/50'}`}>
                 {centerMessage}
               </span>
             )}

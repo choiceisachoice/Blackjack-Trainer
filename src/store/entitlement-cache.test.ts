@@ -105,6 +105,12 @@ describe('the server’s answer', () => {
     const state = useEntitlementStore.getState()
     expect(selectIsPro(state)).toBe(false)
     expect(state.loaded).toBe(true)
+    // Marked for another try, and cleared by the answer.
+    expect(state.failed).toBe(true)
+    profile = { data: { subscription_status: 'active', current_period_end: new Date(NEXT_YEAR).toISOString(), cancel_at_period_end: false }, error: null }
+    await useEntitlementStore.getState().loadEntitlement()
+    expect(selectIsPro(useEntitlementStore.getState())).toBe(true)
+    expect(useEntitlementStore.getState().failed).toBe(false)
   })
 
   it('forgets the hint when nobody is signed in, and on reset', async () => {

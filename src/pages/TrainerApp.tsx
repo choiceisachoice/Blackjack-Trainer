@@ -185,7 +185,7 @@ export function TrainerApp() {
       {/* The `:has` rule: while a casino table is running its own status bar
           carries the way back (see `CasinoSessionGame`), and the 44px row for it
           is given to the felt instead. */}
-      <div ref={scrollerRef} className={`flex-1 min-h-0 flex flex-col [&:has([data-testid=session-hud])>[data-testid=back-to-menu-bar]]:hidden ${scrollable ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+      <main ref={scrollerRef} className={`flex-1 min-h-0 flex flex-col [&:has([data-testid=session-hud])>[data-testid=back-to-menu-bar]]:hidden ${scrollable ? 'overflow-y-auto' : 'overflow-hidden'}`}>
         {/* Every screen but the menu gets the arrow back to it — the Casino
             Session included, above the felt. It was left out at first because
             its HUD has an exit of its own; the first person to use the app
@@ -239,7 +239,7 @@ export function TrainerApp() {
           </>
         )}
         </ErrorBoundary>
-      </div>
+      </main>
       {/* Outside the keyed ErrorBoundary on purpose: the dialog asks about the
           mode you are leaving, and a boundary keyed on `currentMode` would tear
           it down at the exact moment it is needed. */}

@@ -55,10 +55,14 @@ export function useLearnerSync(): void {
 
     // Pay out any stage finished since the last run. Mark each claimed only
     // after the XP has actually been added, so a failure re-tries rather than
-    // silently swallowing the reward.
-    for (const award of pendingStageAwards(deriveCurriculum(sessions, getReadStages(), isPro))) {
-      addXP(award.xp, 'plan.stageComplete', { stage: t(award.titleKey) })
-      markStageClaimed(award.stage)
+    // silently swallowing the reward. Not before the account's own data is
+    // here: on a new device the sessions can be back while the list of paid
+    // stages is not, and every finished stage would be paid a second time.
+    if (!awaitingAccount) {
+      for (const award of pendingStageAwards(deriveCurriculum(sessions, getReadStages(), isPro))) {
+        addXP(award.xp, 'plan.stageComplete', { stage: t(award.titleKey) })
+        markStageClaimed(award.stage)
+      }
     }
 
     // A kept week, and weeks kept in a row. Paid here for the same reason as

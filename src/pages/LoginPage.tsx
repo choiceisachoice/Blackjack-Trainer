@@ -7,6 +7,9 @@ import { useAuthStore, isSupabaseConfigured } from '../store/auth-store'
 import { usePageMeta } from '../hooks/use-page-meta'
 import { PublicHeader } from '../components/common/PublicHeader'
 
+/** What may be returned to after signing in: a screen of the app, or a place on the account page. */
+const RETURN_TO = /^(\/app(\/[a-z-]*)?|\/account(#[a-z-]+)?)$/
+
 /**
  * The `/login` route. Redirects into the app once signed in (or when there's no
  * backend, where auth is moot); otherwise shows the login/register form.
@@ -27,9 +30,10 @@ export function LoginPage() {
   // Where the visitor was going. Since every screen has its own address, a
   // link from a video to `/app/casino` meets this page first when signed out;
   // after signing in it should arrive at the casino, not at the home screen.
+  // The same goes for the withdrawal link in the Terms (`/account#withdraw`).
   // Only ever a path inside the app — never a URL someone could hand us.
   const from = (state as { from?: unknown } | null)?.from
-  const target = typeof from === 'string' && /^\/app(\/[a-z-]*)?$/.test(from) ? from : '/app'
+  const target = typeof from === 'string' && RETURN_TO.test(from) ? from : '/app'
 
   // A link that says "create an account" — every "Start free", every "Go
   // Pro" for someone signed out, the end of the trial round — opens the form

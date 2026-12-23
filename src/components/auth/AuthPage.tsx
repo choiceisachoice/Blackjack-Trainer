@@ -122,7 +122,7 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
   }
 
   return (
-    <div className="relative flex-1 flex items-center justify-center p-4">
+    <main className="relative flex-1 flex items-center justify-center p-4">
       <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-14">
       {aside}
       <div className="surface w-full max-w-sm p-7 [@media(max-height:800px)]:p-6">
@@ -287,7 +287,7 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
         </form>
       </div>
       </div>
-    </div>
+    </main>
   )
 }
 

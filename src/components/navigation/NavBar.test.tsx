@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { NavBar } from './NavBar'
 import { useAppStore } from '../../store/app-store'
@@ -36,6 +36,32 @@ beforeEach(() => {
 
 const TRAIN_IDS = ITEM_TESTIDS.slice(0, 5)
 const TOOL_IDS = ITEM_TESTIDS.slice(5)
+
+describe('the tabs on a width where only the short menu label leaves room', () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+  it('settle on the menu instead of coming and going', () => {
+    // A phone held sideways, on Awards, in German: numbers from the browser.
+    let resized = () => {}
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(cb: () => void) { resized = cb }
+      observe() {}
+      disconnect() {}
+    })
+    const tabsShown = () => screen.getByTestId('nav-tabs').dataset.fits === 'true'
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(844)
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(560)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      if (this.contains(screen.queryByTestId('nav-more')) && this.className.includes('order-2')) return tabsShown() ? 172 : 90
+      return this.className.includes('order-5') ? 125 : 32
+    })
+    renderNav()
+
+    const seen: boolean[] = []
+    for (let i = 0; i < 6; i++) { act(() => resized()); seen.push(tabsShown()) }
+    expect(seen).toEqual([false, false, false, false, false, false])
+  })
+})
 
 describe('the nav bar', () => {
   it('shows the five training modes in the bar, by name', () => {

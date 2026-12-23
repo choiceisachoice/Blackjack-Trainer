@@ -558,6 +558,7 @@ export function LandingPage() {
             <a href="#pricing" onClick={toSection} className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.pricing')}</a>
             <Link to="/learn" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.learn')}</Link>
             <Link to="/strategy-chart" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.strategyChart')}</Link>
+            <Link to="/card-counting-practice" className="inline-flex items-center min-h-10 hover:text-content" data-testid="footer-practice">{t('tools.links.practice')}</Link>
             <Link to="/true-count-calculator" className="inline-flex items-center min-h-10 hover:text-content" data-testid="footer-calculator">{t('tools.links.calculator')}</Link>
             <Link to="/login" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.nav.signIn')}</Link>
             <Link to="/terms" className="inline-flex items-center min-h-10 hover:text-content">{t('landing.footer.terms')}</Link>

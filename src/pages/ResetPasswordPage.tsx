@@ -192,7 +192,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-canvas min-h-[100dvh] flex flex-col" style={{ paddingBottom: 'var(--cookie-bar, 0px)' }}>
       <PublicHeader minimal sticky={false} />
-      <div className="flex-1 flex items-center justify-center p-4">{children}</div>
+      <main className="flex-1 flex items-center justify-center p-4">{children}</main>
     </div>
   )
 }

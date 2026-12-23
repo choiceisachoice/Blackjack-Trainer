@@ -153,7 +153,7 @@ export function TrackerIntro({ testId, icon: Icon, kicker, title, body, points, 
 
           <div className="h-28 md:h-32 [@media(min-height:860px)]:md:h-44 -mx-1" aria-hidden>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 6 }}>
+              <AreaChart accessibilityLayer={false} data={data} margin={{ top: 6, right: 6, bottom: 0, left: 6 }}>
                 <defs>
                   <linearGradient id={`${testId}-intro-fill`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={stroke} stopOpacity={0.22} />

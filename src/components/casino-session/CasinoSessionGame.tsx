@@ -831,11 +831,11 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
 
         {/* Dealing / Bot / Dealer animation (no controls needed) */}
         {(state.gameStep === 'dealing' || state.gameStep === 'bot_playing' || state.gameStep === 'dealer_playing') && (
-          // On an upright phone the status line is said here, where nothing
-          // else is while the others play; on the felt it lay on their cards.
+          // On a phone, upright or sideways, the status line is said here, where
+          // nothing else is while the others play; on the felt it lay on their cards.
           // The media query is the table's own rule for its upright layout.
           <div className="h-10 flex items-center justify-center" aria-live="polite" data-testid="status-under-felt">
-            <span className={`hidden ${STACKED_STATUS_CLASS} text-sm italic text-content/60`}>
+            <span className={`hidden short:inline ${STACKED_STATUS_CLASS} text-sm italic text-content/60`}>
               {state.gameStep === 'bot_playing' ? t('casino.table.botsPlaying')
                 : state.gameStep === 'dealer_playing' ? t('casino.table.dealerPlaying') : null}
             </span>

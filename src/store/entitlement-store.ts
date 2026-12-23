@@ -23,6 +23,8 @@ export interface EntitlementState {
   cancelAtPeriodEnd: boolean
   /** Whether the entitlement has been loaded from the cloud at least once. */
   loaded: boolean
+  /** The last load failed: what is shown is the fallback, and worth asking again. */
+  failed?: boolean
 }
 
 export interface EntitlementActions {
@@ -122,7 +124,7 @@ export const useEntitlementStore = create<EntitlementStore>((set, get) => ({
     try {
       const { data: sessionData } = await supabase.auth.getSession()
       const userId = sessionData.session?.user.id
-      if (!userId) { writeCache(null); set({ ...DEFAULT, loaded: true }); return }
+      if (!userId) { writeCache(null); set({ ...DEFAULT, loaded: true, failed: false }); return }
 
       const { data, error } = await supabase
         .from('profiles')
@@ -139,13 +141,15 @@ export const useEntitlementStore = create<EntitlementStore>((set, get) => ({
         cancelAtPeriodEnd: data?.cancel_at_period_end === true,
       }
       writeCache({ userId, ...fresh })
-      set({ ...fresh, loaded: true })
+      set({ ...fresh, loaded: true, failed: false })
     } catch (e) {
       console.error('failed to load entitlement', e)
       // Free, as before the cache existed: an unanswered question is not a
       // yes. The cached hint is left in place for the next load — one failed
       // request should not also cost the correct first paint afterwards.
-      set({ ...DEFAULT, loaded: true })
+      // `failed` has the reconnect sync ask again (`cloud-sync.ts`), or a
+      // paying customer stayed locked out until they reloaded.
+      set({ ...DEFAULT, loaded: true, failed: true })
     }
   },
 
@@ -162,7 +166,7 @@ export const useEntitlementStore = create<EntitlementStore>((set, get) => ({
 
   reset() {
     writeCache(null)
-    set({ ...DEFAULT })
+    set({ ...DEFAULT, failed: false })
   },
 }))
 

@@ -416,7 +416,7 @@ export function StrategyChart({
               {/* The title and the hand column stay put while the dealer
                   columns scroll under them: scrolled to the right, a row of
                   colours without its hand is not a chart. */}
-              <caption className="block sticky left-0 w-max text-left mb-2">
+              <caption role="caption" className="block sticky left-0 w-max text-left mb-2">
                 <SectionHeading className="text-sm font-semibold text-gold">{section.title}</SectionHeading>
                 <span className="sr-only">{t('chartPage.captionHint')}</span>
               </caption>
