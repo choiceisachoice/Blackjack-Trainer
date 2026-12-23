@@ -209,6 +209,27 @@ describe('AchievementEngine', () => {
     expect(unlocked.some(a => a.id === 'lightning_fast')).toBe(true)
   })
 
+  it('adds up single rounds at speed: "Faster" ends the session after each one', () => {
+    let n = 0
+    const round = (exact: boolean, speedMs: number) => makeSession({
+      id: `r${++n}`,
+      timestamp: new Date(Date.UTC(2026, 11, 1, 10, n)).toISOString(),
+      mode: 'speedDrill', totalQuestions: 1, correctAnswers: exact ? 1 : 0, accuracy: exact ? 1 : 0,
+      details: { type: 'speedDrill', cardsPerRound: 10, speedMs, rcErrors: [exact ? 0 : 1] },
+    })
+    const ids = (all: ReturnType<typeof round>[]) =>
+      new AchievementEngine().checkAfterSession(all[all.length - 1], makeStats(), 0, all).map(a => a.id)
+    const climb = [round(true, 1000), round(true, 750), round(true, 500)]
+    expect(ids(climb.slice(0, 2))).not.toContain('quick_counter')
+    expect(ids(climb)).toContain('quick_counter')
+    // Only one of the three was at Fast.
+    expect(ids(climb)).not.toContain('lightning_fast')
+    // Three at Fast, with a miss among them, is not 80 %.
+    expect(ids([round(true, 500), round(false, 500), round(true, 500)])).not.toContain('lightning_fast')
+    localStorage.clear()
+    expect(ids([round(true, 500), round(true, 500), round(true, 300)])).toContain('lightning_fast')
+  })
+
   it('time achievement checks total practice minutes', () => {
     const session = makeSession()
 

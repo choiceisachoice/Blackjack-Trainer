@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { acceptUrlSession, hasStoredSession } from './url-session'
 
 /**
  * Supabase client for auth and cloud sync.
@@ -23,7 +24,8 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
+        // A link may sign in a signed-out visitor, never replace who is here.
+        detectSessionInUrl: (address, params) => acceptUrlSession(address, params, hasStoredSession()),
       },
     })
   : null

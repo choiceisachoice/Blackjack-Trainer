@@ -397,6 +397,26 @@ running one is whichever is further along. No migration. Known limit, shared
 with all XP: the level merges by max, so XP earned at the same time on two
 devices does not add up.
 
+## Sign-in and password rules (23 Dec 2026)
+
+- **A link never replaces who is signed in.** `services/supabase/url-session.ts`
+  decides whether tokens in an address are used: only by a signed-out browser,
+  or on `/reset-password`.
+- **A password reset leaves nothing on the device.** The reset link signs the
+  browser in, which copies history and bankroll onto it; after the change the
+  page calls `signOutAndClearLocal`.
+- **New passwords have at least 8 characters** (`services/password-rule.ts`);
+  signing in still accepts 6, for accounts from before.
+- **CI reads only** (`permissions: contents: read`), its actions are pinned to
+  commits.
+
+## The hand on a phone (23 Dec 2026)
+
+On an upright phone `stackedPlayerZoom` gives the felt that is left over to the
+player's own hand (one box only; up to 1.35x), and the other players are drawn
+at 0.72 at most. `deal-origin.ts` is told the same zoom, or the cards would
+start their flight beside the shoe.
+
 ## Dev-only screens
 
 Routes that exist only under `import.meta.env.DEV` and never reach a production

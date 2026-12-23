@@ -4,10 +4,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Spade, Loader2, ArrowLeft } from 'lucide-react'
 import { PasswordInput } from '../components/auth/PasswordInput'
 import { useAuthStore, isSupabaseConfigured } from '../store/auth-store'
+import { signOutAndClearLocal } from '../services/supabase/cloud-sync'
+import { NEW_PASSWORD_MIN } from '../services/password-rule'
 import { PublicHeader } from '../components/common/PublicHeader'
-
-/** Supabase rejects anything shorter; checked here so the message arrives sooner. */
-const MIN_LENGTH = 6
 
 /**
  * Where the emailed reset link lands: set a new password.
@@ -81,8 +80,8 @@ export function ResetPasswordPage() {
     if (busy) return
 
     setLocalError(null)
-    if (password.length < MIN_LENGTH) {
-      setLocalError(t('auth.minChars', { min: MIN_LENGTH }))
+    if (password.length < NEW_PASSWORD_MIN) {
+      setLocalError(t('auth.minChars', { min: NEW_PASSWORD_MIN }))
       return
     }
     // Checked because a typo here locks someone out of the account they were
@@ -102,6 +101,10 @@ export function ResetPasswordPage() {
       // router state so the next screen can say what just happened instead of
       // looking like an unexplained logout.
       if (!err) {
+        // The link signed this device in, and signing in copied the history and
+        // the bankroll log onto it. On a borrowed computer that must not stay.
+        // This also drops the stored token when the sign-out above failed.
+        await signOutAndClearLocal({ discardUnsaved: true })
         void navigate('/login', {
           replace: true,
           state: { notice: t('auth.passwordChanged') },

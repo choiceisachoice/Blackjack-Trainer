@@ -11,7 +11,7 @@ import { ShoeHousing, DiscardTray } from '../table/ShoeProgress'
 import { DealFrom } from './CardComponents'
 import type { InsuranceBet } from './InsuranceChip'
 import { dealOrigin, dealerRest, dealerRoom, seatRest, shoeMouth } from './deal-origin'
-import { fitTable, fitStackedTable, isStackedBox, tableMinWidth, visibleForBox, stackedBotZoom, labelZoomFor, LABEL_ZOOM_MAX, STACKED_RAIL_ZOOM, TABLE_DESIGN, TABLE_MAX_SCALE, type TableFit, type BotStatus, type GameStep, type HandInfo } from './helpers'
+import { fitTable, fitStackedTable, isStackedBox, tableMinWidth, visibleForBox, stackedBotZoom, stackedPlayerZoom, labelZoomFor, LABEL_ZOOM_MAX, STACKED_RAIL_ZOOM, TABLE_DESIGN, TABLE_MAX_SCALE, type TableFit, type BotStatus, type GameStep, type HandInfo } from './helpers'
 
 /** Seats at the table: six, always all on the felt. */
 const TABLE_SEATS = 6
@@ -427,7 +427,7 @@ export function CasinoTable({
           const renderSeat = (
             entry: Entry, slotWidth: number, lift: number,
             // Where the seat stands, for the flight of its cards from the shoe.
-            place: { index: number; count: number; row: 'arc' | 'player' | 'bots'; zoom?: number },
+            place: { index: number; count: number; row: 'arc' | 'player' | 'bots'; zoom?: number; playerZoom?: number },
             // What only a seat with nobody beside it, or with room for words, gets.
             room: { splitWidth?: number; fullWords: boolean },
           ) => {
@@ -531,13 +531,15 @@ export function CasinoTable({
           const nextFree = mayOpen ? entries.find(e => e.kind === 'empty') : undefined
           const botZoom = stackedBotZoom(others.length)
           const botSlot = Math.min(220, Math.floor(inner / botZoom / Math.max(1, others.length)))
-          const mySlot = Math.min(260, Math.floor(inner / (mine.length + (nextFree ? 1 : 0))))
+          // Felt that a tall phone leaves over goes to the hand being played.
+          const myRowZoom = stackedPlayerZoom(fit, others.length, boxCount)
+          const mySlot = Math.min(260, Math.floor(inner / myRowZoom / (mine.length + (nextFree ? 1 : 0))))
           const myCount = mine.length + (nextFree ? 1 : 0)
           // The player's own labels on a phone: the name measured 8px and the
           // totals of a split under 6. One box has the row to itself and takes
           // the full zoom; several boxes stand close, and a result line must
           // not reach into the next one.
-          const myZoom = Math.min(mine.length > 1 ? 1.15 : LABEL_ZOOM_MAX, labelZoomFor(fit.scale))
+          const myZoom = Math.min(mine.length > 1 ? 1.15 : LABEL_ZOOM_MAX, labelZoomFor(fit.scale * myRowZoom))
           return (
             <>
               {others.length > 0 && (
@@ -550,19 +552,19 @@ export function CasinoTable({
                   style={{ zoom: botZoom, ['--label-zoom' as string]: Math.min(1.7, 1 / botZoom) }}
                 >
                   {others.map((e, i) => renderSeat(e, botSlot, 0,
-                    { index: i, count: others.length, row: 'bots', zoom: botZoom }, { fullWords: false }))}
+                    { index: i, count: others.length, row: 'bots', zoom: botZoom, playerZoom: myRowZoom }, { fullWords: false }))}
                 </div>
               )}
               <div
                 className="shrink-0 flex items-end justify-center"
                 data-testid="player-row"
-                style={myZoom > 1 ? { ['--label-zoom' as string]: myZoom } : undefined}
+                style={{ zoom: myRowZoom > 1 ? myRowZoom : undefined, ['--label-zoom' as string]: myZoom > 1 ? myZoom : undefined }}
               >
                 {mine.map((e, i) => renderSeat(e, mySlot, 0,
-                  { index: i, count: myCount, row: 'player' },
+                  { index: i, count: myCount, row: 'player', zoom: myRowZoom },
                   // Alone in the row, split hands may use all of it.
-                  { splitWidth: mine.length === 1 && !nextFree ? inner : undefined, fullWords: mine.length === 1 }))}
-                {nextFree && renderSeat(nextFree, mySlot, 0, { index: mine.length, count: myCount, row: 'player' }, { fullWords: true })}
+                  { splitWidth: mine.length === 1 && !nextFree ? Math.floor(inner / myRowZoom) : undefined, fullWords: mine.length === 1 }))}
+                {nextFree && renderSeat(nextFree, mySlot, 0, { index: mine.length, count: myCount, row: 'player', zoom: myRowZoom }, { fullWords: true })}
               </div>
             </>
           )

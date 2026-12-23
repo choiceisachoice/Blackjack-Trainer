@@ -216,6 +216,13 @@ describe('auth-store', () => {
     expect(console.error).toHaveBeenCalled()
   })
 
+  it('notices a revoke that failed without throwing', async () => {
+    auth.signOut.mockResolvedValueOnce({ error: { message: 'server error' } } as never)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(await useAuthStore.getState().updatePassword('longenough')).toBeNull()
+    expect(console.error).toHaveBeenCalled()
+  })
+
   it('signOut clears the session', async () => {
     useAuthStore.setState({ status: 'signedIn', user: { id: 'u1' } as never, session: {} as never })
     await useAuthStore.getState().signOut()

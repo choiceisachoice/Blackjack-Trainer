@@ -1,21 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import {
-  isNaturalBlackjack,
-  isRecordableSession,
-  fitTable,
-  fitStackedTable,
-  isStackedBox,
-  stackedBotZoom,
-  stackedTableSize,
-  TABLE_DESIGN,
-  TABLE_CARD,
-  TABLE_MAX_SCALE,
-  TABLE_MIN_HEIGHT,
-  TABLE_MIN_WIDTH,
-  tableMinWidth,
-  playableLimits,
-  withoutKeyHintOnTouch,
-} from './helpers'
+import { isNaturalBlackjack, isRecordableSession, fitTable, fitStackedTable, isStackedBox, stackedBotZoom, stackedTableSize, TABLE_DESIGN, TABLE_CARD, TABLE_MAX_SCALE, TABLE_MIN_HEIGHT, TABLE_MIN_WIDTH, tableMinWidth, playableLimits, withoutKeyHintOnTouch, stackedPlayerZoom } from './helpers'
 import type { Card } from '../../engine/shoe/types'
 import { Rank, Suit } from '../../engine/shoe/types'
 
@@ -227,10 +211,10 @@ describe('the stacked table — an upright phone', () => {
     expect(isStackedBox({ width: NaN, height: 500 })).toBe(false)
   })
 
-  it('draws the bots as large as their row allows, never larger than 0.85', () => {
-    expect(stackedBotZoom(1)).toBe(0.85)
-    expect(stackedBotZoom(3)).toBe(0.85)
-    expect(stackedBotZoom(4)).toBe(0.8)
+  it('draws the bots as large as their row allows, never larger than 0.72', () => {
+    expect(stackedBotZoom(1)).toBe(0.72)
+    expect(stackedBotZoom(3)).toBe(0.72)
+    expect(stackedBotZoom(4)).toBe(0.72)
     expect(stackedBotZoom(5)).toBe(0.64)
     expect(stackedBotZoom(9)).toBe(0.62)
   })
@@ -303,5 +287,27 @@ describe('withoutKeyHintOnTouch', () => {
     expect(withoutKeyHintOnTouch('Next hand (Enter)')).toBe('Next hand')
     pointer(false)
     expect(withoutKeyHintOnTouch('Next hand (Enter)')).toBe('Next hand (Enter)')
+  })
+})
+
+describe('stackedPlayerZoom', () => {
+  const at = (width: number, height: number, bots: number) => fitStackedTable({ width, height }, bots, 1)
+
+  it('gives the felt a tall phone leaves over to the hand being played', () => {
+    expect(stackedPlayerZoom(at(374, 567, 0), 0, 1)).toBe(1.35)
+    expect(stackedPlayerZoom(at(374, 567, 2), 2, 1)).toBeGreaterThan(1.05)
+  })
+
+  it('leaves the hand as it is where the height decides, and beside other hands', () => {
+    expect(stackedPlayerZoom(at(344, 343, 2), 2, 1)).toBe(1)
+    expect(stackedPlayerZoom(fitStackedTable({ width: 374, height: 567 }, 0, 2), 0, 2)).toBe(1)
+  })
+
+  it('never makes the rows taller than the table', () => {
+    for (const bots of [0, 1, 2, 3, 4, 5]) for (const height of [343, 450, 567, 655, 760]) {
+      const fit = at(374, height, bots)
+      const grown = 288 * (stackedPlayerZoom(fit, bots, 1) - 1)
+      expect(stackedTableSize(bots, 1).height + grown).toBeLessThanOrEqual(fit.sceneHeight + 1)
+    }
   })
 })

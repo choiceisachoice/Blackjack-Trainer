@@ -21,10 +21,14 @@ vi.mock('react-router-dom', async importOriginal => ({
   useNavigate: () => navigate,
 }))
 
+const signOutAndClearLocal = vi.hoisted(() => vi.fn<(o?: { discardUnsaved?: boolean }) => Promise<string>>())
+vi.mock('../services/supabase/cloud-sync', () => ({ signOutAndClearLocal }))
+
 const updatePassword = vi.fn<(p: string) => Promise<string | null>>()
 
 beforeEach(() => {
   navigate.mockClear()
+  signOutAndClearLocal.mockReset().mockResolvedValue('signedOut')
   updatePassword.mockReset().mockResolvedValue(null)
   useAuthStore.setState({
     status: 'signedIn',
@@ -117,6 +121,33 @@ describe('setting the new password', () => {
 
     await waitFor(() => expect(updatePassword).toHaveBeenCalledWith('longenough'))
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login', expect.objectContaining({ replace: true })))
+  })
+
+  it('leaves nothing of the account on the device', async () => {
+    // The link signs the device in, which copies the history and the bankroll
+    // log onto it; on a hotel computer the next person could read them.
+    show()
+    fill('longenough')
+    fireEvent.click(screen.getByTestId('reset-password-submit'))
+    await waitFor(() => expect(navigate).toHaveBeenCalled())
+    expect(signOutAndClearLocal).toHaveBeenCalledWith({ discardUnsaved: true })
+  })
+
+  it('keeps everything when the password was refused', async () => {
+    updatePassword.mockResolvedValue('nope')
+    show()
+    fill('longenough')
+    fireEvent.click(screen.getByTestId('reset-password-submit'))
+    await waitFor(() => expect(updatePassword).toHaveBeenCalled())
+    expect(signOutAndClearLocal).not.toHaveBeenCalled()
+  })
+
+  it('asks for at least eight characters', async () => {
+    show()
+    fill('seven77')
+    fireEvent.click(screen.getByTestId('reset-password-submit'))
+    expect(await screen.findByTestId('reset-password-error')).toHaveTextContent('8')
+    expect(updatePassword).not.toHaveBeenCalled()
   })
 
   it('tells the next screen what just happened', async () => {

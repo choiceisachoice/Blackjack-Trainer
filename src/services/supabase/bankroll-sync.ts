@@ -152,7 +152,8 @@ function toRow(s: TrackedSession, userId: string) {
     id: s.id,
     user_id: userId,
     played_on: s.date,
-    casino: s.casino || null,
+    // The column holds 200 characters; a longer name would be refused, and with it the row.
+    casino: s.casino?.slice(0, 200) || null,
     hours_played: s.hoursPlayed,
     result: s.result,
     meta: { notes: s.notes ?? '' },

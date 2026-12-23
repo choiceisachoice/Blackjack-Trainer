@@ -72,16 +72,17 @@ export function dealerRest(sceneWidth: number): ScenePoint {
  * @param seat - Where the seat is: `index` of `count` seats of width `slot`
  *   in a centred row; `lift` raises it along the arc; `row` is the wide
  *   table's one row, or the upright table's player row or bots' row; `zoom` is
- *   how large the bots' row is drawn
+ *   how large the seat's row is drawn, `playerZoom` how large the player's row
+ *   under a bots' row is
  */
 export function seatRest(
   scene: { width: number; height: number },
-  seat: { index: number; count: number; slot: number; lift?: number; row: 'arc' | 'player' | 'bots'; zoom?: number },
+  seat: { index: number; count: number; slot: number; lift?: number; row: 'arc' | 'player' | 'bots'; zoom?: number; playerZoom?: number },
 ): ScenePoint {
-  const zoom = seat.row === 'bots' ? seat.zoom ?? 1 : 1
+  const zoom = seat.row === 'arc' ? 1 : seat.zoom ?? 1
   const x = scene.width / 2 + (seat.index - (seat.count - 1) / 2) * seat.slot * zoom
   const floor = scene.height - BORDER - (seat.row === 'arc' ? PAD_BOTTOM.arc : PAD_BOTTOM.stacked)
-  const bottom = seat.row === 'bots' ? floor - SEAT_HEIGHT - BOT_ROW_GAP : floor
+  const bottom = seat.row === 'bots' ? floor - SEAT_HEIGHT * (seat.playerZoom ?? 1) - BOT_ROW_GAP : floor
   const y = bottom - (SEAT_HEIGHT - SEAT_CARD_CENTRE) * zoom - (seat.lift ?? 0)
   return { x, y }
 }

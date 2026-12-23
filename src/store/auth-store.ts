@@ -204,7 +204,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
       need renewing.
     */
     try {
-      await supabase.auth.signOut({ scope: 'global' })
+      // It reports a failure in its answer and only throws on some; both count.
+      const { error: revoke } = (await supabase.auth.signOut({ scope: 'global' })) ?? {}
+      if (revoke) throw revoke
     } catch (e) {
       console.error('could not sign out sessions after a password change', e)
     }

@@ -245,8 +245,8 @@ export function fitTable(
  * is how a table reads on a phone anywhere: your hand large, the others small.
  */
 export const STACKED_BOT_ZOOM = 0.62
-/** The bots' row is drawn no larger than this, however few they are. */
-const STACKED_BOT_ZOOM_MAX = 0.85
+/** The bots' row is drawn no larger than this, however few they are: the room goes to the player's own hand. */
+const STACKED_BOT_ZOOM_MAX = 0.72
 /** The narrowest stacked scene: the dealer's rail needs it. */
 const STACKED_MIN_WIDTH = 560
 /** The tray and the shoe, drawn smaller so the dealer's hand has the rail. */
@@ -286,7 +286,7 @@ export const STACKED_STATUS_CLASS = '[@media(max-width:615px)_and_(orientation:p
 /**
  * How large the bots' row is drawn in the stacked layout: as large as the row
  * allows for that many bots, between `STACKED_BOT_ZOOM` (a full table) and
- * 0.85 (one to three bots). At the small end a name is hardly legible; the
+ * `STACKED_BOT_ZOOM_MAX` (one to three bots). At the small end a name is hardly legible; the
  * cards and the chips still are, and those are what is counted.
  *
  * @param bots - Other players at the table
@@ -328,6 +328,29 @@ export function fitStackedTable(available: Size, bots: number, boxes: number): T
   const need = stackedTableSize(bots, boxes)
   const scale = Math.min(available.width / need.width, available.height / need.height, TABLE_MAX_SCALE)
   return { scale, sceneWidth: available.width / scale, sceneHeight: available.height / scale }
+}
+
+/** The player's row is drawn no larger than this. */
+const STACKED_PLAYER_ZOOM_MAX = 1.35
+/** A seat's height from its cards' room to its name, in table units. */
+const SEAT_HEIGHT = 288
+
+/**
+ * How large the player's own hand is drawn on an upright phone.
+ *
+ * The width decides the scale of the stacked table, so a tall phone, or a
+ * table without other players, had felt left over in the middle while the
+ * hand being played was 50px a card. That felt goes to the hand. Only for one
+ * hand: two or three stand side by side and need the width.
+ *
+ * @param fit - The stacked table's fit
+ * @param bots - Other players at the table
+ * @param boxes - Hands the player holds
+ */
+export function stackedPlayerZoom(fit: TableFit, bots: number, boxes: number): number {
+  if (boxes !== 1) return 1
+  const spare = fit.sceneHeight - stackedTableSize(bots, boxes).height
+  return Math.min(STACKED_PLAYER_ZOOM_MAX, Math.max(1, Math.floor((1 + spare / SEAT_HEIGHT) * 100) / 100))
 }
 
 /**

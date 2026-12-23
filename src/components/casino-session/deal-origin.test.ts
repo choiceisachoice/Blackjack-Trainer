@@ -59,3 +59,16 @@ describe('deal origin: cards start at the shoe', () => {
     expect(bot.y).toBeLessThan(me.y)
   })
 })
+
+describe('a player row drawn larger', () => {
+  const scene = { width: 560, height: 850 }
+  const rest = (playerZoom: number) => ({
+    player: seatRest(scene, { index: 0, count: 1, slot: 260, row: 'player', zoom: playerZoom }),
+    bot: seatRest(scene, { index: 0, count: 2, slot: 200, row: 'bots', zoom: 0.7, playerZoom }),
+  })
+
+  it('lands its cards higher, and lifts the bots by the height it grew', () => {
+    expect(rest(1.2).player.y).toBeLessThan(rest(1).player.y)
+    expect(rest(1).bot.y - rest(1.2).bot.y).toBeCloseTo(288 * 0.2)
+  })
+})

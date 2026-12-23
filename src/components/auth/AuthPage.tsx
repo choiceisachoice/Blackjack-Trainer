@@ -1,3 +1,4 @@
+import { EXISTING_PASSWORD_MIN, NEW_PASSWORD_MIN } from '../../services/password-rule'
 import { Trans, useTranslation } from 'react-i18next'
 import { localizedPath, resolveLocale } from '../../i18n/locales'
 import { useEffect, useState } from 'react'
@@ -190,7 +191,7 @@ export function AuthPage({ notice: initialNotice, initialMode = 'signin', aside 
           {mode !== 'reset' && (
             <Field label={t('auth.password')}>
               <PasswordInput
-                minLength={6}
+                minLength={mode === 'signup' ? NEW_PASSWORD_MIN : EXISTING_PASSWORD_MIN}
                 autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={setPassword}

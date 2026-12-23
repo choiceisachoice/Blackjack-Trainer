@@ -416,7 +416,7 @@ export class AchievementEngine {
         return provesAccuracy(session) && session.accuracy === 1 && session.totalQuestions >= req.value
 
       case 'speed':
-        return this.checkSpeedAchievement(session, req.value)
+        return this.checkSpeedAchievement(session, req.value, allSessions)
 
       case 'mode_complete': {
         const uniqueModes = Object.keys(stats.byMode).filter(
@@ -468,8 +468,7 @@ export class AchievementEngine {
         return session.mode === 'speedDrill' &&
                session.details.type === 'speedDrill' &&
                session.details.speedMs <= SPEED_LEVEL_MS[2] &&
-               provesAccuracy(session) &&
-               session.accuracy * 100 >= req.value
+               (this.speedAccuracy(session, SPEED_LEVEL_MS[2], allSessions) ?? 0) * 100 >= req.value
 
       case 'session_duration':
         return session.durationSeconds / 60 >= req.value
@@ -511,7 +510,7 @@ export class AchievementEngine {
         return this.countPerfectSessions(allSessions) >= req.value
 
       case 'speed_drill_perfect':
-        return this.checkSpeedDrillPerfect(session, req.value)
+        return this.checkSpeedDrillPerfect(session, req.value, allSessions)
 
       // Bankroll tracker achievements — handled by checkAfterBankrollUpdate
       case 'tracker_sessions':
@@ -533,20 +532,42 @@ export class AchievementEngine {
    * Check if a speed drill session qualifies for a speed achievement.
    * Maps speed level to max speedMs, requires 80%+ accuracy.
    */
-  private checkSpeedAchievement(session: TrainingSessionResult, speedLevel: number): boolean {
+  private checkSpeedAchievement(session: TrainingSessionResult, speedLevel: number, allSessions: TrainingSessionResult[]): boolean {
     if (session.mode !== 'speedDrill') return false
-    // A Speed Drill session is saved from one round; a speed award needs the
-    // sample every accuracy award needs (three rounds in one session).
-    if (!provesAccuracy(session)) return false
-    if (session.accuracy < 0.8) return false
-
     const details = session.details
     if (details.type !== 'speedDrill') return false
 
     const maxMs = SPEED_LEVEL_MS[speedLevel]
-    if (!maxMs) return false
+    if (!maxMs || details.speedMs > maxMs) return false
 
-    return details.speedMs <= maxMs
+    return (this.speedAccuracy(session, maxMs, allSessions) ?? 0) >= 0.8
+  }
+
+  /**
+   * The accuracy (0–1) a speed award is judged on, or null while there are too
+   * few rounds.
+   *
+   * A session is saved from one round, and "Faster" ends the session after
+   * every exact round: whoever climbed the way the drill suggests never had
+   * three rounds in one session, and never got a speed award. So the latest
+   * rounds at this speed or faster are added up until they make a sample —
+   * misses included, so nothing can be skipped over.
+   */
+  private speedAccuracy(session: TrainingSessionResult, maxMs: number, allSessions: TrainingSessionResult[]): number | null {
+    const time = (s: TrainingSessionResult) => new Date(s.timestamp).getTime()
+    const earlier = allSessions
+      .filter(s => s !== session && s.id !== session.id && s.mode === 'speedDrill'
+        && s.details.type === 'speedDrill' && s.details.speedMs <= maxMs && time(s) <= time(session))
+      .sort((a, b) => time(b) - time(a))
+    let total = 0
+    let correct = 0
+    for (const s of [session, ...earlier]) {
+      total += s.totalQuestions
+      // From the ratio, not the count: it is the figure the awards always used.
+      correct += s.accuracy * s.totalQuestions
+      if (provesAccuracy({ mode: 'speedDrill', totalQuestions: total })) return correct / total
+    }
+    return null
   }
 
   /**
@@ -869,16 +890,14 @@ export class AchievementEngine {
   }
 
   /** Check if current session is a perfect speed drill at the given speed level. */
-  private checkSpeedDrillPerfect(session: TrainingSessionResult, speedLevel: number): boolean {
+  private checkSpeedDrillPerfect(session: TrainingSessionResult, speedLevel: number, allSessions: TrainingSessionResult[]): boolean {
     if (session.mode !== 'speedDrill') return false
-    if (!provesAccuracy(session)) return false
-    if (session.accuracy < 1) return false
     if (session.details.type !== 'speedDrill') return false
 
     const maxMs = SPEED_LEVEL_MS[speedLevel]
-    if (!maxMs) return false
+    if (!maxMs || session.details.speedMs > maxMs) return false
 
-    return session.details.speedMs <= maxMs
+    return this.speedAccuracy(session, maxMs, allSessions) === 1
   }
 
   /** Check if a bankroll tracker achievement is met. */
