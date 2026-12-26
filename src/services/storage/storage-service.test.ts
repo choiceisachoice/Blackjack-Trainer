@@ -95,6 +95,14 @@ describe('LocalStorageService', () => {
     expect(results).toHaveLength(0)
   })
 
+  it('reads a damaged value that is valid JSON but no list as empty', async () => {
+    // `null` and `{}` parse; the first push or filter on them threw.
+    for (const damaged of ['null', '{}', '"x"', '7']) {
+      store['bjt_sessions'] = damaged
+      expect(await service.getAllSessionResults()).toEqual([])
+    }
+  })
+
   it('handles empty localStorage', async () => {
     const results = await service.getAllSessionResults()
     expect(results).toHaveLength(0)

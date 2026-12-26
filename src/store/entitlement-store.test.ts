@@ -8,7 +8,7 @@ vi.mock('../services/supabase/client', () => ({
   requireSupabase: () => { throw new Error('not used in this test') },
 }))
 
-const { selectIsPro, selectHasSubscription, useEntitlementStore } = await import('./entitlement-store')
+const { selectIsPro, selectPeriodLapsed, RENEWAL_GRACE_MS, selectHasSubscription, useEntitlementStore } = await import('./entitlement-store')
 import type { EntitlementState } from './entitlement-store'
 
 const NEXT_YEAR = Date.now() + 365 * 24 * 60 * 60 * 1000
@@ -46,6 +46,24 @@ describe('selectIsPro (billing configured)', () => {
 
   it('denies Pro once the paid period has elapsed, even if status lags', () => {
     expect(selectIsPro(state({ status: 'active', currentPeriodEnd: LAST_YEAR }))).toBe(false)
+  })
+
+  it('keeps Pro for the moment a renewal takes to arrive, and no longer', () => {
+    // The app was open when the period ended; Stripe has renewed, the new end
+    // is fetched seconds later. Without the margin the locks appeared and a
+    // casino table in play was closed.
+    const justEnded = Date.now() - 30_000
+    expect(selectIsPro(state({ status: 'active', currentPeriodEnd: justEnded }))).toBe(true)
+    expect(selectPeriodLapsed(state({ status: 'active', currentPeriodEnd: justEnded }))).toBe(true)
+    expect(selectIsPro(state({ status: 'active', currentPeriodEnd: Date.now() - RENEWAL_GRACE_MS - 1000 }))).toBe(false)
+    // Cancelled at the period's end: nothing renews, so no margin either.
+    expect(selectIsPro(state({ status: 'active', currentPeriodEnd: justEnded, cancelAtPeriodEnd: true }))).toBe(false)
+  })
+
+  it('does not call a running or an ended subscription lapsed', () => {
+    expect(selectPeriodLapsed(state({ status: 'active', currentPeriodEnd: NEXT_YEAR }))).toBe(false)
+    expect(selectPeriodLapsed(state({ status: 'active', currentPeriodEnd: null }))).toBe(false)
+    expect(selectPeriodLapsed(state({ status: 'canceled', currentPeriodEnd: LAST_YEAR }))).toBe(false)
   })
 
   it('treats a null period end as no expiry', () => {

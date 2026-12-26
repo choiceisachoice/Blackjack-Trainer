@@ -71,6 +71,24 @@ describe('AnalyticsDashboard', () => {
     expect(screen.queryByTestId('reset-all-stats')).not.toBeInTheDocument()
   })
 
+  it('makes the session table a tab stop only while it scrolls sideways', () => {
+    useStatsStore.setState({ sessions: [makeSession()], lifetimeStats: { ...emptyLifetimeStats, totalSessions: 1 } })
+    const { unmount } = render(<AnalyticsDashboard />)
+    // jsdom has no layout: nothing overflows, so nothing is added to the tab order.
+    expect(screen.getByTestId('scroll-fade')).not.toHaveAttribute('tabindex')
+    unmount()
+
+    const width = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(900)
+    const room = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300)
+    try {
+      render(<AnalyticsDashboard />)
+      expect(screen.getByTestId('scroll-fade')).toHaveAttribute('tabindex', '0')
+    } finally {
+      width.mockRestore()
+      room.mockRestore()
+    }
+  })
+
   it('writes the streak insight as a phrase, in every language', async () => {
     // "Du bist auf einer 6 — …": the sentence expects "6-Tage-Serie" and was
     // handed the bare number, in all seven languages.

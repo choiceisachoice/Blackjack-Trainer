@@ -843,6 +843,7 @@
       "unlimitedHint": "Jogue o tempo que quiser e levante as fichas quando quiser. A sessão fica guardada no seu histórico da mesa.",
       "multiHand": "Jogar várias mãos",
       "multiHandHint": "Cada lugar livre na mesa mostra um +. Pode abrir até {{count}} mãos.",
+      "twoDeckHint": "Com dois baralhos, a avaliação segue a tabela e os índices para 4–8 baralhos. Uma tabela real de dois baralhos dobra mais algumas mãos (9 contra 2, 11 contra ás).",
       "lineHands_one": "{{count}} mão",
       "lineHands_other": "{{count}} mãos",
       "lineMinutes_one": "{{count}} minuto",
@@ -2563,6 +2564,8 @@
     "deviationRule": "A partir de um true count de <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Sem desistência tardia:",
     "belowThat": "(abaixo: {{action}})",
+    "ifNoDouble": "Se não puder dobrar: {{action}}.",
+    "ifNoSurrender": "Se a desistência não for oferecida: {{action}}.",
     "action": {
       "H": "Pedir",
       "S": "Ficar",

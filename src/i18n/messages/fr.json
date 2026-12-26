@@ -843,6 +843,7 @@
       "unlimitedHint": "Jouez aussi longtemps que vous voulez et encaissez quand vous le souhaitez. La session est enregistrée dans votre historique de table.",
       "multiHand": "Jouer plusieurs mains",
       "multiHandHint": "Chaque place libre de la table affiche un +. Vous pouvez ouvrir jusqu’à {{count}} mains.",
+      "twoDeckHint": "Avec deux jeux, la notation suit le tableau et les indices pour 4 à 8 jeux. Un vrai tableau à deux jeux double quelques mains de plus (9 contre 2, 11 contre as).",
       "lineHands_one": "{{count}} main",
       "lineHands_other": "{{count}} mains",
       "lineMinutes_one": "{{count}} minute",
@@ -2563,6 +2564,8 @@
     "deviationRule": "À partir d’un true count de <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Sans abandon tardif :",
     "belowThat": "(en dessous : {{action}})",
+    "ifNoDouble": "Si doubler n’est pas possible : {{action}}.",
+    "ifNoSurrender": "Si l’abandon n’est pas proposé : {{action}}.",
     "action": {
       "H": "Tirer",
       "S": "Rester",

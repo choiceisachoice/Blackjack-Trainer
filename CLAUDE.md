@@ -434,6 +434,41 @@ the felt (`short:`), not on it, where the middle seats' cards covered it.
 - **Signing in returns to `/account#withdraw`** as well as to `/app/...`: the
   Terms link there.
 
+## From the review of 25 Dec 2026
+
+Three independent readings of the code (server and sign-in, state and sync,
+engine and table). Nothing was found that reaches another person's data or
+grants Pro; on the default table nothing teaches or pays wrong.
+
+- **A renewal does not lock a subscriber out.** The period end known to an
+  open app runs out at the renewal; `selectIsPro` keeps Pro for
+  `RENEWAL_GRACE_MS` (2 min, not for a subscription cancelled at the period's
+  end) and `installReconnectSync` asks again 20 s and 90 s after the end, and
+  on return to the tab (at most once a minute).
+- **A bankroll entry whose push failed blocks the sign-out wipe**
+  (`hasUnsentBankroll`, kept in memory in `bankroll-sync.ts`): it is sent
+  again before sign-out and when the network is back; if it cannot be, the
+  sign-out answers `'unsaved'` like a waiting session.
+- **No card on a 21** (`turnOptions`): it stands by itself half a second
+  later, and an H in between drew onto it.
+- **A drill that ran over midnight counts on the day it ended**
+  (`stats-store.ts`): the day's and week's lists are built from start times,
+  so the session itself is always added.
+- **The count check accepts the true count as taught**
+  (`validateCountInput`): within 0.5 of the exact figure, or of the one with
+  the decks left rounded to the nearest half.
+- **The chart says what to do where its play is not on offer**
+  (`fallbackOf`, `chart.ifNoDouble` / `chart.ifNoSurrender`): soft 18 v 4
+  stands, 11 v 6 hits, 8,8 v A splits.
+- **Two decks are graded on the 4–8 deck chart, and the setup says so**
+  (`casino.setup.twoDeckHint`). The engine has no double-deck chart or index
+  set; `getOptimalAction` never reads `numDecks`. Open, owner's call: build
+  one, or drop the option.
+- **Left as they are, on purpose:** the bet at the table passes from half to
+  one and a half times the ramp bet (`isBetCorrect`), looser than the Bet
+  Spread drill; the true count is rounded to the nearest half before the ramp
+  floors it.
+
 ## Dev-only screens
 
 Routes that exist only under `import.meta.env.DEV` and never reach a production

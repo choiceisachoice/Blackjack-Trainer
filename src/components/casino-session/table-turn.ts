@@ -47,7 +47,9 @@ export function turnOptions(state: TurnState, rules: TurnRules, bankroll: number
   const splitAce = info.split && cards[0]?.rank === 'A'
   const aceReSplitOffer = splitAce && cards.length === 2 && cards[1].rank === 'A'
   return {
-    canHit: !splitAce && !done,
+    // Not on a 21: it stands by itself half a second later, and a click or
+    // an H in between drew a card onto it.
+    canHit: !splitAce && !done && getHandValue(cards).best < 21,
     canStand: !done && (!splitAce || aceReSplitOffer),
     canDouble: first && bankroll >= state.currentBet && (!info.split || rules.doubleAfterSplit) && !splitAce && !done,
     canSplit: first && isPair(cards) && handsInBox < rules.maxSplitHands && bankroll >= state.currentBet,

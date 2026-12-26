@@ -86,6 +86,25 @@ describe('StrategyChart', () => {
     expect(cellNamed('Hard 11 vs A: Double')).toBeInTheDocument()
   })
 
+  it('says what to do where the double or the surrender is not on offer', () => {
+    // The table grades these; the chart showed only "Double" and "Surrender".
+    render(<StrategyChart />)
+    const fallback = () => screen.getByTestId('chart-fallback')
+    fireEvent.click(cellNamed('Soft A,7 vs 4: Double'))
+    expect(fallback()).toHaveTextContent('Where you cannot double: Stand.')
+    fireEvent.click(cellNamed('Hard 11 vs 6: Double'))
+    expect(fallback()).toHaveTextContent('Where you cannot double: Hit.')
+    fireEvent.click(cellNamed('Hard 16 vs 10: Surrender'))
+    expect(fallback()).toHaveTextContent('Where surrender is not offered: Hit.')
+    // A plain hit or stand has nothing to fall back on.
+    fireEvent.click(cellNamed('Hard 17 vs 10: Stand'))
+    expect(screen.queryByTestId('chart-fallback')).not.toBeInTheDocument()
+    // H17: 8,8 against an ace surrenders, and splits where it cannot.
+    fireEvent.click(ruleButton('H17'))
+    fireEvent.click(cellNamed('Pair 8,8 vs A: Surrender'))
+    expect(fallback()).toHaveTextContent('Where surrender is not offered: Split.')
+  })
+
   it('shows the H17 index on 11 vs A under H17, where the cell already doubles', () => {
     render(<StrategyChart />)
     // S17: a hit with the index on it.
@@ -143,7 +162,7 @@ describe('StrategyChart', () => {
     const cell = cellNamed('Hard 16 vs 10: Surrender')
     act(() => cell.focus())
     fireEvent.click(cell)
-    expect(status).toHaveTextContent('Hard 16 vs 10: Surrender. Give up the hand and get half your bet back. Count Deviation: Without late surrender: At True Count 0 or higher → Stand (below: Hit)')
+    expect(status).toHaveTextContent('Hard 16 vs 10: Surrender. Give up the hand and get half your bet back. Where surrender is not offered: Hit. Count Deviation: Without late surrender: At True Count 0 or higher → Stand (below: Hit)')
     fireEvent.keyDown(cell, { key: 'Escape' })
     expect(screen.queryByTestId('chart-detail')).not.toBeInTheDocument()
     expect(status).toBeEmptyDOMElement()

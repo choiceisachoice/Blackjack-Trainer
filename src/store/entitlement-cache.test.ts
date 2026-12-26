@@ -59,7 +59,7 @@ describe('the entitlement a page load opens with', () => {
   })
 
   it('still expires with the paid period', async () => {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ userId: 'user-1', status: 'active', currentPeriodEnd: Date.now() - 1000, cancelAtPeriodEnd: false }))
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ userId: 'user-1', status: 'active', currentPeriodEnd: Date.now() - 600_000, cancelAtPeriodEnd: false }))
     const { useEntitlementStore, selectIsPro } = await freshStore()
     expect(selectIsPro(useEntitlementStore.getState())).toBe(false)
   })

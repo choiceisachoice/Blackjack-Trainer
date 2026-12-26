@@ -144,6 +144,11 @@ describe('AchievementsPage', () => {
     expect(screen.getByTestId('unlock-count')).toHaveTextContent(`2/${ALL_ACHIEVEMENTS.length} unlocked`)
   })
 
+  it('lets a keyboard reach the level strip, which always scrolls', () => {
+    render(<AchievementsPage />)
+    expect(screen.getByTestId('level-roadmap')).toHaveAttribute('tabindex', '0')
+  })
+
   it('renders the rank hero with the current level title', () => {
     render(<AchievementsPage />)
     // Fresh localStorage → level 1 Rookie

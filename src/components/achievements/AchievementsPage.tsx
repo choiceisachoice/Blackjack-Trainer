@@ -391,6 +391,8 @@ function LevelRoadmap({ currentLevel }: { currentLevel: number }) {
         className="overflow-x-auto overflow-y-hidden"
         ref={scrollRef}
         data-testid="level-roadmap"
+        // Twenty-five levels always overflow; the arrow keys scroll a focused box.
+        tabIndex={0}
         style={{
           maskImage: `linear-gradient(90deg, transparent, #000 ${ROADMAP_FADE}px, #000 calc(100% - ${ROADMAP_FADE}px), transparent)`,
           WebkitMaskImage: `linear-gradient(90deg, transparent, #000 ${ROADMAP_FADE}px, #000 calc(100% - ${ROADMAP_FADE}px), transparent)`,

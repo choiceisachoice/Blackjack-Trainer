@@ -253,6 +253,12 @@ export function CasinoSessionConfigView({ initialConfig, onStart, notice }: Casi
                 options={[2, 6, 8].map(n => ({ label: String(n), value: n }))}
               />
             </Field>
+            {/* There is no double-deck chart or index set in the engine: the
+                table says so instead of marking a right double-deck play wrong
+                without a word. */}
+            {config.numDecks === 2 && (
+              <p className="-mt-1 text-xs text-content/50 leading-relaxed" data-testid="two-deck-hint">{t('casino.setup.twoDeckHint')}</p>
+            )}
             <Field label={t('casino.setup.penetration')}>
               <Segmented
                 ariaLabel={t('casino.setup.penetration')}

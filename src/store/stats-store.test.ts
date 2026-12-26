@@ -428,6 +428,24 @@ describe('recording a session that ended earlier', () => {
     expect(daily).toHaveBeenCalledOnce()
   })
 
+  it('counts a drill that ran over midnight on the day it ended, itself included', async () => {
+    // 23:58 to 00:03: it ended today, but `timestamp` is its start, and the
+    // day's list was built from starts, so the session counted nowhere.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const justAfterMidnight = new Date(2026, 11, 16, 0, 3, 0).getTime() // a Wednesday
+      vi.setSystemTime(justAfterMidnight)
+      const daily = vi.spyOn(useChallengeStore.getState(), 'updateProgress')
+      const weekly = vi.spyOn(useWeeklyChallengeStore.getState(), 'updateProgress')
+      await useStatsStore.getState().recordSession({ ...base, id: 'over-midnight', startTime: justAfterMidnight - 5 * 60_000, endTime: justAfterMidnight })
+      expect(daily).toHaveBeenCalledOnce()
+      expect(daily.mock.calls[0][1].map(s => s.id)).toEqual(['over-midnight'])
+      expect(weekly.mock.calls[0][1].map(s => s.id)).toEqual(['over-midnight'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('is not progress on this week\'s challenge when it ended in an earlier week', async () => {
     const weekly = vi.spyOn(useWeeklyChallengeStore.getState(), 'updateProgress')
     const daily = vi.spyOn(useChallengeStore.getState(), 'updateProgress')

@@ -216,6 +216,9 @@ function ScrollFade({ children }: { children: React.ReactNode }) {
       ref={ref}
       data-testid="scroll-fade"
       data-more-right={more.right}
+      // Reachable by keyboard while there is something to scroll to: Safari
+      // does not make a scroll box a tab stop on its own.
+      tabIndex={more.left || more.right ? 0 : undefined}
       className="overflow-x-auto overflow-y-hidden"
       style={more.left || more.right ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
     >

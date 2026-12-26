@@ -843,6 +843,7 @@
       "unlimitedHint": "Spiel so lange du willst und mach Cash-out, wann du möchtest. Die Session wird im Tischverlauf gespeichert.",
       "multiHand": "Mehrere Hände spielen",
       "multiHandHint": "Jeder freie Platz am Tisch zeigt ein +. Du kannst bis zu {{count}} Hände öffnen.",
+      "twoDeckHint": "Zwei Decks werden mit der Tabelle und den Indexzahlen für 4–8 Decks bewertet. Eine echte Zwei-Deck-Tabelle verdoppelt ein paar Hände mehr (9 gegen 2, 11 gegen Ass).",
       "lineHands_one": "{{count}} Hand",
       "lineHands_other": "{{count}} Hände",
       "lineMinutes_one": "{{count}} Minute",
@@ -2563,6 +2564,8 @@
     "deviationRule": "Ab True Count <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Ohne Late Surrender:",
     "belowThat": "(darunter: {{action}})",
+    "ifNoDouble": "Wo Verdoppeln nicht geht: {{action}}.",
+    "ifNoSurrender": "Wo Aufgeben nicht angeboten wird: {{action}}.",
     "action": {
       "H": "Ziehen",
       "S": "Stehen",

@@ -90,6 +90,27 @@ const CELL_FOCUS = 'focus-visible:outline-2! focus-visible:outline-white! focus-
 interface SectionRow {
   label: string
   cells: ChartAction[]
+  /** The table's own entries, which also say what to do when the play is not on offer. */
+  raw: StrategyAction[]
+}
+
+/**
+ * What a cell says to do where its play is not possible, or null.
+ *
+ * The cell shows "Double" or "Surrender" and the table grades the fallback:
+ * a three-card soft 18 against a 4 stands, a three-card 11 hits, 8,8 against
+ * an ace splits where there is no surrender. The chart never said which, so a
+ * learner who studied it was marked wrong for something it had not told them.
+ */
+function fallbackOf(raw: StrategyAction): { key: 'chart.ifNoDouble' | 'chart.ifNoSurrender'; action: ChartAction } | null {
+  switch (raw) {
+    case 'D': return { key: 'chart.ifNoDouble', action: 'H' }
+    case 'Ds': return { key: 'chart.ifNoDouble', action: 'S' }
+    case 'Rh': return { key: 'chart.ifNoSurrender', action: 'H' }
+    case 'Rs': return { key: 'chart.ifNoSurrender', action: 'S' }
+    case 'Rp': return { key: 'chart.ifNoSurrender', action: 'SP' }
+    default: return null
+  }
 }
 
 /**
@@ -114,6 +135,7 @@ function buildSections(table: StrategyTable, t: Translate): ChartSection[] {
     return {
       label,
       cells: DEALER_KEYS.map(dk => resolveAction(row[dk])),
+      raw: DEALER_KEYS.map(dk => row[dk]),
     }
   }
 
@@ -122,6 +144,7 @@ function buildSections(table: StrategyTable, t: Translate): ChartSection[] {
   hardLowRows.push({
     label: '5-8',
     cells: DEALER_KEYS.map(() => 'H' as ChartAction),
+    raw: DEALER_KEYS.map(() => 'H' as StrategyAction),
   })
 
   const softRows = ['A,9', 'A,8', 'A,7', 'A,6', 'A,5', 'A,4', 'A,3', 'A,2'].map(k => {
@@ -224,6 +247,10 @@ export function StrategyChart({
         kind: sections[selectedRef.si].kind,
       }
     : null
+  const selectedFallback = selectedRef && selectedRow ? fallbackOf(selectedRow.raw[selectedRef.ci]) : null
+  const fallbackLine = selectedFallback
+    ? t(selectedFallback.key, { action: t(ACTION_LABEL_KEY[selectedFallback.action]) })
+    : ''
   const selectedDev = selected && showDeviations
     ? deviationForCell(selected.hand, selected.dealer, selected.action, h17)
     : undefined
@@ -236,6 +263,7 @@ export function StrategyChart({
     ? [
         cellName(selected.kind, selected.hand, selected.dealer, selected.action) + '.',
         t(ACTION_EXPLAIN_KEY[selected.action]),
+        fallbackLine,
         selectedDev
           ? [
               t('chart.countDeviation') + ':',
@@ -546,6 +574,9 @@ export function StrategyChart({
           <p className="text-content/50 text-xs">
             {t(ACTION_EXPLAIN_KEY[selected.action])}
           </p>
+          {fallbackLine && (
+            <p data-testid="chart-fallback" className="text-content/70 text-xs mt-1">{fallbackLine}</p>
+          )}
           {selectedDev && (
             <div className="mt-3 pt-3 border-t border-contrast/15">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-bright">

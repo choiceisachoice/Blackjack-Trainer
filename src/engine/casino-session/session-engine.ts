@@ -1452,7 +1452,11 @@ export class CasinoSessionEngine {
 
   /**
    * Validates a player's count input.
-   * RC is exact match. TC allows ±0.5 tolerance.
+   * RC is exact match. TC allows ±0.5 tolerance — around the exact figure, or
+   * around the one the taught method gives: the theory says to judge the
+   * decks left in halves, and late in a shoe at a high count that lands a
+   * whole point from the exact division (RC +9, 1.74 decks: 5 exactly, 6 by
+   * 1.5 decks). An answer worked out as taught is not marked wrong.
    */
   validateCountInput(
     playerRC: number,
@@ -1462,7 +1466,10 @@ export class CasinoSessionEngine {
     const actualTC = this.getTrueCount()
 
     const rcError = Math.abs(playerRC - actualRC)
-    const tcError = Math.abs(playerTC - actualTC)
+    const remaining = this.getRemainingDecks()
+    const halves = Math.max(0.5, Math.round(remaining * 2) / 2)
+    const taughtTC = remaining < 0.25 ? actualTC : calculateTrueCount(actualRC, halves)
+    const tcError = Math.min(Math.abs(playerTC - actualTC), Math.abs(playerTC - taughtTC))
 
     return {
       rcCorrect: rcError === 0,

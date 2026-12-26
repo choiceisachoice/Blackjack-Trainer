@@ -248,7 +248,9 @@ export const useStatsStore = create<StatsStore>((set, get) => ({
     const today = todayKey()
     const endedOn = dayKey(now)
     if (endedOn === today) {
-      const todaySessions = allSessions.filter(s => dayKey(s.timestamp) === today)
+      // `timestamp` is the start: a drill begun at 23:58 and finished at
+      // 00:03 ended today and is counted today, with the session itself.
+      const todaySessions = allSessions.filter(s => s.id === result.id || dayKey(s.timestamp) === today)
       useChallengeStore.getState().updateProgress(result, todaySessions)
     }
 
@@ -256,7 +258,7 @@ export const useStatsStore = create<StatsStore>((set, get) => ({
     // the same rule, for a session that ended this week.
     const weekStart = weekStartKey()
     if (endedOn >= weekStart) {
-      const weekSessions = allSessions.filter(s => dayKey(s.timestamp) >= weekStart)
+      const weekSessions = allSessions.filter(s => s.id === result.id || dayKey(s.timestamp) >= weekStart)
       useWeeklyChallengeStore.getState().updateProgress(result, weekSessions)
     }
 

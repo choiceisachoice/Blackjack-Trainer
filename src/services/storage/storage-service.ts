@@ -116,7 +116,10 @@ export class LocalStorageService implements StorageService {
     try {
       const raw = localStorage.getItem(SESSIONS_KEY)
       if (!raw) return []
-      return JSON.parse(raw) as TrainingSessionResult[]
+      // Valid JSON that is not a list (a damaged value) would throw later,
+      // on the first push or filter, and take the app's start with it.
+      const parsed: unknown = JSON.parse(raw)
+      return Array.isArray(parsed) ? (parsed as TrainingSessionResult[]) : []
     } catch {
       return []
     }

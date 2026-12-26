@@ -98,6 +98,18 @@ describe('CasinoSessionConfigView — the start bar', () => {
     expect(bar.className).toContain('var(--cookie-bar')
   })
 
+  it('says that two decks are graded on the chart for four to eight', () => {
+    // The engine has no double-deck chart; a right double-deck play (9 v 2)
+    // is marked wrong there, and the setup has to say so.
+    setup()
+    expect(screen.queryByTestId('two-deck-hint')).not.toBeInTheDocument()
+    const decks = screen.getByRole('group', { name: 'Decks' })
+    fireEvent.click(within(decks).getByText('2'))
+    expect(screen.getByTestId('two-deck-hint')).toHaveTextContent(/graded with the chart and index numbers for 4–8 decks/)
+    fireEvent.click(within(decks).getByText('8'))
+    expect(screen.queryByTestId('two-deck-hint')).not.toBeInTheDocument()
+  })
+
   it('says in one line which table is about to open', () => {
     setup()
     expect(screen.getByTestId('setup-summary')).toHaveTextContent(

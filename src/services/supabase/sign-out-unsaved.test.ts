@@ -216,3 +216,24 @@ describe('signing out with nothing waiting', () => {
     expect(h.calls).toEqual(['wipe', 'server'])
   })
 })
+
+describe('signing out with a bankroll entry the cloud never received', () => {
+  const entry = { id: '33333333-3333-4333-8333-333333333333', date: '2026-12-20', casino: 'Baden', result: 250, hoursPlayed: 2, notes: '', createdAt: 1_000 }
+
+  it('wipes nothing while the entry cannot be saved, and lets go of it on "sign out anyway"', async () => {
+    const { pushSession, hasUnsentBankroll } = await import('./bankroll-sync')
+    // The stand-in client has no tables: the push fails, as on a dead network.
+    pushSession(entry)
+    await new Promise(r => setTimeout(r, 0))
+    expect(hasUnsentBankroll()).toBe(true)
+
+    await expect(signOutAndClearLocal()).resolves.toBe('unsaved')
+    expect(h.calls).not.toContain('wipe')
+    expect(serverSignOut).not.toHaveBeenCalled()
+
+    await expect(signOutAndClearLocal({ discardUnsaved: true })).resolves.toBe('signedOut')
+    expect(h.calls).toContain('wipe')
+    // Not carried into whoever signs in next on this device.
+    expect(hasUnsentBankroll()).toBe(false)
+  })
+})

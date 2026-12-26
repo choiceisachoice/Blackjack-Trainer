@@ -239,14 +239,55 @@ export async function upsertCloudSessions(userId: string, sessions: TrackedSessi
  */
 export function pushSession(session: TrackedSession): void {
   if (!isSupabaseConfigured) return
+  unsent.set(session.id, session)
   void (async () => {
     try {
       const userId = await owningUserId()
-      if (userId) await writeRows(userId, [session])
+      if (!userId) return
+      await writeRows(userId, [session])
+      // Only if no later edit of the same session is waiting in its place.
+      if (unsent.get(session.id) === session) unsent.delete(session.id)
     } catch (e) {
       console.error('bankroll session cloud push failed', e)
     }
   })()
+}
+
+/**
+ * Added or edited sessions whose push has not landed, by id.
+ *
+ * In memory on purpose: after a reload the sign-in merge uploads the whole
+ * log anyway. What it could not cover is a sign-out in the same page life —
+ * the wipe took the log and the cloud never had the entry, a real-money figure
+ * gone for good.
+ */
+const unsent = new Map<string, TrackedSession>()
+
+/** Whether a bankroll entry made on this device is still waiting for the cloud. */
+export function hasUnsentBankroll(): boolean {
+  return unsent.size > 0
+}
+
+/** Drop the waiting entries: they belonged to the account that just signed out. */
+export function forgetUnsentBankroll(): void {
+  unsent.clear()
+}
+
+/**
+ * Send the entries still waiting. Called before a sign-out and when the
+ * network is back. Never rejects; what could not be sent stays waiting.
+ */
+export async function flushUnsentBankroll(): Promise<void> {
+  if (!isSupabaseConfigured || unsent.size === 0) return
+  const batch = [...unsent.values()]
+  try {
+    const userId = await owningUserId()
+    if (!userId) return
+    await writeRows(userId, batch)
+    for (const s of batch) if (unsent.get(s.id) === s) unsent.delete(s.id)
+  } catch (e) {
+    console.error('bankroll session cloud push failed', e)
+  }
 }
 
 /** The PostgREST / Postgres answers for "this column does not exist" (migration not pushed yet). */
@@ -344,12 +385,14 @@ export function removeCloudSession(id: string): void {
   const pending = readPendingDeletes()
   pending.add(id)
   writePendingDeletes(pending)
+  unsent.delete(id)
   void flushPendingDeletes()
 }
 
 // Waiting deletes go before the sign-out wipe takes the list, and again
 // whenever the browser reports the network back.
 registerBeforeSignOut(flushPendingDeletes)
+registerBeforeSignOut(flushUnsentBankroll)
 if (typeof window !== 'undefined') {
-  window.addEventListener('online', () => { void flushPendingDeletes() })
+  window.addEventListener('online', () => { void flushPendingDeletes(); void flushUnsentBankroll() })
 }

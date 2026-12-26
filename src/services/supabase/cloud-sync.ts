@@ -15,14 +15,14 @@ import {
 } from '../storage/pending-sessions'
 import { withTimeout } from '../storage/with-timeout'
 import { useCloudSyncStore } from '../../store/cloud-sync-store'
-import { fetchCloudSessions, upsertCloudSessions, normalizeId, mergeById } from './bankroll-sync'
+import { fetchCloudSessions, upsertCloudSessions, normalizeId, mergeById, hasUnsentBankroll, forgetUnsentBankroll } from './bankroll-sync'
 import { forgetHistory, useStatsStore } from '../../store/stats-store'
 import { useCasinoSessionTrackerStore } from '../../store/casino-session-tracker-store'
 import { rebuildTrackedSessions, mergeTrackedSessions } from '../casino-tracker-rebuild'
 import { useAchievementStore } from '../../store/achievement-store'
 import { useLevelStore } from '../../store/level-store'
 import { useBankrollTrackerStore } from '../../store/bankroll-tracker-store'
-import { useEntitlementStore } from '../../store/entitlement-store'
+import { useEntitlementStore, selectPeriodLapsed } from '../../store/entitlement-store'
 import type { TrackedSession } from '../../store/bankroll-tracker-store'
 import type { TrainingSessionResult } from '../stats-types'
 import { requireSupabase, isSupabaseConfigured } from './client'
@@ -81,7 +81,11 @@ export const SIGN_OUT_PROGRESS_TIMEOUT_MS = 12_000
  * `signOutAndClearLocal`.
  */
 async function uploadBeforeSignOut(): Promise<boolean> {
-  if (!isSupabaseConfigured || getPendingSessionIds().length === 0) return true
+  if (!isSupabaseConfigured) return true
+  // A bankroll entry that never reached the cloud (its push failed; the task
+  // before sign-out has just tried again) would be wiped with the log.
+  if (hasUnsentBankroll()) return false
+  if (getPendingSessionIds().length === 0) return true
   // No request when the browser itself says there is no network: it could
   // only fail, after a wait.
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
@@ -149,6 +153,7 @@ export async function signOutAndClearLocal(
   syncRun++
   signInSync = null
   clearLocalAppData()
+  forgetUnsentBankroll()
   knownOwner = null
   resetProfileSync()
   useCloudSyncStore.getState().set('idle')
@@ -274,6 +279,12 @@ async function runSessionPush(): Promise<number> {
 
 /** First wait before a failed upload is tried again; doubles up to the cap. */
 export const UPLOAD_RETRY_MIN_MS = 15_000
+/** When, after a paid period's end, the device asks for the renewed one. */
+export const RENEWAL_ASK_AFTER_MS = [20_000, 90_000] as const
+/** The least time between two such questions on the other occasions. */
+export const RENEWAL_ASK_GAP_MS = 60_000
+/** `setTimeout` runs at once above this; a period ends up to a year ahead. */
+const MAX_TIMER_MS = 2_147_483_647
 /** Longest wait between two upload attempts. */
 export const UPLOAD_RETRY_MAX_MS = 5 * 60_000
 
@@ -321,6 +332,40 @@ export function installReconnectSync(): () => void {
       void useEntitlementStore.getState().loadEntitlement()
     }
   }
+  // The period known here has run out while the app stayed open: the renewal
+  // moved it on the server, and only a fresh read brings the new end. Asked
+  // shortly after the end, once more a little later (the webhook may lag), and
+  // on the occasions above — at most once a minute, because a subscription
+  // that really lapsed keeps its old end for good.
+  let renewalTimer: ReturnType<typeof setTimeout> | null = null
+  let renewalAskedAt = 0
+  const askAfterRenewal = () => {
+    if (!signedIn() || !online() || !selectPeriodLapsed(useEntitlementStore.getState())) return
+    if (Date.now() - renewalAskedAt < RENEWAL_ASK_GAP_MS) return
+    renewalAskedAt = Date.now()
+    void useEntitlementStore.getState().loadEntitlement()
+  }
+  const armRenewal = (end: number | null) => {
+    if (renewalTimer) { clearTimeout(renewalTimer); renewalTimer = null }
+    if (end === null) return
+    const now = Date.now()
+    // The next of the two moments still ahead; none once both have passed.
+    const at = RENEWAL_ASK_AFTER_MS.map(after => end + after).find(t => t > now)
+    if (at === undefined) return
+    renewalTimer = setTimeout(() => {
+      renewalTimer = null
+      renewalAskedAt = 0
+      askAfterRenewal()
+      armRenewal(end)
+    }, Math.min(at - now, MAX_TIMER_MS))
+  }
+  let armedFor: number | null = null
+  const unsubscribeRenewal = useEntitlementStore.subscribe(state => {
+    if (state.currentPeriodEnd === armedFor) return
+    armedFor = state.currentPeriodEnd
+    armRenewal(armedFor)
+  })
+
   const unsubscribeEntitlement = useEntitlementStore.subscribe(state => {
     if (!state.failed) {
       entitlementDelay = UPLOAD_RETRY_MIN_MS
@@ -338,12 +383,13 @@ export function installReconnectSync(): () => void {
   const onOnline = () => {
     if (!signedIn()) return
     askEntitlement()
+    askAfterRenewal()
     // Progress written while offline (a stage claim, a plan answer) has no
     // session attached; one cheap update sends it either way.
     if (getPendingSessionIds().length === 0) pushProfileScalars()
     upload()
   }
-  const onVisible = () => { if (document.visibilityState === 'visible') { askEntitlement(); upload() } }
+  const onVisible = () => { if (document.visibilityState === 'visible') { askEntitlement(); askAfterRenewal(); upload() } }
 
   const unsubscribe = subscribePendingSessions(() => {
     if (!getPendingSnapshot().failed) {
@@ -366,6 +412,8 @@ export function installReconnectSync(): () => void {
     document.removeEventListener('visibilitychange', onVisible)
     unsubscribe()
     unsubscribeEntitlement()
+    unsubscribeRenewal()
+    if (renewalTimer) clearTimeout(renewalTimer)
     if (retryTimer) clearTimeout(retryTimer)
     if (entitlementTimer) clearTimeout(entitlementTimer)
   }

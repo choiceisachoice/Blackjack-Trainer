@@ -843,6 +843,7 @@
       "unlimitedHint": "Gioca quanto vuoi e incassa quando vuoi. La sessione viene salvata nel tuo storico del tavolo.",
       "multiHand": "Giocare più mani",
       "multiHandHint": "Ogni posto libero al tavolo mostra un +. Puoi aprire fino a {{count}} mani.",
+      "twoDeckHint": "Con due mazzi la valutazione segue la tabella e gli indici per 4–8 mazzi. Una vera tabella a due mazzi raddoppia qualche mano in più (9 contro 2, 11 contro asso).",
       "lineHands_one": "{{count}} mano",
       "lineHands_other": "{{count}} mani",
       "lineMinutes_one": "{{count}} minuto",
@@ -2563,6 +2564,8 @@
     "deviationRule": "Da True Count <b>{{tc}}</b> in su → <b>{{action}}</b>",
     "withoutSurrender": "Senza resa tardiva:",
     "belowThat": "(sotto: {{action}})",
+    "ifNoDouble": "Se non puoi raddoppiare: {{action}}.",
+    "ifNoSurrender": "Se la resa non è offerta: {{action}}.",
     "action": {
       "H": "Carta",
       "S": "Stare",

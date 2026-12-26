@@ -37,6 +37,15 @@ describe('turnOptions', () => {
     expect(turnOptions(turn(four), RULES, 900).canSplit).toBe(false)
   })
 
+  it('does not offer a card on a 21, which stands by itself', () => {
+    // A click or an H in the half second before the stand drew onto it.
+    const hard = turnOptions(turn([[c(Rank.Seven), c(Rank.Four), c(Rank.Ten)]]), RULES, 900)
+    expect(hard).toMatchObject({ canHit: false, canStand: true })
+    const soft = turnOptions(turn([[c(Rank.Ace), c(Rank.Four), c(Rank.Six)]]), RULES, 900)
+    expect(soft).toMatchObject({ canHit: false, canStand: true })
+    expect(turnOptions(turn([[c(Rank.Ten), c(Rank.Ten)]]), RULES, 900).canHit).toBe(true)
+  })
+
   it('takes double and surrender away after the first card is drawn', () => {
     const o = turnOptions(turn([[c(Rank.Five), c(Rank.Three), c(Rank.Two)]]), RULES, 900)
     expect(o.canDouble).toBe(false)

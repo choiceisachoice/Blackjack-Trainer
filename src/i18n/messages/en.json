@@ -843,6 +843,7 @@
       "unlimitedHint": "Play as long as you like and cash out whenever you want. The session is saved to your table history.",
       "multiHand": "Play several hands",
       "multiHandHint": "Every free seat at the table shows a +. You can open up to {{count}} hands.",
+      "twoDeckHint": "Two decks are graded with the chart and index numbers for 4–8 decks. A real double-deck chart doubles a few more hands (9 v 2, 11 v ace).",
       "lineHands_one": "{{count}} hand",
       "lineHands_other": "{{count}} hands",
       "lineMinutes_one": "{{count}} minute",
@@ -2563,6 +2564,8 @@
     "deviationRule": "At True Count <b>{{tc}}</b> or higher → <b>{{action}}</b>",
     "withoutSurrender": "Without late surrender:",
     "belowThat": "(below: {{action}})",
+    "ifNoDouble": "Where you cannot double: {{action}}.",
+    "ifNoSurrender": "Where surrender is not offered: {{action}}.",
     "action": {
       "H": "Hit",
       "S": "Stand",

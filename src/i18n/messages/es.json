@@ -843,6 +843,7 @@
       "unlimitedHint": "Juega todo lo que quieras y cobra cuando quieras. La sesión se guarda en tu historial de mesa.",
       "multiHand": "Jugar varias manos",
       "multiHandHint": "Cada asiento libre de la mesa muestra un +. Puedes abrir hasta {{count}} manos.",
+      "twoDeckHint": "Con dos barajas se evalúa con la tabla y los índices para 4–8 barajas. Una tabla real de dos barajas dobla algunas manos más (9 contra 2, 11 contra as).",
       "lineHands_one": "{{count}} mano",
       "lineHands_other": "{{count}} manos",
       "lineMinutes_one": "{{count}} minuto",
@@ -2563,6 +2564,8 @@
     "deviationRule": "Desde un True Count de <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Sin rendición tardía:",
     "belowThat": "(por debajo: {{action}})",
+    "ifNoDouble": "Si no puedes doblar: {{action}}.",
+    "ifNoSurrender": "Si no se ofrece la rendición: {{action}}.",
     "action": {
       "H": "Pedir",
       "S": "Plantarse",

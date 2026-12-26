@@ -206,7 +206,29 @@ function devFreeTier(): boolean {
 export function selectIsPro(state: EntitlementState): boolean {
   if (!isSupabaseConfigured) return !devFreeTier()
   if (!PRO_STATUSES.has(state.status)) return false
-  return state.currentPeriodEnd === null || state.currentPeriodEnd > Date.now()
+  if (state.currentPeriodEnd === null) return true
+  // A subscription cancelled at the period's end does not renew: no margin.
+  const margin = state.cancelAtPeriodEnd ? 0 : RENEWAL_GRACE_MS
+  return state.currentPeriodEnd + margin > Date.now()
+}
+
+/**
+ * How long a period that has just ended still counts.
+ *
+ * Stripe renews at the period's end and the new end reaches this device only
+ * when it asks again (`installReconnectSync` does, seconds later). Without the
+ * margin a subscriber with the app open at that moment met the locks — and a
+ * casino table in play was closed — although the renewal had gone through.
+ */
+export const RENEWAL_GRACE_MS = 2 * 60_000
+
+/**
+ * Whether the period this device knows has run out while the status still
+ * says "subscribed": the renewal's new end has not been fetched yet (or the
+ * device's clock runs ahead). Worth asking the server again.
+ */
+export function selectPeriodLapsed(state: EntitlementState): boolean {
+  return PRO_STATUSES.has(state.status) && state.currentPeriodEnd !== null && state.currentPeriodEnd <= Date.now()
 }
 
 /** Reactive hook: is the current user Pro? */

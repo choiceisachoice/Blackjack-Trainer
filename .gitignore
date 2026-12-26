@@ -31,3 +31,6 @@ dist-ssr
 # Demo screen recordings (scripts/demo/record.mjs) — large, regenerable
 recordings/
 dist-demo/
+
+# Local audit notes: they list open findings and must not reach the public repository.
+docs/audit-*/

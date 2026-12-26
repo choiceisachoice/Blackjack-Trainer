@@ -843,6 +843,7 @@
       "unlimitedHint": "İstediğiniz kadar oynayın, istediğiniz zaman fişlerinizi bozdurun. Oturum masa geçmişine kaydedilir.",
       "multiHand": "Birden fazla el oyna",
       "multiHandHint": "Masadaki her boş yerde bir + görünür. En fazla {{count}} el açabilirsiniz.",
+      "twoDeckHint": "İki deste, 4–8 deste için olan tablo ve indeks sayılarıyla değerlendirilir. Gerçek bir iki deste tablosu birkaç eli daha çiftler (2'ye karşı 9, asa karşı 11).",
       "lineHands_one": "{{count}} el",
       "lineHands_other": "{{count}} el",
       "lineMinutes_one": "{{count}} dakika",
@@ -2563,6 +2564,8 @@
     "deviationRule": "True count <b>{{tc}}</b> ve üzerinde → <b>{{action}}</b>",
     "withoutSurrender": "Geç teslim yoksa:",
     "belowThat": "(altında: {{action}})",
+    "ifNoDouble": "Çiftleyemiyorsan: {{action}}.",
+    "ifNoSurrender": "Teslim sunulmuyorsa: {{action}}.",
     "action": {
       "H": "Kart Al",
       "S": "Dur",

@@ -20,6 +20,9 @@ import {
   upsertCloudSessions,
   removeCloudSession,
   flushPendingDeletes,
+  pushSession,
+  hasUnsentBankroll,
+  forgetUnsentBankroll,
   readPendingDeletes,
   PENDING_DELETES_KEY,
   type CloudTrackedSession,
@@ -193,5 +196,38 @@ describe('an offline delete is retried until it lands', () => {
     await flushPendingDeletes()
     expect(upsert).not.toHaveBeenCalled()
     expect(readPendingDeletes().has(ID)).toBe(true)
+  })
+})
+
+describe('an added or edited session whose push failed', () => {
+  const settle = () => new Promise(r => setTimeout(r, 0))
+
+  beforeEach(() => forgetUnsentBankroll())
+
+  it('is not waiting once the push landed', async () => {
+    pushSession(mk())
+    await settle()
+    expect(hasUnsentBankroll()).toBe(false)
+  })
+
+  it('stays waiting, and goes up before a sign-out', async () => {
+    upsert.mockImplementationOnce(async () => ({ error: { message: 'Failed to fetch' } }))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    pushSession(mk({ result: 750 }))
+    await settle()
+    expect(hasUnsentBankroll()).toBe(true)
+
+    await runBeforeSignOut()
+    expect(hasUnsentBankroll()).toBe(false)
+    expect(sentRows().filter(r => r.id === ID)).toHaveLength(2)
+  })
+
+  it('is forgotten when the session is deleted instead', async () => {
+    upsert.mockImplementationOnce(async () => ({ error: { message: 'Failed to fetch' } }))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    pushSession(mk())
+    await settle()
+    removeCloudSession(ID)
+    expect(hasUnsentBankroll()).toBe(false)
   })
 })

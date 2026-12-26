@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { Card } from '../shoe/types'
 import { Rank, Suit } from '../shoe/types'
 import { getHandValue } from '../rules/hand-utils'
@@ -1664,6 +1664,19 @@ describe('CasinoSessionEngine', () => {
 
       const validation = engine.validateCountInput(0, tc + 0.5)
       expect(validation.tcCorrect).toBe(true)
+    })
+
+    it('accepts a true count worked out with the decks judged in halves, as taught', () => {
+      // RC +9 with 1.74 decks left: 5 by exact division, 6 by 1.5 decks.
+      const engine = new CasinoSessionEngine(createTestConfig())
+      ;(engine as unknown as { runningCount: number }).runningCount = 9
+      vi.spyOn(engine, 'getRemainingDecks').mockReturnValue(1.74)
+      expect(engine.getTrueCount()).toBe(5)
+      expect(engine.validateCountInput(9, 5).tcCorrect).toBe(true)
+      expect(engine.validateCountInput(9, 6).tcCorrect).toBe(true)
+      expect(engine.validateCountInput(9, 6).tcError).toBe(0)
+      expect(engine.validateCountInput(9, 7).tcCorrect).toBe(false)
+      expect(engine.validateCountInput(9, 4).tcCorrect).toBe(false)
     })
 
     it('TC outside ±0.5 tolerance is incorrect', () => {
