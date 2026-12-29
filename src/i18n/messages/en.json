@@ -1024,11 +1024,15 @@
   "tracker": {
     "startingBankroll": "Starting Bankroll",
     "title": "Table history",
+    "totalResult": "Total result",
+    "totalNote": "All tables added up. Each table starts with its own bankroll.",
+    "totalAt": "Total: {{v}}",
+    "resultHistory": "Result over time",
+    "peakResult": "Highest total",
     "sub": "Every session you cashed out at the training table: result, grade and accuracy.",
     "currentBankroll": "Current Bankroll",
     "startingPrefix": "Starting:",
     "save": "Save",
-    "cancel": "Cancel",
     "editStarting": "Edit starting bankroll",
     "profit": "Profit:",
     "sessions": "Sessions",
@@ -1036,8 +1040,6 @@
     "avgScore": "Avg Score",
     "hands": "Hands",
     "bankrollHistory": "Bankroll History",
-    "chartEmpty": "Complete a Casino Session to see the chart",
-    "listEmpty": "No sessions yet. Complete a Casino Session to start tracking!",
     "highlights": "Highlights",
     "win": "Win",
     "loss": "Loss",
@@ -1054,7 +1056,6 @@
     "nSessions_other": "{{n}} sessions",
     "nHands_one": "{{n}} hand",
     "nHands_other": "{{n}} hands",
-    "roi": "ROI:",
     "gradeScore": "Grade: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
     "deckMin_one": "{{decks}}D, {{min}} min",
@@ -1066,13 +1067,10 @@
     "intro": {
       "title": "Every table you play, kept in one place",
       "body": "Play a session at the training table and cash out. It lands here by itself, no typing.",
-      "point1": "Your bankroll across sessions, as a curve",
+      "point1": "Your result across sessions, as a curve",
       "point2": "Each session with its grade and play, bet and count accuracy",
       "point3": "Records: best session, best grade, longest streak",
-      "play": "Play at the casino table",
-      "bankrollLabel": "Starting bankroll (optional)",
-      "setBankroll": "Set",
-      "bankrollNote": "Leave it, and the first table’s bankroll is used."
+      "play": "Play at the casino table"
     },
     "deleteHint": "Removes it from the log only — the training still counts."
   },
@@ -1388,11 +1386,11 @@
     "topics": {
       "what-is-counting": {
         "title": "What is card counting?",
-        "body": "You keep a simple running tally as the cards come out. When lots of high cards are still to come, the odds tilt in your favour — so you bet more and adjust a few plays. It is a skill of attention and math, not cheating, and it is perfectly legal.",
+        "body": "You keep a simple running tally as the cards come out. When lots of high cards are still to come, the odds tilt in your favour — so you bet more and adjust a few plays. It is a skill of attention and math, not cheating, and doing it in your head is legal in the US, the UK and most other countries.",
         "more": {
           "p1": "Card counting is keeping track of one thing: the ratio of high cards to low cards still left in the shoe. Every card that is dealt changes what remains, and the count compresses all of that into a single number you can carry in your head.",
           "p2": "It works because the two halves of the deck are not equal. High cards — <c>tens and aces</c> — favour you: more blackjacks paid at <g>3:2</g>, stronger doubles, and a dealer who busts more often when forced to draw on a stiff hand. Low cards favour the dealer. When the cards still to come are rich in tens, the edge quietly flips from the house to you.",
-          "p3": "What it is not: memorising every card, or any kind of trick. The Hi-Lo count is a running tally of <g>+1</g> and <g>−1</g>, and the maths behind it was published by Edward Thorp in 1962. It is legal everywhere; a casino may still ask a winning counter to leave, because it is their house.",
+          "p3": "What it is not: memorising every card, or any kind of trick. The Hi-Lo count is a running tally of <g>+1</g> and <g>−1</g>, and the maths behind it was published by Edward Thorp in 1962. Laws differ from country to country, so check yours before you play; and even where it is legal, a casino may ask a winning counter to leave, because it is their house.",
           "p4": "At the table it comes down to four habits: keep the count, convert it to a true count, bet more when it is positive, and change a handful of plays. Everything else is plain basic strategy. The <c>Speed Drill</c> in this trainer builds the first of those habits until it runs on its own."
         }
       },
@@ -1501,7 +1499,7 @@
     "faq": {
       "title": "Frequently asked questions",
       "q1": "Is card counting illegal?",
-      "a1": "No. Counting cards is thinking about the cards you have seen, and no law anywhere forbids that. What casinos may do is refuse to let you play — a casino is private property. Using a device or a hidden helper is a different matter and is illegal in most places. This trainer teaches the mental skill only.",
+      "a1": "Not in the US, the UK or most other countries. Counting cards is thinking about the cards you have seen. Laws differ, so check the rules where you play. What casinos may do is refuse to let you play — a casino is private property. Using a device or a hidden helper is a different matter and is illegal in most places. This trainer teaches the mental skill only.",
       "q2": "How long does it take to learn Hi-Lo?",
       "a2": "Most people can keep an accurate running count on a single deck within a week of daily practice, and reach table speed — a card every second or less, with true-count conversion and basic strategy running alongside — in one to three months. The hard part is not the counting; it is doing it while everything else is happening.",
       "q3": "Which counting system should a beginner use?",
@@ -1599,7 +1597,7 @@
       "double": "Double the bet, take exactly one card.",
       "split": "Two same cards → two hands, second bet.",
       "surrender": "Fold and keep half your bet.",
-      "p1": "Every hand comes down to these five. <c>Double</c> and <c>Split</c> are the profitable ones — they get more money on the table in the spots that favour you, which is exactly what a counter is looking for.",
+      "p1": "Every hand comes down to these five. <c>Double</c> and <c>Split</c> put more money on the table. In the right spots that earns you more or costs you less, in the wrong ones it costs extra — so when to use them is what the chart teaches.",
       "p2": "Which choice is correct is not a matter of feel. It is solved maths, and it is called <c>Basic Strategy</c>."
     },
     "b6": {
@@ -2384,8 +2382,8 @@
     "insight": "This period’s insight",
     "insightEmpty": "Play a few sessions and your training insights will show up here.",
     "trendEmpty": "Train on more days to see your trend",
-    "edgeCaption": "Cumulative net profit from your Casino Sessions.",
-    "edgeEmpty": "Play a Casino Session to see your simulated bankroll.",
+    "edgeCaption": "Net result of your Casino Sessions, added up. It is a result, not your edge: a few hundred hands are mostly luck.",
+    "edgeEmpty": "Play a Casino Session to see your result here.",
     "noneInRange": "No sessions in this range",
     "weakEmpty": "Complete Flashcards deviation training to surface your weak spots.",
     "deleteHistory": "Delete training history",
@@ -2395,7 +2393,7 @@
     "accuracyTrend": "Accuracy trend",
     "consistency": "Practice consistency",
     "skillProfile": "Skill profile",
-    "simulatedEdge": "Simulated edge",
+    "simulatedEdge": "Table result",
     "accuracyByMode": "Accuracy by mode",
     "weakestHands": "Your weakest hands",
     "recentSessions": "Recent sessions",
@@ -2403,7 +2401,7 @@
       "accuracy": "Overall accuracy",
       "sessions": "Sessions",
       "streak": "Current streak",
-      "hands": "Hands trained",
+      "hands": "Decisions",
       "time": "Training time"
     },
     "subhead": "How your Hi-Lo edge is sharpening — accuracy, consistency, and what to drill next.",
@@ -2421,7 +2419,7 @@
       "i2": "Practice consistency heatmap",
       "i3": "Skill radar — sharp vs. rusty dimensions",
       "i4": "Your weakest hands, ranked",
-      "i5": "Simulated edge from real Casino Sessions",
+      "i5": "Your result across Casino Sessions",
       "upgrade": "Unlock the full analytics picture of your card-counting edge."
     },
     "insightMsg": {
@@ -2429,8 +2427,9 @@
       "up": "Your accuracy climbed {{delta}} versus the previous period — momentum is on your side.",
       "down": "Accuracy slipped {{delta}} this period — a focused session or two will steady it.",
       "streak": "You’re on a {{streak}} — consistency is the counter’s real edge. Keep it alive.",
-      "steady_one": "You’re holding {{acc}} accuracy across {{n}} session — steady work. Push a weak mode next.",
-      "steady_other": "You’re holding {{acc}} accuracy across {{n}} sessions — steady work. Push a weak mode next."
+      "steady_one": "You’re holding {{acc}} accuracy across {{n}} session. Every further session makes this picture more reliable.",
+      "steady_other": "You’re holding {{acc}} accuracy across {{n}} sessions. Every further session makes this picture more reliable.",
+      "weakMode": "You’re holding {{acc}} accuracy across {{n}} sessions. Your lowest mode is {{mode}} at {{low}} — play that one next."
     },
     "streakDays_one": "{{n}}-day streak",
     "streakDays_other": "{{n}}-day streak",
@@ -2442,7 +2441,7 @@
       "when": "When",
       "mode": "Mode",
       "accuracy": "Accuracy",
-      "hands": "Hands"
+      "hands": "Decisions"
     },
     "planStrip": "Training plan · {{done}} of {{total}} stages",
     "edgeSessions_one": "{{n}} session",
@@ -2524,6 +2523,7 @@
     "loss": "Loss",
     "roi": "ROI:",
     "perHour": "$/hr",
+    "rateNote": "Your results so far. Over a few dozen hours the hourly rate is mostly luck, not what you can expect.",
     "addSession": "+ Add Session",
     "winPlus": "Win +",
     "hoursShort": "{{n}}h",

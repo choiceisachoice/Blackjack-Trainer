@@ -88,7 +88,7 @@ must be closed — see Consequences.
 - Illustrious 18 / Fab 4 deviations overlay on the Strategy Chart
 - Bankroll Tracker + Bankroll Simulator
 - **Full analytics:** accuracy trend, practice heatmap, skill radar, weakest hands,
-  simulated edge, all time ranges (30d / 90d / all)
+  net table result, all time ranges (30d / 90d / all)
 
 Locked surfaces render a **teaser**, not a blank: the Pro analytics tiles show blurred/
 placeholder shapes with an upgrade CTA. The point is that the free user can *see* that a

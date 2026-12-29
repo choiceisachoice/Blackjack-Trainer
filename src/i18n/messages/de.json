@@ -1024,11 +1024,15 @@
   "tracker": {
     "startingBankroll": "Start-Bankroll",
     "title": "Tischverlauf",
+    "totalResult": "Gesamtergebnis",
+    "totalNote": "Alle Tische zusammengezählt. Jeder Tisch beginnt mit seiner eigenen Bankroll.",
+    "totalAt": "Gesamt: {{v}}",
+    "resultHistory": "Ergebnis im Verlauf",
+    "peakResult": "Höchststand",
     "sub": "Jede ausgezahlte Session am Trainingstisch: Ergebnis, Note und Genauigkeit.",
     "currentBankroll": "Aktuelle Bankroll",
     "startingPrefix": "Start:",
     "save": "Speichern",
-    "cancel": "Abbrechen",
     "editStarting": "Start-Bankroll ändern",
     "profit": "Gewinn:",
     "sessions": "Sessions",
@@ -1036,8 +1040,6 @@
     "avgScore": "Ø Punktzahl",
     "hands": "Hände",
     "bankrollHistory": "Bankroll-Verlauf",
-    "chartEmpty": "Spiele eine Casino-Session, dann erscheint hier der Verlauf",
-    "listEmpty": "Noch keine Sessions. Spiele eine Casino-Session, dann geht es los!",
     "highlights": "Höhepunkte",
     "win": "Gewinn",
     "loss": "Verlust",
@@ -1054,7 +1056,6 @@
     "nSessions_other": "{{n}} Sessions",
     "nHands_one": "{{n}} Hand",
     "nHands_other": "{{n}} Hände",
-    "roi": "ROI:",
     "gradeScore": "Note: {{grade}} ({{pct}} %)",
     "gradeShort": "{{grade}} ({{pct}} %)",
     "deckMin_one": "{{decks}} Deck, Min. {{min}}",
@@ -1066,13 +1067,10 @@
     "intro": {
       "title": "Jeder Tisch, den du spielst, an einem Ort",
       "body": "Spiel eine Session am Trainingstisch und zahl aus. Sie landet von selbst hier, ohne Tippen.",
-      "point1": "Deine Bankroll über alle Sessions, als Kurve",
+      "point1": "Dein Ergebnis über alle Sessions, als Kurve",
       "point2": "Jede Session mit Note und Genauigkeit bei Spiel, Einsatz und Zählen",
       "point3": "Rekorde: beste Session, beste Note, längste Serie",
-      "play": "Am Casino-Tisch spielen",
-      "bankrollLabel": "Start-Bankroll (optional)",
-      "setBankroll": "Festlegen",
-      "bankrollNote": "Ohne Angabe gilt die Bankroll des ersten Tisches."
+      "play": "Am Casino-Tisch spielen"
     },
     "deleteHint": "Nur aus dem Verlauf — das Training zählt weiter."
   },
@@ -1388,11 +1386,11 @@
     "topics": {
       "what-is-counting": {
         "title": "Was ist Kartenzählen?",
-        "body": "Du führst eine einfache laufende Bilanz, während die Karten fallen. Sind noch viele hohe Karten im Schlitten, kippen die Chancen zu dir — also setzt du mehr und passt ein paar Züge an. Das ist eine Frage von Aufmerksamkeit und Rechnen, kein Betrug, und völlig legal.",
+        "body": "Du führst eine einfache laufende Bilanz, während die Karten fallen. Sind noch viele hohe Karten im Schlitten, kippen die Chancen zu dir — also setzt du mehr und passt ein paar Züge an. Das ist eine Frage von Aufmerksamkeit und Rechnen, kein Betrug, und im Kopf ist es in den USA, in Grossbritannien und den meisten anderen Ländern legal.",
         "more": {
           "p1": "Kartenzählen heisst, eine einzige Sache im Blick zu behalten: das Verhältnis von hohen zu niedrigen Karten, die noch im Schlitten stecken. Jede ausgeteilte Karte verändert den Rest, und der Count verdichtet all das zu einer einzigen Zahl, die du im Kopf tragen kannst.",
           "p2": "Es funktioniert, weil die beiden Hälften des Decks nicht gleichwertig sind. Hohe Karten — <c>Zehner und Asse</c> — nützen dir: mehr Blackjacks, die mit <g>3:2</g> bezahlt werden, stärkere Verdopplungen und ein Dealer, der öfter überkauft, wenn er auf eine schwache Hand ziehen muss. Niedrige Karten nützen dem Dealer. Sind die noch kommenden Karten reich an Zehnern, kippt der Vorteil leise vom Haus zu dir.",
-          "p3": "Was es nicht ist: jede Karte auswendig lernen, oder irgendein Trick. Der Hi-Lo-Count ist eine laufende Summe aus <g>+1</g> und <g>−1</g>, und die Mathematik dahinter hat Edward Thorp 1962 veröffentlicht. Es ist überall legal; ein Casino darf einen gewinnenden Zähler trotzdem hinauskomplimentieren, denn es ist sein Haus.",
+          "p3": "Was es nicht ist: jede Karte auswendig lernen, oder irgendein Trick. Der Hi-Lo-Count ist eine laufende Summe aus <g>+1</g> und <g>−1</g>, und die Mathematik dahinter hat Edward Thorp 1962 veröffentlicht. Die Gesetze unterscheiden sich von Land zu Land, prüf also deines, bevor du spielst. Und auch wo es legal ist, darf ein Casino einen gewinnenden Zähler hinauskomplimentieren, denn es ist sein Haus.",
           "p4": "Am Tisch läuft es auf vier Gewohnheiten hinaus: den Count führen, in einen True Count umrechnen, mehr setzen, wenn er positiv ist, und eine Handvoll Spielzüge ändern. Alles andere ist schlichte Basisstrategie. Der <c>Speed Drill</c> in diesem Trainer baut die erste dieser Gewohnheiten auf, bis sie von allein läuft."
         }
       },
@@ -1501,7 +1499,7 @@
     "faq": {
       "title": "Häufige Fragen",
       "q1": "Ist Kartenzählen illegal?",
-      "a1": "Nein. Kartenzählen heisst, über die Karten nachzudenken, die du gesehen hast, und kein Gesetz irgendwo verbietet das. Was Casinos dürfen, ist dich nicht spielen zu lassen — ein Casino ist Privatgelände. Ein Gerät oder ein versteckter Helfer ist etwas anderes und in den meisten Ländern illegal. Dieser Trainer lehrt ausschliesslich die geistige Fähigkeit.",
+      "a1": "In den USA, in Grossbritannien und den meisten anderen Ländern nicht. Kartenzählen heisst, über die Karten nachzudenken, die du gesehen hast. Die Gesetze unterscheiden sich, prüf also die Regeln dort, wo du spielst. Was Casinos dürfen, ist dich nicht spielen zu lassen — ein Casino ist Privatgelände. Ein Gerät oder ein versteckter Helfer ist etwas anderes und in den meisten Ländern illegal. Dieser Trainer lehrt ausschliesslich die geistige Fähigkeit.",
       "q2": "Wie lange dauert es, Hi-Lo zu lernen?",
       "a2": "Die meisten halten nach einer Woche täglicher Übung einen genauen Running Count über ein einzelnes Deck und erreichen Tischgeschwindigkeit — eine Karte pro Sekunde oder schneller, mit True-Count-Umrechnung und Basisstrategie nebenher — in ein bis drei Monaten. Das Schwere ist nicht das Zählen; es ist, es zu tun, während alles andere passiert.",
       "q3": "Welches Zählsystem sollte ein Anfänger nutzen?",
@@ -1599,7 +1597,7 @@
       "double": "Einsatz verdoppeln, genau eine Karte nehmen.",
       "split": "Zwei gleiche Karten → zwei Hände, zweiter Einsatz.",
       "surrender": "Aufgeben und den halben Einsatz behalten.",
-      "p1": "Jede Hand läuft auf diese fünf hinaus. <c>Verdoppeln</c> und <c>Splitten</c> sind die einträglichen — sie bringen mehr Geld auf den Tisch, wenn die Lage für dich spricht. Genau darauf wartet ein Zähler.",
+      "p1": "Jede Hand läuft auf diese fünf hinaus. <c>Verdoppeln</c> und <c>Splitten</c> bringen mehr Geld auf den Tisch. An der richtigen Stelle gewinnst du damit mehr oder verlierst weniger, an der falschen kostet es extra. Wann sie richtig sind, zeigt die Strategietabelle.",
       "p2": "Welche Wahl richtig ist, ist keine Gefühlssache. Es ist gelöste Mathematik, und sie heisst <c>Basisstrategie</c>."
     },
     "b6": {
@@ -2384,8 +2382,8 @@
     "insight": "Erkenntnis dieses Zeitraums",
     "insightEmpty": "Spiel ein paar Durchgänge, dann erscheinen hier deine Erkenntnisse.",
     "trendEmpty": "Trainiere an mehr Tagen, um den Verlauf zu sehen",
-    "edgeCaption": "Kumulierter Nettogewinn aus deinen Casino-Sessions.",
-    "edgeEmpty": "Spiel eine Casino-Session, dann siehst du deine simulierte Bankroll.",
+    "edgeCaption": "Nettoergebnis deiner Casino-Sessions, zusammengezählt. Es ist ein Ergebnis, nicht dein Vorteil: Ein paar hundert Hände sind vor allem Glück.",
+    "edgeEmpty": "Spiel eine Casino-Session, dann siehst du hier dein Ergebnis.",
     "noneInRange": "Keine Durchgänge in diesem Zeitraum",
     "weakEmpty": "Übe Abweichungen mit den Lernkarten, dann zeigen sich deine Schwachstellen.",
     "deleteHistory": "Trainingsverlauf löschen",
@@ -2395,7 +2393,7 @@
     "accuracyTrend": "Trefferquoten-Verlauf",
     "consistency": "Übungs-Regelmässigkeit",
     "skillProfile": "Fähigkeitsprofil",
-    "simulatedEdge": "Simulierter Vorteil",
+    "simulatedEdge": "Ergebnis am Tisch",
     "accuracyByMode": "Trefferquote nach Modus",
     "weakestHands": "Deine schwächsten Hände",
     "recentSessions": "Letzte Durchgänge",
@@ -2403,7 +2401,7 @@
       "accuracy": "Gesamt-Trefferquote",
       "sessions": "Durchgänge",
       "streak": "Aktuelle Serie",
-      "hands": "Geübte Hände",
+      "hands": "Entscheidungen",
       "time": "Trainingszeit"
     },
     "subhead": "Wie dein Hi-Lo-Vorteil schärfer wird — Trefferquote, Regelmässigkeit und was als Nächstes zu üben ist.",
@@ -2421,7 +2419,7 @@
       "i2": "Heatmap deiner Übungs-Regelmässigkeit",
       "i3": "Fähigkeits-Radar — scharf oder eingerostet",
       "i4": "Deine schwächsten Hände, sortiert",
-      "i5": "Simulierter Vorteil aus echten Casino-Sessions",
+      "i5": "Dein Ergebnis über alle Casino-Sessions",
       "upgrade": "Schalte das vollständige Bild deines Kartenzähl-Vorteils frei."
     },
     "insightMsg": {
@@ -2429,8 +2427,9 @@
       "up": "Deine Trefferquote ist gegenüber dem Vorzeitraum um {{delta}} gestiegen — der Schwung ist auf deiner Seite.",
       "down": "Die Trefferquote ist in diesem Zeitraum um {{delta}} gefallen — ein, zwei konzentrierte Durchgänge fangen das auf.",
       "streak": "Du bist auf einer {{streak}} — Regelmässigkeit ist der eigentliche Vorteil eines Zählers. Halte sie am Leben.",
-      "steady_one": "Du hältst {{acc}} Trefferquote über {{n}} Durchgang — solide Arbeit. Nimm als Nächstes einen schwachen Modus.",
-      "steady_other": "Du hältst {{acc}} Trefferquote über {{n}} Durchgänge — solide Arbeit. Nimm als Nächstes einen schwachen Modus."
+      "steady_one": "Du hältst {{acc}} Trefferquote über {{n}} Durchgang. Mit jedem weiteren wird dieses Bild verlässlicher.",
+      "steady_other": "Du hältst {{acc}} Trefferquote über {{n}} Durchgänge. Mit jedem weiteren wird dieses Bild verlässlicher.",
+      "weakMode": "Du hältst {{acc}} Trefferquote über {{n}} Durchgänge. Am schwächsten ist {{mode}} mit {{low}} — nimm das als Nächstes."
     },
     "streakDays_one": "{{n}}-Tag-Serie",
     "streakDays_other": "{{n}}-Tage-Serie",
@@ -2442,7 +2441,7 @@
       "when": "Wann",
       "mode": "Modus",
       "accuracy": "Trefferquote",
-      "hands": "Hände"
+      "hands": "Entscheidungen"
     },
     "planStrip": "Trainingsplan · {{done}} von {{total}} Stufen",
     "edgeSessions_one": "{{n}} Durchgang",
@@ -2524,6 +2523,7 @@
     "loss": "Verlust",
     "roi": "ROI:",
     "perHour": "$/Std.",
+    "rateNote": "Deine bisherigen Ergebnisse. Über ein paar Dutzend Stunden ist der Stundensatz vor allem Glück und keine Erwartung.",
     "addSession": "+ Session",
     "winPlus": "Gewinn +",
     "hoursShort": "{{n}} Std.",

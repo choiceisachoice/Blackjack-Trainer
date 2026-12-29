@@ -70,6 +70,42 @@ function appliedScale(): number {
   return match ? Number(match[1]) : NaN
 }
 
+describe('what the empty dealer place says', () => {
+  const empty = { ...props, dealerCards: [], humanHands: [], currentBet: 0 }
+  const prompt = 'Place your bet to deal'
+
+  it('asks for the bet while betting, and is silent once the deal has begun', () => {
+    withBox(TABLE_DESIGN.width, TABLE_DESIGN.height)
+    const { rerender } = render(<CasinoTable {...empty} gameStep="betting" />)
+    expect(screen.getByText(prompt)).toBeInTheDocument()
+    rerender(<CasinoTable {...empty} gameStep="dealing" />)
+    expect(screen.queryByText(prompt)).toBeNull()
+  })
+})
+
+describe('the name plate', () => {
+  it.each([
+    { own: 1, seats: [1, 3, 5], box: 0 },
+    { own: 5, seats: [1, 3, 5], box: 2 },
+    // The own seat was given up: the middle of the ones left.
+    { own: 0, seats: [1, 3, 5], box: 1 },
+  ])('is on box $box when the own seat is $own of $seats', ({ own, seats, box }) => {
+    withBox(TABLE_DESIGN.width, TABLE_DESIGN.height)
+    render(
+      <CasinoTable
+        {...props}
+        seatLayout={[{ type: 'human', seatIndex: own }]}
+        boxSeats={seats}
+        humanHands={seats.map(() => [card(Rank.Nine), card(Rank.Seven)])}
+        humanHandInfo={seats.map((_, i) => ({ box: i, split: false }))}
+        humanVisibleCards={6}
+      />,
+    )
+    const named = screen.getAllByTestId('human-seat').map(el => /★/.test(el.textContent ?? ''))
+    expect(named).toEqual([0, 1, 2].map(i => i === box))
+  })
+})
+
 describe('the table fits its box', () => {
   it('renders at design scale in a design-sized box', () => {
     withBox(TABLE_DESIGN.width, TABLE_DESIGN.height)

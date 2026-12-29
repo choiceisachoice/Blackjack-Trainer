@@ -294,6 +294,9 @@ describe('each hand is a bet of its own', () => {
     fireEvent.click(screen.getByTestId('insurance-yes'))
     expect(screen.getByTestId('insurance-ask')).toHaveTextContent('Insure hand 2?')
     fireEvent.click(screen.getByTestId('insurance-no'))
+    // The king is turned first; the results wait until it shows.
+    tick(100)
+    expect(screen.queryAllByTestId('human-settlement')).toHaveLength(0)
     tick(10_000)
 
     // The insured hand loses $25 and wins $25 on the side bet; the other loses $25.

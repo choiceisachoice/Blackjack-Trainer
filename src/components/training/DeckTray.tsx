@@ -19,8 +19,6 @@ import { TRAY_BOTTOM as BOTTOM, TRAY_GAP as GAP, TRAY_RULER_W as RULER_W, TRAY_T
 
 /** Smallest distance between the centres of the two mark labels, px. */
 const LABEL_GAP = 24
-/** Carbon productive standard: the stack moves while it is watched. */
-const STACK_EASE = [0.2, 0, 0.38, 0.9] as const
 /** Standard fast effects (M3): opacity only, never past its end. */
 const MARK_EASE = [0.31, 0.94, 0.34, 1] as const
 
@@ -120,8 +118,11 @@ export function DeckTray({ remainingCards, totalCards, answer, step = 0.5, class
                 >
                   {/* Full height, moved down by what is still in the shoe:
                       transform only, and the card edges travel with it
-                      instead of being squashed. Integer px keep them crisp. */}
-                  <motion.div
+                      instead of being squashed. Integer px keep them crisp.
+                      It stands at its new height at once: it used to glide
+                      there while the answers were already open, and the
+                      height on the way was a wrong picture to judge. */}
+                  <div
                     data-testid="discard-stack"
                     data-share={(1 - remainingCards / totalCards).toFixed(3)}
                     className="absolute inset-x-0 top-0"
@@ -131,10 +132,8 @@ export function DeckTray({ remainingCards, totalCards, answer, step = 0.5, class
                         'linear-gradient(90deg, rgba(0,0,0,0.16), transparent 14%, transparent 86%, rgba(0,0,0,0.18)),' +
                         ' repeating-linear-gradient(180deg, #f3f2ee 0px, #f3f2ee 2px, #c9c7c0 2px, #c9c7c0 3px)',
                       boxShadow: 'inset 0 2px 0 #ffffff, 0 -1px 4px rgba(0,0,0,0.35)',
+                      transform: `translateY(${trueY}px)`,
                     }}
-                    initial={false}
-                    animate={{ y: trueY }}
-                    transition={{ duration: reduced ? 0 : 0.24, ease: STACK_EASE }}
                   />
                   {/* The acrylic's front face: a reflection over everything. */}
                   <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[10%] w-[7%] bg-white/[0.06]" />

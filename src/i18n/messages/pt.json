@@ -1024,11 +1024,15 @@
   "tracker": {
     "startingBankroll": "Bankroll inicial",
     "title": "Histórico da mesa",
+    "totalResult": "Resultado total",
+    "totalNote": "Todas as mesas somadas. Cada mesa começa com o seu próprio bankroll.",
+    "totalAt": "Total: {{v}}",
+    "resultHistory": "Resultado ao longo do tempo",
+    "peakResult": "Total mais alto",
     "sub": "Cada sessão que terminou na mesa de treino: resultado, nota e precisão.",
     "currentBankroll": "Bankroll atual",
     "startingPrefix": "Inicial:",
     "save": "Guardar",
-    "cancel": "Cancelar",
     "editStarting": "Editar o bankroll inicial",
     "profit": "Lucro:",
     "sessions": "Sessões",
@@ -1036,8 +1040,6 @@
     "avgScore": "Pontuação média",
     "hands": "Mãos",
     "bankrollHistory": "Histórico do bankroll",
-    "chartEmpty": "Complete uma sessão para ver o gráfico",
-    "listEmpty": "Ainda sem sessões. Complete uma sessão de casino para começar!",
     "highlights": "Destaques",
     "win": "Vitória",
     "loss": "Derrota",
@@ -1054,7 +1056,6 @@
     "nSessions_other": "{{n}} sessões",
     "nHands_one": "{{n}} mão",
     "nHands_other": "{{n}} mãos",
-    "roi": "ROI:",
     "gradeScore": "Nota: {{grade}} ({{pct}}%)",
     "gradeShort": "{{grade}} ({{pct}}%)",
     "deckMin_one": "{{decks}} baralho, mín. {{min}}",
@@ -1066,13 +1067,10 @@
     "intro": {
       "title": "Cada mesa que joga, guardada num só lugar",
       "body": "Jogue uma sessão na mesa de treino e levante as fichas. Aparece aqui sozinha, sem escrever nada.",
-      "point1": "O seu bankroll ao longo das sessões, em curva",
+      "point1": "O seu resultado ao longo das sessões, em curva",
       "point2": "Cada sessão com a nota e a precisão de jogo, aposta e contagem",
       "point3": "Recordes: melhor sessão, melhor nota, maior sequência",
-      "play": "Jogar na mesa de casino",
-      "bankrollLabel": "Bankroll inicial (opcional)",
-      "setBankroll": "Definir",
-      "bankrollNote": "Se deixar em branco, usa-se o bankroll da primeira mesa."
+      "play": "Jogar na mesa de casino"
     },
     "deleteHint": "Sai apenas do histórico — o treino continua a contar."
   },
@@ -1388,11 +1386,11 @@
     "topics": {
       "what-is-counting": {
         "title": "O que é contar cartas?",
-        "body": "Mantém uma contagem simples à medida que as cartas saem. Se ainda faltarem muitas cartas altas, as probabilidades pendem a seu favor — aposta mais e ajusta algumas jogadas. É atenção e matemática, não batota, e é perfeitamente legal.",
+        "body": "Mantém uma contagem simples à medida que as cartas saem. Se ainda faltarem muitas cartas altas, as probabilidades pendem a seu favor — aposta mais e ajusta algumas jogadas. É atenção e matemática, não batota, e, feito de cabeça, é legal nos Estados Unidos, no Reino Unido e na maioria dos outros países.",
         "more": {
           "p1": "Contar cartas é acompanhar uma única coisa: a proporção entre cartas altas e cartas baixas que ainda restam no sabot. Cada carta distribuída muda o que sobra, e a contagem comprime tudo isso num só número que consegue guardar na cabeça.",
           "p2": "Funciona porque as duas metades do baralho não são iguais. As cartas altas — <c>dezes e ases</c> — favorecem-no: mais blackjacks pagos a <g>3:2</g>, dobros mais fortes e um dealer que rebenta mais vezes quando tem de pedir com uma mão fraca. As cartas baixas favorecem o dealer. Quando as cartas por sair são ricas em dezes, a vantagem passa discretamente da casa para si.",
-          "p3": "O que não é: memorizar todas as cartas, nem qualquer tipo de truque. A contagem Hi-Lo é uma soma contínua de <g>+1</g> e <g>−1</g>, e a matemática por trás foi publicada por Edward Thorp em 1962. É legal em todo o lado; um casino pode ainda assim convidar um contador que ganha a sair, porque a casa é dele.",
+          "p3": "O que não é: memorizar todas as cartas, nem qualquer tipo de truque. A contagem Hi-Lo é uma soma contínua de <g>+1</g> e <g>−1</g>, e a matemática por trás foi publicada por Edward Thorp em 1962. As leis variam de país para país, por isso verifique a sua antes de jogar; e mesmo onde é legal, um casino pode convidar um contador que ganha a sair, porque a casa é dele.",
           "p4": "À mesa, tudo se resume a quatro hábitos: manter a contagem, convertê-la em true count, apostar mais quando é positiva e mudar uma mão-cheia de jogadas. O resto é pura estratégia básica. O <c>Speed Drill</c> deste treinador constrói o primeiro desses hábitos até funcionar sozinho."
         }
       },
@@ -1501,7 +1499,7 @@
     "faq": {
       "title": "Perguntas frequentes",
       "q1": "Contar cartas é ilegal?",
-      "a1": "Não. Contar cartas é pensar nas cartas que viu, e nenhuma lei em lado nenhum o proíbe. O que os casinos podem fazer é não o deixar jogar — um casino é propriedade privada. Usar um dispositivo ou um ajudante escondido é outra coisa, ilegal na maioria dos países. Este treinador ensina apenas a competência mental.",
+      "a1": "Não nos Estados Unidos, no Reino Unido nem na maioria dos outros países. Contar cartas é pensar nas cartas que viu. As leis variam, por isso verifique as regras do local onde joga. O que os casinos podem fazer é não o deixar jogar — um casino é propriedade privada. Usar um dispositivo ou um ajudante escondido é outra coisa, ilegal na maioria dos países. Este treinador ensina apenas a competência mental.",
       "q2": "Quanto tempo demora a aprender Hi-Lo?",
       "a2": "A maioria das pessoas mantém um running count exato num único baralho ao fim de uma semana de prática diária, e chega à velocidade de mesa — uma carta por segundo ou menos, com conversão em true count e estratégia básica em simultâneo — em um a três meses. O difícil não é contar; é fazê-lo enquanto tudo o resto acontece.",
       "q3": "Que sistema de contagem deve usar um principiante?",
@@ -1599,7 +1597,7 @@
       "double": "Dobre a aposta e receba exatamente uma carta.",
       "split": "Duas cartas iguais → duas mãos, segunda aposta.",
       "surrender": "Desista e fique com metade da aposta.",
-      "p1": "Cada mão resume-se a estas cinco. <c>Dobrar</c> e <c>Dividir</c> são as rentáveis — põem mais dinheiro na mesa nas situações que o favorecem, que é exatamente o que um contador procura.",
+      "p1": "Cada mão resume-se a estas cinco. <c>Dobrar</c> e <c>Dividir</c> põem mais dinheiro na mesa. No momento certo ganha mais ou perde menos; no errado, sai mais caro. Quando as usar é o que a tabela de estratégia ensina.",
       "p2": "Qual é a escolha certa não é uma questão de intuição. É matemática resolvida, e chama-se <c>estratégia básica</c>."
     },
     "b6": {
@@ -2384,8 +2382,8 @@
     "insight": "O destaque do período",
     "insightEmpty": "Jogue algumas sessões e aqui aparecerão as suas conclusões.",
     "trendEmpty": "Treine em mais dias para ver a tendência",
-    "edgeCaption": "Lucro líquido acumulado das suas sessões de casino.",
-    "edgeEmpty": "Jogue uma sessão de casino para ver o seu bankroll simulado.",
+    "edgeCaption": "Resultado líquido das suas sessões de casino, somado. É um resultado, não a sua vantagem: algumas centenas de mãos são sobretudo sorte.",
+    "edgeEmpty": "Jogue uma sessão de casino para ver aqui o seu resultado.",
     "noneInRange": "Sem sessões neste período",
     "weakEmpty": "Faça o treino de desvios com cartões para revelar os seus pontos fracos.",
     "deleteHistory": "Apagar o histórico de treino",
@@ -2395,7 +2393,7 @@
     "accuracyTrend": "Tendência de precisão",
     "consistency": "Constância na prática",
     "skillProfile": "Perfil de competências",
-    "simulatedEdge": "Vantagem simulada",
+    "simulatedEdge": "Resultado na mesa",
     "accuracyByMode": "Precisão por modo",
     "weakestHands": "As suas mãos mais fracas",
     "recentSessions": "Sessões recentes",
@@ -2403,7 +2401,7 @@
       "accuracy": "Precisão global",
       "sessions": "Sessões",
       "streak": "Sequência atual",
-      "hands": "Mãos treinadas",
+      "hands": "Decisões",
       "time": "Tempo de treino"
     },
     "subhead": "Como a sua vantagem Hi-Lo se afia — precisão, constância e o que treinar a seguir.",
@@ -2421,7 +2419,7 @@
       "i2": "Mapa de constância na prática",
       "i3": "Radar de competências — afiado ou enferrujado",
       "i4": "As suas mãos mais fracas, ordenadas",
-      "i5": "Vantagem simulada a partir de sessões de casino reais",
+      "i5": "O seu resultado em todas as sessões de casino",
       "upgrade": "Desbloqueie o quadro completo da sua vantagem na contagem."
     },
     "insightMsg": {
@@ -2429,8 +2427,9 @@
       "up": "A sua precisão subiu {{delta}} face ao período anterior — o embalo está do seu lado.",
       "down": "A precisão desceu {{delta}} neste período — uma ou duas sessões focadas estabilizam-na.",
       "streak": "Está numa {{streak}} — a constância é a verdadeira vantagem de um contador. Mantenha-a.",
-      "steady_one": "Mantém {{acc}} de precisão em {{n}} sessão — trabalho sólido. Ataque agora um modo fraco.",
-      "steady_other": "Mantém {{acc}} de precisão em {{n}} sessões — trabalho sólido. Ataque agora um modo fraco."
+      "steady_one": "Mantém {{acc}} de precisão em {{n}} sessão. Cada sessão a mais torna este quadro mais fiável.",
+      "steady_other": "Mantém {{acc}} de precisão em {{n}} sessões. Cada sessão a mais torna este quadro mais fiável.",
+      "weakMode": "Mantém {{acc}} de precisão em {{n}} sessões. O seu modo mais fraco é {{mode}}, com {{low}} — jogue esse a seguir."
     },
     "streakDays_one": "sequência de {{n}} dia",
     "streakDays_other": "sequência de {{n}} dias",
@@ -2442,7 +2441,7 @@
       "when": "Quando",
       "mode": "Modo",
       "accuracy": "Precisão",
-      "hands": "Mãos"
+      "hands": "Decisões"
     },
     "planStrip": "Plano de treino · {{done}} de {{total}} etapas",
     "edgeSessions_one": "{{n}} sessão",
@@ -2524,6 +2523,7 @@
     "loss": "Perda",
     "roi": "ROI:",
     "perHour": "$/h",
+    "rateNote": "Os seus resultados até agora. Em algumas dezenas de horas, o ganho por hora é sobretudo sorte, não o que pode esperar.",
     "addSession": "+ Sessão",
     "winPlus": "Ganho +",
     "hoursShort": "{{n}} h",

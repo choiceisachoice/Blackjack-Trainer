@@ -38,6 +38,12 @@ function setupWithSessions() {
 describe('BankrollTracker', () => {
   beforeEach(resetStore)
 
+  it('says that an hourly rate is a result, not an expectation', () => {
+    setupWithSessions()
+    render(<BankrollSimulator />)
+    expect(screen.getByTestId('rate-note')).toHaveTextContent(/mostly luck/)
+  })
+
   it('shows the bankroll example without an English thousands separator', async () => {
     // "10,000" on a German screen; and "10.000" would be worse — the field is
     // a number input, which reads "." as a decimal point in every language.

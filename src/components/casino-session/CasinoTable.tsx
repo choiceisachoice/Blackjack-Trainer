@@ -116,7 +116,7 @@ interface CasinoTableProps {
    * The table one plays at never sets this.
    */
   layout?: 'auto' | 'arc'
-  /** What the dealer's empty place says before a deal (see `DealerView`). */
+  /** What the dealer's empty place says before a deal (see `DealerView`); the default is said only while betting. */
   dealerPrompt?: string | null
   dealerCards: Card[]
   dealerHoleRevealed: boolean
@@ -263,9 +263,12 @@ export function CasinoTable({
   // Where the cards come from: the shoe's mouth, on this scene.
   const scene = { width: fit.sceneWidth, height: fit.sceneHeight }
   const mouth = shoeMouth(fit.sceneWidth, stacked ? STACKED_RAIL_ZOOM : 1)
-  // With several boxes one of them carries the player's name: the middle one
-  // of three, the first of two.
-  const plateBox = Math.floor((boxCount - 1) / 2)
+  // With several boxes one of them carries the player's name: the seat taken
+  // in the setup. It used to be the middle box, so the name walked to another
+  // chair as seats were opened. The middle one only where the own seat was
+  // given up.
+  const ownBox = (boxSeats ?? []).slice(0, boxCount).indexOf(seatLayout.find(e => e.type === 'human')?.seatIndex ?? -1)
+  const plateBox = ownBox >= 0 ? ownBox : Math.floor((boxCount - 1) / 2)
 
   // Nothing here scrolls, and nothing needs to: `fitTable` never returns a
   // scene larger than the box. The wrapper used to keep `overflow-y-auto` for
@@ -345,7 +348,7 @@ export function CasinoTable({
             <DiscardTray cardCount={discardCount} totalCards={totalCards} pxPerCard={0.42} width={108} />
           </div>
           <DealFrom origin={dealOrigin(mouth, dealerRest(fit.sceneWidth))}>
-            <DealerView dealerCards={dealerCards} dealerHoleRevealed={dealerHoleRevealed} emptyLabel={dealerPrompt} room={dealerRoom(fit.sceneWidth, mouth)} />
+            <DealerView dealerCards={dealerCards} dealerHoleRevealed={dealerHoleRevealed} emptyLabel={dealerPrompt === undefined && gameStep !== 'betting' ? null : dealerPrompt} room={dealerRoom(fit.sceneWidth, mouth)} />
           </DealFrom>
           <div className="justify-self-end" style={stacked ? { zoom: STACKED_RAIL_ZOOM } : undefined}>
             <ShoeHousing cardCount={cardsRemaining} totalCards={totalCards} penetration={penetration} />

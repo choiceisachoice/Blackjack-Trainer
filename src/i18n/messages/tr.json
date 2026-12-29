@@ -1024,11 +1024,15 @@
   "tracker": {
     "startingBankroll": "Başlangıç bankroll’u",
     "title": "Masa geçmişi",
+    "totalResult": "Toplam sonuç",
+    "totalNote": "Tüm masaların toplamı. Her masa kendi bankroll’uyla başlar.",
+    "totalAt": "Toplam: {{v}}",
+    "resultHistory": "Zaman içinde sonuç",
+    "peakResult": "En yüksek toplam",
     "sub": "Antrenman masasında fişlerinizi bozdurduğunuz her oturum: sonuç, not ve isabet.",
     "currentBankroll": "Güncel bankroll",
     "startingPrefix": "Başlangıç:",
     "save": "Kaydet",
-    "cancel": "İptal",
     "editStarting": "Başlangıç bankroll’unu düzenle",
     "profit": "Kâr:",
     "sessions": "Oturum",
@@ -1036,8 +1040,6 @@
     "avgScore": "Ort. puan",
     "hands": "El",
     "bankrollHistory": "Bankroll geçmişi",
-    "chartEmpty": "Grafiği görmek için bir oturum tamamlayın",
-    "listEmpty": "Henüz oturum yok. Takibe başlamak için bir casino oturumu tamamlayın!",
     "highlights": "Öne çıkanlar",
     "win": "Kazanç",
     "loss": "Kayıp",
@@ -1054,7 +1056,6 @@
     "nSessions_other": "{{n}} oturum",
     "nHands_one": "{{n}} el",
     "nHands_other": "{{n}} el",
-    "roi": "ROI:",
     "gradeScore": "Not: {{grade}} (%{{pct}})",
     "gradeShort": "{{grade}} (%{{pct}})",
     "deckMin_one": "{{decks}} deste, min. {{min}}",
@@ -1066,13 +1067,10 @@
     "intro": {
       "title": "Oynadığınız her masa tek bir yerde",
       "body": "Antrenman masasında bir oturum oynayın ve fişlerinizi bozdurun. Kendiliğinden buraya gelir, yazmanız gerekmez.",
-      "point1": "Oturumlar boyunca bankroll’unuz, bir eğri olarak",
+      "point1": "Oturumlar boyunca sonucunuz, bir eğri olarak",
       "point2": "Her oturum; notu ve oyun, bahis ve sayım isabetiyle",
       "point3": "Rekorlar: en iyi oturum, en iyi not, en uzun seri",
-      "play": "Casino masasında oyna",
-      "bankrollLabel": "Başlangıç bankroll’u (isteğe bağlı)",
-      "setBankroll": "Ayarla",
-      "bankrollNote": "Boş bırakırsanız ilk masanın bankroll’u kullanılır."
+      "play": "Casino masasında oyna"
     },
     "deleteHint": "Yalnızca geçmişten kalkar — antrenman yine sayılır."
   },
@@ -1388,11 +1386,11 @@
     "topics": {
       "what-is-counting": {
         "title": "Kart sayma nedir?",
-        "body": "Kartlar çıktıkça basit bir sayım tutarsınız. Yüksek kartların çoğu hâlâ gelecekse olasılıklar sizin lehinize döner — o zaman daha çok yatırır ve birkaç hamlenizi değiştirirsiniz. Bu bir dikkat ve matematik becerisidir, hile değildir ve tamamen yasaldır.",
+        "body": "Kartlar çıktıkça basit bir sayım tutarsınız. Yüksek kartların çoğu hâlâ gelecekse olasılıklar sizin lehinize döner — o zaman daha çok yatırır ve birkaç hamlenizi değiştirirsiniz. Bu bir dikkat ve matematik becerisidir, hile değildir ve zihinden yapıldığında ABD’de, Birleşik Krallık’ta ve diğer ülkelerin çoğunda yasaldır.",
         "more": {
           "p1": "Kart saymak tek bir şeyi takip etmektir: kart kutusunda hâlâ kalan yüksek kartların düşük kartlara oranı. Dağıtılan her kart kalanı değiştirir ve sayım tüm bunları aklınızda taşıyabileceğiniz tek bir sayıya sıkıştırır.",
           "p2": "İşe yaramasının nedeni destenin iki yarısının eşit olmamasıdır. Yüksek kartlar — <c>onluklar ve aslar</c> — sizin lehinizedir: <g>3:2</g> ödeyen daha çok blackjack, daha güçlü çiftlemeler ve zayıf bir elle kart çekmek zorunda kaldığında daha sık batan bir krupiye. Düşük kartlar krupiyenin lehinedir. Gelecek kartlar onluk açısından zenginse avantaj sessizce kasadan size geçer.",
-          "p3": "Kart saymak, her kartı ezberlemek ya da bir hile değildir. Hi-Lo sayımı <g>+1</g> ve <g>−1</g>’lerden oluşan bir toplamdır ve arkasındaki matematiği Edward Thorp 1962’de yayımladı. Her yerde yasaldır; bir casino kazanan bir sayıcıdan yine de ayrılmasını isteyebilir, çünkü orası onun mekânıdır.",
+          "p3": "Kart saymak, her kartı ezberlemek ya da bir hile değildir. Hi-Lo sayımı <g>+1</g> ve <g>−1</g>’lerden oluşan bir toplamdır ve arkasındaki matematiği Edward Thorp 1962’de yayımladı. Yasalar ülkeden ülkeye değişir, oynamadan önce kendi ülkenizinkine bakın; yasal olduğu yerde bile bir casino kazanan bir sayıcıdan ayrılmasını isteyebilir, çünkü orası onun mekânıdır.",
           "p4": "Masada iş dört alışkanlığa dayanır: sayımı tutmak, true count’a çevirmek, pozitifken daha çok bahis yapmak ve bir avuç hamleyi değiştirmek. Geri kalan her şey bildiğiniz temel stratejidir. Bu antrenördeki <c>Speed Drill</c> bu alışkanlıkların ilkini kendiliğinden gelene kadar geliştirir."
         }
       },
@@ -1501,7 +1499,7 @@
     "faq": {
       "title": "Sık sorulan sorular",
       "q1": "Kart saymak yasa dışı mı?",
-      "a1": "Hayır. Kart saymak gördüğünüz kartlar üzerine düşünmektir ve hiçbir yerde hiçbir yasa bunu yasaklamaz. Casinoların yapabileceği şey sizi oynatmamaktır — casino özel mülktür. Bir cihaz veya gizli bir yardımcı kullanmak başka bir konudur ve çoğu yerde yasa dışıdır. Bu antrenör yalnızca zihinsel beceriyi öğretir.",
+      "a1": "ABD’de, Birleşik Krallık’ta ve diğer ülkelerin çoğunda değildir. Kart saymak gördüğünüz kartlar üzerine düşünmektir. Yasalar değişir, oynadığınız yerin kurallarına bakın. Casinoların yapabileceği şey sizi oynatmamaktır — casino özel mülktür. Bir cihaz veya gizli bir yardımcı kullanmak başka bir konudur ve çoğu yerde yasa dışıdır. Bu antrenör yalnızca zihinsel beceriyi öğretir.",
       "q2": "Hi-Lo öğrenmek ne kadar sürer?",
       "a2": "Çoğu insan bir hafta günlük pratikle tek destede doğru bir running count tutabilir ve masa hızına — saniyede bir kart veya daha hızlı, yanında true count dönüşümü ve temel strateji ile — bir ila üç ayda ulaşır. Zor olan saymak değil; her şey olup biterken saymaktır.",
       "q3": "Yeni başlayan hangi sayma sistemini kullanmalı?",
@@ -1599,7 +1597,7 @@
       "double": "Bahsi ikiye katlayın, yalnızca bir kart alın.",
       "split": "İki aynı kart → iki el, ikinci bahis.",
       "surrender": "Teslim olun ve bahsin yarısını alın.",
-      "p1": "Her el bu beş seçenekten ibarettir. Kârlı olanlar <c>çiftlemek</c> ve <c>bölmek</c>tir — lehinize olan durumlarda masaya daha çok para koymanızı sağlarlar; bir sayıcının aradığı tam da budur.",
+      "p1": "Her el bu beş seçenekten ibarettir. <c>Çiftlemek</c> ve <c>bölmek</c> masaya daha çok para koyar. Doğru yerde daha çok kazandırır ya da daha az kaybettirir, yanlış yerde fazladan mal olur. Ne zaman doğru olduklarını strateji tablosu öğretir.",
       "p2": "Hangi seçimin doğru olduğu bir his meselesi değildir. Çözülmüş matematiktir ve adı <c>temel stratejidir</c>."
     },
     "b6": {
@@ -2384,8 +2382,8 @@
     "insight": "Bu dönemin çıkarımı",
     "insightEmpty": "Birkaç tur oynayın, çıkarımlarınız burada görünsün.",
     "trendEmpty": "Eğilimi görmek için daha çok gün çalışın",
-    "edgeCaption": "Casino oturumlarınızdan biriken net kâr.",
-    "edgeEmpty": "Simüle bankroll’unuzu görmek için bir casino oturumu oynayın.",
+    "edgeCaption": "Casino oturumlarınızın toplam net sonucu. Bu bir sonuçtur, avantajınız değil: birkaç yüz el çoğunlukla şanstır.",
+    "edgeEmpty": "Sonucunuzu burada görmek için bir casino oturumu oynayın.",
     "noneInRange": "Bu aralıkta tur yok",
     "weakEmpty": "Zayıf noktalarınızı ortaya çıkarmak için bilgi kartlarıyla sapma antrenmanı yapın.",
     "deleteHistory": "Antrenman geçmişini sil",
@@ -2395,7 +2393,7 @@
     "accuracyTrend": "İsabet eğilimi",
     "consistency": "Çalışma düzeni",
     "skillProfile": "Beceri profili",
-    "simulatedEdge": "Simüle avantaj",
+    "simulatedEdge": "Masa sonucu",
     "accuracyByMode": "Moda göre isabet",
     "weakestHands": "En zayıf elleriniz",
     "recentSessions": "Son turlar",
@@ -2403,7 +2401,7 @@
       "accuracy": "Genel isabet",
       "sessions": "Tur",
       "streak": "Güncel seri",
-      "hands": "Çalışılan el",
+      "hands": "Karar",
       "time": "Antrenman süresi"
     },
     "subhead": "Hi-Lo avantajınız nasıl gelişiyor — isabet, düzen ve sırada ne çalışmalı.",
@@ -2421,7 +2419,7 @@
       "i2": "Çalışma düzeni ısı haritası",
       "i3": "Beceri radarı — güçlü ve paslanmış yanlar",
       "i4": "En zayıf elleriniz, sıralı",
-      "i5": "Gerçek casino oturumlarından simüle avantaj",
+      "i5": "Tüm casino oturumlarındaki sonucunuz",
       "upgrade": "Kart sayma avantajınızın eksiksiz analizini açın."
     },
     "insightMsg": {
@@ -2429,8 +2427,9 @@
       "up": "İsabetiniz önceki döneme göre {{delta}} arttı — momentum sizden yana.",
       "down": "Bu dönemde isabet {{delta}} düştü — bir iki odaklı tur bunu toparlar.",
       "streak": "{{streak}} üzerindesiniz — bir sayıcının asıl avantajı düzenliliktir. Böyle sürdürün.",
-      "steady_one": "{{n}} turda {{acc}} isabet tutturdunuz — istikrarlı. Şimdi zayıf bir moda yüklenin.",
-      "steady_other": "{{n}} turda {{acc}} isabet tutturdunuz — istikrarlı. Şimdi zayıf bir moda yüklenin."
+      "steady_one": "{{n}} turda {{acc}} isabet tutturdunuz. Her yeni tur bu tabloyu daha güvenilir kılar.",
+      "steady_other": "{{n}} turda {{acc}} isabet tutturdunuz. Her yeni tur bu tabloyu daha güvenilir kılar.",
+      "weakMode": "{{n}} turda {{acc}} isabet tutturdunuz. En zayıf modunuz: {{mode}} ({{low}}) — sırada onu oynayın."
     },
     "streakDays_one": "{{n}} günlük seri",
     "streakDays_other": "{{n}} günlük seri",
@@ -2442,7 +2441,7 @@
       "when": "Ne zaman",
       "mode": "Mod",
       "accuracy": "İsabet",
-      "hands": "El"
+      "hands": "Karar"
     },
     "planStrip": "Antrenman planı · {{total}} aşamadan {{done}}",
     "edgeSessions_one": "{{n}} tur",
@@ -2524,6 +2523,7 @@
     "loss": "Kayıp",
     "roi": "ROI:",
     "perHour": "$/sa",
+    "rateNote": "Şimdiye kadarki sonuçlarınız. Birkaç düzine saatte saatlik kazanç çoğunlukla şanstır, beklenen değer değildir.",
     "addSession": "+ Oturum ekle",
     "winPlus": "Kazanç +",
     "hoursShort": "{{n}} sa",

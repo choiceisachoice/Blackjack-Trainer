@@ -466,6 +466,8 @@ export function BankrollSimulator() {
               </p>
             </div>
           </div>
+          {/* The rate is what happened, not what to expect; it stood here to the cent without a word. */}
+          {sessionCount > 0 && <p className="mt-3 text-center text-xs text-content/50" data-testid="rate-note">{t('sim.rateNote')}</p>}
         </section>
 
         {/* ── Section C: Session List + Form ── */}

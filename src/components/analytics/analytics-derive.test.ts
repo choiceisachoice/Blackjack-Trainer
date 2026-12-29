@@ -392,6 +392,18 @@ describe('deriveInsight', () => {
     expect(highlights).toEqual(['6-day streak'])
   })
 
+  it('names the weakest mode, and only where one is really weak', () => {
+    const strong = makeSession({ mode: 'speedDrill', totalQuestions: 20, correctAnswers: 20 })
+    const said = (...list: TrainingSessionResult[]) => insightSentence(deriveInsight(list, 'all', 0, NOW), i18next.t).text
+
+    const weak = said(strong, makeSession({ mode: 'deckEstimation', totalQuestions: 20, correctAnswers: 12 }))
+    expect(weak).toContain('Your lowest mode is Deck Estimation at 60%')
+    // One mode, a mode asked three times, and two good ones: nothing to push.
+    expect(said(strong)).not.toMatch(/lowest|weak/i)
+    expect(said(strong, makeSession({ mode: 'deckEstimation', totalQuestions: 3, correctAnswers: 1 }))).not.toMatch(/lowest|weak/i)
+    expect(said(strong, makeSession({ mode: 'deckEstimation', totalQuestions: 25, correctAnswers: 24 }))).not.toMatch(/lowest|weak/i)
+  })
+
   it('leaves no placeholder unfilled in any language', async () => {
     const cases = [
       deriveInsight([makeSession({ daysAgo: 0 })], '7d', 6, NOW),
@@ -399,6 +411,7 @@ describe('deriveInsight', () => {
       deriveInsight([makeSession({ daysAgo: 1, correctAnswers: 9 }), makeSession({ daysAgo: 9, correctAnswers: 6 })], '7d', 0, NOW),
       deriveInsight([makeSession({ daysAgo: 1, correctAnswers: 6 }), makeSession({ daysAgo: 9, correctAnswers: 9 })], '7d', 0, NOW),
       deriveInsight([makeSession({ mode: 'deviationFlashCards', details: dev({ Insurance: [2, 8] }) })], 'all', 0, NOW),
+      deriveInsight([makeSession({ totalQuestions: 20, correctAnswers: 20 }), makeSession({ mode: 'deckEstimation', totalQuestions: 20, correctAnswers: 12 })], 'all', 0, NOW),
     ]
     try {
       for (const lang of ['en', 'de', 'es', 'fr', 'it', 'pt', 'tr'] as const) {

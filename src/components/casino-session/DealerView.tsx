@@ -69,10 +69,11 @@ export function DealerView({ dealerCards, dealerHoleRevealed, emptyLabel, room =
   const { t } = useTranslation()
   const placeholder = emptyLabel === undefined ? t('casino.table.placeBetToDeal') : emptyLabel
   const landed = useLandedCount(dealerCards.length)
-  // The reveal is not a flight: once the hole card is turned, both cards count.
-  const down = dealerCards.slice(0, dealerHoleRevealed ? Math.max(2, landed) : Math.min(1, landed))
-  const total = handValueStr(down)
   const faceUp = useFaceUp(dealerHoleRevealed)
+  // Both cards count once the hole card shows its face, not from the moment it
+  // starts to turn: the number stood under a card still lying on its back.
+  const down = dealerCards.slice(0, faceUp ? Math.max(2, landed) : Math.min(1, landed))
+  const total = handValueStr(down)
   const moment: HandMoment | null = !faceUp ? null
     : Number(total) > 21 ? 'bust'
     : dealerCards.length === 2 && total === '21' ? 'blackjack'

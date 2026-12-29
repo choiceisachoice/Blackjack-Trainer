@@ -9,6 +9,13 @@ import { useReducedMotion } from 'framer-motion'
 export const CARD_FLIGHT_MS = 620
 
 /**
+ * When a card dealt now is certainly down and counted in its hand's total: the
+ * flight, and a little for the render that starts its clock. What is said
+ * about a hand (Bust, 21, a win) waits this long after its last card.
+ */
+export const CARD_LANDED_MS = CARD_FLIGHT_MS + 40
+
+/**
  * How many of a hand's cards have landed.
  *
  * A card is in the hand's array the moment it is dealt and on the felt 0.62 s

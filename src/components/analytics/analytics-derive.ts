@@ -671,10 +671,15 @@ export function insightSentence(insight: Insight, t: Translate): { text: string;
   }
 }
 
+/** Answers a mode needs before its accuracy is called weak. */
+const WEAK_MODE_MIN_ANSWERS = 10
+/** From this accuracy on, the lowest mode is not a weak one. */
+const WEAK_MODE_BELOW = 0.95
+
 /**
  * Pick the single most salient insight from the range's data. Priority:
  * a clearly weak hand → an improving accuracy trend → an active streak →
- * a neutral prompt when there's not enough data.
+ * the weakest mode, by name → a neutral line when there's not enough data.
  */
 export function deriveInsight(
   sessions: TrainingSessionResult[],
@@ -740,6 +745,20 @@ export function deriveInsight(
   }
 
   const acc = Math.round(accuracyOf(cur) * 100)
+  // "Push a weak mode next" was said to everyone who got this far, after one
+  // session at 100 % too. A weak mode is only spoken of when there is one, and
+  // then by its name.
+  const weakest = buildModeAccuracy(sessions, range, now).find(m => m.tag === 'focus')
+  const asked = weakest ? cur.filter(s => s.mode === weakest.mode).reduce((n, s) => n + s.totalQuestions, 0) : 0
+  if (weakest && asked >= WEAK_MODE_MIN_ANSWERS && weakest.accuracy < WEAK_MODE_BELOW) {
+    return {
+      icon: 'target',
+      textKey: 'analytics.insightMsg.weakMode',
+      values: { acc: formatPercent(acc / 100, 0), n: cur.length, low: formatPercent(weakest.accuracy, 0) },
+      phrases: { mode: { key: weakest.labelKey, values: {} } },
+      highlights: [formatPercent(weakest.accuracy, 0)],
+    }
+  }
   return {
     icon: 'sparkles',
     textKey: 'analytics.insightMsg.steady',

@@ -43,6 +43,15 @@ describe('DeckTray', () => {
     expect(screen.queryByTestId('mark-true')).not.toBeInTheDocument()
   })
 
+  it('stands the next stack at its height at once, because the answers are already open', () => {
+    const { rerender } = render(<DeckTray remainingCards={260} totalCards={312} answer={null} />)
+    const at = () => Number(/translateY\((-?\d+)px\)/.exec(screen.getByTestId('discard-stack').style.transform)?.[1])
+    const high = at()
+    rerender(<DeckTray remainingCards={104} totalCards={312} answer={null} />)
+    // Less left in the shoe, so the discards stand higher — in the same render.
+    expect(at()).toBeLessThan(high)
+  })
+
   it('fills in the ruler and marks the truth and the guess once answered', () => {
     render(<DeckTray remainingCards={156} totalCards={312} answer={{ guess: 2, correct: false }} />)
     // Every half deck from 0 to 6.

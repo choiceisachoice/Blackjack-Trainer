@@ -469,6 +469,22 @@ grants Pro; on the default table nothing teaches or pays wrong.
   Spread drill; the true count is rounded to the nearest half before the ramp
   floors it.
 
+## From the outside review of 28 Dec 2026
+
+- **Nothing is said about a card before it is down.** The dealing speed scales the
+  steps, not a card's flight (620 ms). A step that deals a card the next step speaks
+  about (Bust, 21, the settlement) gets `minDelayMs: CARD_LANDED_MS` (`letCardLand` in
+  `useGameLoop.ts`). The dealer's total counts the hole card once it shows its face.
+- **The training tables add up to a result, never to a balance.** Every table starts
+  with its own bankroll, so the Table history shows "Total result" and no current
+  bankroll, starting bankroll or ROI. `startingBankroll` stays in the store (synced).
+- **A net result is not an edge.** Analytics says "Table result" and that it is mostly
+  luck; the hourly rate of the real casino log says the same (`sim.rateNote`).
+- **Analytics counts decisions, the table counts hands (rounds).** Never the same word.
+- **A weak mode is named or not mentioned** (`weakMode` in `deriveInsight`).
+- **The deck stack jumps, it does not glide**: the answers are open while it stands.
+- **No "legal everywhere".** Laws differ; the texts say where counting is legal.
+
 ## Dev-only screens
 
 Routes that exist only under `import.meta.env.DEV` and never reach a production
@@ -613,7 +629,7 @@ blackjack-trainer/
 | F-004 | Basic Strategy Engine | Phase 1 | P0 | ✅ Complete |
 | F-005 | Table UI (Casino Session) | Phase 3 | P1 | ✅ Rebuilt (dark-luxury, flow layout + animations) |
 | F-006 | Training Modes | Phase 4 | P1 | ✅ Complete (Speed Drill, Flashcards, Bet Spread, Deck Estimation) |
-| F-007 | Analytics & Statistics | Phase 5 | P2 | ✅ Complete — 2.0 redesign (dark-luxury; range-aware KPIs incl. training time, accuracy trend, practice heatmap, skill radar, real Casino Session edge from netProfit, weakest hands, insight hook). Pure derivations in `analytics-derive.ts`, hand-authored SVG charts in `AnalyticsCharts.tsx` |
+| F-007 | Analytics & Statistics | Phase 5 | P2 | ✅ Complete — 2.0 redesign (dark-luxury; range-aware KPIs incl. training time, accuracy trend, practice heatmap, skill radar, net Casino Session result, weakest hands, insight hook). Pure derivations in `analytics-derive.ts`, hand-authored SVG charts in `AnalyticsCharts.tsx` |
 | F-008 | Supabase Auth & Cloud Sync | Phase 3 | P1 | ✅ Complete (login required; sessions/achievements/level/bankroll sync, RLS default-deny; ADR-001) |
 | F-010 | Sound Effects | Phase 5 | P2 | ✅ Complete |
 | F-011 | Achievements / Levels / Challenges | Phase 5 | P2 | ✅ Complete |

@@ -43,6 +43,7 @@ import { buildSplitReplay } from './split-replay'
 import { sessionLimitReached, type SessionLimit } from './session-limit'
 import { PausableTimers } from './pausable-timers'
 import { useStepAnimation, type AnimStep } from './useStepAnimation'
+import { CARD_LANDED_MS } from './useLandedCount'
 import { clearLiveSession, isRecorded, saveLiveSession, type SavedLiveSession } from '../../services/casino-live-session'
 import { getLocalOwner } from '../../services/storage/local-owner'
 import { voidOpenHand } from '../../engine/casino-session/session-snapshot'
@@ -237,6 +238,16 @@ interface SeatLayoutEntry {
 /** A base delay scaled by the live dealing-speed setting (slow/normal/fast). */
 function scaledDelay(ms: number): number {
   return ms * DEALING_SPEED_MULTIPLIER[useAppStore.getState().dealingSpeed]
+}
+
+/**
+ * Holds the last step until the card it dealt is on the felt. Called before a
+ * step that says something about that card: at the fast speed "Bust" stood
+ * over a total of 12, and the wins were paid before the dealer's last card.
+ */
+function letCardLand(steps: AnimStep[]): void {
+  const last = steps.at(-1)
+  if (last) last.minDelayMs = CARD_LANDED_MS
 }
 
 export function useGameLoop(
@@ -1064,6 +1075,7 @@ export function useGameLoop(
       const frames = buildSplitReplay(log, () => 1500 + Math.floor(Math.random() * 800))
 
       for (const f of frames) {
+        if (f.status === 'bust' || f.status === 'twentyone') letCardLand(steps)
         steps.push({
           execute: () => {
             if (f.hands) {
@@ -1147,6 +1159,7 @@ export function useGameLoop(
         delayMs: 800,
       })
       if (finalHand.isBusted) {
+        letCardLand(steps)
         steps.push({
           execute: () => setBotStatuses(prev => ({ ...prev, [botId]: 'bust' })),
           delayMs: 1000,
@@ -1154,6 +1167,7 @@ export function useGameLoop(
       } else {
         const valAfterDouble = getHandValue(finalHand.cards).best
         if (valAfterDouble === 21) {
+          letCardLand(steps)
           steps.push({
             execute: () => setBotStatuses(prev => ({ ...prev, [botId]: 'twentyone' })),
             delayMs: 600,
@@ -1197,6 +1211,7 @@ export function useGameLoop(
       if (finalHand) {
         const valAfterHit = getHandValue(finalHand.cards.slice(0, visCount)).best
         if (valAfterHit === 21) {
+          letCardLand(steps)
           steps.push({
             execute: () => setBotStatuses(prev => ({ ...prev, [botId]: 'twentyone' })),
             delayMs: 600,
@@ -1209,6 +1224,7 @@ export function useGameLoop(
 
     if (!reached21) {
       if (finalHand?.isBusted) {
+        letCardLand(steps)
         steps.push({
           execute: () => setBotStatuses(prev => ({ ...prev, [botId]: 'bust' })),
           delayMs: 1000,
@@ -1323,6 +1339,7 @@ export function useGameLoop(
 
     // Settle
     const capturedFinalDealerCards = finalDealerCards
+    if (extraCards.length > 0) letCardLand(steps)
     steps.push({
       execute: () => settleDealerRound(capturedFinalDealerCards),
       delayMs: 800,
@@ -1777,14 +1794,22 @@ export function useGameLoop(
     persist()
 
     if (dealerHasBJ) {
-      setDealerHoleRevealed(true)
-      setGameStep('dealer_playing')
-
-      // Count hole card and get final dealer cards
-      const finalDC = engine.playDealerHand([dr.dealerUpCard, dr.dealerHoleCard])
-
-      // Settle all hands (human + bots) via the standard path
-      settleDealerRound(finalDC)
+      // The card is turned first and the hands are settled after it, as under
+      // a ten: the results used to appear while the card still lay on its back.
+      animation.run([
+        {
+          execute: () => {
+            setDealerHoleRevealed(true)
+            setGameStep('dealer_playing')
+            soundEngine.cardFlip()
+          },
+          delayMs: 1500,
+        },
+        {
+          execute: () => settleDealerRound(engine.playDealerHand([dr.dealerUpCard, dr.dealerHoleCard])),
+          delayMs: 800,
+        },
+      ])
       return
     }
 

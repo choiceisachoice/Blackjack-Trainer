@@ -1,7 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import i18next from 'i18next'
 import { CasinoSessionTracker } from './CasinoSessionTracker'
 import { useCasinoSessionTrackerStore, type TrackedCasinoSession } from '../../store/casino-session-tracker-store'
 import { useAppStore } from '../../store/app-store'
@@ -56,28 +55,14 @@ function setupWithSessions() {
 describe('CasinoSessionTracker', () => {
   beforeEach(resetStore)
 
-  it('shows the bankroll example without an English thousands separator', async () => {
-    // "10,000" on a German screen; and "10.000" would be worse — the field is
-    // a number input, which reads "." as a decimal point in every language.
-    await i18next.changeLanguage('de')
-    try {
-      render(<CasinoSessionTracker />)
-      const example = screen.getByTestId('onboarding-bankroll-input').getAttribute('placeholder') ?? ''
-      expect(example).not.toMatch(/[.,\s\u00a0\u202f']/)
-      expect(Number(example)).toBe(10000)
-    } finally {
-      await i18next.changeLanguage('en')
-    }
-  })
-
   // ── Onboarding ──
 
-  it('shows the first screen when no starting bankroll and no sessions', () => {
+  it('shows the first screen while no table was played', () => {
     render(<CasinoSessionTracker />)
 
     expect(screen.getByText('Every table you play, kept in one place')).toBeInTheDocument()
-    expect(screen.getByTestId('onboarding-bankroll-input')).toBeInTheDocument()
-    expect(screen.getByTestId('start-tracking-btn')).toBeInTheDocument()
+    // There is nothing to fill in: every table brings its own bankroll.
+    expect(screen.queryByRole('spinbutton')).toBeNull()
     expect(screen.getByTestId('tracker-intro-example')).toHaveTextContent('Example')
   })
 
@@ -89,50 +74,22 @@ describe('CasinoSessionTracker', () => {
     expect(useAppStore.getState().currentMode).toBe('casinoSession')
   })
 
-  it('onboarding sets starting bankroll and shows tracker', () => {
-    render(<CasinoSessionTracker />)
-
-    fireEvent.change(screen.getByTestId('onboarding-bankroll-input'), { target: { value: '10000' } })
-    fireEvent.click(screen.getByTestId('start-tracking-btn'))
-
-    expect(screen.getByTestId('cs-tracker')).toBeInTheDocument()
-    expect(screen.getByTestId('current-bankroll')).toHaveTextContent('$10,000')
-  })
-
-  it('start tracking button is disabled with empty or zero input', () => {
-    render(<CasinoSessionTracker />)
-
-    const btn = screen.getByTestId('start-tracking-btn')
-    fireEvent.change(screen.getByTestId('onboarding-bankroll-input'), { target: { value: '' } })
-    expect(btn).toBeDisabled()
-
-    fireEvent.change(screen.getByTestId('onboarding-bankroll-input'), { target: { value: '0' } })
-    expect(btn).toBeDisabled()
-  })
-
   // ── Main View ──
 
   it('shows overview stats with sessions', () => {
     setupWithSessions()
     render(<CasinoSessionTracker />)
 
-    expect(screen.getByTestId('current-bankroll')).toHaveTextContent('$11,100')
+    // The tables added up. Not "Current Bankroll $11,100": each table started
+    // with its own sum, so there is no one balance.
+    expect(screen.getByTestId('total-result')).toHaveTextContent('+$1,100')
+    expect(screen.getByTestId('cs-tracker')).not.toHaveTextContent(/Current Bankroll|ROI|Starting:/)
     expect(screen.getByTestId('stat-sessions')).toHaveTextContent('3')
     expect(screen.getByTestId('stat-winrate')).toHaveTextContent('67%')
     // Avg score = (92 + 68 + 85) / 3 = 81.67 → "82%"
     expect(screen.getByTestId('stat-avg-score')).toHaveTextContent('82%')
     // Total hands = 30 + 20 + 25 = 75
     expect(screen.getByTestId('stat-hands')).toHaveTextContent('75')
-  })
-
-  it('shows overview summary with profit and ROI', () => {
-    setupWithSessions()
-    render(<CasinoSessionTracker />)
-
-    const summary = screen.getByTestId('overview-summary')
-    expect(summary).toHaveTextContent('Starting: $10,000')
-    expect(summary).toHaveTextContent('+$1,100')
-    expect(summary).toHaveTextContent('11.0%')
   })
 
   it('renders chart section with area chart when sessions exist', () => {
@@ -143,11 +100,16 @@ describe('CasinoSessionTracker', () => {
     expect(screen.getByTestId('area-chart')).toBeInTheDocument()
   })
 
-  it('shows empty chart message when no sessions', () => {
-    useCasinoSessionTrackerStore.setState({ startingBankroll: 10000, sessions: [] })
+  it('a losing log is a loss, never a negative bankroll', () => {
+    // The tester's screen: "Current Bankroll −$1,097" after five tables.
+    useCasinoSessionTrackerStore.setState({
+      startingBankroll: 1000,
+      sessions: [makeSample({ id: 'a', profit: -900, timestamp: 1 }), makeSample({ id: 'b', profit: -1197, timestamp: 2 })],
+    })
     render(<CasinoSessionTracker />)
-
-    expect(screen.getByText('Complete a Casino Session to see the chart')).toBeInTheDocument()
+    expect(screen.getByTestId('total-result')).toHaveTextContent('−$2,097')
+    // Never ahead: the best the total has stood at is the start.
+    expect(screen.getByTestId('record-peak-result')).toHaveTextContent('$0')
   })
 
   // ── Session List ──
@@ -184,13 +146,6 @@ describe('CasinoSessionTracker', () => {
     expect(row).toHaveTextContent('Count:')
   })
 
-  it('shows empty sessions message when no sessions recorded', () => {
-    useCasinoSessionTrackerStore.setState({ startingBankroll: 10000, sessions: [] })
-    render(<CasinoSessionTracker />)
-
-    expect(screen.getByTestId('empty-sessions')).toBeInTheDocument()
-  })
-
   // ── Delete Session ──
 
   it('delete requires confirmation', () => {
@@ -214,42 +169,6 @@ describe('CasinoSessionTracker', () => {
     expect(useCasinoSessionTrackerStore.getState().sessions.find(s => s.id === 's1')).toBeUndefined()
   })
 
-  // ── Edit Starting Bankroll ──
-
-  it('pencil icon opens inline edit for starting bankroll', () => {
-    setupWithSessions()
-    render(<CasinoSessionTracker />)
-
-    fireEvent.click(screen.getByTestId('edit-starting-btn'))
-
-    const input = screen.getByTestId('edit-starting-input') as HTMLInputElement
-    expect(input).toBeInTheDocument()
-    expect(input.value).toBe('10000')
-  })
-
-  it('saving inline edit updates starting bankroll', () => {
-    setupWithSessions()
-    render(<CasinoSessionTracker />)
-
-    fireEvent.click(screen.getByTestId('edit-starting-btn'))
-    fireEvent.change(screen.getByTestId('edit-starting-input'), { target: { value: '15000' } })
-    fireEvent.click(screen.getByTestId('save-starting-btn'))
-
-    expect(useCasinoSessionTrackerStore.getState().startingBankroll).toBe(15000)
-    expect(screen.queryByTestId('edit-starting-input')).not.toBeInTheDocument()
-  })
-
-  it('canceling inline edit keeps original value', () => {
-    setupWithSessions()
-    render(<CasinoSessionTracker />)
-
-    fireEvent.click(screen.getByTestId('edit-starting-btn'))
-    fireEvent.change(screen.getByTestId('edit-starting-input'), { target: { value: '99999' } })
-    fireEvent.click(screen.getByTestId('cancel-starting-btn'))
-
-    expect(useCasinoSessionTrackerStore.getState().startingBankroll).toBe(10000)
-    expect(screen.queryByTestId('edit-starting-input')).not.toBeInTheDocument()
-  })
 
   // ── Additional Stats ──
 
@@ -295,7 +214,7 @@ describe('CasinoSessionTracker', () => {
     expect(screen.getByTestId('record-worst-session')).toBeInTheDocument()
     expect(screen.getByTestId('record-win-streak')).toBeInTheDocument()
     expect(screen.getByTestId('record-best-score')).toBeInTheDocument()
-    expect(screen.getByTestId('record-peak-bankroll')).toBeInTheDocument()
+    expect(screen.getByTestId('record-peak-result')).toHaveTextContent('+$1,100')
     expect(screen.getByTestId('record-most-hands')).toBeInTheDocument()
     expect(screen.getByTestId('record-best-grade')).toBeInTheDocument()
     expect(screen.getByTestId('record-win-rate')).toBeInTheDocument()

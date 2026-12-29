@@ -4,7 +4,13 @@ import { useAppStore, DEALING_SPEED_MULTIPLIER } from '../../store/app-store'
 
 export interface AnimStep {
   execute: () => void
+  /** How long the step is held, at the normal dealing speed. */
   delayMs: number
+  /**
+   * The least it is held in real time, at any dealing speed. For a step that
+   * deals a card the next step speaks about: the card's flight is not scaled.
+   */
+  minDelayMs?: number
 }
 
 /**
@@ -64,7 +70,7 @@ export function useStepAnimation(timers: PausableTimers) {
       // eslint-disable-next-line react-hooks/immutability -- deliberate self-recursion
       executeNext()
     } else {
-      cancelRef.current = timers.set(executeNext, step.delayMs * speedMultiplierRef.current)
+      cancelRef.current = timers.set(executeNext, Math.max(step.delayMs * speedMultiplierRef.current, step.minDelayMs ?? 0))
     }
   }, [timers])
 

@@ -36,6 +36,16 @@ describe('the dealer hand', () => {
     expect(banner()).toBe('blackjack')
   })
 
+  it('counts the hole card once it shows its face, not while it is still turning', () => {
+    const cards = [c(Rank.Six), c(Rank.Ten)]
+    const { rerender } = render(<DealerView dealerCards={cards} dealerHoleRevealed={false} />)
+    vi.useFakeTimers()
+    rerender(<DealerView dealerCards={cards} dealerHoleRevealed />)
+    expect(screen.getByTestId('dealer-total')).toHaveTextContent(/^6$/)
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(screen.getByTestId('dealer-total')).toHaveTextContent(/^16$/)
+  })
+
   it('a three-card 21 is not a blackjack', () => {
     render(<DealerView dealerCards={[c(Rank.Six), c(Rank.Five), c(Rank.King)]} dealerHoleRevealed />)
     expect(banner()).toBeNull()

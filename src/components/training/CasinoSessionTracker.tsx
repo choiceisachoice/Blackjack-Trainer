@@ -12,14 +12,13 @@ import {
 } from 'recharts'
 import {
   ArrowRight, Check, ClipboardList, Club, Flame, GraduationCap, Layers, LineChart, ListChecks, Lock,
-  Pencil, Target, Trash2, TrendingDown, TrendingUp, Trophy,
+  Target, Trash2, TrendingDown, TrendingUp, Trophy,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
   useCasinoSessionTrackerStore,
   type TrackedCasinoSession,
 } from '../../store/casino-session-tracker-store'
-import { Input } from '../common/ui'
 import { TrackerIntro } from '../simulator/TrackerIntro'
 import { axisDollars, trackerPercent } from '../simulator/tracker-format'
 import { useAppStore } from '../../store/app-store'
@@ -41,23 +40,6 @@ function fmtDate(dateStr: string): string {
   const d = new Date(dateStr + 'T12:00:00')
   return d.toLocaleDateString(activeLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
-
-/**
- * The starting-bankroll field's example: 10000 in the reader's digits and,
- * deliberately, without a thousands separator.
- *
- * It read "10,000" — an English separator on every language's screen.
- * Grouped for German it would read "10.000", and this is a number input,
- * which takes "." as the decimal point whatever the language: someone copying
- * the example would start a real-money log at $10. Plain digits are the one
- * form the field reads the same everywhere.
- */
-function exampleBankroll(): string {
-  return (10_000).toLocaleString(activeLocale(), { useGrouping: false })
-}
-
-/** The starting bankroll the first screen offers. Plain digits: a number input reads them in every language. */
-const DEFAULT_BANKROLL = '10000'
 
 /**
  * A day a few days back, short, in the reader's language — for the example
@@ -102,7 +84,8 @@ function gradeColor(grade: string): string {
 interface ChartDataPoint {
   label: string
   date: string
-  bankroll: number
+  /** All tables up to here, added up. */
+  total: number
   profit: number
   grade: string
   score: number
@@ -129,7 +112,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{
       {d.hands > 0 && (
         <p className="text-content/60 text-xs">{t('tracker.nHands', { n: d.hands, count: d.hands })}</p>
       )}
-      <p className="text-content font-bold mt-1">{t('sim.bankrollAt', { v: fmtDollar(d.bankroll) })}</p>
+      <p className="text-content font-bold mt-1">{t('tracker.totalAt', { v: fmtDollar(d.total, true) })}</p>
     </div>
   )
 }
@@ -139,10 +122,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{
 export function CasinoSessionTracker() {
   const { t } = useTranslation()
   const sessions = useCasinoSessionTrackerStore(s => s.sessions)
-  const startingBankroll = useCasinoSessionTrackerStore(s => s.startingBankroll)
-  const setStartingBankroll = useCasinoSessionTrackerStore(s => s.setStartingBankroll)
   const deleteSession = useCasinoSessionTrackerStore(s => s.deleteSession)
-  const getCurrentBankroll = useCasinoSessionTrackerStore(s => s.getCurrentBankroll)
   const getTotalProfit = useCasinoSessionTrackerStore(s => s.getTotalProfit)
   const getWinRate = useCasinoSessionTrackerStore(s => s.getWinRate)
   const getAvgScore = useCasinoSessionTrackerStore(s => s.getAvgScore)
@@ -153,23 +133,16 @@ export function CasinoSessionTracker() {
   const getLosingStreak = useCasinoSessionTrackerStore(s => s.getLosingStreak)
   const getTotalHands = useCasinoSessionTrackerStore(s => s.getTotalHands)
 
-  // ── Onboarding state ──
-  const [onboardingBankroll, setOnboardingBankroll] = useState(DEFAULT_BANKROLL)
   const setMode = useAppStore(s => s.setMode)
   const isPro = useIsPro()
   const trialLeft = useTrialLeft()
   const tableLocked = isModeLocked('casinoSession', isPro, trialLeft > 0)
-  const isOnboarding = startingBankroll === 0 && sessions.length === 0
+  const isOnboarding = sessions.length === 0
 
   // ── Delete confirmation ──
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
-  // ── Edit starting bankroll inline ──
-  const [isEditingStart, setIsEditingStart] = useState(false)
-  const [editStartValue, setEditStartValue] = useState('')
-
   // ── Computed values ──
-  const currentBankroll = getCurrentBankroll()
   const totalProfit = getTotalProfit()
   const winRate = getWinRate()
   const avgScore = getAvgScore()
@@ -179,20 +152,18 @@ export function CasinoSessionTracker() {
   const winningStreak = getWinningStreak()
   const losingStreak = getLosingStreak()
   const totalHands = getTotalHands()
-  const roi = startingBankroll > 0 ? totalProfit / startingBankroll : 0
 
   // ── Chart data ──
   const chartData = useMemo((): ChartDataPoint[] => {
     const sorted = [...sessions].sort((a, b) => a.timestamp - b.timestamp)
     const data: ChartDataPoint[] = [
-      { label: t('tracker.start'), date: t('tracker.start'), bankroll: startingBankroll, profit: 0, grade: '', score: 0, hands: 0 },
+      { label: t('tracker.start'), date: t('tracker.start'), total: 0, profit: 0, grade: '', score: 0, hands: 0 },
     ]
     sorted.forEach((session, i) => {
-      const prevBankroll = data[i].bankroll
       data.push({
         label: `#${i + 1}`,
         date: fmtDate(session.date),
-        bankroll: prevBankroll + session.profit,
+        total: data[i].total + session.profit,
         profit: session.profit,
         grade: session.grade,
         score: session.overallScore,
@@ -203,7 +174,7 @@ export function CasinoSessionTracker() {
     // `t` is a dependency because the first point is labelled "Start" — the
     // chart has to be rebuilt when the language changes, or its origin keeps
     // the previous language's word.
-  }, [sessions, startingBankroll, t])
+  }, [sessions, t])
 
   // ── Session list (newest first) ──
   const sortedSessions = useMemo(() =>
@@ -216,19 +187,10 @@ export function CasinoSessionTracker() {
     setConfirmDeleteId(null)
   }, [deleteSession])
 
-  const handleStartTracking = useCallback(() => {
-    const amount = parseFloat(onboardingBankroll)
-    if (isNaN(amount) || amount <= 0) return
-    setStartingBankroll(amount)
-  }, [onboardingBankroll, setStartingBankroll])
-
   // ── First screen: no table played yet ──
   // This log fills itself — every cashed-out table lands here — so the one
-  // action is to go and play. The starting bankroll stays settable, quietly:
-  // without it the first table's own bankroll is used (record-session.ts).
+  // action is to go and play.
   if (isOnboarding) {
-    const amount = parseFloat(onboardingBankroll)
-    const valid = !isNaN(amount) && amount > 0
     return (
       <TrackerIntro
         testId="cs-tracker"
@@ -247,7 +209,7 @@ export function CasinoSessionTracker() {
             { label: t('tracker.avgScore'), value: trackerPercent(0.86), tone: 'up' },
             { label: t('tracker.hands'), value: (612).toLocaleString(activeLocale()) },
           ],
-          curve: [1000, 1120, 860, 1200, 1120, 1530, 1590, 2110, 1930],
+          curve: [0, 120, -140, 200, 120, 530, 590, 1110, 930],
           rows: [
             { primary: `${sampleDay(2)} · ${t('tracker.deckMin', { decks: 6, min: '$10' })}`, secondary: t('tracker.nHands', { n: 84, count: 84 }), amount: -180, tag: 'B', tagClass: gradeColor('B') },
             { primary: `${sampleDay(6)} · ${t('tracker.deckMin', { decks: 6, min: '$10' })}`, secondary: t('tracker.nHands', { n: 102, count: 102 }), amount: 520, tag: 'A+', tagClass: gradeColor('A+') },
@@ -267,35 +229,6 @@ export function CasinoSessionTracker() {
             {t('tracker.intro.play')}
             <ArrowRight size={17} aria-hidden />
           </button>
-          <form
-            className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-content/50"
-            onSubmit={e => { e.preventDefault(); handleStartTracking() }}
-          >
-            <label htmlFor="cs-onboarding-bankroll">{t('tracker.intro.bankrollLabel')}</label>
-            <span className="relative">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-content/45">$</span>
-              <Input
-                id="cs-onboarding-bankroll"
-                type="number"
-                inputMode="decimal"
-                min="1"
-                value={onboardingBankroll}
-                onChange={e => setOnboardingBankroll(e.target.value)}
-                placeholder={exampleBankroll()}
-                data-testid="onboarding-bankroll-input"
-                className="w-28 h-9 [@media(pointer:coarse)]:h-11 pl-6 pr-2 tabular-nums"
-              />
-            </span>
-            <button
-              type="submit"
-              data-testid="start-tracking-btn"
-              disabled={!valid}
-              className="h-9 [@media(pointer:coarse)]:h-11 px-3 rounded-lg text-xs font-semibold text-content/80 bg-contrast/8 border border-contrast/15 hover:bg-contrast/12 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {t('tracker.intro.setBankroll')}
-            </button>
-            <span className="basis-full">{t('tracker.intro.bankrollNote')}</span>
-          </form>
         </div>
       </TrackerIntro>
     )
@@ -318,61 +251,15 @@ export function CasinoSessionTracker() {
     {/* ── Section A: Overview ── */}
           <section data-testid="overview-section">
             <div className="text-center mb-4">
-              <p className="text-xs text-content/40 mb-1">{t('tracker.currentBankroll')}</p>
-              <p className={`text-4xl font-bold ${currentBankroll >= startingBankroll ? 'text-green-400' : 'text-red-400'}`}
-                data-testid="current-bankroll">
-                {fmtDollar(currentBankroll)}
+              {/* Every table starts with its own bankroll, so the tables add up
+                  to a result, never to a balance: this said "Current Bankroll
+                  −$1,097" for one starting sum and five separate tables. */}
+              <p className="text-xs text-content/50 mb-1">{t('tracker.totalResult')}</p>
+              <p className={`text-4xl font-bold tabular-nums ${totalProfit >= 0 ? 'text-green-400' : 'text-red-400'}`}
+                data-testid="total-result">
+                {fmtDollar(totalProfit, true)}
               </p>
-              <div className="text-sm text-content/50 mt-1 flex items-center justify-center gap-1 flex-wrap" data-testid="overview-summary">
-                {isEditingStart ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>{t('tracker.startingPrefix')} $</span>
-                    <Input
-                      type="number"
-                      value={editStartValue}
-                      onChange={e => setEditStartValue(e.target.value)}
-                      data-testid="edit-starting-input"
-                      className="w-24 px-2 py-0.5 text-center"
-                      autoFocus
-                    />
-                    <button
-                      onClick={() => {
-                        const amount = parseFloat(editStartValue)
-                        if (!isNaN(amount) && amount > 0) setStartingBankroll(amount)
-                        setIsEditingStart(false)
-                      }}
-                      data-testid="save-starting-btn"
-                      className="text-xs text-green-400 hover:text-green-300 cursor-pointer font-semibold"
-                    >
-                      {t('tracker.save')}
-                    </button>
-                    <button
-                      onClick={() => setIsEditingStart(false)}
-                      data-testid="cancel-starting-btn"
-                      className="text-xs text-content/40 hover:text-content cursor-pointer"
-                    >
-                      {t('tracker.cancel')}
-                    </button>
-                  </span>
-                ) : (
-                  <span>
-                    {t('tracker.startingPrefix')} {fmtDollar(startingBankroll)}
-                    <button
-                      onClick={() => { setEditStartValue(String(startingBankroll)); setIsEditingStart(true) }}
-                      data-testid="edit-starting-btn"
-                      className="inline-grid place-items-center align-middle w-10 h-10 -my-2 rounded-lg text-content/40 hover:text-gold cursor-pointer transition-colors"
-                      title={t('tracker.editStarting')}
-                      aria-label={t('tracker.editStarting')}
-                    >
-                      <Pencil size={14} aria-hidden />
-                    </button>
-                  </span>
-                )}
-                {' \u2502 '}
-                {t('tracker.profit')} <span className={totalProfit >= 0 ? 'text-green-400' : 'text-red-400'}>{fmtDollar(totalProfit, true)}</span>
-                {' \u2502 '}
-                {t('tracker.roi')} <span className={roi >= 0 ? 'text-green-400' : 'text-red-400'}>{trackerPercent(roi, { digits: 1, signed: true })}</span>
-              </div>
+              <p className="text-sm text-content/50 mt-1" data-testid="overview-summary">{t('tracker.totalNote')}</p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="stat-cards">
@@ -414,58 +301,47 @@ export function CasinoSessionTracker() {
 
           {/* ── Section B: Chart ── */}
           <section data-testid="chart-section">
-            <h2 className="text-lg font-semibold text-content mb-3">{t('tracker.bankrollHistory')}</h2>
+            <h2 className="text-lg font-semibold text-content mb-3">{t('tracker.resultHistory')}</h2>
             <div className="bg-contrast/5 border border-contrast/10 rounded-xl p-4">
-              {sessions.length > 0 ? (
-                <ResponsiveContainer width="100%" height={280}>
-                  <AreaChart data={chartData} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
-                    <defs>
-                      <linearGradient id="csTrackerGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={totalProfit >= 0 ? '#22c55e' : '#ef4444'} stopOpacity={0.2} />
-                        <stop offset="95%" stopColor={totalProfit >= 0 ? '#22c55e' : '#ef4444'} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 11 }}
-                      axisLine
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 11 }}
-                      tickFormatter={axisDollars}
-                      axisLine={false}
-                      tickLine={false}
-                      width={50}
-                    />
-                    <Tooltip content={<ChartTooltip />} />
-                    <ReferenceLine
-                      y={startingBankroll}
-                      stroke="currentColor"
-                      strokeDasharray="4 4"
-                      label={{ value: t('simulator.startLine'), fontSize: 10, position: 'insideTopRight' }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="bankroll"
-                      stroke={totalProfit >= 0 ? '#22c55e' : '#ef4444'}
-                      strokeWidth={2}
-                      fill="url(#csTrackerGradient)"
-                      dot={{ r: 3, fill: totalProfit >= 0 ? '#22c55e' : '#ef4444', strokeWidth: 0 }}
-                      activeDot={{ r: 5, strokeWidth: 0 }}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-48 flex items-center justify-center text-content/30 text-sm">
-                  {t('tracker.chartEmpty')}
-                </div>
-              )}
+              <ResponsiveContainer width="100%" height={280}>
+                <AreaChart data={chartData} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
+                  <defs>
+                    <linearGradient id="csTrackerGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={totalProfit >= 0 ? '#22c55e' : '#ef4444'} stopOpacity={0.2} />
+                      <stop offset="95%" stopColor={totalProfit >= 0 ? '#22c55e' : '#ef4444'} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 11 }}
+                    axisLine
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11 }}
+                    tickFormatter={axisDollars}
+                    axisLine={false}
+                    tickLine={false}
+                    width={50}
+                  />
+                  <Tooltip content={<ChartTooltip />} />
+                  <ReferenceLine y={0} stroke="currentColor" strokeDasharray="4 4" />
+                  <Area
+                    type="monotone"
+                    dataKey="total"
+                    stroke={totalProfit >= 0 ? '#22c55e' : '#ef4444'}
+                    strokeWidth={2}
+                    fill="url(#csTrackerGradient)"
+                    dot={{ r: 3, fill: totalProfit >= 0 ? '#22c55e' : '#ef4444', strokeWidth: 0 }}
+                    activeDot={{ r: 5, strokeWidth: 0 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </section>
 
           {/* ── Section C: Personal Records ── */}
-          {sessionCount > 0 && <PersonalRecordsSection />}
+          <PersonalRecordsSection />
 
           {/* ── Section E: Highlights ── */}
           {sessionCount > 0 && (
@@ -519,34 +395,23 @@ export function CasinoSessionTracker() {
               </div>
             </section>
           )}
-
-      
         </div>
         <div className="min-w-0 xl:sticky xl:top-0" data-testid="session-column">
-    {/* ── Section D: Session List ── */}
+          {/* ── Section D: Session List ── */}
           <section data-testid="session-section">
             <h2 className="text-lg font-semibold text-content mb-3">{t('tracker.sessions')}</h2>
-
-            {sortedSessions.length > 0 ? (
-              <div className="space-y-2 xl:max-h-[calc(100dvh-14rem)] xl:overflow-y-auto xl:pr-1" data-testid="session-list">
-                {sortedSessions.map(session => (
-                  <SessionRow
-                    key={session.id}
-                    session={session}
-                    confirmDeleteId={confirmDeleteId}
-                    onDelete={handleDelete}
-                    onConfirmDelete={setConfirmDeleteId}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center text-content/30 text-sm py-8" data-testid="empty-sessions">
-                {t('tracker.listEmpty')}
-              </div>
-            )}
+            <div className="space-y-2 xl:max-h-[calc(100dvh-14rem)] xl:overflow-y-auto xl:pr-1" data-testid="session-list">
+              {sortedSessions.map(session => (
+                <SessionRow
+                  key={session.id}
+                  session={session}
+                  confirmDeleteId={confirmDeleteId}
+                  onDelete={handleDelete}
+                  onConfirmDelete={setConfirmDeleteId}
+                />
+              ))}
+            </div>
           </section>
-
-      
         </div>
       </div>
 
@@ -634,6 +499,7 @@ function SessionRow({
 function PersonalRecordsSection() {
   const { t } = useTranslation()
   const records = useCasinoSessionTrackerStore(s => s.getPersonalRecords)()
+  const startingBankroll = useCasinoSessionTrackerStore(s => s.startingBankroll)
   const winRate = useCasinoSessionTrackerStore(s => s.getWinRate)()
   const sessionCount = useCasinoSessionTrackerStore(s => s.getSessionCount)()
 
@@ -670,10 +536,11 @@ function PersonalRecordsSection() {
       sub: records.bestScore ? fmtDate(records.bestScore.date) : undefined,
     },
     {
-      label: t('tracker.peakBankroll'),
-      testId: 'record-peak-bankroll',
+      // The best the running total has stood at; 0 where it was never ahead.
+      label: t('tracker.peakResult'),
+      testId: 'record-peak-result',
       icon: TrendingUp,
-      value: records.highestBankroll > 0 ? fmtDollar(records.highestBankroll) : '\u2014',
+      value: fmtDollar(records.highestBankroll - startingBankroll, true),
     },
     {
       label: t('tracker.mostHands'),
