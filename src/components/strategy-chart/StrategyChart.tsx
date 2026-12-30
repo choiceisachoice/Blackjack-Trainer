@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, useLayoutEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import type { Translate } from '../../i18n/translate'
 import { Lock } from 'lucide-react'
 import { S17_STRATEGY, H17_STRATEGY } from '../../engine/strategy/basic-strategy-tables'
@@ -7,7 +8,6 @@ import type { StrategyAction, StrategyTable } from '../../engine/strategy/types'
 import {
   ACTION_COLORS,
   ACTION_INK,
-  ACTION_TEXT_COLORS,
   DEALER_KEYS,
   actionLabelKey,
   deviationForCell,
@@ -15,33 +15,12 @@ import {
   resolveAction,
   type ChartAction,
 } from './chart-primitives'
+import { ChartDetail, ChartDetailEmpty } from './ChartDetail'
+import { ACTION_EXPLAIN_KEY, ACTION_LABEL_KEY } from './chart-action-text'
+import { useMediaQuery } from '../../hooks/use-media-query'
 import { useAppStore } from '../../store/app-store'
 import { useIsPro } from '../../store/entitlement-store'
 import { useUpgradePrompt } from '../../store/upgrade-prompt-store'
-
-/** Legend labels, as translation keys. */
-const ACTION_LABEL_KEY: Record<ChartAction, string> = {
-  H: 'chart.action.H',
-  S: 'chart.action.S',
-  D: 'chart.action.D',
-  SP: 'chart.action.SP',
-  SU: 'chart.action.SU',
-}
-
-/**
- * What each action means, for the detail panel — as translation keys.
- *
- * These were five English sentences returned from a `switch`, which is one
- * more shape the JSX lint rule cannot see. The action's name is not repeated
- * in them: the line above already prints it.
- */
-const ACTION_EXPLAIN_KEY: Record<ChartAction, string> = {
-  H: 'chart.explain.H',
-  S: 'chart.explain.S',
-  D: 'chart.explain.D',
-  SP: 'chart.explain.SP',
-  SU: 'chart.explain.SU',
-}
 
 /**
  * The chart's columns. Under `sm` the whole chart fits a 390px phone: a 40px
@@ -189,6 +168,14 @@ export interface StrategyChartProps {
   h17?: boolean
   /** Told whenever the S17/H17 switch is used. */
   onH17Change?: (h17: boolean) => void
+  /**
+   * A place beside the chart for the chosen cell's explanation, from 1280px
+   * on (the public page has one over its summary; null until it is mounted).
+   * Left out, the chart keeps a column for it from 1024px on.
+   */
+  detailSlot?: HTMLElement | null
+  /** Told when a cell is opened or closed. */
+  onDetail?: (open: boolean) => void
 }
 
 /**
@@ -207,11 +194,17 @@ export function StrategyChart({
   actions,
   h17: h17Prop,
   onH17Change,
+  detailSlot,
+  onDetail,
 }: StrategyChartProps = {}) {
   // One level below the title, so the outline never skips (h1 → h2, h2 → h3).
   const SectionHeading = Heading === 'h1' ? 'h2' : 'h3'
   const { t } = useTranslation()
-  const [selectedRef, setSelectedRef] = useState<CellRef | null>(null)
+  const [selectedRef, setRef] = useState<CellRef | null>(null)
+  const setSelectedRef = (next: CellRef | null) => {
+    setRef(next)
+    onDetail?.(next !== null)
+  }
   const dealerHitsSoft17 = useAppStore(s => s.selectedRules.dealerHitsSoft17)
   // In-page rule override (defaults to the globally selected rules).
   const [h17Own, setH17Own] = useState(dealerHitsSoft17)
@@ -275,6 +268,13 @@ export function StrategyChart({
       ].filter(Boolean).join(' ')
     : ''
 
+  // Where the explanation of a cell goes. It used to stand under all four
+  // tables, 1,000px from the cell, and the page scrolled down to it on every
+  // click (outside review, 28 Dec 2026). The page may offer a place of its
+  // own beside the chart; without one the chart opens a column for it.
+  const beside = useMediaQuery(detailSlot === undefined ? '(min-width: 1024px)' : '(min-width: 1280px)')
+  const ownColumn = beside && detailSlot === undefined
+
   const rootRef = useRef<HTMLDivElement>(null)
   const detailRef = useRef<HTMLDivElement>(null)
   const focusCell = (key: string) =>
@@ -313,16 +313,31 @@ export function StrategyChart({
     if (key && inPanel) focusCell(key)
   }
 
-  // From `sm` up the explanation of a cell is under four tables: clicking a
-  // cell near the top changed nothing in sight, so the panel is brought into
-  // view when it changes. On a phone it is a sheet at the foot of the screen
-  // and nothing scrolls — there the same scroll took the page 1,100px away
-  // from the cell that was tapped.
-  useEffect(() => {
-    if (!selectedKey) return
-    if (typeof window.matchMedia === 'function' && !window.matchMedia('(min-width: 640px)').matches) return
-    detailRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
-  }, [selectedKey])
+  // On a phone the sheet may lie over the very cell it explains: then the page
+  // moves by just enough to bring the cell out above it, and otherwise not.
+  useLayoutEffect(() => {
+    if (!selectedKey || beside) return
+    const cell = rootRef.current?.querySelector<HTMLElement>(`[data-cell="${selectedKey}"]`)
+    const sheet = detailRef.current
+    if (!cell || !sheet || cell.getBoundingClientRect().bottom <= sheet.getBoundingClientRect().top) return
+    cell.style.scrollMarginBottom = `${window.innerHeight - sheet.getBoundingClientRect().top + 16}px`
+    cell.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    cell.style.scrollMarginBottom = ''
+  }, [selectedKey, beside])
+
+  const detail = selected && (
+    <ChartDetail
+      panelRef={detailRef}
+      beside={beside}
+      hand={selected.hand}
+      handName={t(`chartPage.hand.${selected.kind}`, { hand: selected.hand })}
+      dealer={selected.dealer}
+      action={selected.action}
+      fallback={fallbackLine}
+      deviation={selectedDev}
+      onClose={dismiss}
+    />
+  )
 
   // Whether the chart continues past the right edge of its scroll box. On a
   // phone it is 616px in 374, and nothing said so: the last four dealer
@@ -348,13 +363,18 @@ export function StrategyChart({
     // restyles the chart for paper without the chart knowing about paper.
     <div
       ref={rootRef}
-      className="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full"
+      className={`flex-1 p-4 md:p-6 mx-auto w-full ${ownColumn ? 'max-w-[78rem]' : 'max-w-4xl'}`}
       data-chart-root=""
       // Escape closes the panel while the keyboard is in the chart. The
       // upgrade dialog is drawn outside this element and keeps its own.
       onKeyDown={e => { if (e.key === 'Escape' && selectedRef) dismiss() }}
     >
       {/* Header */}
+      {/* The chart and, inside the app on a wide screen, the column its
+          explanation stands in. The column is there from the start, so
+          choosing a cell moves nothing. */}
+      <div className={ownColumn ? 'grid grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem] gap-6 xl:gap-8 items-start' : undefined}>
+      <div className="min-w-0">
       <div className="text-center mb-5" data-chart-header="">
         <Heading className="text-2xl md:text-3xl font-extrabold text-gold-gradient">{title ?? t('chart.title')}</Heading>
         <p className="mt-1 text-sm text-content/50">{subtitle ?? t('chart.sub')}</p>
@@ -549,73 +569,20 @@ export function StrategyChart({
 
       <p className="sr-only" role="status" aria-live="polite" data-testid="chart-announce">{announcement}</p>
 
-      {/* Detail Panel. In the flow from `sm` up; below that a sheet at the
-          foot of the screen, above the cookie bar and the home indicator and
-          under every dialog, so the tapped cell stays where it is. */}
-      {selected && (
-        <div
-          ref={detailRef}
-          data-testid="chart-detail"
-          className="p-4 rounded-xl border border-contrast/20 text-center
-            sm:mt-4 sm:bg-contrast/10 sm:scroll-mb-6
-            max-sm:fixed max-sm:inset-x-3 max-sm:z-40 max-sm:bg-surface-2 max-sm:shadow-[0_-10px_32px_rgba(0,0,0,0.65)]
-            max-sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px)+var(--cookie-bar,0px))]
-            max-sm:motion-safe:animate-[rise-in_0.2s_cubic-bezier(0.22,1,0.36,1)_both]">
-          <p className="text-content text-sm font-semibold mb-1">
-            {t('chart.yourHand')} <span className="text-gold">{selected.hand}</span>
-            {' '}{t('chart.vsDealer')} <span className="text-gold">{selected.dealer}</span>
-          </p>
-          <p
-            className="text-sm font-bold mb-1"
-            style={{ color: ACTION_TEXT_COLORS[selected.action] }}
-          >
-            {selected.action} &mdash; {t(ACTION_LABEL_KEY[selected.action])}
-          </p>
-          <p className="text-content/50 text-xs">
-            {t(ACTION_EXPLAIN_KEY[selected.action])}
-          </p>
-          {fallbackLine && (
-            <p data-testid="chart-fallback" className="text-content/70 text-xs mt-1">{fallbackLine}</p>
-          )}
-          {selectedDev && (
-            <div className="mt-3 pt-3 border-t border-contrast/15">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-bright">
-                <span
-                  className="grid place-items-center rounded-full text-black font-extrabold"
-                  style={{ minWidth: '16px', height: '16px', fontSize: '10px', backgroundColor: '#f0cd82' }}
-                >
-                  {selectedDev.index}
-                </span>
-                {t('chart.countDeviation')}
-              </p>
-              <p className="text-content/70 text-xs mt-1">
-                {/* The cell says Surrender and the index says Stand or Hit:
-                    both are right, for different tables. 16 v 10, 15 v 10 and
-                    16 v 9 are no-surrender indices — they replace the *hit*
-                    a player falls back on where surrender is not offered. */}
-                {selected.action === 'SU' && (
-                  <span className="text-content/50">{t('chart.withoutSurrender')} </span>
-                )}
-                <Trans
-                  i18nKey="chart.deviationRule"
-                  values={{ tc: formatTC(selectedDev.threshold), action: t(actionLabelKey(selectedDev.above)) }}
-                  components={{ b: <b className="text-content" /> }}
-                />
-                <span className="text-content/40"> {t('chart.belowThat', { action: t(actionLabelKey(selectedDev.below)) })}</span>
-              </p>
-            </div>
-          )}
-          <button
-            onClick={dismiss}
-            className="mt-1 inline-flex items-center justify-center min-h-10 px-4 text-xs text-content/40 hover:text-content/70 cursor-pointer transition-colors"
-          >
-            {t('common.dismiss')}
-          </button>
-        </div>
-      )}
+      {/* Beside the chart where there is room, otherwise a sheet at the foot
+          of the screen: either way the tapped cell stays where it is. */}
+      {!beside && detail}
       {/* Room under the last table for the phone's sheet, so it never covers
           rows that cannot be scrolled clear of it. */}
-      {selected && <div className="sm:hidden h-60" aria-hidden />}
+      {selected && !beside && <div className="h-80 print:hidden" aria-hidden />}
+      </div>
+      {ownColumn && (
+        <aside className="sticky top-6">
+          {detail ?? <ChartDetailEmpty />}
+        </aside>
+      )}
+      </div>
+      {beside && detailSlot && detail && createPortal(detail, detailSlot)}
     </div>
   )
 }

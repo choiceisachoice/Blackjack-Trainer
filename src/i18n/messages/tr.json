@@ -187,7 +187,8 @@
       "termsTitle": "Sözleşmeden cayma",
       "termsSignedIn": "Doğrudan hesabınızda cayın:",
       "termsSignedOut": "Caymak için giriş yapın ve hesabınızda «Sözleşmeden cay» seçeneğini kullanın — ya da adınızı ve hesabınızın e-posta adresini belirterek {{email}} adresine yazın."
-    }
+    },
+    "changeName": "Adı değiştir"
   },
   "pricing": {
     "vatNote": "Nihai fiyat · İsviçre’de %{{rate}} KDV dahil",
@@ -915,7 +916,11 @@
       "speedFast": "Hızlı",
       "insuranceAskHand": "{{n}}. el sigortalansın mı? (Krupiye as gösteriyor)",
       "continue": "Devam (Enter)",
-      "yesStake": "Evet — {{amount}} (Y)"
+      "yesStake": "Evet — {{amount}} (Y)",
+      "insureAll": "Hepsini sigortala — {{amount}}",
+      "insureNone": "Hiçbirini sigortalama",
+      "insureRest": "Kalanı sigortala — {{amount}}",
+      "insureNoneOfRest": "Kalanı sigortalama"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -1019,6 +1024,11 @@
       "summaryLeft_one": "{{count}} ücretsiz eliniz kaldı.",
       "summaryLeft_other": "{{count}} ücretsiz eliniz kaldı.",
       "toPro": "Pro ile devam et"
+    },
+    "receipt": {
+      "title": "Hesap",
+      "blackjack": "Blackjack",
+      "net": "Net"
     }
   },
   "tracker": {
@@ -2064,7 +2074,19 @@
     "allUnlocked": "Bütün ödüller açıldı!",
     "unlockCount": "{{n}}/{{total}} açıldı",
     "xpAmount": "{{xp}} XP",
-    "xpToNext": "Seviye {{n}} için {{xp}} XP"
+    "xpToNext": "Seviye {{n}} için {{xp}} XP",
+    "tier": {
+      "bronze": "Bronz",
+      "silver": "Gümüş",
+      "gold": "Altın",
+      "diamond": "Elmas"
+    },
+    "rank": "Kademe",
+    "status": "Durum",
+    "progress": "İlerleme",
+    "countOf": "{{n}} / {{total}}",
+    "toGo": "{{n}} kaldı",
+    "earnedOn": "{{date}} tarihinde açıldı"
   },
   "modes": {
     "speedDrill": "Speed Drill",
@@ -2559,8 +2581,6 @@
     "atTrueCount": "True count",
     "deviationsToggle": "Sapmalar (Illustrious 18)",
     "handHeader": "El",
-    "yourHand": "Eliniz:",
-    "vsDealer": "krupiye:",
     "deviationRule": "True count <b>{{tc}}</b> ve üzerinde → <b>{{action}}</b>",
     "withoutSurrender": "Geç teslim yoksa:",
     "belowThat": "(altında: {{action}})",
@@ -2579,7 +2599,13 @@
       "D": "Bahsinizi ikiye katlayın ve yalnızca bir kart daha alın.",
       "SP": "Çifti, her biri kendi bahsiyle iki ele bölün.",
       "SU": "Teslim olun ve bahsinizin yarısını geri alın."
-    }
+    },
+    "spot": "{{hand}} – krupiye {{dealer}}",
+    "yourCards": "Eliniz",
+    "tcBelow": "TC {{tc}} altında",
+    "tcFrom": "TC {{tc}} ve üzeri",
+    "pickCell": "Bir hücre seçin",
+    "pickCellSub": "Doğru hamle ve anlamı burada görünür."
   },
   "onboardingSteps": {
     "speed": {

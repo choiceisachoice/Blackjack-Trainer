@@ -280,6 +280,52 @@ describe('each hand is a bet of its own', () => {
     expect(net()).toBeGreaterThan(0)
   })
 
+  /** Three 19s against an ace with a seven under it (18): every hand wins its $25. */
+  const threeAgainstAce = () => {
+    stack([
+      c(Rank.Ten), c(Rank.Ten, Suit.Spades), c(Rank.Ten, Suit.Clubs), c(Rank.Ace, Suit.Clubs),
+      c(Rank.Nine), c(Rank.Nine, Suit.Spades), c(Rank.Nine, Suit.Clubs), c(Rank.Seven, Suit.Diamonds),
+    ])
+    sitDown(3)
+    fireEvent.click(screen.getByTestId('confirm-bet'))
+    tick(10_000)
+  }
+  const standAll = () => {
+    tick(10_000)
+    for (let i = 0; i < 3; i++) { fireEvent.click(screen.getByTestId('action-stand')); tick(1000) }
+    tick(10_000)
+  }
+
+  it('one answer insures every hand, and the receipt takes the round apart', () => {
+    threeAgainstAce()
+    expect(screen.getByTestId('insurance-all-yes')).toHaveTextContent('$37.50')
+    fireEvent.click(screen.getByTestId('insurance-all-yes'))
+    expect(screen.queryByTestId('insurance-controls')).toBeNull()
+    standAll()
+    for (const s of settlements()) expect(s).toContain('+$12.50')
+    expect(screen.getByTestId('receipt-main')).toHaveTextContent('+$75')
+    expect(screen.getByTestId('receipt-insurance')).toHaveTextContent('$37.50')
+    expect(screen.getByTestId('receipt-net')).toHaveTextContent('+$37.50')
+    leaveRound()
+    expect(screen.queryByTestId('settlement-receipt')).toBeNull()
+    fireEvent.click(screen.getByTestId('cash-out'))
+    expect(net()).toBe(37.5)
+  })
+
+  it('a hand can be answered on its own and the rest together', () => {
+    threeAgainstAce()
+    fireEvent.click(screen.getByTestId('insurance-yes'))
+    expect(screen.getByTestId('insurance-all-yes')).toHaveTextContent('Insure the rest — $25')
+    fireEvent.click(screen.getByTestId('insurance-all-no'))
+    standAll()
+    expect(settlements()).toEqual([expect.stringContaining('+$12.50'), expect.stringContaining('+$25'), expect.stringContaining('+$25')])
+    leaveRound()
+    fireEvent.click(screen.getByTestId('cash-out'))
+    expect(net()).toBe(62.5)
+    // The round's insurance is one decision in the summary: insuring the first was wrong.
+    expect(screen.getByTestId('casino-summary')).toHaveTextContent('0 of 1')
+  })
+
   it('insurance is asked hand by hand, and each hand carries its own', () => {
     // Two 19s against an ace with a king under it.
     stack([

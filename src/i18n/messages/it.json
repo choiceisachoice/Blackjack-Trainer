@@ -187,7 +187,8 @@
       "termsTitle": "Recedere dal contratto",
       "termsSignedIn": "Recedi direttamente nel tuo account:",
       "termsSignedOut": "Per recedere, accedi e usa «Recedi dal contratto» nel tuo account — oppure scrivi a {{email}} indicando il tuo nome e l’indirizzo e-mail del tuo account."
-    }
+    },
+    "changeName": "Cambia nome"
   },
   "pricing": {
     "vatNote": "Prezzo finale · IVA svizzera dell’{{rate}}% inclusa in Svizzera",
@@ -915,7 +916,11 @@
       "speedFast": "Veloce",
       "insuranceAskHand": "Assicurare la mano {{n}}? (Il banco mostra un asso)",
       "continue": "Continua (Invio)",
-      "yesStake": "Sì — {{amount}} (Y)"
+      "yesStake": "Sì — {{amount}} (Y)",
+      "insureAll": "Assicura tutte — {{amount}}",
+      "insureNone": "Non assicurare",
+      "insureRest": "Assicura resto — {{amount}}",
+      "insureNoneOfRest": "Non assicurare più"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -1019,6 +1024,11 @@
       "summaryLeft_one": "Ti resta {{count}} mano gratis.",
       "summaryLeft_other": "Ti restano {{count}} mani gratis.",
       "toPro": "Continua con Pro"
+    },
+    "receipt": {
+      "title": "Conteggio",
+      "blackjack": "Blackjack",
+      "net": "Netto"
     }
   },
   "tracker": {
@@ -2064,7 +2074,19 @@
     "allUnlocked": "Tutti i riconoscimenti sbloccati!",
     "unlockCount": "{{n}}/{{total}} sbloccati",
     "xpAmount": "{{xp}} XP",
-    "xpToNext": "{{xp}} XP al livello {{n}}"
+    "xpToNext": "{{xp}} XP al livello {{n}}",
+    "tier": {
+      "bronze": "Bronzo",
+      "silver": "Argento",
+      "gold": "Oro",
+      "diamond": "Diamante"
+    },
+    "rank": "Grado",
+    "status": "Stato",
+    "progress": "Progresso",
+    "countOf": "{{n}} di {{total}}",
+    "toGo": "Ne mancano {{n}}",
+    "earnedOn": "Sbloccato il {{date}}"
   },
   "modes": {
     "speedDrill": "Speed Drill",
@@ -2559,8 +2581,6 @@
     "atTrueCount": "Da true count",
     "deviationsToggle": "Deviazioni (Illustrious 18)",
     "handHeader": "Mano",
-    "yourHand": "La tua mano:",
-    "vsDealer": "contro il banco:",
     "deviationRule": "Da True Count <b>{{tc}}</b> in su → <b>{{action}}</b>",
     "withoutSurrender": "Senza resa tardiva:",
     "belowThat": "(sotto: {{action}})",
@@ -2579,7 +2599,13 @@
       "D": "Raddoppia la puntata e prendi esattamente una carta in più.",
       "SP": "Dividi la coppia in due mani, ognuna con la propria puntata.",
       "SU": "Arrenditi e recupera metà della puntata."
-    }
+    },
+    "spot": "{{hand}} contro {{dealer}}",
+    "yourCards": "La tua mano",
+    "tcBelow": "TC sotto {{tc}}",
+    "tcFrom": "TC da {{tc}} in su",
+    "pickCell": "Scegli una casella",
+    "pickCellSub": "Qui trovi la mossa giusta e cosa significa."
   },
   "onboardingSteps": {
     "speed": {

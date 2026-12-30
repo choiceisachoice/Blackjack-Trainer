@@ -13,6 +13,8 @@ import { useCasinoTrialStore, selectTrialLeft, useTrialLeft } from '../../store/
 import { MAX_PLAYER_HANDS } from '../../engine/casino-session/types'
 import { CasinoTable } from './CasinoTable'
 import { ActionButtons, InsurancePrompt } from './ActionButtons'
+import { SettlementReceipt } from './SettlementReceipt'
+import { settlementReceipt } from './settlement-receipt'
 import { turnOptions, useAutoStand } from './table-turn'
 import { BettingControls } from './BettingControls'
 import { formatDollar, formatTime, BET_SECONDS, DECISION_SECONDS, STACKED_STATUS_CLASS, withoutKeyHint, withoutKeyHintOnTouch } from './helpers'
@@ -344,6 +346,14 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
     target: config.sessionMode === 'hands' ? config.targetHands : undefined,
     hints: !basicPlay && config.showDeviationHints,
   }
+  // An insured round's money taken apart, over the way on wherever that stands.
+  const receipt = settlementReceipt(state.humanHandSettlements, state.insuranceBets)
+  const reviewNext = (
+    <>
+      {receipt && <SettlementReceipt lines={receipt} className="mb-2" />}
+      <ReviewNext onNext={actions.nextHand} />
+    </>
+  )
 
   // The ground under the table follows the theme. It used to be a hard
   // `#0c0c0c` while every label inside uses `text-content`, which does flip —
@@ -745,6 +755,13 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
             onAnswer={actions.handleInsurance}
             stake={formatDollar(state.insuranceCost)}
             affordable={state.insuranceCost > 0}
+            all={state.humanHands.length > 1 && state.insuranceBox >= 0 ? {
+              first: state.insuranceBox === 0,
+              open: state.insuranceBox < state.humanHands.length - 1,
+              stake: formatDollar(state.insuranceCostAll),
+              affordable: state.insuranceCostAll > 0,
+              onAnswer: take => actions.handleInsurance(take, true),
+            } : undefined}
           />
         )}
 
@@ -802,23 +819,26 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
             in this column on a phone held sideways. On an upright phone the
             sheet below holds it, and this area keeps its height under it. */}
         {reviewProps && placement === 'side' && (
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-2">
+            {receipt && <SettlementReceipt lines={receipt} className="w-full max-w-sm" />}
             <ReviewNext onNext={actions.nextHand} className="max-w-sm" />
           </div>
         )}
         {reviewProps && placement === 'column' && (
-          <HandReview {...reviewProps} placement="column" className="h-full -mx-2 -my-2" next={<ReviewNext onNext={actions.nextHand} />} />
+          <HandReview {...reviewProps} placement="column" className="h-full -mx-2 -my-2" next={reviewNext} />
         )}
 
         {/* Settlement */}
         {state.gameStep === 'settlement' && config.trainingMode && placement === 'side' && (
           // The next press is the review's, in this very place: one button, whose words change.
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-2">
+            {receipt && <SettlementReceipt lines={receipt} className="w-full max-w-sm" />}
             <ReviewNext onNext={actions.nextHand} label={withoutKeyHint(t('casino.hud.continue'))} className="max-w-sm" />
           </div>
         )}
         {state.gameStep === 'settlement' && !(config.trainingMode && placement === 'side') && (
           <div className="flex flex-col items-center gap-2">
+            {receipt && <SettlementReceipt lines={receipt} className="w-full max-w-sm" />}
             <button onClick={actions.nextHand} data-testid="next-hand"
               className="px-6 py-2 bg-gold text-on-gold rounded-xl font-bold hover:bg-gold/90 cursor-pointer">
               {/* With the review after every hand switched on, this press
@@ -867,7 +887,7 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
           style={{ maxHeight: sheetRoom }}
           className="absolute inset-x-0 bottom-0 z-30 rounded-t-2xl border-t border-x border-contrast/12 bg-surface-2/95 backdrop-blur-md shadow-[0_-18px_40px_-18px_rgba(0,0,0,0.9)]
             pb-[var(--cookie-bar,0px)]"
-          next={<ReviewNext onNext={actions.nextHand} />}
+          next={reviewNext}
         />
       )}
       </div>

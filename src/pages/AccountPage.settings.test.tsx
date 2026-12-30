@@ -137,6 +137,13 @@ describe('profile', () => {
 })
 
 describe('profile picture', () => {
+  it('opens from a button that says so, too', () => {
+    renderPage()
+    expect(screen.getByTestId('account-edit-name')).toHaveTextContent('Change name')
+    fireEvent.click(screen.getByText('Change picture'))
+    expect(screen.getByTestId('account-avatar-tray')).toBeInTheDocument()
+  })
+
   it('opens the whole catalogue: the initial, twelve base pictures and thirty-nine to earn', () => {
     renderPage()
     fireEvent.click(screen.getByTestId('account-avatar-button'))

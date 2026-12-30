@@ -187,7 +187,8 @@
       "termsTitle": "Vertrag widerrufen",
       "termsSignedIn": "Direkt in deinem Konto widerrufen:",
       "termsSignedOut": "Für einen Widerruf melde dich an und nutze «Vertrag widerrufen» in deinem Konto — oder schreib an {{email}} mit deinem Namen und der E-Mail-Adresse deines Kontos."
-    }
+    },
+    "changeName": "Name ändern"
   },
   "pricing": {
     "vatNote": "Endpreis · inkl. {{rate}}% MWST in der Schweiz",
@@ -915,7 +916,11 @@
       "speedFast": "Schnell",
       "insuranceAskHand": "Hand {{n}} versichern? (Dealer zeigt ein Ass)",
       "continue": "Weiter (Enter)",
-      "yesStake": "Ja — {{amount}} (Y)"
+      "yesStake": "Ja — {{amount}} (Y)",
+      "insureAll": "Alle versichern — {{amount}}",
+      "insureNone": "Keine versichern",
+      "insureRest": "Rest versichern — {{amount}}",
+      "insureNoneOfRest": "Rest nicht versichern"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -1019,6 +1024,11 @@
       "summaryLeft_one": "Du hast noch {{count}} Gratis-Hand.",
       "summaryLeft_other": "Du hast noch {{count}} Gratis-Hände.",
       "toPro": "Mit Pro weiterspielen"
+    },
+    "receipt": {
+      "title": "Abrechnung",
+      "blackjack": "Blackjack",
+      "net": "Netto"
     }
   },
   "tracker": {
@@ -2064,7 +2074,19 @@
     "allUnlocked": "Alle Auszeichnungen freigeschaltet!",
     "unlockCount": "{{n}}/{{total}} freigeschaltet",
     "xpAmount": "{{xp}} XP",
-    "xpToNext": "{{xp}} XP bis Level {{n}}"
+    "xpToNext": "{{xp}} XP bis Level {{n}}",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silber",
+      "gold": "Gold",
+      "diamond": "Diamant"
+    },
+    "rank": "Rang",
+    "status": "Status",
+    "progress": "Fortschritt",
+    "countOf": "{{n}} von {{total}}",
+    "toGo": "Noch {{n}} bis zum Ziel",
+    "earnedOn": "Freigeschaltet am {{date}}"
   },
   "modes": {
     "speedDrill": "Speed Drill",
@@ -2559,8 +2581,6 @@
     "atTrueCount": "Ab True Count",
     "deviationsToggle": "Abweichungen (Illustrious 18)",
     "handHeader": "Hand",
-    "yourHand": "Deine Hand:",
-    "vsDealer": "gegen Dealer:",
     "deviationRule": "Ab True Count <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Ohne Late Surrender:",
     "belowThat": "(darunter: {{action}})",
@@ -2579,7 +2599,13 @@
       "D": "Verdopple deinen Einsatz und nimm genau eine weitere Karte.",
       "SP": "Splitte das Paar in zwei Hände, jede mit eigenem Einsatz.",
       "SU": "Gib die Hand auf und erhalte die Hälfte deines Einsatzes zurück."
-    }
+    },
+    "spot": "{{hand}} gegen {{dealer}}",
+    "yourCards": "Deine Hand",
+    "tcBelow": "TC unter {{tc}}",
+    "tcFrom": "TC ab {{tc}}",
+    "pickCell": "Wähle ein Feld",
+    "pickCellSub": "Hier siehst du dann den richtigen Zug und was er bedeutet."
   },
   "onboardingSteps": {
     "speed": {

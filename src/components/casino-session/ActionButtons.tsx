@@ -136,6 +136,22 @@ export function ClockFill({ secondsLeft, secondsTotal }: { secondsLeft: number; 
   )
 }
 
+/** One insurance answer for all hands not asked yet. */
+export interface InsuranceForAll {
+  /** No hand has been answered yet: the words are "all", afterwards "the rest". */
+  first: boolean
+  /** Another hand is still to be asked after this one. */
+  open: boolean
+  /** What insuring all of them costs. */
+  stake: string
+  /** The money reaches for every one of them. */
+  affordable: boolean
+  onAnswer: (take: boolean) => void
+}
+
+const ALL_BUTTON = `px-4 py-1.5 [@media(pointer:coarse)]:min-h-10 rounded-lg text-sm font-semibold whitespace-nowrap text-content/80 border border-contrast/15
+  hover:border-gold/50 hover:text-content cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed`
+
 /**
  * The insurance question with its two answers, under the felt.
  *
@@ -149,12 +165,19 @@ export function ClockFill({ secondsLeft, secondsTotal }: { secondsLeft: number; 
  * @param stake - What taking it costs (half the bet), said on the Yes button;
  *   a table that does not show money leaves it out
  * @param affordable - false when no money is left to insure this hand with
+ * @param all - With several hands: one answer for every hand not asked yet
  */
-export function InsurancePrompt({ hand, onAnswer, stake, affordable = true }: { hand: number | null; onAnswer: (take: boolean) => void; stake?: string; affordable?: boolean }) {
+export function InsurancePrompt({ hand, onAnswer, stake, affordable = true, all }: {
+  hand: number | null
+  onAnswer: (take: boolean) => void
+  stake?: string
+  affordable?: boolean
+  all?: InsuranceForAll
+}) {
   const { t } = useTranslation()
   const touch = isTouch()
   const label = (key: string) => (touch ? withoutKeyHint(t(key)) : t(key))
-  return (
+  const one = (
     <div className="flex flex-col items-center gap-3" data-testid="insurance-controls">
       <span className="text-sm text-content" data-testid="insurance-ask">
         {hand !== null ? t('casino.hud.insuranceAskHand', { n: hand + 1 }) : t('casino.hud.insuranceAsk')}
@@ -169,6 +192,24 @@ export function InsurancePrompt({ hand, onAnswer, stake, affordable = true }: { 
         <button onClick={() => onAnswer(false)} data-testid="insurance-no"
           className="px-6 py-2 bg-contrast/10 text-content rounded-xl font-bold hover:bg-contrast/20 cursor-pointer">
           {label('casino.hud.no')}
+        </button>
+      </div>
+    </div>
+  )
+  if (!all) return one
+  return (
+    <div className="flex flex-col items-center gap-3 lg:flex-row lg:justify-center lg:gap-8 short:flex-col short:gap-3">
+      {one}
+      <span aria-hidden className="hidden lg:block short:hidden w-px self-stretch bg-contrast/12" />
+      {/* On the last hand there is nothing left to answer for: the pair goes
+          out of sight and keeps its place, or Yes and No would move under the
+          pointer that is about to press them. */}
+      <div className={`flex gap-2 lg:flex-col short:flex-row ${all.open ? '' : 'invisible'}`} data-testid="insurance-all">
+        <button onClick={() => all.onAnswer(true)} disabled={!all.open || !all.affordable} data-testid="insurance-all-yes" className={ALL_BUTTON}>
+          {t(all.first ? 'casino.hud.insureAll' : 'casino.hud.insureRest', { amount: all.stake })}
+        </button>
+        <button onClick={() => all.onAnswer(false)} disabled={!all.open} data-testid="insurance-all-no" className={ALL_BUTTON}>
+          {t(all.first ? 'casino.hud.insureNone' : 'casino.hud.insureNoneOfRest')}
         </button>
       </div>
     </div>

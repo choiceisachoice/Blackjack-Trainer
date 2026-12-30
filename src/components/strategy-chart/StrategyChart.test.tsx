@@ -48,7 +48,7 @@ describe('StrategyChart', () => {
     const cell = screen.getAllByTestId('chart-cell')[0]
     expect(cell).toBeTruthy()
     fireEvent.click(cell)
-    expect(screen.getByText(/Your Hand:/)).toBeInTheDocument()
+    expect(screen.getByTestId('chart-detail')).toHaveTextContent('Hard 17 vs 2')
   })
 
   it('fits a phone: no fixed width below sm, all ten dealer columns in one grid', () => {
@@ -109,12 +109,12 @@ describe('StrategyChart', () => {
     render(<StrategyChart />)
     // S17: a hit with the index on it.
     fireEvent.click(cellNamed('Hard 11 vs A: Hit · Count Deviation 9', true))
-    expect(screen.getByTestId('chart-detail')).toHaveTextContent(/At True Count \+1 or higher → Double/)
+    expect(screen.getByTestId('chart-detail')).toHaveTextContent('TC +1 or higherDouble')
     fireEvent.click(ruleButton('H17'))
     // H17: the open panel follows the table, with that table's own index.
     expect(cellNamed('Hard 11 vs A: Double · Count Deviation 9', true)).toBeInTheDocument()
-    expect(screen.getByTestId('chart-detail')).toHaveTextContent('D — Double')
-    expect(screen.getByTestId('chart-detail')).toHaveTextContent(/At True Count −1 or higher → Double/)
+    expect(screen.getByTestId('chart-detail-action')).toHaveTextContent('Double')
+    expect(screen.getByTestId('chart-detail')).toHaveTextContent('TC −1 or higherDouble')
     // The other indices stay.
     expect(cellNamed('Hard 12 vs 3: Hit · Count Deviation 7', true)).toBeInTheDocument()
   })
@@ -168,28 +168,50 @@ describe('StrategyChart', () => {
     expect(status).toBeEmptyDOMElement()
     // From the panel's own button the keyboard returns to the cell.
     fireEvent.click(cell)
-    const dismissButton = screen.getByText('Dismiss')
+    const dismissButton = screen.getByTestId('chart-detail-close')
     act(() => dismissButton.focus())
     fireEvent.click(dismissButton)
     expect(document.activeElement).toBe(cell)
   })
 
-  it('shows the detail as a sheet on a phone and does not scroll the page there', () => {
+  it('never scrolls the page to the explanation: a sheet, or a column beside the chart', () => {
     const scrolled = vi.fn()
     Element.prototype.scrollIntoView = scrolled
-    const matchMedia = vi.fn().mockReturnValue({ matches: false })
-    vi.stubGlobal('matchMedia', matchMedia)
-    render(<StrategyChart />)
+    const matches = (yes: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: yes, addEventListener() {}, removeEventListener() {} }))
+    matches(false)
+    const phone = render(<StrategyChart />)
+    expect(screen.queryByTestId('chart-detail-empty')).toBeNull()
     fireEvent.click(screen.getAllByTestId('chart-cell')[0])
-    expect(matchMedia).toHaveBeenCalledWith('(min-width: 640px)')
+    expect(screen.getByTestId('chart-detail').className).toContain('fixed')
+    phone.unmount()
+
+    // The column is there before a cell is chosen, so choosing moves nothing.
+    matches(true)
+    render(<StrategyChart />)
+    expect(screen.getByTestId('chart-detail-empty')).toBeInTheDocument()
+    fireEvent.click(screen.getAllByTestId('chart-cell')[0])
+    expect(screen.queryByTestId('chart-detail-empty')).toBeNull()
+    expect(screen.getByTestId('chart-detail').className).not.toContain('fixed')
     expect(scrolled).not.toHaveBeenCalled()
-    expect(screen.getByTestId('chart-detail').className).toContain('max-sm:fixed')
-    // From sm up the panel is under the tables and is brought into view.
-    matchMedia.mockReturnValue({ matches: true })
-    fireEvent.click(screen.getAllByTestId('chart-cell')[1])
-    expect(scrolled).toHaveBeenCalledOnce()
     vi.unstubAllGlobals()
   })
+
+  it('explains the cell in the place the page offers, and tells the page', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    const slot = document.body.appendChild(document.createElement('div'))
+    const onDetail = vi.fn()
+    render(<StrategyChart detailSlot={slot} onDetail={onDetail} />)
+    expect(screen.queryByTestId('chart-detail-empty')).toBeNull()
+    fireEvent.click(screen.getAllByTestId('chart-cell')[0])
+    expect(slot.querySelector('[data-testid="chart-detail"]')).not.toBeNull()
+    expect(onDetail).toHaveBeenLastCalledWith(true)
+    fireEvent.click(screen.getByTestId('chart-detail-close'))
+    expect(slot).toBeEmptyDOMElement()
+    expect(onDetail).toHaveBeenLastCalledWith(false)
+    slot.remove()
+    vi.unstubAllGlobals()
+  })
+
   it('is a real table per section: caption, dealer columns, hand rows, named cells', () => {
     render(<StrategyChart />)
     const tables = screen.getAllByRole('table')

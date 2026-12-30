@@ -484,6 +484,16 @@ grants Pro; on the default table nothing teaches or pays wrong.
 - **A weak mode is named or not mentioned** (`weakMode` in `deriveInsight`).
 - **The deck stack jumps, it does not glide**: the answers are open while it stands.
 - **No "legal everywhere".** Laws differ; the texts say where counting is legal.
+- **An insured round shows its sum in three parts** (`settlement-receipt.ts`): hand(s),
+  insurance, net. Without settled insurance there is no receipt.
+- **Insurance can be answered for all hands still open** (`handleInsurance(take, all)`);
+  each hand is still recorded on its own. The buttons keep their place on the last hand.
+- **A chart cell is explained beside the chart, never under it** (`ChartDetail`): a column
+  from `lg` in the app, the slot over the summary from `xl` on `/strategy-chart`, else a
+  sheet. The page moves only when the sheet would cover the cell.
+- **A tap on an award opens it large** (`AwardDetail`); its tier stands as a word under
+  every medal. "n of m" only for real counts (`award-count.ts`), never for hours or rates.
+- **The profile's edit buttons say what they do** ("Change name", "Change picture").
 
 ## Dev-only screens
 

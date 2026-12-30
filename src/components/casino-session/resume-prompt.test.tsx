@@ -39,6 +39,7 @@ vi.mock('./useGameLoop', () => ({
       selectedBox: null,
       insuranceBox: -1,
       insuranceBets: [],
+      humanHandSettlements: [],
       humanVisibleCards: 0,
       botVisibleCards: {},
       activeHandIndex: 0,

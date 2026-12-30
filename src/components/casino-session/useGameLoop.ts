@@ -158,6 +158,8 @@ export interface VisibleState {
   insuranceBets: InsuranceBet[]
   /** What insuring that hand costs, after the hands already insured; 0 when nothing is left to pay it with. */
   insuranceCost: number
+  /** What insuring every hand not answered yet costs; 0 when the money does not reach for all of them. */
+  insuranceCostAll: number
   /**
    * How the player's own hand ended, and what it paid.
    *
@@ -202,7 +204,11 @@ export interface GameActions {
   confirmBet: () => void
   /** `timedOut`: the decision clock ran out and the table stands for the player. */
   handleAction: (action: Action, timedOut?: boolean) => void
-  handleInsurance: (take: boolean) => void
+  /**
+   * Answer the insurance question for the hand being asked about.
+   * @param all - The same answer for every hand not asked yet
+   */
+  handleInsurance: (take: boolean, all?: boolean) => void
   submitCount: () => void
   nextHand: () => void
   setBet: (bet: number) => void
@@ -1730,7 +1736,7 @@ export function useGameLoop(
 
   // ─── Insurance ─────────────────────────────────────
 
-  const handleInsurance = useCallback((take: boolean) => {
+  const handleInsurance = useCallback((take: boolean, all = false) => {
     const engine = engineRef.current
     const dr = dealResultRef.current
     if (!engine || !dr || endedRef.current) return
@@ -1748,19 +1754,25 @@ export function useGameLoop(
 
     const tc = engine.getTrueCount()
     const indexSaysTake = engine.getCorrectInsurance(tc)
-    const correctInsurance = indexSaysTake && payable(asked)
-    recorder?.recordInsurance(take, tc, take === correctInsurance, engine.getCurrentHandNumber())
 
     // Insurance is a side bet on one hand, so it is asked hand by hand: each
-    // box insures half of its own bet, or does not.
+    // box insures half of its own bet, or does not. One answer may be given
+    // for all hands still open; each is recorded and graded as its own.
+    const last = all ? boxCount - 1 : asked
     const taken = [...insuranceTakenRef.current]
-    taken[asked] = take
-    insuranceTakenRef.current = taken
+    for (let box = asked; box <= last; box++) {
+      const canPay = payable(box)
+      const takes = take && canPay
+      recorder?.recordInsurance(takes, tc, takes === (indexSaysTake && canPay), engine.getCurrentHandNumber())
+      taken[box] = takes
+      // `payable` of the next hand counts what this one has just used.
+      insuranceTakenRef.current = [...taken]
+    }
     // Read before the books move: what each insured hand has put on the felt.
     const stakes = bets.map((_, b) => (taken[b] ? engine.insuranceCost(bets, taken, b) : 0))
     setInsuranceBets(stakes.map(stake => ({ stake, outcome: null })))
-    if (asked + 1 < boxCount) {
-      applyInsuranceBox(asked + 1)
+    if (last + 1 < boxCount) {
+      applyInsuranceBox(last + 1)
       return
     }
     applyInsuranceBox(-1)
@@ -2313,6 +2325,7 @@ export function useGameLoop(
     insuranceBox,
     insuranceBets,
     insuranceCost: insuranceBox >= 0 ? (engineRef.current?.insuranceCost(boxBets, insuranceTakenRef.current, insuranceBox) ?? 0) : 0,
+    insuranceCostAll: insuranceBox >= 0 ? (engineRef.current?.insuranceCostFrom(boxBets, insuranceTakenRef.current, insuranceBox) ?? 0) : 0,
     humanSettlement,
     showInsurance,
     isSurrendered: surrenderedHands.size > 0,

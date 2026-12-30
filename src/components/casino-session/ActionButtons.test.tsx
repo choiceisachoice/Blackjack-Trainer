@@ -42,6 +42,24 @@ describe('the insurance question', () => {
     expect(screen.getByTestId('insurance-ask')).toHaveTextContent('Insure hand 2?')
   })
 
+  it('offers one answer for all hands, and keeps the place on the last one', () => {
+    coarse(false)
+    const onAnswer = vi.fn()
+    const all = { first: true, open: true, stake: '$75', affordable: true, onAnswer }
+    const { rerender } = render(<InsurancePrompt hand={0} onAnswer={() => {}} stake="$12.50" all={all} />)
+    expect(screen.getByTestId('insurance-all-yes')).toHaveTextContent('Insure all — $75')
+    fireEvent.click(screen.getByTestId('insurance-all-yes'))
+    fireEvent.click(screen.getByTestId('insurance-all-no'))
+    expect(onAnswer.mock.calls).toEqual([[true], [false]])
+    rerender(<InsurancePrompt hand={1} onAnswer={() => {}} stake="$12.50" all={{ ...all, first: false, affordable: false }} />)
+    expect(screen.getByTestId('insurance-all-yes')).toHaveTextContent('Insure the rest')
+    expect(screen.getByTestId('insurance-all-yes')).toBeDisabled()
+    expect(screen.getByTestId('insurance-all-no')).toBeEnabled()
+    rerender(<InsurancePrompt hand={2} onAnswer={() => {}} stake="$12.50" all={{ ...all, first: false, open: false }} />)
+    expect(screen.getByTestId('insurance-all').className).toContain('invisible')
+    expect(screen.getByTestId('insurance-all-no')).toBeDisabled()
+  })
+
   it('is a plain Yes at a table that shows no money', () => {
     coarse(false)
     render(<InsurancePrompt hand={null} onAnswer={() => {}} />)

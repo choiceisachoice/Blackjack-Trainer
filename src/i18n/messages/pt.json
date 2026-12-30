@@ -187,7 +187,8 @@
       "termsTitle": "Resolver o contrato",
       "termsSignedIn": "Resolva diretamente na sua conta:",
       "termsSignedOut": "Para resolver o contrato, inicie sessão e use «Resolver o contrato» na sua conta — ou escreva para {{email}} com o seu nome e o e-mail da sua conta."
-    }
+    },
+    "changeName": "Mudar nome"
   },
   "pricing": {
     "vatNote": "Preço final · IVA suíço de {{rate}}% incluído na Suíça",
@@ -915,7 +916,11 @@
       "speedFast": "Rápido",
       "insuranceAskHand": "Segurar a mão {{n}}? (O dealer mostra um ás)",
       "continue": "Continuar (Enter)",
-      "yesStake": "Sim — {{amount}} (Y)"
+      "yesStake": "Sim — {{amount}} (Y)",
+      "insureAll": "Segurar todas — {{amount}}",
+      "insureNone": "Não segurar nenhuma",
+      "insureRest": "Segurar resto — {{amount}}",
+      "insureNoneOfRest": "Não segurar mais"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -1019,6 +1024,11 @@
       "summaryLeft_one": "Resta-lhe {{count}} mão grátis.",
       "summaryLeft_other": "Restam-lhe {{count}} mãos grátis.",
       "toPro": "Continuar com o Pro"
+    },
+    "receipt": {
+      "title": "Acerto",
+      "blackjack": "Blackjack",
+      "net": "Líquido"
     }
   },
   "tracker": {
@@ -2064,7 +2074,19 @@
     "allUnlocked": "Todas as conquistas desbloqueadas!",
     "unlockCount": "{{n}}/{{total}} desbloqueadas",
     "xpAmount": "{{xp}} XP",
-    "xpToNext": "{{xp}} XP até ao nível {{n}}"
+    "xpToNext": "{{xp}} XP até ao nível {{n}}",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Prata",
+      "gold": "Ouro",
+      "diamond": "Diamante"
+    },
+    "rank": "Nível",
+    "status": "Estado",
+    "progress": "Progresso",
+    "countOf": "{{n}} de {{total}}",
+    "toGo": "Faltam {{n}}",
+    "earnedOn": "Desbloqueado em {{date}}"
   },
   "modes": {
     "speedDrill": "Speed Drill",
@@ -2559,8 +2581,6 @@
     "atTrueCount": "A partir do true count",
     "deviationsToggle": "Desvios (Illustrious 18)",
     "handHeader": "Mão",
-    "yourHand": "A sua mão:",
-    "vsDealer": "contra o dealer:",
     "deviationRule": "A partir de um true count de <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Sem desistência tardia:",
     "belowThat": "(abaixo: {{action}})",
@@ -2579,7 +2599,13 @@
       "D": "Dobre a aposta e receba exatamente mais uma carta.",
       "SP": "Divida o par em duas mãos, cada uma com a sua aposta.",
       "SU": "Desista da mão e recupere metade da aposta."
-    }
+    },
+    "spot": "{{hand}} contra {{dealer}}",
+    "yourCards": "A sua mão",
+    "tcBelow": "TC abaixo de {{tc}}",
+    "tcFrom": "TC de {{tc}} ou mais",
+    "pickCell": "Escolha uma casa",
+    "pickCellSub": "Aqui vê a jogada certa e o que significa."
   },
   "onboardingSteps": {
     "speed": {

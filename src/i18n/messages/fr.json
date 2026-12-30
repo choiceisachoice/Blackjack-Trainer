@@ -187,7 +187,8 @@
       "termsTitle": "Se rétracter du contrat",
       "termsSignedIn": "Rétractez-vous directement dans votre compte :",
       "termsSignedOut": "Pour vous rétracter, connectez-vous et utilisez « Se rétracter du contrat » dans votre compte — ou écrivez à {{email}} en indiquant votre nom et l’adresse e-mail de votre compte."
-    }
+    },
+    "changeName": "Changer le nom"
   },
   "pricing": {
     "vatNote": "Prix final · TVA suisse de {{rate}} % incluse en Suisse",
@@ -915,7 +916,11 @@
       "speedFast": "Rapide",
       "insuranceAskHand": "Assurer la main {{n}} ? (Le croupier montre un as)",
       "continue": "Continuer (Entrée)",
-      "yesStake": "Oui — {{amount}} (Y)"
+      "yesStake": "Oui — {{amount}} (Y)",
+      "insureAll": "Tout assurer — {{amount}}",
+      "insureNone": "Ne rien assurer",
+      "insureRest": "Assurer le reste — {{amount}}",
+      "insureNoneOfRest": "Ne plus assurer"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -1019,6 +1024,11 @@
       "summaryLeft_one": "Il vous reste {{count}} main gratuite.",
       "summaryLeft_other": "Il vous reste {{count}} mains gratuites.",
       "toPro": "Continuer avec Pro"
+    },
+    "receipt": {
+      "title": "Décompte",
+      "blackjack": "Blackjack",
+      "net": "Net"
     }
   },
   "tracker": {
@@ -2064,7 +2074,19 @@
     "allUnlocked": "Tous les succès débloqués !",
     "unlockCount": "{{n}}/{{total}} débloqués",
     "xpAmount": "{{xp}} XP",
-    "xpToNext": "{{xp}} XP jusqu’au niveau {{n}}"
+    "xpToNext": "{{xp}} XP jusqu’au niveau {{n}}",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or",
+      "diamond": "Diamant"
+    },
+    "rank": "Rang",
+    "status": "Statut",
+    "progress": "Progression",
+    "countOf": "{{n}} sur {{total}}",
+    "toGo": "Encore {{n}}",
+    "earnedOn": "Débloqué le {{date}}"
   },
   "modes": {
     "speedDrill": "Speed Drill",
@@ -2559,8 +2581,6 @@
     "atTrueCount": "À partir du true count",
     "deviationsToggle": "Déviations (Illustrious 18)",
     "handHeader": "Main",
-    "yourHand": "Votre main :",
-    "vsDealer": "contre le croupier :",
     "deviationRule": "À partir d’un true count de <b>{{tc}}</b> → <b>{{action}}</b>",
     "withoutSurrender": "Sans abandon tardif :",
     "belowThat": "(en dessous : {{action}})",
@@ -2579,7 +2599,13 @@
       "D": "Doublez votre mise et prenez exactement une carte de plus.",
       "SP": "Séparez la paire en deux mains, chacune avec sa propre mise.",
       "SU": "Abandonnez la main et récupérez la moitié de votre mise."
-    }
+    },
+    "spot": "{{hand}} contre {{dealer}}",
+    "yourCards": "Votre main",
+    "tcBelow": "TC sous {{tc}}",
+    "tcFrom": "TC de {{tc}} ou plus",
+    "pickCell": "Choisissez une case",
+    "pickCellSub": "Le bon coup et son explication s’affichent ici."
   },
   "onboardingSteps": {
     "speed": {

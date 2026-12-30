@@ -187,7 +187,8 @@
       "termsTitle": "Withdrawing from your contract",
       "termsSignedIn": "Withdraw directly in your account:",
       "termsSignedOut": "To withdraw, sign in and use “Withdraw from contract” in your account — or write to {{email}} with your name and the email address of your account."
-    }
+    },
+    "changeName": "Change name"
   },
   "pricing": {
     "vatNote": "Final price · incl. {{rate}}% VAT in Switzerland",
@@ -915,7 +916,11 @@
       "speedFast": "Fast",
       "insuranceAskHand": "Insure hand {{n}}? (Dealer shows Ace)",
       "continue": "Continue (Enter)",
-      "yesStake": "Yes — {{amount}} (Y)"
+      "yesStake": "Yes — {{amount}} (Y)",
+      "insureAll": "Insure all — {{amount}}",
+      "insureNone": "Insure none",
+      "insureRest": "Insure the rest — {{amount}}",
+      "insureNoneOfRest": "Insure no more"
     },
     "summary": {
       "bankroll": "Bankroll",
@@ -1019,6 +1024,11 @@
       "summaryLeft_one": "You have {{count}} free hand left.",
       "summaryLeft_other": "You have {{count}} free hands left.",
       "toPro": "Keep playing with Pro"
+    },
+    "receipt": {
+      "title": "Settlement",
+      "blackjack": "Blackjack",
+      "net": "Net"
     }
   },
   "tracker": {
@@ -2064,7 +2074,19 @@
     "allUnlocked": "All achievements unlocked!",
     "unlockCount": "{{n}}/{{total}} unlocked",
     "xpAmount": "{{xp}} XP",
-    "xpToNext": "{{xp}} XP to level {{n}}"
+    "xpToNext": "{{xp}} XP to level {{n}}",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "diamond": "Diamond"
+    },
+    "rank": "Tier",
+    "status": "Status",
+    "progress": "Progress",
+    "countOf": "{{n}} of {{total}}",
+    "toGo": "{{n}} to go",
+    "earnedOn": "Unlocked on {{date}}"
   },
   "modes": {
     "speedDrill": "Speed Drill",
@@ -2559,8 +2581,6 @@
     "atTrueCount": "At True Count",
     "deviationsToggle": "Deviations (Illustrious 18)",
     "handHeader": "Hand",
-    "yourHand": "Your Hand:",
-    "vsDealer": "vs Dealer:",
     "deviationRule": "At True Count <b>{{tc}}</b> or higher → <b>{{action}}</b>",
     "withoutSurrender": "Without late surrender:",
     "belowThat": "(below: {{action}})",
@@ -2579,7 +2599,13 @@
       "D": "Double your bet and take exactly one more card.",
       "SP": "Split the pair into two hands, each with its own bet.",
       "SU": "Give up the hand and get half your bet back."
-    }
+    },
+    "spot": "{{hand}} vs {{dealer}}",
+    "yourCards": "Your hand",
+    "tcBelow": "TC below {{tc}}",
+    "tcFrom": "TC {{tc}} or higher",
+    "pickCell": "Choose a cell",
+    "pickCellSub": "The right play and the reason for it appear here."
   },
   "onboardingSteps": {
     "speed": {

@@ -1,5 +1,5 @@
 import { beforeAll, describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { AchievementsPage } from './AchievementsPage'
 import { useAchievementStore } from '../../store/achievement-store'
 import { useStatsStore } from '../../store/stats-store'
@@ -75,44 +75,28 @@ describe('AchievementsPage', () => {
     }
   })
 
-  it('opens a medal\'s description on a tap, and closes it on the second', () => {
-    // The description used to be a hover tooltip: on a touch screen a tap
-    // showed nothing, and the invisible 440px box made the page scroll
-    // sideways. It is in the document only while it is open.
-    render(<AchievementsPage />)
-    const medal = screen.getByTestId('achievement-card-first_hand')
-    expect(screen.queryByTestId('achievement-popover-first_hand')).toBeNull()
-    expect(screen.queryAllByRole('tooltip')).toHaveLength(0)
-    expect(medal).toHaveAttribute('aria-expanded', 'false')
-
-    fireEvent.click(medal)
-    const popover = screen.getByTestId('achievement-popover-first_hand')
-    const first = ALL_ACHIEVEMENTS.find(a => a.id === 'first_hand')!
-    expect(popover).toHaveTextContent(achievementDescription(first, i18n.t.bind(i18n)))
-    expect(medal).toHaveAttribute('aria-expanded', 'true')
-    expect(medal.getAttribute('aria-describedby')).toBe(popover.id)
-    // Wraps inside the screen instead of running out of it.
-    expect(popover.className).toContain('whitespace-normal')
-    expect(popover.className).toContain('max-w-[min(80vw,260px)]')
-    expect(popover.className).not.toContain('whitespace-nowrap')
-
-    fireEvent.click(medal)
-    expect(screen.queryByTestId('achievement-popover-first_hand')).toBeNull()
-  })
-
-  it('shows one description at a time, and closes it on Escape or a press elsewhere', () => {
+  it('opens the award large on a tap: what it takes, its tier in words, its status', () => {
     render(<AchievementsPage />)
     fireEvent.click(screen.getByTestId('achievement-card-first_hand'))
-    fireEvent.click(screen.getByTestId('achievement-card-sharp_eye'))
-    expect(screen.queryByTestId('achievement-popover-first_hand')).toBeNull()
-    expect(screen.getByTestId('achievement-popover-sharp_eye')).toBeInTheDocument()
-
-    fireEvent.keyDown(document, { key: 'Escape' })
+    const first = ALL_ACHIEVEMENTS.find(a => a.id === 'first_hand')!
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent(achievementDescription(first, i18n.t.bind(i18n)))
+    expect(screen.getByTestId('award-detail-tier')).toHaveTextContent('Bronze')
+    expect(screen.getByTestId('award-detail-status')).toHaveTextContent('Locked')
+    // The small description in passing does not stay under it.
     expect(screen.queryAllByRole('tooltip')).toHaveLength(0)
+  })
 
-    fireEvent.click(screen.getByTestId('achievement-card-sharp_eye'))
-    fireEvent.pointerDown(document.body)
-    expect(screen.queryAllByRole('tooltip')).toHaveLength(0)
+  it('closes the award on Escape', async () => {
+    render(<AchievementsPage />)
+    fireEvent.click(screen.getByTestId('achievement-card-first_hand'))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByTestId('award-detail')).toBeNull(), { timeout: 10_000 })
+  })
+
+  it('names every medal\'s tier in a word, not by its metal alone', () => {
+    render(<AchievementsPage />)
+    for (const a of ALL_ACHIEVEMENTS) expect(screen.getByTestId(`tier-${a.id}`).textContent?.toLowerCase()).toBe(a.tier)
   })
 
   it('still shows the description to a mouse that is only passing over', () => {
@@ -207,7 +191,7 @@ describe('AchievementsPage', () => {
       const visible = [...card.querySelectorAll('span')].filter(s => !s.className.includes('sr-only'))
       expect(visible.some(s => /\d+\s*%/.test(s.textContent ?? ''))).toBe(false)
       fireEvent.click(card)
-      expect(screen.getByTestId('achievement-popover-week_warrior').textContent).toMatch(/40/)
+      expect(screen.getByTestId('award-detail-progress')).toHaveTextContent('3 of 7')
     })
 
     it('draws nothing where nothing has been done yet', () => {

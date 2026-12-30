@@ -2036,6 +2036,16 @@ describe('CasinoSessionEngine — insurance settlement', () => {
     expect(engine.settleInsurances([100, 100], [true, true], false)).toEqual([-50, -10])
   })
 
+  it('quotes one price for all hands still open, and none when the money does not reach', () => {
+    const engine = new CasinoSessionEngine(createTestConfig({ startingBankroll: 60 }))
+    expect(engine.insuranceCostFrom([50, 25, 25], [], 0)).toBe(50)
+    // One hand answered: the price is for the rest, whatever that answer was.
+    expect(engine.insuranceCostFrom([50, 25, 25], [true], 1)).toBe(25)
+    expect(engine.insuranceCostFrom([50, 25, 25], [false], 1)).toBe(25)
+    expect(engine.insuranceCostFrom([100, 100], [], 0)).toBe(0)
+    expect(engine.insuranceCostFrom([100, 100], [false], 1)).toBe(50)
+  })
+
   it('insures every hand in full where the bankroll covers it', () => {
     const engine = new CasinoSessionEngine(createTestConfig())
     expect(engine.settleInsurances([100, 50, 25], [true, false, true], true)).toEqual([100, 0, 25])

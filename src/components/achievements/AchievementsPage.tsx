@@ -12,6 +12,8 @@ import { LevelMedal } from '../common/LevelMedal'
 import { medalProgress } from './medal-progress'
 import { wholeRungs, reachedLength, ROADMAP_FADE } from './roadmap-window'
 import { AwardMedal } from './AwardMedal'
+import { AwardDetail } from './AwardDetail'
+import { ModalPresence } from '../common/ModalPresence'
 import {
   BadgeCheck, Calculator, CalendarDays, CircleCheck, ClipboardList, Coins, Dices, Flame, Hash, Landmark,
   Lock, Spade, Star, Target, Trophy, Zap, type LucideIcon,
@@ -132,7 +134,7 @@ export function AchievementsPage() {
   const refreshLevel = useLevelStore(s => s.refresh)
 
   const [filter, setFilter] = useState<FilterMode>('all')
-  // The one medal whose description is pinned open by a tap or a click.
+  // The award shown large, opened by a tap or a click.
   const [openId, setOpenId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -153,6 +155,7 @@ export function AchievementsPage() {
   )
 
   const total = ALL_ACHIEVEMENTS.length
+  const opened = ALL_ACHIEVEMENTS.find(a => a.id === openId)
   const diamondUnlocked = ALL_ACHIEVEMENTS.filter(a => a.tier === 'diamond' && unlockedIds.includes(a.id)).length
   const overallPercent = total > 0 ? Math.round((totalUnlocked / total) * 100) : 0
 
@@ -237,7 +240,8 @@ export function AchievementsPage() {
             <SectionTitle>{t('awards.closest')}</SectionTitle>
             <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))' }}>
               {closest.map(({ a, p }) => (
-                <div key={a.id} className="flex items-center gap-3.5 p-4 rounded-2xl border border-contrast/15 bg-surface"
+                <button key={a.id} type="button" onClick={() => setOpenId(a.id)} aria-haspopup="dialog"
+                  className="flex items-center gap-3.5 p-4 rounded-2xl border border-contrast/15 bg-surface text-left cursor-pointer transition-colors hover:border-gold/40"
                   data-testid={`next-up-${a.id}`}>
                   <ProgressRing percent={p} size={56} color={TIER_HEX[a.tier]}>
                     <AwardMedal icon={a.icon} tier={a.tier} size={42} />
@@ -250,7 +254,7 @@ export function AchievementsPage() {
                     <div className="text-[11.5px] text-content/40 leading-snug mt-0.5">{achievementDescription(a, t)}</div>
                     <div className="text-[0.75rem] font-semibold mt-1" style={{ color: TIER_HEX[a.tier] }}>{t('awards.percentComplete', { pct: p })}</div>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </section>
@@ -310,9 +314,7 @@ export function AchievementsPage() {
                       unlocked={unlockedIds.includes(a.id)}
                       unlockedAt={unlockedMap.get(a.id)}
                       progress={progressOf(a)}
-                      pinned={openId === a.id}
-                      onToggle={() => setOpenId(id => (id === a.id ? null : a.id))}
-                      onDismiss={() => setOpenId(id => (id === a.id ? null : id))}
+                      onOpen={() => setOpenId(a.id)}
                     />
                   ))}
                 </div>
@@ -328,6 +330,18 @@ export function AchievementsPage() {
           )}
         </section>
       </div>
+      <ModalPresence open={opened !== undefined}>
+        {opened && (
+          <AwardDetail
+            achievement={opened}
+            unlocked={unlockedIds.includes(opened.id)}
+            date={unlockedMap.has(opened.id) ? formatDate(unlockedMap.get(opened.id)!, i18n.language) : undefined}
+            progress={progressOf(opened)}
+            color={TIER_HEX[opened.tier]}
+            onClose={() => setOpenId(null)}
+          />
+        )}
+      </ModalPresence>
     </div>
   )
 }
@@ -446,23 +460,19 @@ const POPOVER_MARGIN = 8
  * used to be a hover tooltip — `whitespace-nowrap`, some 440px of it, laid
  * out invisibly beside every medal: on a phone the page scrolled 190px
  * sideways into nothing, and a tap showed nothing at all, because a finger
- * does not hover. Now a tap or a click pins the description open, the mouse
- * and the keyboard's focus ring still show it in passing, and it is only in
- * the document while it is shown, wrapped to at most 260px and moved
- * sideways until it sits inside the screen.
+ * does not hover. Now a tap or a click opens the award large
+ * (`AwardDetail`), the mouse and the keyboard's focus ring still show the
+ * description in passing, and it is only in the document while it is shown,
+ * wrapped to at most 260px and moved sideways until it sits inside the screen.
  *
- * @param pinned - Whether this medal's description is pinned open
- * @param onToggle - Pin or unpin it (a tap, a click, Enter)
- * @param onDismiss - Unpin it (Escape, a press anywhere else)
+ * @param onOpen - Show the award large (a tap, a click, Enter)
  */
-function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, onDismiss }: {
+function Medal({ achievement, unlocked, unlockedAt, progress, onOpen }: {
   achievement: Achievement
   unlocked: boolean
   unlockedAt?: number
   progress: number
-  pinned: boolean
-  onToggle: () => void
-  onDismiss: () => void
+  onOpen: () => void
 }) {
   const { t, i18n } = useTranslation()
   const tc = TIER_HEX[achievement.tier]
@@ -476,12 +486,11 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
   const ring = unlocked ? null : medalProgress(achievement, progress)
 
   const popoverId = useId()
-  const buttonRef = useRef<HTMLButtonElement>(null)
   const popoverRef = useRef<HTMLSpanElement>(null)
   // Passing interest: a mouse over the medal, or the keyboard's focus on it.
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const open = pinned || hovered || focused
+  const open = hovered || focused
 
   // Keep it on the screen. Centred over an 84px medal, a 260px box runs off
   // the side for the first and the last medal of every row on a phone.
@@ -497,20 +506,6 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
     pop.style.setProperty('--shift', `${Math.round(shift)}px`)
   }, [open, title])
 
-  useEffect(() => {
-    if (!pinned) return
-    const onDown = (e: PointerEvent) => {
-      if (!buttonRef.current?.contains(e.target as Node)) onDismiss()
-    }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onDismiss() }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [pinned, onDismiss])
-
   return (
     // `relative` is load-bearing, not styling: the sr-only span and the
     // popover below are absolutely positioned, so without a positioned
@@ -519,22 +514,20 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
     // past its own content into empty space, next to the real scrollbar of the
     // app shell.
     <button
-      ref={buttonRef}
       type="button"
-      onClick={onToggle}
+      onClick={() => { setHovered(false); setFocused(false); onOpen() }}
       // A finger also fires the mouse-compatible enter, and never the leave:
       // only a real mouse counts as hovering.
       onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(true) }}
       onPointerLeave={() => setHovered(false)}
       onFocus={e => {
-        // Only the keyboard's focus. A click focuses the button too, and the
-        // second click must be able to close what the first one opened.
+        // Only the keyboard's focus: a click focuses the button too.
         let viaKeyboard = false
         try { viaKeyboard = e.currentTarget.matches(':focus-visible') } catch { /* selector unknown */ }
         setFocused(viaKeyboard)
       }}
       onBlur={() => setFocused(false)}
-      aria-expanded={open}
+      aria-haspopup="dialog"
       aria-describedby={open ? popoverId : undefined}
       className={`relative block w-full h-full text-center cursor-pointer rounded-2xl border px-1.5 pt-3.5 pb-3 transition-colors
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold
@@ -568,8 +561,13 @@ function Medal({ achievement, unlocked, unlockedAt, progress, pinned, onToggle, 
           </svg>
         )}
       </span>
-      <span className={`block text-xs mt-2.5 leading-tight break-words hyphens-auto ${unlocked ? 'font-semibold text-content' : 'text-content/55'}`}>
+      <span className={`block text-xs mt-2.5 leading-tight break-words hyphens-auto ${unlocked ? 'font-semibold text-content' : 'text-content/75'}`}>
         {name}
+      </span>
+      {/* The tier in a word: silver and diamond are close as colours, and a
+          locked medal is dimmed on top of it. */}
+      <span className="block mt-1 text-[0.6875rem] font-semibold leading-tight" style={{ color: tc, opacity: unlocked ? 1 : 0.8 }} data-testid={`tier-${achievement.id}`}>
+        {t(`awards.tier.${achievement.tier}`)}
       </span>
       {unlocked
         ? <span className="sr-only" data-testid={`unlocked-date-${achievement.id}`}>{unlockedAt ? formatDate(unlockedAt, i18n.language) : t('awards.unknownDate')}</span>

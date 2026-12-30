@@ -53,6 +53,9 @@ export function StrategyChartPublicPage() {
   // The rule lives here, not in the chart: the summary beside the chart (and
   // under it on the printed sheet) has to say the same table as the chart.
   const [h17, setH17] = useState(() => useAppStore.getState().selectedRules.dealerHitsSoft17)
+  // From xl on the chosen cell is explained at the top of the right column.
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  const [detailOpen, setDetailOpen] = useState(false)
   const summaryKey = (k: string) => (h17 && H17_SUMMARY_KEYS.has(k) ? `chartPage.summary.${k}H17` : `chartPage.summary.${k}`)
   const printUrl = `${SITE_ORIGIN.replace(/^https?:\/\//, '')}${localizedPath('/strategy-chart', locale)}`
 
@@ -74,7 +77,7 @@ export function StrategyChartPublicPage() {
         {/* Beside the summary the chart's own padding is taken back on the
             left and it fills its column, so the tables start at the header's mark. */}
         <div className="min-w-0 xl:-ml-6 print:ml-0 xl:[&>[data-chart-root]]:max-w-none">
-          <StrategyChart heading="h1" title={t('chartPage.h1')} subtitle={t('chartPage.sub')} actions={printButton} h17={h17} onH17Change={setH17} />
+          <StrategyChart heading="h1" title={t('chartPage.h1')} subtitle={t('chartPage.sub')} actions={printButton} h17={h17} onH17Change={setH17} detailSlot={slot} onDetail={setDetailOpen} />
           {/* The chapters that explain what the chart shows — and the deviations
               page, which is where the locked layer's content lives in the open. */}
           <p className="mt-2 text-sm text-content/60 text-center print:hidden">
@@ -96,8 +99,11 @@ export function StrategyChartPublicPage() {
             nothing on either side), under it below that. Sticky, so the
             seven lines stay in view while the four tables scroll past. On
             paper they fill the space under the tables. */}
+        <div className="xl:sticky xl:top-20 xl:mt-6">
+        <div ref={setSlot} className={detailOpen ? 'xl:mb-4 print:hidden' : undefined} data-testid="chart-detail-slot" />
         <aside
-          className="surface p-5 xl:p-4 mt-8 xl:mt-6 xl:sticky xl:top-20 max-w-2xl mx-auto xl:max-w-none w-full"
+          className={`surface p-5 xl:p-4 mt-8 xl:mt-0 max-w-2xl mx-auto xl:max-w-none w-full
+            ${detailOpen ? 'xl:[@media(max-height:900px)]:hidden' : ''}`}
           aria-labelledby="chart-summary-title"
           data-testid="chart-summary"
         >
@@ -111,6 +117,7 @@ export function StrategyChartPublicPage() {
             ))}
           </ul>
         </aside>
+        </div>
       </div>
 
       {/* The same width as the block above, so the page has one left edge

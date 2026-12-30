@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, BarChart3, Crown, LogOut, ExternalLink, Loader2, Download, Pencil, Lock, X, FileText, FileType2, FileSpreadsheet, FileBraces } from 'lucide-react'
+import { ArrowLeft, BarChart3, Crown, LogOut, ExternalLink, Loader2, Download, Pencil, Lock, X, FileText, FileType2, FileSpreadsheet, FileBraces, Image as ImageIcon } from 'lucide-react'
 import { useAuthStore, isSupabaseConfigured } from '../store/auth-store'
 import { useEntitlementStore, useIsPro } from '../store/entitlement-store'
 import { useAppStore, DEALING_SPEED_LABEL } from '../store/app-store'
@@ -46,6 +46,10 @@ import { WithdrawalSection, WITHDRAW_ANCHOR } from '../components/account/Withdr
 
 /** An invisible area around a 20px line of text that is a button or a link: 40px to a finger. */
 const TEXT_HIT = 'relative after:absolute after:-inset-x-2 after:-inset-y-2.5'
+
+/** The profile's two edit buttons: quiet, but buttons to look at. */
+const PROFILE_BUTTON = `inline-flex items-center justify-center gap-2 min-h-9 [@media(pointer:coarse)]:min-h-10 px-3 rounded-lg text-sm font-medium text-content/80
+  border border-contrast/12 bg-contrast/[0.03] hover:border-gold/45 hover:text-content cursor-pointer transition-colors`
 
 /**
  * Human-readable label + tone for a subscription status.
@@ -363,6 +367,8 @@ function ProfileHeader({ onSignOut }: { onSignOut: () => void }) {
   const unlocked = useAchievementStore(s => s.totalUnlocked)
   const unlockedIds = useAchievementStore(s => s.unlockedIds)
   const progress: AvatarProgress = { level: level.level, unlockedAchievementIds: unlockedIds }
+  const [pictureOpen, setPictureOpen] = useState(false)
+  const [nameOpen, setNameOpen] = useState(false)
   /**
    * The same sign-out the nav bar performs, and it was not before.
    *
@@ -390,9 +396,9 @@ function ProfileHeader({ onSignOut }: { onSignOut: () => void }) {
   return (
     <section className="surface rounded-2xl p-6 mt-6" data-testid="account-profile">
       <div className="flex items-start gap-5 flex-wrap">
-        <AvatarPicker current={chosen} shown={shown} progress={progress} initial={initial} editable={editable} />
+        <AvatarPicker current={chosen} shown={shown} progress={progress} initial={initial} editable={editable} open={pictureOpen} setOpen={setPictureOpen} />
         <div className="min-w-0 flex-1">
-          <NameEditor current={name} editable={editable} />
+          <NameEditor current={name} editable={editable} editing={nameOpen} setEditing={setNameOpen} />
           {email && <div className="text-sm text-content/60 truncate">{email}</div>}
           {memberSince && (
             <div className="text-sm text-content/50" data-testid="account-member-since">
@@ -409,6 +415,19 @@ function ProfileHeader({ onSignOut }: { onSignOut: () => void }) {
           {signingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />} {t('nav.signOut')}
         </button>
       </div>
+
+      {/* Under the picture and the name, in line with the name where there is
+          room: beside "Sign out" on a phone they were 97px wide. */}
+      {editable && !nameOpen && (
+        <div className="mt-4 sm:mt-3 sm:ml-[calc(64px+1.25rem)] grid grid-cols-2 sm:flex gap-2">
+          <button type="button" onClick={() => setNameOpen(true)} data-testid="account-edit-name" className={PROFILE_BUTTON}>
+            <Pencil size={14} aria-hidden className="text-gold shrink-0" /> {t('account.changeName')}
+          </button>
+          <button type="button" onClick={() => setPictureOpen(true)} aria-haspopup="dialog" data-testid="account-change-picture" className={PROFILE_BUTTON}>
+            <ImageIcon size={14} aria-hidden className="text-gold shrink-0" /> {t('account.changePicture')}
+          </button>
+        </div>
+      )}
 
       <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="account-stats">
         <Stat label={t('awards.level')} value={String(level.level)} sub={t(level.titleKey)} accent />
@@ -438,7 +457,7 @@ function ProfileHeader({ onSignOut }: { onSignOut: () => void }) {
  * see is not something to aim for. Choosing writes to the auth metadata, and
  * the header redraws from the `USER_UPDATED` event like the name does.
  */
-function AvatarPicker({ current, shown, progress, initial, editable }: {
+function AvatarPicker({ current, shown, progress, initial, editable, open, setOpen }: {
   /** The picture chosen and earned, or null for the initial — what the catalogue marks as selected. */
   current: AvatarId | null
   /** What the tile draws: the choice, or a picture in place of a missing initial. */
@@ -446,9 +465,11 @@ function AvatarPicker({ current, shown, progress, initial, editable }: {
   progress: AvatarProgress
   initial: string
   editable: boolean
+  /** The catalogue is open: held by the header, whose own button opens it too. */
+  open: boolean
+  setOpen: (open: boolean) => void
 }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState<AvatarId | null | 'idle'>('idle')
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -618,23 +639,34 @@ function Stat({ label, value, sub, accent = false }: { label: string; value: str
 /**
  * The display name, shown as a heading and edited in place.
  *
- * A pencil turns the heading into a field; save writes both places the name
- * is kept and the auth store picks the change up from Supabase's own
+ * A button that says so turns the heading into a field — a 14px pencil in
+ * grey was easy to miss (outside review, 28 Dec 2026) — and stands beside the
+ * one for the picture, under the account's lines. Save writes both places the
+ * name is kept and the auth store picks the change up from Supabase's own
  * `USER_UPDATED` event, so the heading updates without a reload.
  */
-function NameEditor({ current, editable }: { current: string | null; editable: boolean }) {
+function NameEditor({ current, editable, editing, setEditing }: {
+  current: string | null
+  editable: boolean
+  /** The heading is a field: held by the header, whose button opens it. */
+  editing: boolean
+  setEditing: (editing: boolean) => void
+}) {
   const { t } = useTranslation()
-  const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
-  const begin = () => {
-    setDraft(current ?? '')
-    setProblem(null)
-    setSaved(false)
-    setEditing(true)
+  // Every opening starts from the name as it stands, adjusted during render.
+  const [wasEditing, setWasEditing] = useState(editing)
+  if (editing !== wasEditing) {
+    setWasEditing(editing)
+    if (editing) {
+      setDraft(current ?? '')
+      setProblem(null)
+      setSaved(false)
+    }
   }
 
   const submit = async (e: React.FormEvent) => {
@@ -666,17 +698,6 @@ function NameEditor({ current, editable }: { current: string | null; editable: b
     return (
       <div className="flex items-center gap-2 flex-wrap">
         {current && <h2 className="text-xl font-bold truncate" data-testid="account-display-name">{current}</h2>}
-        {editable && (
-          <button
-            type="button"
-            onClick={begin}
-            aria-label={t('account.displayName')}
-            data-testid="account-edit-name"
-            className="relative after:absolute after:-inset-1.5 grid place-items-center w-7 h-7 rounded-lg text-content/40 hover:text-gold hover:bg-contrast/5 cursor-pointer transition-colors"
-          >
-            <Pencil size={14} />
-          </button>
-        )}
         {saved && <span role="status" className="text-xs text-success" data-testid="account-name-saved">{t('account.nameSaved')}</span>}
       </div>
     )

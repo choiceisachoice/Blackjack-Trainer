@@ -681,6 +681,17 @@ export class CasinoSessionEngine {
   }
 
   /**
+   * What insuring a hand and every hand after it costs in full: the price of
+   * one answer for all. 0 when the money does not reach for half of each bet,
+   * so a table never offers "all" and then leaves some of them out.
+   */
+  insuranceCostFrom(bets: readonly number[], taken: readonly boolean[], from: number): number {
+    const stakes = this.insuranceStakes(bets, bets.map((_, i) => i >= from || (taken[i] ?? false)))
+    const full = bets.every((bet, i) => i < from || stakes[i] >= toCents(bet / 2))
+    return full ? toCents(stakes.slice(from).reduce((a, b) => a + b, 0)) : 0
+  }
+
+  /**
    * What insuring a bet costs: half the bet, or what the player has left.
    *
    * It was `floor(bet / 2)` with no look at the bankroll. A $25 bet insured
