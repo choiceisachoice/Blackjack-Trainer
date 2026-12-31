@@ -165,7 +165,7 @@ function HandRow({ answer: a, showPick = true }: { answer: AnsweredHand; showPic
         {a.correct ? <Check size={12} strokeWidth={3.5} aria-hidden /> : <X size={12} strokeWidth={3.5} aria-hidden />}
       </span>
       <span className="min-w-0 flex flex-col">
-        <span className="truncate font-semibold text-content/85 tabular-nums">
+        <span className="leading-snug font-semibold text-content/85 tabular-nums">
           {t('try.end.hand', { hand: t(name.key, name.values), dealer: a.question.dealer })}
         </span>
         {a.question.noSurrender && (
@@ -279,11 +279,12 @@ export function FlashChartRow({ row, revealed, rules, deviation, className = '' 
               className={`relative grid place-items-center h-7 [@media(max-height:760px)]:h-6 rounded-[5px] text-[0.6875rem] font-bold
                 transition-[background-color,color,opacity,transform,box-shadow] duration-150
                 ${mine && revealed ? 'z-10 scale-110 shadow-[0_0_0_2px_#fff,0_4px_12px_rgba(0,0,0,0.5)]' : ''}
-                ${!mine && revealed ? 'opacity-55' : ''}
                 ${mine && !revealed ? 'border border-dashed border-gold-bright/80 text-gold-bright' : ''}`}
               style={{
-                backgroundColor: revealed ? ACTION_COLORS[a] : mine ? 'rgba(212,168,71,0.12)' : 'rgba(255,255,255,0.07)',
-                color: revealed ? ACTION_INK : undefined,
+                // The other cells step back by their colour, not by opacity: that
+                // dimmed the letter with its cell and left it at 2.6 to 3.5:1.
+                backgroundColor: revealed ? (mine ? ACTION_COLORS[a] : `color-mix(in srgb, ${ACTION_COLORS[a]} 45%, #0b0d10)`) : mine ? 'rgba(212,168,71,0.12)' : 'rgba(255,255,255,0.07)',
+                color: revealed ? (mine ? ACTION_INK : 'rgba(255,255,255,0.88)') : undefined,
                 transitionDelay: revealed ? `${i * 20}ms` : '0ms',
               }}
             >

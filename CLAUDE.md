@@ -982,6 +982,10 @@ issue and was dealt with".
   core: client-side navigation `/` → `/login` → back, no crash, lazy chunk
   loads.
 
+  Again on 31 Dec 2026: `ws` 8.23.1 → 8.23.4 (four denial-of-service
+  advisories; only Node uses it, a browser brings its own WebSocket) and three
+  development packages, lockfile only. `npm audit` reports zero.
+
 - **The purchase path was exercised end to end** (18 Aug 2026). Until then no
   `POST /v1/checkout/sessions` existed in the API log at all: the paywall was
   live and its purchase path had never been run in the configuration that

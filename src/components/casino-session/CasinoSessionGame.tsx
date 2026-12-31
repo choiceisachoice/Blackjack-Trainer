@@ -589,8 +589,8 @@ export function CasinoSessionGame({ config, recorder, soundEnabled, onSessionEnd
                   key={s}
                   onClick={() => setDealingSpeed(s)}
                   aria-pressed={dealingSpeed === s}
-                  className={`px-2 py-0.5 rounded text-[0.6875rem] transition-colors cursor-pointer
-                    ${dealingSpeed === s ? 'bg-gold text-on-gold font-semibold' : 'text-content/50 hover:text-content'}`}
+                  className={`px-2 min-h-6 rounded text-[0.6875rem] transition-colors cursor-pointer
+                    ${dealingSpeed === s ? 'bg-gold text-on-gold font-semibold' : 'text-content/65 hover:text-content'}`}
                 >
                   {t(DEALING_SPEED_LABEL[s])}
                 </button>

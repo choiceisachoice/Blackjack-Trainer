@@ -366,7 +366,7 @@ export function CasinoSessionConfigView({ initialConfig, onStart, notice }: Casi
             bg-surface-2/90 backdrop-blur-md border border-contrast/12 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.9)]"
           data-testid="setup-action-bar"
         >
-          <p className="max-sm:hidden min-w-0 flex-1 truncate text-sm text-content/70 tabular-nums" data-testid="setup-summary">
+          <p className="max-sm:hidden min-w-0 flex-1 text-sm leading-snug text-pretty text-content/70 tabular-nums" data-testid="setup-summary">
             {setupLine(config, t)}
           </p>
           <button

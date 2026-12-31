@@ -91,8 +91,8 @@ export function FlashActionPad({ enabled, onAnswer, answered }: FlashActionPadPr
               disabled={!on || answered !== null}
               aria-keyshortcuts={on ? ACTION_SHORTCUT[action] : undefined}
               data-testid={`action-${action.toLowerCase()}`}
-              className={`relative h-12 sm:h-14 rounded-xl px-2 font-semibold text-[0.9375rem] sm:text-base short:text-[0.8125rem]! short:px-1!
-                inline-flex items-center justify-center gap-2 select-none
+              className={`relative h-12 sm:h-14 rounded-xl px-1 sm:px-2 font-semibold text-[0.875rem] sm:text-base short:text-[0.8125rem]! short:px-1!
+                inline-flex items-center justify-center gap-1 sm:gap-2 select-none
                 transition-[background-color,box-shadow,opacity,transform] duration-150 ease-out disabled:cursor-default ${state}`}
             >
               {isRight && <Check size={18} strokeWidth={3} aria-hidden className="shrink-0 text-success" />}

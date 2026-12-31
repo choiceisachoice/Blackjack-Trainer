@@ -478,6 +478,26 @@ export function chipColor(value: number): ChipColor {
   return WHITE_CHIP
 }
 
+/** How much of the chip's colour is left under white small print. */
+const SIGN_BAND_SHADE = 0.78
+
+/**
+ * The chip's colour as the band of a table sign, dark enough for small print.
+ *
+ * On a chip the white figure is large and bold; on the sign it is 9 to 11px,
+ * and white on the orange 50 or the grey 200 reached only 3.1:1 there. A chip
+ * with dark ink keeps its colour.
+ *
+ * @param color - The chip, as {@link chipColor} returns it
+ * @returns A hex colour that gives the chip's ink at least 4.5:1
+ */
+export function signBandFill(color: ChipColor): string {
+  if (color.ink !== '#ffffff') return color.fill
+  const channel = (at: number) =>
+    Math.round(parseInt(color.fill.slice(at, at + 2), 16) * SIGN_BAND_SHADE).toString(16).padStart(2, '0')
+  return `#${channel(1)}${channel(3)}${channel(5)}`
+}
+
 /** Denominations a bet is cut into, largest first. */
 const STACK_DENOMINATIONS = [1000, 500, 100, 25, 5, 1] as const
 

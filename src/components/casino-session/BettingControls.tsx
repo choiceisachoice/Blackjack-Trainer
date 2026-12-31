@@ -96,7 +96,7 @@ export function BettingControls({ currentBet, minBet, maxBet, bankroll, onBetCha
             so placing a bet still adds no row. */}
         <span className="flex items-center gap-2">
           <span className="relative">
-            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-gold/70">$</span>
+            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-gold/80">$</span>
             <input
               type="number"
               inputMode="numeric"

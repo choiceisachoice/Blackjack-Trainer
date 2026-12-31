@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useId } from 'react'
 import { cardBackLabel, cardLabel } from './card-label'
 import { isRedSuit, isCourt, cardImageUrl, COURT_FIGURE, SUIT_PATH, type CardSuitName } from './card-suits'
 
@@ -101,19 +101,23 @@ export const CardFace = memo(function CardFace({ rank, suit, variant = 'compact'
 /**
  * The back of a card: deep red, a white border and a fine diamond lattice.
  * Red, because on green felt it is the colour a face-down card is found by.
+ *
+ * The pattern's id is its own per card: with one shared id every back is
+ * painted from the first one in the page, and goes blank when that one is hidden.
  */
 export const CardBack = memo(function CardBack() {
+  const lattice = `lattice-${useId().replace(/[^\w-]/g, '')}`
   return (
     <svg viewBox="0 0 250 350" className="block w-full h-full" role="img" aria-label={cardBackLabel()} data-card="back">
       <defs>
-        <pattern id="bjt-card-lattice" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <pattern id={lattice} width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="22" height="22" fill="#8f1326" />
           <path d="M0 0H22M0 0V22" stroke="#c9364a" strokeWidth="2.5" />
           <circle cx="11" cy="11" r="2.2" fill="#c9364a" />
         </pattern>
       </defs>
       <rect x="1.5" y="1.5" width="247" height="347" rx="20" fill="#ffffff" stroke="#c9ced6" strokeWidth="3" />
-      <rect x="16" y="16" width="218" height="318" rx="10" fill="url(#bjt-card-lattice)" />
+      <rect x="16" y="16" width="218" height="318" rx="10" fill={`url(#${lattice})`} />
       <rect x="16" y="16" width="218" height="318" rx="10" fill="none" stroke="#6d0d1c" strokeWidth="3" />
     </svg>
   )

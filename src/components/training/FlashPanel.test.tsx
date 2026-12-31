@@ -67,6 +67,13 @@ describe('FlashChartRow', () => {
     expect(within(box).queryByText('?')).not.toBeInTheDocument()
   })
 
+  it('steps the other cells back by colour, not by opacity, so their letters stay readable', () => {
+    render(<FlashChartRow row={row} revealed rules="S17" deviation={false} />)
+    const cells = within(screen.getByTestId('chart-row')).getAllByText(/^(S|H|SU)$/)
+    expect(cells.filter(c => /opacity-\d/.test(c.className))).toHaveLength(0)
+    expect(cells.filter(c => c.style.color === 'rgba(255, 255, 255, 0.88)')).toHaveLength(9)
+  })
+
   it('says when the row is shown without surrender, in a whole sentence, beside the deviation mark', () => {
     render(<FlashChartRow row={chartRowFor(DEV_16v10, false)!} revealed rules="S17" deviation />)
     // It was the chart's prefix "Without late surrender:" — a fragment ending in a colon.

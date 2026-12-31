@@ -269,8 +269,8 @@ export function ModeBars({ rows }: { rows: ModeAccuracy[] }) {
     <div className="grid items-center gap-x-3 gap-y-3.5" style={{ gridTemplateColumns: 'minmax(0, max-content) minmax(72px, 1fr) max-content' }}>
       {rows.map(r => (
         <div key={r.mode} className="contents">
-          <div className="min-w-0 text-[0.85rem] font-medium text-content flex items-center gap-1.5">
-            <span className="truncate">{t(r.labelKey)}</span>
+          <div className="min-w-0 text-[0.85rem] font-medium text-content flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className="min-w-0 leading-snug">{t(r.labelKey)}</span>
             {r.tag && (
               <span
                 className="shrink-0 text-[0.65rem] font-bold uppercase tracking-wide px-1.5 py-px rounded"

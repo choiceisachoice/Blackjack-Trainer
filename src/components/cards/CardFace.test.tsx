@@ -75,3 +75,12 @@ describe('CardBack', () => {
     expect(container.querySelector('text')).toBeNull()
   })
 })
+
+describe('CardBack pattern', () => {
+  it('gives every back its own pattern, so hiding one leaves the others painted', () => {
+    const { container } = render(<><CardBack /><CardBack /></>)
+    const ids = [...container.querySelectorAll('pattern')].map(p => p.id)
+    expect(new Set(ids).size).toBe(2)
+    for (const id of ids) expect(container.querySelector(`rect[fill="url(#${id})"]`)).not.toBeNull()
+  })
+})

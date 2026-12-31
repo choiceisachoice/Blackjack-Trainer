@@ -566,7 +566,7 @@ function Medal({ achievement, unlocked, unlockedAt, progress, onOpen }: {
       </span>
       {/* The tier in a word: silver and diamond are close as colours, and a
           locked medal is dimmed on top of it. */}
-      <span className="block mt-1 text-[0.6875rem] font-semibold leading-tight" style={{ color: tc, opacity: unlocked ? 1 : 0.8 }} data-testid={`tier-${achievement.id}`}>
+      <span className="block mt-1 text-[0.6875rem] font-semibold leading-tight" style={{ color: tc }} data-testid={`tier-${achievement.id}`}>
         {t(`awards.tier.${achievement.tier}`)}
       </span>
       {unlocked

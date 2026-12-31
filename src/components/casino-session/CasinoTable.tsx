@@ -372,8 +372,12 @@ export function CasinoTable({
           not go under the text's 25 — the legend, printed on the cloth, moved
           9px up and back several times a hand. The row does not shrink now and
           is as tall as its line.
+
+          The text stands at the top of its row, right under the legend: lower
+          it ran onto the cards of the two middle seats in the languages whose
+          line is longer than the gap between them.
         */}
-        <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5">
+        <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center">
           <div
             className="w-[min(72%,520px)] transition-opacity duration-300"
             style={{ opacity: legendCovered ? 0.18 : 1 }}
@@ -382,11 +386,11 @@ export function CasinoTable({
           >
             <TableLegend blackjackPays={blackjackPays} dealerHitsSoft17={dealerHitsSoft17} />
           </div>
-          <div className="h-6 shrink-0 flex items-center justify-center pointer-events-none" aria-live="polite" data-testid="table-status">
+          <div className="h-6 shrink-0 flex items-start justify-center pointer-events-none" aria-live="polite" data-testid="table-status">
             {centerMessage && !(stacked && statusUnderFelt) && (
               // On a phone held sideways the caller says it beside the felt:
               // here the line ran under the cards of the middle seats.
-              <span className={`text-sm italic ${statusUnderFelt ? 'short:hidden' : ''} ${gameStep === 'insurance' ? 'text-gold font-semibold' : 'text-white/50'}`}>
+              <span className={`text-sm leading-none italic ${statusUnderFelt ? 'short:hidden' : ''} ${gameStep === 'insurance' ? 'text-gold font-semibold' : 'text-white/50'}`}>
                 {centerMessage}
               </span>
             )}

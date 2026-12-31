@@ -691,7 +691,7 @@ export function TrainingPlan({
                     <div className="text-[0.6875rem] font-bold tracking-[0.16em] uppercase text-content/40">
                       {t('plan.todaysChallenge')}
                     </div>
-                    <div className="mt-0.5 font-semibold truncate">{t(challenge.titleKey)}</div>
+                    <div className="mt-0.5 font-semibold leading-snug">{t(challenge.titleKey)}</div>
                   </div>
                   <span className="shrink-0 text-sm font-semibold text-gold tabular-nums">
                     +{CHALLENGE_XP[challenge.difficulty]} XP
@@ -807,7 +807,7 @@ export function TrainingPlan({
             <button
               onClick={retake}
               data-testid="plan-retake"
-              className="mt-6 inline-flex items-center gap-2 text-sm text-content/50 hover:text-content cursor-pointer"
+              className="mt-4 py-2 inline-flex items-center gap-2 text-sm text-content/50 hover:text-content cursor-pointer"
             >
               {/* No longer a "test" — it is one question, and calling it a test
                   makes it sound like something worth avoiding. */}

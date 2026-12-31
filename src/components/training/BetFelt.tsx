@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Trans, useTranslation } from 'react-i18next'
 import { Check, CornerDownLeft, Minus, Plus, RotateCcw, Undo2, X } from 'lucide-react'
 import { Chip } from '../casino-session/Chip'
-import { chipBreakdown, chipColor } from '../casino-session/helpers'
+import { chipBreakdown, chipColor, signBandFill } from '../casino-session/helpers'
 import { DiscardTray, ShoeHousing } from '../table/ShoeProgress'
 import { LiveStatus } from '../common/LiveStatus'
 import { SpeedFelt } from './SpeedFelt'
@@ -88,7 +88,7 @@ function LimitSign({ minimum, className = '' }: { minimum: number; className?: s
     >
       <span
         className="px-2.5 py-1 sm:px-4 short:py-0.5 text-[0.5625rem] sm:text-[0.6875rem] font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.16em] whitespace-nowrap"
-        style={{ background: color.fill, color: color.ink }}
+        style={{ background: signBandFill(color), color: color.ink }}
       >
         {t('training.bet.tableMinimum')}
       </span>

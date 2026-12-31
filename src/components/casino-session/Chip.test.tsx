@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { Chip, ChipStack } from './Chip'
-import { chipBreakdown, chipColor } from './helpers'
+import { chipBreakdown, chipColor, signBandFill } from './helpers'
 
 describe('chipColor', () => {
   it('follows the table convention: white 1, red 5, blue 10, green 25, black 100, purple 500, gold 1000', () => {
@@ -93,5 +93,21 @@ describe('ChipStack', () => {
   it('half of an odd bet is shown to the cent', () => {
     const { container } = render(<ChipStack amount={25} outcome="half" />)
     expect(container.querySelector('text')?.textContent).toBe('$12.50')
+  })
+})
+
+describe('signBandFill', () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map(at => {
+      const v = parseInt(hex.slice(at, at + 2), 16) / 255
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+  }
+
+  it.each([1, 5, 10, 15, 25, 50, 100, 200, 250, 500, 1000, 2500, 5000])('is readable small print on the %i sign', value => {
+    const color = chipColor(value)
+    const [light, dark] = [luminance(signBandFill(color)), luminance(color.ink)].sort((a, b) => b - a)
+    expect((light! + 0.05) / (dark! + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 })
